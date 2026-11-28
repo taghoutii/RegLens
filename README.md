@@ -62,7 +62,14 @@ python scripts/chunk_corpus.py --baselines   # also the two comparison strategie
 | parse + mask | `data/processed/parsed/` |
 | chunk | `data/processed/chunks/structure_semantic/`; baselines in `recursive/` and `semantic/` |
 
-Personal data is masked before anything derived is written. Sentence vectors are cached in `data/cache/`, so a rebuild only embeds new or changed sentences. Measurement scripts live in `scripts/measure/`; results are in [`results/EXPERIMENTS.md`](results/EXPERIMENTS.md).
+## Indexing
+```powershell
+python scripts/index_corpus.py --sample 300   # time a sample and estimate the full run
+python scripts/index_corpus.py                # embed the main strategy and load it into Qdrant
+```
+Each chunk (context line + text) gets a bge-m3 dense and sparse vector; the collection `reglens_structure_semantic` holds both as named vectors, with the chunk metadata as payload. A full run takes over two hours on CPU.
+
+Personal data is masked before anything derived is written. Sentence and chunk vectors are cached in `data/cache/`, so a rebuild only embeds new or changed text. Measurement scripts live in `scripts/measure/`; results are in [`results/EXPERIMENTS.md`](results/EXPERIMENTS.md).
 
 ## Repository structure
 ```

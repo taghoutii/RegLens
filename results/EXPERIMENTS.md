@@ -68,3 +68,25 @@ Most cited acts (main strategy, both languages). Used to size the multi-hop ques
 | GDPR | 881 | 319 |
 | AI Act | 780 | 351 |
 | DORA | 572 | 397 (171 in other acts) |
+
+## Indexing
+
+**Goal:** embedding cost of the main strategy and insertion time into Qdrant (information
+only: indexing is offline, so neither is a target).
+**Files:** `2026-11-28_indexing_structure_semantic.json` (embedding),
+`2026-11-28_indexing_structure_semantic_2.json` (insertion, all vectors reused)
+
+| Measure | Result |
+| :--- | :--- |
+| Points in `reglens_structure_semantic` | 6,886 (one per chunk), named `dense` (1024, cosine) and `sparse` vectors |
+| Embedded text | context line + chunk text, max length 1024, 0 truncated |
+| Embedding (bge-m3 dense + sparse, CPU, 8 threads) | 6,518 chunks computed in 8,782 s: 0.74 chunks/s, 174 tokens/s (368 reused from a timing sample) |
+| Sparse terms per chunk | median 70, max 232 |
+| Peak memory | 2.6 GB |
+| Insertion, batches of 64, precomputed vectors (REST) | median 97 ms, P95 140 ms; 6,886 points in 10.6 s |
+
+Qdrant is addressed as `127.0.0.1`, not `localhost`: on Windows `localhost` tries IPv6
+first, and the container listens on IPv4 only, which added about 2 s to every request.
+
+Vectors are kept in `data/cache/vectors/`, so a rerun embeds only new or changed chunks.
+The baselines are not indexed; a 300-chunk sample puts each at about 140 minutes on CPU.

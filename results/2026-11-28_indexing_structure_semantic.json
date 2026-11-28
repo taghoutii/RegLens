@@ -1,0 +1,40 @@
+{
+  "date": "2026-11-28",
+  "name": "indexing_structure_semantic",
+  "config": {
+    "model": "BAAI/bge-m3",
+    "dense_dim": 1024,
+    "max_length": 1024,
+    "token_budget": 8192,
+    "device": "cpu",
+    "threads": 8,
+    "chunks_threshold": 0.4561,
+    "collection": "reglens_structure_semantic"
+  },
+  "chunks": 6886,
+  "embedding": {
+    "computed": 6518,
+    "reused": 368,
+    "tokens_computed": 1531327,
+    "truncated": 0,
+    "batches": 192,
+    "embed_seconds": 8782.0,
+    "chunks_per_second": 0.74,
+    "tokens_per_second": 174.4
+  },
+  "model_load_seconds": 8.2,
+  "embed_wall_seconds": 8786.5,
+  "sparse_terms_per_chunk": {
+    "median": 70.0,
+    "max": 232
+  },
+  "insertion": {
+    "batch_size": 64,
+    "batches": 108,
+    "median_ms": 2245.8,
+    "p95_ms": 2301.3,
+    "total_seconds": 243.0
+  },
+  "points": 6886,
+  "peak_memory_mb": 2604.6
+}

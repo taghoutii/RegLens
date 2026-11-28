@@ -82,8 +82,24 @@ class Settings(BaseSettings):
     # Log events that are noise for a question (left out of incident chunks).
     chunk_incident_noise_events: list[str] = ["monitoring"]
 
+    # Chunk embedding (bge-m3 dense + sparse). Chunks are at most chunk_max_tokens plus a
+    # context line, so 1024 tokens never truncates one (truncations are logged).
+    embedding_max_length: int = 1024
+    # Tokens per batch (texts x longest text): bounds memory, batches texts of similar size.
+    embedding_token_budget: int = 8192
+
+    @property
+    def vectors_dir(self) -> Path:
+        """Chunk vectors per strategy, so a rerun embeds only new or changed chunks.
+        Derived from masked text only; safe to delete."""
+        return self.data_dir / "cache" / "vectors"
+
     # Vector database
-    qdrant_url: str = "http://localhost:6333"
+    # 127.0.0.1, not localhost: on Windows "localhost" tries IPv6 first, and Docker listens
+    # on IPv4 only, which adds about 2 s to every request.
+    qdrant_url: str = "http://127.0.0.1:6333"
+    qdrant_collection_prefix: str = "reglens"  # one collection per strategy: reglens_<strategy>
+    qdrant_upsert_batch: int = 64
 
     # Queue, job status + semantic cache
     redis_url: str = "redis://localhost:6379/0"
