@@ -9,7 +9,9 @@ per category and overall (see reglens/evaluation/retrieval_metrics.py). Out-of-c
 questions are left out of those means; their best reranker score is reported apart,
 next to the best score of the questions with evidence (the refusal threshold is chosen
 between the two). Hybrid = dense top-20 + sparse top-20 fused with RRF; the reranker
-reorders those 20. Latency per stage is recorded. Writes results/<date>_retrieval_<split>.json.
+reorders a pool of at most 20 (pinned ids, general and regulation-only hybrid hits; see
+reglens/retrieval/retriever.py). Latency per stage is recorded.
+Writes results/<date>_retrieval_<split>.json.
 """
 
 import argparse

@@ -32,7 +32,7 @@ Listed in [`data/sources.yaml`](data/sources.yaml); raw files are not committed.
 | Internal records (synthetic) | Policies (EN + FR), ICT incident log, register of ICT providers, generated with fake personal data |
 
 ## Tech stack
-FastAPI · Pydantic v2 · LlamaIndex · Presidio · BAAI/bge-m3 · Qdrant · BAAI/bge-reranker-v2-m3 · Mistral · Redis · Ragas · Langfuse · Next.js · Docker Compose · GitHub Actions
+FastAPI · Pydantic v2 · Presidio · BAAI/bge-m3 · Qdrant · BAAI/bge-reranker-v2-m3 · Mistral · Redis · Ragas · Langfuse · Next.js · Docker Compose · GitHub Actions
 
 ## Getting started (Windows, PowerShell)
 Requirements: Python 3.11, Docker Desktop.
@@ -62,18 +62,28 @@ python scripts/chunk_corpus.py --baselines   # also the two comparison strategie
 | parse + mask | `data/processed/parsed/` |
 | chunk | `data/processed/chunks/structure_semantic/`; baselines in `recursive/` and `semantic/` |
 
-## Indexing
+## Indexing, evaluation and search
 ```powershell
 python scripts/index_corpus.py --sample 300   # time a sample and estimate the full run
 python scripts/index_corpus.py                # embed the main strategy and load it into Qdrant
+
+python scripts/eval_retrieval.py              # Recall@k and MRR on the dev golden set
+python scripts/eval_generation.py --pilot 5   # 5 answers, then a cost estimate (paid calls)
+python scripts/eval_generation.py             # answers and Ragas scores on the dev golden set
+python scripts/eval_generation.py --latency 10   # latency, response cache off
+
+python scripts/demo_search.py "When must a major ICT incident be notified?" --k 5
+python scripts/demo_search.py "failed authentication attempts" --rerank --lang en --type regulation
+python scripts/demo_search.py --interactive --rerank   # options fixed at start; empty line quits
 ```
-Each chunk (context line + text) gets a bge-m3 dense and sparse vector; the collection `reglens_structure_semantic` holds both as named vectors, with the chunk metadata as payload. A full run takes over two hours on CPU.
+Each chunk (context line + text) gets a bge-m3 dense and sparse vector; the collection `reglens_structure_semantic` holds both as named vectors, with the chunk metadata as payload. A full indexing run takes over two hours on CPU. The answer evaluation calls models through OpenRouter (`OPENROUTER_API_KEY` in `.env`) with a per-run budget limit.
 
 Personal data is masked before anything derived is written. Sentence and chunk vectors are cached in `data/cache/`, so a rebuild only embeds new or changed text. Measurement scripts live in `scripts/measure/`; results are in [`results/EXPERIMENTS.md`](results/EXPERIMENTS.md).
 
 ## Repository structure
 ```
-data/          sources.yaml, golden_set/ (raw, processed, ground_truth and cache are not committed)
+data/          sources.yaml, golden_set/; raw/, processed/ and ground_truth/ are kept empty
+               (contents not committed); cache/ and logs/ are created at run time
 docs/          project scoping and backlog
 results/       evaluation results
 scripts/       build_corpus.py and one script per stage; measure/ for measurements

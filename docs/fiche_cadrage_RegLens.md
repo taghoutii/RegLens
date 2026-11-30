@@ -63,7 +63,7 @@ Une interface de question-réponse en streaming qui interroge la réglementation
 3. **Génération en streaming SSE :** `POST /api/v1/chat/stream` envoie la réponse mot par mot, puis les citations (document, article ou section).
 
 #### 4.2 Composants
-- **Framework RAG :** LlamaIndex (rôle exact à décider avant la Phase 5).
+- **Framework RAG :** aucun (LlamaIndex non utilisé) ; la recherche et la génération sont du code propre au projet.
 - **Lecture des documents :** parseur EUR-Lex propre (articles, paragraphes, considérants, annexes), lecteurs Markdown, JSONL et CSV.
 - **Stratégie de Chunking :** `[ ] Recursive Character` `[x] Semantic Chunking` `[x] Parent-Document / Hierarchical`
   - *Taille de chunk visée :* `512 tokens` (hypothèse testée, voir validation) | *Overlap :* `64 tokens` (uniquement sur les coupures sémantiques)
@@ -82,7 +82,7 @@ Une interface de question-réponse en streaming qui interroge la réglementation
   - **Neo4j (GraphRAG) :** graphe des renvois entre articles (`Article` —`REFERENCE`→ `Article`), construit à partir des références extraites par regex.
   - **Routeur + text-to-SQL + calculatrice :** agrégations sur le journal des incidents et le registre (« combien d'incidents majeurs déclarés en retard par unité ? »).
 - **Reranker (Cross-Encoder) :** `BAAI/bge-reranker-v2-m3`, exécuté localement ; top-20 → top-5.
-- **LLM :** `Mistral Small via l'API Mistral` (rapide, fournisseur européen ; pas de GPU nécessaire). Appelé derrière une interface unique, remplaçable par un modèle local (vLLM / Ollama) par configuration.
+- **LLM :** `Mistral Small 2603 via OpenRouter (fournisseur Mistral)` (rapide, fournisseur européen ; pas de GPU nécessaire) ; modèle juge Ragas : `Gemini 3.1 Flash Lite`. Appelé derrière une interface unique, remplaçable par un modèle local (vLLM / Ollama) par configuration.
   - **Rôle du LLM :** générer la réponse citée. Aucun appel au LLM pendant l'ingestion.
 - **Cache sémantique :** Redis — question similaire à ≥ 0,95 (mêmes filtres) → réponse en < 50 ms. Vidé à chaque nouvelle ingestion (TTL 24 h).
 - **API & UI :** FastAPI async + Pydantic v2 (validation stricte) ; Next.js avec affichage en streaming et citations cliquables.

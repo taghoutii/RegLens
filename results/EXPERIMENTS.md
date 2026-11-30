@@ -93,7 +93,10 @@ The baselines are not indexed; a 300-chunk sample puts each at about 140 minutes
 
 ## Retrieval
 
-Golden dev set: 32 questions; 16 Ragas questions chosen from 32 candidates (generation cost $0.05).
+Golden dev set: 32 questions, 16 EN and 16 FR. 16 factual questions were chosen from 32
+Ragas single-hop candidates (judge model; generation cost $0.049 over 96 calls, pilot
+included). 16 were written from the synthetic ground truth or by hand: 4 register, 4
+policy compliance, 4 incident log, 4 out of corpus.
 
 **Goal:** what each retrieval stage adds, on the dev golden set (28 questions with
 evidence; the 4 out-of-corpus questions are left out). A chunk is relevant when its
