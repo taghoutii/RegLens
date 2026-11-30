@@ -1,0 +1,1493 @@
+{
+  "date": "2026-11-30",
+  "name": "generation_dev",
+  "config": {
+    "split": "dev",
+    "generator_model": "mistralai/mistral-small-2603",
+    "generator_providers": [
+      "mistral"
+    ],
+    "judge_model": "google/gemini-3.1-flash-lite",
+    "temperature": 0.0,
+    "reasoning_effort": "low",
+    "embedding_model": "BAAI/bge-m3",
+    "reranker_model": "BAAI/bge-reranker-v2-m3",
+    "reranker_int8": true,
+    "torch_threads": 4,
+    "logical_cpus": 8,
+    "response_cache": true,
+    "refusal_threshold": 0.2,
+    "prompt_hash": "8e1f6abbdabf",
+    "sources": 5,
+    "max_sources_per_document": 2,
+    "candidates": 20,
+    "rerank_pool": {
+      "general": 12,
+      "regulation": 8,
+      "max_pinned": 4
+    },
+    "context_budget_tokens": 1500,
+    "budget_usd": 1.0
+  },
+  "questions": 32,
+  "stopped": null,
+  "cost": {
+    "total_usd": 0.05181,
+    "generator_usd": 0.00036,
+    "judge_usd": 0.05145,
+    "calls": 33,
+    "cached_calls": 80
+  },
+  "cost_per_question_usd": 0.01295,
+  "summary": {
+    "per_category": {
+      "factual": {
+        "n": 16,
+        "refused": 0,
+        "faithfulness": 0.904,
+        "answer_relevancy": 0.834,
+        "cites_evidence": 16
+      },
+      "logs": {
+        "n": 4,
+        "refused": 0,
+        "faithfulness": 0.6,
+        "answer_relevancy": 0.395,
+        "cites_evidence": 4
+      },
+      "out_of_corpus": {
+        "n": 4,
+        "refused": 4,
+        "faithfulness": null,
+        "answer_relevancy": null,
+        "cites_evidence": 0
+      },
+      "policy_compliance": {
+        "n": 4,
+        "refused": 0,
+        "faithfulness": 0.938,
+        "answer_relevancy": 0.767,
+        "cites_evidence": 3
+      },
+      "register": {
+        "n": 4,
+        "refused": 0,
+        "faithfulness": 0.929,
+        "answer_relevancy": 0.921,
+        "cites_evidence": 4
+      }
+    },
+    "faithfulness": 0.869,
+    "answer_relevancy": 0.774,
+    "correct_refusals": "4/4",
+    "false_refusals": "0/28",
+    "answers_with_citation": "27/28",
+    "latency_ms": {
+      "context": {
+        "median": 142.9,
+        "p95": 142.9,
+        "n": 1
+      },
+      "dense": {
+        "median": 7.5,
+        "p95": 7.5,
+        "n": 1
+      },
+      "embed": {
+        "median": 476.0,
+        "p95": 476.0,
+        "n": 1
+      },
+      "fuse": {
+        "median": 0.1,
+        "p95": 0.1,
+        "n": 1
+      },
+      "generation": {
+        "median": 1271.0,
+        "p95": 1271.0,
+        "n": 1
+      },
+      "pool": {
+        "median": 15.9,
+        "p95": 15.9,
+        "n": 1
+      },
+      "rerank": {
+        "median": 17774.4,
+        "p95": 17774.4,
+        "n": 1
+      },
+      "sparse": {
+        "median": 5.5,
+        "p95": 5.5,
+        "n": 1
+      },
+      "total": {
+        "median": 19699.2,
+        "p95": 19699.2,
+        "n": 1
+      },
+      "ttft": {
+        "median": 18925.3,
+        "p95": 18925.3,
+        "n": 1
+      }
+    }
+  },
+  "per_question": [
+    {
+      "id": "dev-fac-01",
+      "category": "factual",
+      "language": "en",
+      "question": "Regarding the regulatory requirements for our internal staff, what specific protections must we guarantee for the compliance officer appointed under Article 11(2) and other relevant personnel when they are executing their reporting duties?",
+      "answer": "Under AMLR, Art. 69(7) and Art. 11(4)-(5), you must guarantee the following protections for the compliance officer and relevant personnel when executing reporting duties:\n\n1. Protection against retaliation, discrimination, and unfair treatment for carrying out reporting tasks [S1, Art. 69(7)][S2, Art. 11(4)].\n2. Protection of decisions made by the compliance officer from being undermined or unduly influenced by commercial interests [S2, Art. 11(4)].\n3. Direct reporting lines to the management body (both management and supervisory functions) to raise concerns independently [S2, Art. 11(5)].\n4. Access to all necessary information and data to perform their tasks [S2, Art. 11(5)].",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.9826,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [
+        "amlr#art-69",
+        "amlr#art-11"
+      ],
+      "cited": [
+        "amlr#art-69",
+        "amlr#art-11"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 494.3,
+        "dense": 42.7,
+        "sparse": 13.9,
+        "fuse": 0.1,
+        "pool": 23.8,
+        "rerank": 13803.9,
+        "context": 67.2,
+        "ttft": 15192.9,
+        "generation": 1763.0,
+        "total": 14448.0
+      },
+      "cached": true,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.0,
+        "input_tokens": 1651,
+        "output_tokens": 176
+      },
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.7736369726311739
+    },
+    {
+      "id": "dev-fac-02",
+      "category": "factual",
+      "language": "en",
+      "question": "How should our firm apply the proportionality principle when implementing the requirements set forth in Chapter IV?",
+      "answer": "Under DORA, financial entities must apply Chapter IV rules proportionately, considering their size, risk profile, and the nature, scale, and complexity of their services, activities, and operations [S1, Art. 4(1)][S2, Art. 4(1)]. Additionally, the application of Chapter IV must be proportionate to these factors, as explicitly provided in the relevant rules of the Chapter [S1, Art. 4(2)][S2, Art. 4(2)]. Competent authorities will consider this proportionality when reviewing the ICT risk management framework [S1, Art. 4(3)][S2, Art. 4(3)].",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.8754,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [
+        "dora#art-4",
+        "dora#art-4",
+        "mica#art-35",
+        "gdpr#rct-170",
+        "amlr#rct-46"
+      ],
+      "cited": [
+        "dora#art-4",
+        "dora#art-4"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 369.2,
+        "dense": 14.7,
+        "sparse": 18.1,
+        "fuse": 0.0,
+        "pool": 22.8,
+        "rerank": 9929.0,
+        "context": 61.4,
+        "ttft": 11134.2,
+        "generation": 1490.0,
+        "total": 10416.7
+      },
+      "cached": true,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.0,
+        "input_tokens": 1559,
+        "output_tokens": 145
+      },
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.6372493275556279
+    },
+    {
+      "id": "dev-fac-03",
+      "category": "factual",
+      "language": "en",
+      "question": "hey so under EMD2 what happen if someone want to buy big chunk of our e-money firm like 20 percent or more and they dont tell the regulator before they do it, like what can the authority actually do to stop them or punish them for not following the rules?",
+      "answer": "Under EMD2, Art. 3(3), any person intending to acquire or increase a qualifying holding of 20 % or more in an electronic money institution must inform the competent authorities in advance [S1].\n\nIf a person fails to provide prior information, the competent authorities may take measures to end the situation, including injunctions, sanctions against directors or managers, or suspension of voting rights [S1][S3].\n\nIf a holding is acquired despite the opposition of the competent authorities, the authorities must provide for the suspension of the exercise of the voting rights of the acquirer, the nullity of votes cast, or the possibility of annulling those votes [S1][S3].",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.4074,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [
+        "emd2#art-3",
+        "emd2#art-3",
+        "psd2#art-6"
+      ],
+      "cited": [
+        "emd2#art-3",
+        "psd2#art-6"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 779.9,
+        "dense": 11.5,
+        "sparse": 8.6,
+        "fuse": 0.1,
+        "pool": 15.8,
+        "rerank": 18543.9,
+        "context": 48.6,
+        "ttft": 19981.4,
+        "generation": 1491.0,
+        "total": 19410.2
+      },
+      "cached": true,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.0,
+        "input_tokens": 1709,
+        "output_tokens": 144
+      },
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.7794663585909077
+    },
+    {
+      "id": "dev-fac-04",
+      "category": "factual",
+      "language": "en",
+      "question": "Under Article 6 of RTS 2024/1772, what specific criteria must our financial entity evaluate to determine the criticality of an incident affecting our services?",
+      "answer": "To determine the criticality of an incident under Article 6 of RTS 2024/1772, your financial entity must evaluate whether the incident:\n\n1. Affects or has affected ICT services or network and information systems that support critical or important functions of the entity [S1][S2].\n2. Affects or has affected financial services provided by the entity that require authorisation, registration, or are supervised by competent authorities [S1][S2].\n3. Constitutes or has constituted a successful, malicious, and unauthorised access to the network and information systems of the entity [S1][S2].",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.9964,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [
+        "dora_rts_incident_classification#art-6",
+        "dora_rts_incident_classification#art-6",
+        "dora_rts_ict_risk_framework#art-23",
+        "dora_rts_ict_risk_framework#art-23"
+      ],
+      "cited": [
+        "dora_rts_incident_classification#art-6",
+        "dora_rts_incident_classification#art-6"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 544.2,
+        "dense": 11.2,
+        "sparse": 8.5,
+        "fuse": 0.1,
+        "pool": 16.1,
+        "rerank": 19711.1,
+        "context": 44.9,
+        "ttft": 20940.1,
+        "generation": 1217.0,
+        "total": 20341.8
+      },
+      "cached": true,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.0,
+        "input_tokens": 1764,
+        "output_tokens": 133
+      },
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.8884470816567228
+    },
+    {
+      "id": "dev-fac-05",
+      "category": "factual",
+      "language": "en",
+      "question": "As we review our compliance framework regarding Article 12 of RTS 2024/1774, could you clarify how the regulation mandates the synchronization of our ICT system clocks, specifically in relation to any overarching requirements established by Union or national law?",
+      "answer": "Under RTS 2024/1774, Art. 12(d), financial entities must synchronise the clocks of each ICT system to a documented reliable reference time source, unless a Union or national law imposes stricter requirements [S1]. The regulation itself does not specify further technical or procedural details beyond this obligation and the exception for stricter legal requirements.",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.8902,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [
+        "dora_rts_ict_risk_framework#art-12",
+        "dora_rts_ict_risk_framework#art-11"
+      ],
+      "cited": [
+        "dora_rts_ict_risk_framework#art-12"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 680.7,
+        "dense": 10.2,
+        "sparse": 6.6,
+        "fuse": 0.0,
+        "pool": 13.4,
+        "rerank": 24523.2,
+        "context": 65.9,
+        "ttft": 26044.0,
+        "generation": 1356.0,
+        "total": 25302.5
+      },
+      "cached": true,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.0,
+        "input_tokens": 1783,
+        "output_tokens": 78
+      },
+      "faithfulness": 0.5,
+      "answer_relevancy": 0.847638164645801
+    },
+    {
+      "id": "dev-fac-06",
+      "category": "factual",
+      "language": "en",
+      "question": "What are the registration obligations for providers when an AI system is determined not to be high-risk under Article 6(3)?",
+      "answer": "Under the AI Act, if a provider determines that an AI system referred to in Annex III is not high-risk under Article 6(3), the provider must document this assessment before placing the system on the market or putting it into service [S2, Art. 6(4)]. The provider is subject to the registration obligation set out in Article 49(2) [S2, Art. 6(4)]. This means the provider or their authorized representative must register themselves and the system in the EU database referred to in Article 71 [S1, Art. 49(2)].",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.9815,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [
+        "ai_act#art-49",
+        "ai_act#art-6"
+      ],
+      "cited": [
+        "ai_act#art-6",
+        "ai_act#art-49"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 521.2,
+        "dense": 17.1,
+        "sparse": 31.5,
+        "fuse": 0.1,
+        "pool": 14.9,
+        "rerank": 24076.2,
+        "context": 25.5,
+        "ttft": 25159.5,
+        "generation": 1072.0,
+        "total": 24689.5
+      },
+      "cached": true,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.0,
+        "input_tokens": 1713,
+        "output_tokens": 126
+      },
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.8676482152615451
+    },
+    {
+      "id": "dev-fac-07",
+      "category": "factual",
+      "language": "en",
+      "question": "What are the product and transaction risk factors listed in AMLR Annex III?",
+      "answer": "The product and transaction risk factors listed in AMLR Annex III are:\n\n1. Private banking [S1, 2(a)][S2, (2)(a)]\n2. Products or transactions that might favour anonymity [S1, 2(b)][S2, (2)(b)]\n3. Payment received from unknown or unassociated third parties [S1, 2(c)][S2, (2)(c)]\n4. New products and new business practices, including new delivery mechanisms, and the use of new or developing technologies for both new and pre-existing products [S1, 2(d)][S2, (2)(d)]\n5. Transactions related to oil, arms, precious metals or stones, tobacco products, cultural artefacts and other items of archaeological, historical, cultural and religious importance, or of rare scientific value, as well as ivory and protected species [S1, 2(e)][S2, (2)(e)]",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.9878,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [
+        "amlr#anx-III",
+        "amlr#anx-III"
+      ],
+      "cited": [
+        "amlr#anx-III",
+        "amlr#anx-III"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 401.9,
+        "dense": 15.0,
+        "sparse": 29.2,
+        "fuse": 0.0,
+        "pool": 23.0,
+        "rerank": 18402.5,
+        "context": 43.1,
+        "ttft": 19457.7,
+        "generation": 1474.0,
+        "total": 18920.1
+      },
+      "cached": true,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.0,
+        "input_tokens": 1433,
+        "output_tokens": 201
+      },
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0000000000000002
+    },
+    {
+      "id": "dev-fac-08",
+      "category": "factual",
+      "language": "en",
+      "question": "As an internal auditor reviewing our compliance framework, what specific criteria must we evaluate to determine if our organization is legally mandated to designate a Data Protection Officer under Article 37 of the GDPR, and what documentation must we maintain regarding their appointment?",
+      "answer": "To determine if your organization is legally mandated to designate a Data Protection Officer (DPO) under **GDPR, Art. 37**, evaluate whether:\n\n1. You are a **public authority or body** (except courts acting in judicial capacity) [S1, Art. 37(1)(a)], **or**\n2. Your **core activities** involve:\n   - **Regular and systematic monitoring of data subjects on a large scale** [S1, Art. 37(1)(b)], **or**\n   - **Large-scale processing of special categories of data (Art. 9) or criminal conviction data (Art. 10)** [S1, Art. 37(1)(c)].\n\nIf none apply, designation is optional unless required by **Union or Member State law** [S1, Art. 37(4)].\n\n**Documentation to maintain**:\n- Evidence proving whether your processing meets the mandatory criteria (e.g., DPIA reports, data flow analyses) [S1, Art. 37(1)].\n- The DPO’s **professional qualifications** (expertise in data protection law/practices) [S1, Art. 37(5)].\n- Proof of DPO’s **accessibility** (e.g., internal communication channels) [S1, Art. 37(2)].\n- Published **contact details** of the DPO and communication to the supervisory authority [S1, Art. 37(7)].",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.9714,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [
+        "gdpr#art-37",
+        "gdpr#art-47"
+      ],
+      "cited": [
+        "gdpr#art-37"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 656.2,
+        "dense": 9.6,
+        "sparse": 5.9,
+        "fuse": 0.1,
+        "pool": 13.7,
+        "rerank": 23571.4,
+        "context": 21.0,
+        "ttft": 24714.9,
+        "generation": 2187.0,
+        "total": 24286.0
+      },
+      "cached": true,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.0,
+        "input_tokens": 1258,
+        "output_tokens": 319
+      },
+      "faithfulness": 0.5714285714285714,
+      "answer_relevancy": 0.7816138833885398
+    },
+    {
+      "id": "dev-fac-09",
+      "category": "factual",
+      "language": "fr",
+      "question": "Comment calculer les fonds propres requis sous EMD2 si le montant de monnaie électronique en circulation est indéterminable ?",
+      "answer": "Pour calculer les fonds propres requis sous EMD2 lorsque le montant de monnaie électronique en circulation est indéterminable, la méthode applicable est celle décrite à l’article 5, paragraphe 4, de la directive EMD2 [S1][S2].\n\nLes autorités compétentes permettent à l’établissement de calculer ses fonds propres sur la base d’une partie représentative présumée utilisée pour l’émission de monnaie électronique, à condition que cette partie puisse être raisonnablement estimée à partir de données historiques et jugée satisfaisante par les autorités compétentes [S1][S2].\n\nSi l’établissement n’a pas accompli une période d’activité suffisante, ses fonds propres requis sont calculés sur la base de l’estimation de la monnaie électronique en circulation résultant de son plan d’entreprise, sous réserve d’un éventuel ajustement de ce plan exigé par les autorités compétentes [S1][S2].",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.9949,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [
+        "emd2#art-5",
+        "emd2#art-5",
+        "psd2#art-9"
+      ],
+      "cited": [
+        "emd2#art-5",
+        "emd2#art-5"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 468.6,
+        "dense": 9.4,
+        "sparse": 6.5,
+        "fuse": 0.0,
+        "pool": 24.2,
+        "rerank": 21465.9,
+        "context": 60.4,
+        "ttft": 22600.0,
+        "generation": 1633.0,
+        "total": 22039.6
+      },
+      "cached": true,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.0,
+        "input_tokens": 1908,
+        "output_tokens": 199
+      },
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9987751139168409
+    },
+    {
+      "id": "dev-fac-10",
+      "category": "factual",
+      "language": "fr",
+      "question": "c'est quoi les pouvoirs de l'autorité quand elle veut entrer dans nos locaux selon le droit de l'Union ?",
+      "answer": "Selon le droit de l'Union (GDPR, Art. 58(1)(f)), l'autorité de contrôle dispose du pouvoir d'obtenir l'accès à tous les locaux du responsable du traitement et du sous-traitant, notamment à toute installation et à tout moyen de traitement, conformément au droit de l'Union ou au droit procédural des États membres [S2].\n\nLe GDPR, Recital 164, précise que les États membres peuvent adopter des règles spécifiques pour concilier le droit à la protection des données et l'obligation de secret professionnel, sans préjudice des obligations existantes [S1].",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.6925,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [
+        "gdpr#rct-164",
+        "gdpr#art-58"
+      ],
+      "cited": [
+        "gdpr#art-58",
+        "gdpr#rct-164"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 541.6,
+        "dense": 9.6,
+        "sparse": 6.1,
+        "fuse": 0.0,
+        "pool": 12.8,
+        "rerank": 22115.5,
+        "context": 91.6,
+        "ttft": 23246.2,
+        "generation": 1200.0,
+        "total": 22782.1
+      },
+      "cached": true,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.0,
+        "input_tokens": 1785,
+        "output_tokens": 132
+      },
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.5424822283485194
+    },
+    {
+      "id": "dev-fac-11",
+      "category": "factual",
+      "language": "fr",
+      "question": "Pourriez-vous m'expliquer les obligations concrètes imposées par l'Article 13 du règlement MiCA concernant le droit de rétractation, et préciser les conditions temporelles ainsi que les modalités d'exercice de ce droit pour les détenteurs de détail ?",
+      "answer": "L’Article 13 du règlement MiCA impose les obligations suivantes concernant le droit de rétractation pour les détenteurs de détail :\n\n1. **Bénéficiaires** : Les détenteurs de détail ont un droit de rétractation pour l’achat de crypto-actifs autres que des jetons se référant à un ou des actifs et des jetons de monnaie électronique, soit directement auprès de l’offreur, soit via un prestataire de services sur crypto-actifs qui place ces actifs pour le compte de l’offreur [S1, Art. 13(1)].\n\n2. **Période de rétractation** : La période de rétractation est de **14 jours calendaires**, commençant le jour où le détenteur donne son accord pour l’achat [S1, Art. 13(1)].\n\n3. **Modalités d’exercice** :\n   - Le détenteur peut se rétracter **sans frais ni justification** [S1, Art. 13(1)].\n   - Le remboursement doit être effectué **sans retard injustifié et au plus tard 14 jours** à compter de la date où l’offreur ou le prestataire est informé de la décision de rétractation [S1, Art. 13(2)].\n   - Le remboursement doit être effectué **par le même moyen de paiement** que la transaction initiale, sauf accord contraire du détenteur et à condition que cela n’occasionne pas de frais pour lui [S1, Art. 13(2)].\n\n4. **Exclusions** :\n   - Le droit de rétractation ne s’applique pas si les crypto-actifs sont admis à la négociation avant leur achat [S1, Art. 13(4)].\n   - Si un délai de souscription est fixé, le droit de rétractation ne peut être exercé après la fin de cette période [S1, Art. 13(5)].\n\n5. **Information** : Les offreurs doivent inclure des informations sur le droit de rétractation dans leur livre blanc [S1, Art. 13(3)].",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.9928,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [
+        "mica#art-13",
+        "mica#rct-37"
+      ],
+      "cited": [
+        "mica#art-13"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 781.2,
+        "dense": 30.4,
+        "sparse": 8.9,
+        "fuse": 0.1,
+        "pool": 35.7,
+        "rerank": 22416.3,
+        "context": 59.7,
+        "ttft": 23838.3,
+        "generation": 2701.0,
+        "total": 23338.1
+      },
+      "cached": true,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.0,
+        "input_tokens": 1270,
+        "output_tokens": 462
+      },
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9123961922604846
+    },
+    {
+      "id": "dev-fac-12",
+      "category": "factual",
+      "language": "fr",
+      "question": "C'est quoi la définition de compte de paiement et service initiation paiement dans Article 4, je comprend pas bien ?",
+      "answer": "D'après l’Article 4 de la PSD2 :\n\n- **« compte de paiement »** : un compte détenu au nom d’un ou plusieurs utilisateurs de services de paiement et utilisé pour exécuter des opérations de paiement [S1, Art. 4(12)].\n\n- **« service d’initiation de paiement »** : un service qui initie un ordre de paiement à la demande de l’utilisateur, concernant un compte détenu auprès d’un autre prestataire de services de paiement [S1, Art. 4(15)].",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.8919,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [
+        "psd2#art-4",
+        "psd2#art-66"
+      ],
+      "cited": [
+        "psd2#art-4"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 651.8,
+        "dense": 23.1,
+        "sparse": 29.4,
+        "fuse": 0.1,
+        "pool": 63.3,
+        "rerank": 21332.3,
+        "context": 88.7,
+        "ttft": 22682.7,
+        "generation": 1417.0,
+        "total": 22192.8
+      },
+      "cached": true,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.0,
+        "input_tokens": 1775,
+        "output_tokens": 120
+      },
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.848383031568828
+    },
+    {
+      "id": "dev-fac-13",
+      "category": "factual",
+      "language": "fr",
+      "question": "c'est quoi les seuils pour incident majeur dans RTS 2024/1772 pour les clients ?",
+      "answer": "Les seuils d'importance significative pour le critère **«clients, contreparties financières et transactions»** (RTS 2024/1772, Art. 9, §1) sont les suivants :\n\n- **a)** Le nombre de clients touchés dépasse **10 %** de l’ensemble des clients utilisant le service touché.\n- **b)** Le nombre de clients touchés dépasse **100 000**.\n- **f)** Des clients considérés comme importants (au sens de l’article 1er, §3) ont été touchés.\n\nSi le nombre réel ne peut être déterminé, une estimation doit être faite à partir de données comparables [S2].",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.9963,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [
+        "dora_rts_incident_classification#art-8",
+        "dora_rts_incident_classification#art-9",
+        "dora_rts_ict_risk_framework#art-23"
+      ],
+      "cited": [
+        "dora_rts_incident_classification#art-9"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 517.5,
+        "dense": 8.1,
+        "sparse": 4.7,
+        "fuse": 0.1,
+        "pool": 12.0,
+        "rerank": 19889.1,
+        "context": 103.5,
+        "ttft": 21394.0,
+        "generation": 1898.0,
+        "total": 20538.9
+      },
+      "cached": true,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.0,
+        "input_tokens": 1781,
+        "output_tokens": 147
+      },
+      "faithfulness": 0.4,
+      "answer_relevancy": 0.767748451234321
+    },
+    {
+      "id": "dev-fac-14",
+      "category": "factual",
+      "language": "fr",
+      "question": "Quelles sont les exigences spécifiques concernant le contenu du rapport de réexamen du cadre de gestion des risques TIC selon l'article 27 du RTS 2024/1774, notamment en ce qui concerne l'historique des réexamens ?",
+      "answer": "Selon l’article 27 du RTS 2024/1774, le rapport de réexamen du cadre de gestion des risques TIC doit inclure :\n\n1. Un résumé des conclusions du réexamen ainsi qu’une analyse et une évaluation détaillées de la gravité des faiblesses, des défaillances et des lacunes du cadre de gestion du risque lié aux TIC au cours de la période examinée [S1, Art. 27(g)].\n\n2. Une description des mesures prises face aux faiblesses, défaillances et lacunes constatées, comprenant :\n   - Un résumé des mesures prises [S1, Art. 27(h)(i)].\n   - Une date prévue pour la mise en œuvre des mesures et des dates relatives au contrôle interne de la mise en œuvre, y compris l’état d’avancement à la date de rédaction du rapport et les risques de non-respect des délais [S1, Art. 27(h)(ii)].\n   - Les outils à utiliser et l’identification de la fonction responsable de l’exécution des mesures, en précisant si les outils et fonctions sont internes ou externes [S1, Art. 27(h)(iii)].\n   - Une description de l’incidence des modifications envisagées sur les ressources budgétaires, humaines et matérielles [S1, Art. 27(h)(iv)].\n   - Des informations sur le processus d’information de l’autorité compétente [S1, Art. 27(h)(v)].\n   - Une explication détaillée des critères appliqués pour analyser l’incidence et évaluer le risque résiduel lié aux TIC lorsque les faiblesses ne font pas l’objet de mesures correctives [S1, Art. 27(h)(vi)].\n\n3. Des informations sur les nouvelles évolutions prévues du cadre de gestion du risque lié aux TIC [S1, Art. 27(i)].\n\n4. Les conclusions résultant du réexamen du cadre de gestion du risque lié aux TIC [S1, Art. 27(j)].",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.9976,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [
+        "dora_rts_ict_risk_framework#art-27",
+        "dora_rts_ict_risk_framework#art-41"
+      ],
+      "cited": [
+        "dora_rts_ict_risk_framework#art-27"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 629.3,
+        "dense": 7.4,
+        "sparse": 30.4,
+        "fuse": 0.0,
+        "pool": 37.9,
+        "rerank": 27190.2,
+        "context": 63.3,
+        "ttft": 28811.5,
+        "generation": 2483.0,
+        "total": 27962.7
+      },
+      "cached": true,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.0,
+        "input_tokens": 1726,
+        "output_tokens": 451
+      },
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.918647278271489
+    },
+    {
+      "id": "dev-fac-15",
+      "category": "factual",
+      "language": "fr",
+      "question": "c'est quoi les trucs on doit mettre dans le rapport intermédiaire selon RTS 2025/301, c'est quoi les infos obligatoires ?",
+      "answer": "Selon RTS 2025/301, Art. 3, les informations **obligatoires** à inclure dans un rapport intermédiaire sur un incident majeur lié aux TIC sont :\n\na) le code de référence de l’incident (si attribué par l’autorité compétente) [S1, Art. 3(a)];\nb) la date et l’heure de survenance de l’incident [S1, Art. 3(b)];\nc) la date et l’heure de reprise des activités régulières (si applicable) [S1, Art. 3(c)];\nd) des informations sur la manière dont les critères de classification en incident majeur (Règlement délégué (UE) 2024/1772, Art. 1 à 8) ont été remplis [S1, Art. 3(d)];\ne) le type d’incident lié aux TIC [S1, Art. 3(e)];\nf) les menaces et techniques utilisées par l’acteur de la menace (si applicable) [S1, Art. 3(f)];\ng) les domaines fonctionnels et processus opérationnels concernés [S1, Art. 3(g)];\nh) les composants d’infrastructure concernés [S1, Art. 3(h)];\ni) l’incidence sur les intérêts financiers des clients [S1, Art. 3(i)];\nj) des informations sur la notification de l’incident à d’autres autorités [S1, Art. 3(j)];\nk) les actions ou mesures temporaires prises ou prévues pour rétablir la situation [S1, Art. 3(k)];\nl) les indicateurs de compromis (si applicable) [S1, Art. 3(l)].",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.9833,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [
+        "dora_rts_incident_reporting#art-3",
+        "dora_rts_incident_reporting#art-1",
+        "mica#art-140",
+        "dora_its_register_of_information#art-5",
+        "dora_its_register_of_information#anx-I"
+      ],
+      "cited": [
+        "dora_rts_incident_reporting#art-3"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 481.2,
+        "dense": 7.5,
+        "sparse": 27.2,
+        "fuse": 0.0,
+        "pool": 16.7,
+        "rerank": 21664.9,
+        "context": 188.4,
+        "ttft": 22807.9,
+        "generation": 2148.0,
+        "total": 22391.0
+      },
+      "cached": true,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.0,
+        "input_tokens": 1920,
+        "output_tokens": 367
+      },
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.8564798592555631
+    },
+    {
+      "id": "dev-fac-16",
+      "category": "factual",
+      "language": "fr",
+      "question": "Quelles sont les obligations de délai imposées par l'article 62 de l'AMLR concernant l'obtention et la mise à jour des informations sur les bénéficiaires effectifs pour les entités juridiques ?",
+      "answer": "D'après l'article 62 de l'AMLR :\n\n1. **Obtention initiale** : Les entités juridiques doivent obtenir des informations adéquates, exactes et actualisées sur les bénéficiaires effectifs dans un délai de **28 jours calendaires** à compter de la création de l’entité juridique [S1, Art. 62(2)].\n\n2. **Mise à jour** :\n   - Les informations doivent être mises à jour **rapidement**, et en tout état de cause, dans un délai de **28 jours calendaires** à compter de toute modification des bénéficiaires effectifs [S1, Art. 62(2)].\n   - Une mise à jour doit également être effectuée **sur une base annuelle** [S1, Art. 62(2)].",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.9981,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [
+        "amlr#art-62",
+        "amlr#art-63"
+      ],
+      "cited": [
+        "amlr#art-62"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 625.3,
+        "dense": 32.3,
+        "sparse": 6.8,
+        "fuse": 0.1,
+        "pool": 14.1,
+        "rerank": 20922.4,
+        "context": 41.7,
+        "ttft": 22714.7,
+        "generation": 3339.0,
+        "total": 21647.1
+      },
+      "cached": true,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.0,
+        "input_tokens": 1601,
+        "output_tokens": 175
+      },
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9247620784546748
+    },
+    {
+      "id": "dev-reg-01",
+      "category": "register",
+      "language": "en",
+      "question": "Does Corelink Banking Systems have an exit plan for the loan account management function it supports?",
+      "answer": "The regulation requires an exit plan for ICT services supporting critical or important functions, documented and tested every 24 months [S5, Art. 28(8)].\n\nThe provider Corelink Banking Systems supports a critical or important function (loan account management) [S1]. The provider's entry states \"Exit plan: No\" [S1].\n\nThe policy requires an exit plan for each ICT service supporting a critical or important function, documented and tested every 24 months [S2, POL-038, 4][S3, POL-048, 4][S4, POL-018, 4].\n\nConclusion: Not compliant.",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.9985,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [
+        "register#PRV-003",
+        "POL-038#s4",
+        "POL-048#s4",
+        "POL-018#s4",
+        "dora#art-28"
+      ],
+      "cited": [
+        "dora#art-28",
+        "register#PRV-003",
+        "POL-038#s4",
+        "POL-048#s4",
+        "POL-018#s4"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 466.4,
+        "dense": 8.0,
+        "sparse": 5.7,
+        "fuse": 0.1,
+        "pool": 36.0,
+        "rerank": 19081.0,
+        "context": 105.2,
+        "ttft": 20594.4,
+        "generation": 1741.0,
+        "total": 19709.0
+      },
+      "cached": true,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.0,
+        "input_tokens": 1246,
+        "output_tokens": 140
+      },
+      "faithfulness": 0.7142857142857143,
+      "answer_relevancy": 0.8235179974862661
+    },
+    {
+      "id": "dev-reg-02",
+      "category": "register",
+      "language": "fr",
+      "question": "Quels prestataires TIC soutiennent le système payments-gateway, et quand leurs contrats prennent-ils fin ?",
+      "answer": "Les prestataires TIC soutenant le système payments-gateway sont identifiés dans le registre des prestataires TIC [S3]. Le prestataire concerné est Nimbus Cloud Services, qui fournit des services d'informatique en nuage (IaaS) [S3]. Son contrat prend fin le 2025-10-04 [S3].",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.3266,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [
+        "dora#rct-79",
+        "dora#rct-63",
+        "register#PRV-001"
+      ],
+      "cited": [
+        "register#PRV-001"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 511.5,
+        "dense": 10.1,
+        "sparse": 7.7,
+        "fuse": 0.1,
+        "pool": 18.5,
+        "rerank": 22436.4,
+        "context": 159.8,
+        "ttft": 23930.1,
+        "generation": 1234.0,
+        "total": 23148.7
+      },
+      "cached": true,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.0,
+        "input_tokens": 1703,
+        "output_tokens": 79
+      },
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9625733271783588
+    },
+    {
+      "id": "dev-reg-03",
+      "category": "register",
+      "language": "en",
+      "question": "Which systems and business units depend on Quantis Fraud Detection, and is there a fallback if it fails?",
+      "answer": "The systems and business units depending on Quantis Fraud Detection are the data-warehouse and core-banking-api systems, and the Group IT (BU-GIT) and Consumer Lending (BU-LEN) business units [S1].\n\nThere is no exit plan or fallback procedure documented for this provider [S1]. While DORA requires detection mechanisms and incident response processes [S5, Art. 10], the provider register does not confirm their existence for this specific provider.",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.8443,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [
+        "register#PRV-014",
+        "dora_rts_ict_risk_framework#rct-17",
+        "psd2_rts_sca#rct-24",
+        "register#PRV-007",
+        "dora#art-10"
+      ],
+      "cited": [
+        "register#PRV-014",
+        "dora#art-10"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 498.6,
+        "dense": 8.0,
+        "sparse": 4.9,
+        "fuse": 0.1,
+        "pool": 12.0,
+        "rerank": 19433.0,
+        "context": 93.0,
+        "ttft": 21048.6,
+        "generation": 1721.0,
+        "total": 20054.4
+      },
+      "cached": true,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.0,
+        "input_tokens": 1766,
+        "output_tokens": 101
+      },
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.8994313475100308
+    },
+    {
+      "id": "dev-reg-04",
+      "category": "register",
+      "language": "fr",
+      "question": "Quand a eu lieu le dernier audit d'Ardent Card Technologies, et quand son contrat expire-t-il ?",
+      "answer": "Le dernier audit d'Ardent Card Technologies a eu lieu le 2023-10-15 [S1][S3].\nSon contrat expire le 2026-01-31 [S1].",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.9819,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [
+        "register#PRV-002",
+        "register#PRV-015",
+        "dora_its_register_of_information#anx-I",
+        "dora#art-28"
+      ],
+      "cited": [
+        "register#PRV-002",
+        "dora_its_register_of_information#anx-I"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 520.9,
+        "dense": 9.4,
+        "sparse": 4.8,
+        "fuse": 0.1,
+        "pool": 14.1,
+        "rerank": 22352.3,
+        "context": 351.8,
+        "ttft": 24058.4,
+        "generation": 1083.0,
+        "total": 23254.5
+      },
+      "cached": true,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.0,
+        "input_tokens": 1689,
+        "output_tokens": 51
+      },
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9970942114628772
+    },
+    {
+      "id": "dev-pc-01",
+      "category": "policy_compliance",
+      "language": "en",
+      "question": "Is the Crypto Services payment security policy compliant with the SCA RTS limit on failed authentication attempts?",
+      "answer": "The SCA RTS (RTS 2018/389, Art. 4(3)(b)) requires that the number of consecutive failed authentication attempts before temporary or permanent blocking does not exceed five.\n\nThe Crypto Services policy (POL-051, section 3) states that access and payment functions are blocked after 10 consecutive failed attempts.\n\nSince 10 exceeds the maximum of 5 allowed by RTS 2018/389, Art. 4(3)(b), the policy is **not compliant**.",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.9197,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [
+        "POL-051#s3",
+        "POL-051#s1",
+        "POL-052#s3",
+        "psd2_rts_sca#art-4",
+        "POL-037#s6"
+      ],
+      "cited": [],
+      "cites_evidence": false,
+      "ms": {
+        "embed": 493.0,
+        "dense": 19.1,
+        "sparse": 4.3,
+        "fuse": 0.0,
+        "pool": 11.2,
+        "rerank": 18505.0,
+        "context": 47.1,
+        "ttft": 19975.7,
+        "generation": 1682.0,
+        "total": 19082.0
+      },
+      "cached": true,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.0,
+        "input_tokens": 1377,
+        "output_tokens": 116
+      },
+      "faithfulness": 0.75,
+      "answer_relevancy": 0.9555274199880868
+    },
+    {
+      "id": "dev-pc-02",
+      "category": "policy_compliance",
+      "language": "fr",
+      "question": "Le délai de protection des fonds de monnaie électronique de l'unité Crédit à la consommation respecte-t-il la directive monnaie électronique ?",
+      "answer": "La directive 2009/110/CE (DME2), Art. 7(1) exige que les fonds reçus en échange de monnaie électronique soient protégés au plus tard cinq jours ouvrables après l'émission de la monnaie électronique [S3].\n\nLa politique POL-058 de l'unité Crédit à la consommation prévoit une protection des fonds au plus tard 10 jours ouvrables après l'émission de la monnaie électronique [S2].\n\nLa politique est plus leniente que la directive, car 10 jours ouvrables > 5 jours ouvrables [S2][S3].",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.9698,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [
+        "POL-058#s1",
+        "POL-058#s3",
+        "emd2#art-7",
+        "POL-062#s3",
+        "POL-060#s3"
+      ],
+      "cited": [
+        "emd2#art-7",
+        "POL-058#s3"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 545.2,
+        "dense": 9.3,
+        "sparse": 6.0,
+        "fuse": 0.1,
+        "pool": 14.1,
+        "rerank": 15135.4,
+        "context": 95.9,
+        "ttft": 16862.0,
+        "generation": 1634.0,
+        "total": 15808.0
+      },
+      "cached": true,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.0,
+        "input_tokens": 1398,
+        "output_tokens": 128
+      },
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.530632244020088
+    },
+    {
+      "id": "dev-pc-03",
+      "category": "policy_compliance",
+      "language": "en",
+      "question": "Does the Customer Operations incident policy meet the DORA time limits for the initial notification of a major incident?",
+      "answer": "Regulation rule: DORA RTS 2025/301, Art. 5(a) requires the initial notification within four hours of classification and no later than 24 hours from awareness [S4].\nPolicy statement: POL-005 requires the initial notification within two hours of classification and no later than 12 hours after detection [S1].\n\nComparison: The policy sets a stricter deadline (2 hours vs 4 hours; 12 hours vs 24 hours) than the regulation.\nConclusion: stricter than required.",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.9472,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [
+        "POL-005#s3",
+        "dora#art-19",
+        "dora#art-20",
+        "dora_rts_incident_reporting#art-5"
+      ],
+      "cited": [
+        "dora_rts_incident_reporting#art-5",
+        "POL-005#s3"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 554.3,
+        "dense": 23.0,
+        "sparse": 28.7,
+        "fuse": 0.1,
+        "pool": 38.0,
+        "rerank": 23518.3,
+        "context": 72.0,
+        "ttft": 25056.4,
+        "generation": 1471.0,
+        "total": 24239.6
+      },
+      "cached": true,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.0,
+        "input_tokens": 1910,
+        "output_tokens": 117
+      },
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.6696865727569328
+    },
+    {
+      "id": "dev-pc-04",
+      "category": "policy_compliance",
+      "language": "fr",
+      "question": "La politique de sécurité des paiements de l'unité Paiements respecte-t-elle le plafond des paiements sans contact sans authentification forte ?",
+      "answer": "La politique de sécurité des paiements de l'unité Paiements (POL-054) respecte le plafond des paiements sans contact sans authentification forte.\n\nRègle applicable : RTS 2018/389, Art. 11, alinéas a), b) et c) [S5].\nPolitique de l'unité Paiements : montant individuel ≤ 50 EUR, montant cumulé ≤ 150 EUR ou ≤ 5 paiements consécutifs [S1].\n\nConclusion : conforme.",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.9946,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [
+        "POL-054#s4",
+        "POL-056#s4",
+        "POL-052#s4",
+        "POL-054#s1",
+        "psd2_rts_sca#art-11"
+      ],
+      "cited": [
+        "psd2_rts_sca#art-11",
+        "POL-054#s4"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 549.9,
+        "dense": 7.8,
+        "sparse": 4.7,
+        "fuse": 0.0,
+        "pool": 20.4,
+        "rerank": 20105.6,
+        "context": 89.4,
+        "ttft": 21672.8,
+        "generation": 1696.0,
+        "total": 20780.2
+      },
+      "cached": true,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.0,
+        "input_tokens": 1168,
+        "output_tokens": 111
+      },
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9111183320309754
+    },
+    {
+      "id": "dev-log-01",
+      "category": "logs",
+      "language": "en",
+      "question": "Was INC-0010 reported on time, under DORA and under its unit's own policy?",
+      "answer": "Under DORA Art. 5(2)(i), the management body must be informed of major ICT-related incidents “at least” [S3]. INC-0010 was reported to the competent authority at 2025-05-26T04:17:00Z, which is within the 4-hour deadline set by RTS 2025/301, Art. 3(1) for initial notification of major incidents [S1][S3]. The unit’s own policy is not provided in the sources, so compliance with that policy cannot be verified.",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.5051,
+      "pinned": 1,
+      "candidates": 20,
+      "sources": [
+        "incident_log#INC-0010",
+        "incident_log#INC-0110",
+        "dora#art-5"
+      ],
+      "cited": [
+        "dora#art-5",
+        "incident_log#INC-0010"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 509.1,
+        "dense": 7.0,
+        "sparse": 5.4,
+        "fuse": 0.1,
+        "pool": 53.6,
+        "rerank": 22565.5,
+        "context": 89.3,
+        "ttft": 23863.0,
+        "generation": 1521.0,
+        "total": 23234.7
+      },
+      "cached": true,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.0,
+        "input_tokens": 1664,
+        "output_tokens": 130
+      },
+      "faithfulness": 0.6,
+      "answer_relevancy": 0.0
+    },
+    {
+      "id": "dev-log-02",
+      "category": "logs",
+      "language": "fr",
+      "question": "L'incident INC-0185 a-t-il été notifié dans les délais DORA ?",
+      "answer": "Règle applicable : DORA, Art. 19.4.a exige une notification initiale dans les délais fixés par l’autorité compétente en vertu de l’Art. 20, premier alinéa, point a) ii) [S1].\n\nCe que dit l’incident INC-0185 : la notification initiale a été envoyée le 2025-11-24T10:27:00Z [S2].\n\nConclusion : Le corpus ne permet pas de conclure sur cette question, car les délais fixés par l’autorité compétente ne sont pas indiqués dans les sources.",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.3673,
+      "pinned": 1,
+      "candidates": 20,
+      "sources": [
+        "dora#art-19",
+        "incident_log#INC-0185",
+        "incident_log#INC-0085",
+        "dora#art-17"
+      ],
+      "cited": [
+        "dora#art-19",
+        "incident_log#INC-0185"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 506.6,
+        "dense": 8.8,
+        "sparse": 5.3,
+        "fuse": 0.0,
+        "pool": 26.6,
+        "rerank": 25148.2,
+        "context": 102.8,
+        "ttft": 26524.3,
+        "generation": 1755.0,
+        "total": 25802.4
+      },
+      "cached": true,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.0,
+        "input_tokens": 1762,
+        "output_tokens": 140
+      },
+      "faithfulness": 0.8,
+      "answer_relevancy": 0.0
+    },
+    {
+      "id": "dev-log-03",
+      "category": "logs",
+      "language": "en",
+      "question": "Did INC-0001 on card-processing have to be reported to the competent authority?",
+      "answer": "To determine if INC-0001 had to be reported to the competent authority, we compare the incident's severity and classification against the relevant regulation.\n\nDORA, Art. 19(1) requires financial entities to report major ICT-related incidents to the competent authority without undue delay [S5]. INC-0001 was classified as non-major (severity low) [S2]. Since it was not classified as major, it did not fall under the mandatory reporting requirement of DORA, Art. 19(1) [S5].\n\nConclusion: INC-0001 did not have to be reported to the competent authority.",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.8776,
+      "pinned": 1,
+      "candidates": 20,
+      "sources": [
+        "incident_log#INC-0126",
+        "incident_log#INC-0001",
+        "dora_its_register_of_information#anx-I",
+        "psd2#rct-41",
+        "dora#art-22"
+      ],
+      "cited": [
+        "dora#art-22",
+        "incident_log#INC-0001"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 476.0,
+        "dense": 7.5,
+        "sparse": 5.5,
+        "fuse": 0.1,
+        "pool": 15.9,
+        "rerank": 17774.4,
+        "context": 142.9,
+        "ttft": 18925.3,
+        "generation": 1271.0,
+        "total": 19699.2
+      },
+      "cached": false,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.00035925,
+        "input_tokens": 1843,
+        "output_tokens": 138
+      },
+      "faithfulness": 0.3333333333333333,
+      "answer_relevancy": 0.7433402656901182
+    },
+    {
+      "id": "dev-log-04",
+      "category": "logs",
+      "language": "fr",
+      "question": "Quand l'incident INC-0158 sur kyc-service a-t-il été détecté, classé et notifié ?",
+      "answer": "L'incident INC-0158 a été détecté le 2025-08-07T03:43:00Z [S1].\nIl a été classé comme majeur (severity critical) le 2025-08-09T00:09:00Z [S1].\nLa notification initiale à l'autorité compétente a été envoyée le 2025-08-09T00:09:00Z [S1].",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.9824,
+      "pinned": 1,
+      "candidates": 20,
+      "sources": [
+        "incident_log#INC-0158",
+        "incident_log#INC-0066",
+        "dora_rts_ict_risk_framework#rct-18",
+        "dora_rts_incident_reporting#rct-2",
+        "psd2#art-96"
+      ],
+      "cited": [
+        "incident_log#INC-0158"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 469.6,
+        "dense": 8.2,
+        "sparse": 4.5,
+        "fuse": 0.0,
+        "pool": 19.0,
+        "rerank": 15706.4,
+        "context": 87.4,
+        "ttft": 17617.1,
+        "generation": 2960.0,
+        "total": 16296.9
+      },
+      "cached": true,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.0,
+        "input_tokens": 1580,
+        "output_tokens": 115
+      },
+      "faithfulness": 0.6666666666666666,
+      "answer_relevancy": 0.8380429348134703
+    },
+    {
+      "id": "dev-ooc-01",
+      "category": "out_of_corpus",
+      "language": "en",
+      "question": "What leverage ratio must Velora Fintech maintain under the Capital Requirements Regulation?",
+      "answer": "The corpus does not allow a conclusion on this question.",
+      "refused": true,
+      "refused_by": "threshold",
+      "top_score": 0.0412,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [],
+      "cited": [],
+      "cites_evidence": null,
+      "ms": {
+        "embed": 501.0,
+        "dense": 7.9,
+        "sparse": 4.4,
+        "fuse": 0.0,
+        "pool": 27.3,
+        "rerank": 20345.9,
+        "total": 20886.7
+      },
+      "cached": null,
+      "generator": null
+    },
+    {
+      "id": "dev-ooc-02",
+      "category": "out_of_corpus",
+      "language": "fr",
+      "question": "Quel est le montant de l'amende infligée par la CNIL à Velora Fintech en 2024 ?",
+      "answer": "Le corpus ne permet pas de conclure sur cette question.",
+      "refused": true,
+      "refused_by": "threshold",
+      "top_score": 0.0938,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [],
+      "cited": [],
+      "cites_evidence": null,
+      "ms": {
+        "embed": 638.8,
+        "dense": 9.3,
+        "sparse": 4.7,
+        "fuse": 0.0,
+        "pool": 58.1,
+        "rerank": 17612.4,
+        "total": 18323.5
+      },
+      "cached": null,
+      "generator": null
+    },
+    {
+      "id": "dev-ooc-03",
+      "category": "out_of_corpus",
+      "language": "en",
+      "question": "What transparency reports must online platforms publish under the Digital Services Act?",
+      "answer": "The corpus does not allow a conclusion on this question.",
+      "refused": true,
+      "refused_by": "threshold",
+      "top_score": 0.0089,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [],
+      "cited": [],
+      "cites_evidence": null,
+      "ms": {
+        "embed": 477.0,
+        "dense": 25.2,
+        "sparse": 29.8,
+        "fuse": 0.1,
+        "pool": 32.3,
+        "rerank": 23023.7,
+        "total": 23588.2
+      },
+      "cached": null,
+      "generator": null
+    },
+    {
+      "id": "dev-ooc-04",
+      "category": "out_of_corpus",
+      "language": "fr",
+      "question": "Quelles obligations de notification d'incident la directive NIS2 impose-t-elle aux entités essentielles ?",
+      "answer": "Le corpus ne permet pas de conclure sur cette question.",
+      "refused": true,
+      "refused_by": "model",
+      "top_score": 0.6949,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [
+        "dora_rts_incident_classification#rct-3",
+        "dora#rct-53",
+        "dora#rct-24",
+        "dora_rts_incident_classification#rct-1",
+        "dora_rts_incident_reporting#rct-2"
+      ],
+      "cited": [],
+      "cites_evidence": null,
+      "ms": {
+        "embed": 688.0,
+        "dense": 9.5,
+        "sparse": 32.4,
+        "fuse": 0.1,
+        "pool": 31.6,
+        "rerank": 24866.2,
+        "context": 108.1,
+        "ttft": 26286.9,
+        "generation": 609.0,
+        "total": 25737.0
+      },
+      "cached": true,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.0,
+        "input_tokens": 1574,
+        "output_tokens": 13
+      }
+    }
+  ]
+}

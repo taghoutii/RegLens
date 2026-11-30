@@ -82,16 +82,83 @@ class Settings(BaseSettings):
     # Log events that are noise for a question (left out of incident chunks).
     chunk_incident_noise_events: list[str] = ["monitoring"]
 
+    # Chunk embedding (bge-m3 dense + sparse). Chunks are at most chunk_max_tokens plus a
+    # context line, so 1024 tokens never truncates one (truncations are logged).
+    embedding_max_length: int = 1024
+    # Tokens per batch (texts x longest text): bounds memory, batches texts of similar size.
+    embedding_token_budget: int = 8192
+
+    @property
+    def vectors_dir(self) -> Path:
+        """Chunk vectors per strategy, so a rerun embeds only new or changed chunks.
+        Derived from masked text only; safe to delete."""
+        return self.data_dir / "cache" / "vectors"
+
     # Vector database
-    qdrant_url: str = "http://localhost:6333"
+    # 127.0.0.1, not localhost: on Windows "localhost" tries IPv6 first, and Docker listens
+    # on IPv4 only, which adds about 2 s to every request.
+    qdrant_url: str = "http://127.0.0.1:6333"
+    qdrant_collection_prefix: str = "reglens"  # one collection per strategy: reglens_<strategy>
+    qdrant_upsert_batch: int = 64
 
-    # Queue, job status + semantic cache
-    redis_url: str = "redis://localhost:6379/0"
+    # Retrieval. Starting values, to be tested in the retrieval experiments.
+    search_candidates: int = 20  # per list (dense, sparse) and passed to the reranker
+    # Rerank pool: general hybrid hits + hybrid hits among regulations only (+ pinned ids).
+    rerank_general: int = 12
+    rerank_regulation: int = 8
+    rerank_max_pinned: int = 4  # pinned chunks take places from rerank_general
+    rrf_k: int = 60  # RRF constant: 1 / (k + rank)
+    reranker_model: str = "BAAI/bge-reranker-v2-m3"
+    reranker_max_length: int = 1024  # question + chunk with its context line
+    reranker_batch_size: int = 8
+    # int8 dynamic quantization of the reranker's linear layers: ~2.5x faster on this CPU,
+    # small score changes. Off by default, so measurements use the full-precision model.
+    reranker_int8: bool = False
+    # torch threads for query-time models: the physical cores. On this 4-core / 8-thread
+    # CPU, 8 threads made reranking about 3x slower than 4.
+    torch_threads: int = 4
 
-    # LLM ("fake" = no API calls; used until Phase 8 and in tests).
+    # Answers. The refusal threshold applies to the best reranker score; it is chosen
+    # from the dev out-of-corpus questions (see results/EXPERIMENTS.md).
+    answer_top_k: int = 5  # sources, chosen from the reranked search_candidates
+    answer_max_per_doc: int = 2  # at most this many sources per document
+    context_budget_tokens: int = 1500
+    generator_max_tokens: int = 600
+    # 0.2: between the best out-of-corpus score (0.131, NIS2 excluded at 0.695) and the
+    # lowest in-corpus score (0.250) of the dev set, int8 reranker. Hypothesis (4 OOC).
+    refusal_threshold: float = 0.2
+
+    # Queue, job status + semantic cache (127.0.0.1 for the same reason as Qdrant)
+    redis_url: str = "redis://127.0.0.1:6379/0"
+
+    # LLMs, through OpenRouter ("fake" = no API calls; used in tests).
     # SecretStr hides the value when the settings object is printed or logged.
     llm_provider: str = "fake"
-    mistral_api_key: SecretStr = SecretStr("")
+    openrouter_api_key: SecretStr = SecretStr("")
+    openrouter_base_url: str = "https://openrouter.ai/api/v1"
+    # The judge scores answers and writes evaluation questions. It is a different model
+    # from the answer generator, so the generator never writes its own exam.
+    judge_model: str = "google/gemini-3.1-flash-lite"
+    # Answer generator, served by Mistral only (no fallback to another provider).
+    generator_model: str = "mistralai/mistral-small-2603"
+    generator_providers: list[str] = ["mistral"]
+    llm_temperature: float = 0.0
+    llm_reasoning_effort: str = "low"  # OpenRouter reasoning effort, for models that reason
+    llm_timeout_seconds: float = 60.0
+    llm_max_attempts: int = 3  # retries only on 429, 5xx and timeouts
+    llm_backoff_seconds: float = 1.0  # first wait; doubled at each retry, with jitter
+    llm_max_concurrency: int = 4
+    llm_budget_usd: float = 1.0  # hard stop per run
+
+    @property
+    def llm_log_file(self) -> Path:
+        """One line per LLM call (model, tokens, cost, latency, status). Git-ignored."""
+        return self.data_dir / "logs" / "llm_calls.jsonl"
+
+    @property
+    def llm_cache_dir(self) -> Path:
+        """Responses by request hash: a rerun after a crash pays only for missing calls."""
+        return self.data_dir / "cache" / "llm"
 
     log_level: str = "INFO"
 

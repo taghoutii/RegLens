@@ -28,6 +28,10 @@ dependencies = [
     #   pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
     # otherwise pip takes the much larger CUDA build from PyPI on Linux.
     "torch==2.15.0",
+    # Phase 4 — retrieval
+    "FlagEmbedding==1.4.2",     # bge-m3 dense + sparse vectors in one pass (loads the sparse head)
+    "qdrant-client==1.13.3",    # same minor version as the Qdrant server image (v1.13.4)
+    "ragas==0.4.4",             # evaluation question writing and answer metrics
 ]
 
 [project.optional-dependencies]
@@ -74,7 +78,7 @@ plugins = ["pydantic.mypy"]
 
 # Libraries without type information (per-library exceptions; the global rules stay strict).
 [[tool.mypy.overrides]]
-module = ["presidio_analyzer.*", "presidio_anonymizer.*", "lxml.*"]
+module = ["presidio_analyzer.*", "presidio_anonymizer.*", "lxml.*", "FlagEmbedding.*"]
 ignore_missing_imports = true
 
 # ---------- pytest ----------

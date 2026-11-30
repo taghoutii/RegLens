@@ -1,0 +1,26 @@
+{
+  "date": "2026-11-30",
+  "name": "golden_candidates",
+  "config": {
+    "judge_model": "google/gemini-3.1-flash-lite",
+    "temperature": 0.0,
+    "reasoning_effort": "low",
+    "seed": 42,
+    "sample_size": 299,
+    "target": {
+      "en": 16,
+      "fr": 16
+    },
+    "budget_usd": 1.0
+  },
+  "candidates": 27,
+  "skipped_chunks": 0,
+  "calls": 81,
+  "cached": 0,
+  "input_tokens": 51390,
+  "output_tokens": 19120,
+  "cost_usd": 0.04153,
+  "cost_per_candidate_usd": 0.00154,
+  "seconds": 195.3,
+  "stopped": null
+}
