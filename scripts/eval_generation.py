@@ -6,6 +6,8 @@ Usage (repository root, virtual environment active, `docker compose up -d`):
     python scripts/eval_generation.py --pilot 5     # 5 questions (one per category first),
                                                     # then a cost estimate for the full run
     python scripts/eval_generation.py               # every dev question
+    python scripts/eval_generation.py --latency 10  # latency only: 10 answerable questions,
+                                                    # response cache off, no judge
 
 Per question: hybrid search + rerank (top 5) -> refusal if the best reranker score is
 below REFUSAL_THRESHOLD (no LLM call) -> parent expansion (<= CONTEXT_BUDGET_TOKENS) ->
@@ -24,6 +26,7 @@ import argparse
 import asyncio
 import json
 import logging
+import os
 import statistics
 import sys
 import time
@@ -38,7 +41,7 @@ from reglens.config import Settings, get_settings
 from reglens.evaluation.golden_set import Question, load
 from reglens.evaluation.ragas_bridge import RagasEmbeddings, RagasLLM
 from reglens.evaluation.results import write_result
-from reglens.generation.answer import PROMPT_HASH, answer
+from reglens.generation.answer import PROMPT_HASH, answer, source_block
 from reglens.generation.openrouter import BudgetExceededError, LLMError, client_from_settings
 from reglens.retrieval.retriever import Retriever
 
@@ -66,7 +69,8 @@ def p95(values: list[float]) -> float:
 
 
 async def one(q: Question, retriever: Retriever, settings: Settings, llm: Any,
-              faith: Faithfulness, relevancy: AnswerRelevancy) -> dict[str, Any]:  # fmt: skip
+              faith: Faithfulness | None,
+              relevancy: AnswerRelevancy | None) -> dict[str, Any]:  # fmt: skip
     t0 = time.perf_counter()
     found = retriever.search(q.question, mode="hybrid", k=settings.search_candidates,
                              rerank=True)  # fmt: skip
@@ -100,9 +104,12 @@ async def one(q: Question, retriever: Retriever, settings: Settings, llm: Any,
                       "input_tokens": c.input_tokens, "output_tokens": c.output_tokens}
         if c else None,
     }  # fmt: skip
-    if not a.refused:
+    if not a.refused and faith is not None and relevancy is not None:
+        # The judge reads the sources exactly as the generator did (header with the act and
+        # article, then the parent-expanded text).
+        contexts = [source_block(s) for s in a.sources]
         sample = SingleTurnSample(user_input=q.question, response=a.text,
-                                  retrieved_contexts=[s.text for s in a.sources])  # fmt: skip
+                                  retrieved_contexts=contexts)  # fmt: skip
         record["faithfulness"] = await faith.single_turn_ascore(sample)
         record["answer_relevancy"] = await relevancy.single_turn_ascore(sample)
     return record
@@ -180,16 +187,24 @@ async def run(args: argparse.Namespace) -> int:
                  if q.split == split]  # fmt: skip
     if args.pilot:
         questions = pilot_order(questions)[: args.pilot]
+    if args.latency:  # questions that reach the generator
+        questions = [q for q in pilot_order(questions)
+                     if q.category != "out_of_corpus"][: args.latency]  # fmt: skip
     out = settings.data_dir / "cache" / "eval" / f"generation_{split}_{PROMPT_HASH}.jsonl"
     done = {json.loads(x)["id"]: json.loads(x) for x in out.read_text(encoding="utf-8")
-            .splitlines()} if out.exists() else {}  # fmt: skip
+            .splitlines()} if out.exists() and not args.latency else {}  # fmt: skip
     retriever = Retriever(settings, rerank=True)
-    client = client_from_settings(run=f"generation_{split}")
-    judge = RagasLLM(client, model=settings.judge_model, temperature=settings.llm_temperature,
-                     reasoning_effort=settings.llm_reasoning_effort)  # fmt: skip
-    faith = Faithfulness(llm=judge)
-    relevancy = AnswerRelevancy(llm=judge, embeddings=RagasEmbeddings(retriever.encoder),
-                                strictness=1)  # fmt: skip
+    run_name = f"{'latency' if args.latency else 'generation'}_{split}"
+    client = client_from_settings(run=run_name, cache=not args.latency)
+    faith: Faithfulness | None = None
+    relevancy: AnswerRelevancy | None = None
+    if not args.latency:
+        judge = RagasLLM(client, model=settings.judge_model,
+                         temperature=settings.llm_temperature,
+                         reasoning_effort=settings.llm_reasoning_effort)  # fmt: skip
+        faith = Faithfulness(llm=judge)
+        relevancy = AnswerRelevancy(llm=judge, embeddings=RagasEmbeddings(retriever.encoder),
+                                    strictness=1)  # fmt: skip
     records: list[dict[str, Any]] = []
     stopped = None
     try:
@@ -199,9 +214,10 @@ async def run(args: argparse.Namespace) -> int:
                 continue
             record = await one(q, retriever, settings, client, faith, relevancy)
             records.append(record)
-            out.parent.mkdir(parents=True, exist_ok=True)
-            with out.open("a", encoding="utf-8") as fh:
-                fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+            if not args.latency:
+                out.parent.mkdir(parents=True, exist_ok=True)
+                with out.open("a", encoding="utf-8") as fh:
+                    fh.write(json.dumps(record, ensure_ascii=False) + "\n")
             logger.info("%2d/%d %s refused=%s faith=%s ttft=%s ms $%.4f", i, len(questions), q.id,
                         record["refused"], record.get("faithfulness"),
                         record["ms"].get("ttft"), client.usage.cost_usd)  # fmt: skip
@@ -221,7 +237,7 @@ async def run(args: argparse.Namespace) -> int:
     per_question = round(cost["total_usd"] / len(new), 5) if new else None
     result = {
         "date": date.today().isoformat(),
-        "name": f"generation_{split}" + ("_pilot" if args.pilot else ""),
+        "name": run_name + ("_pilot" if args.pilot else ""),
         "config": {"split": split, "generator_model": settings.generator_model,
                    "generator_providers": settings.generator_providers,
                    "judge_model": settings.judge_model, "temperature": settings.llm_temperature,
@@ -229,6 +245,9 @@ async def run(args: argparse.Namespace) -> int:
                    "embedding_model": settings.embedding_model,
                    "reranker_model": settings.reranker_model,
                    "reranker_int8": settings.reranker_int8,
+                   "torch_threads": settings.torch_threads,
+                   "logical_cpus": os.cpu_count(),
+                   "response_cache": not args.latency,
                    "refusal_threshold": settings.refusal_threshold,
                    "prompt_hash": PROMPT_HASH,
                    "sources": settings.answer_top_k,
@@ -263,6 +282,12 @@ def main() -> int:
         "--check",
         action="store_true",
         help="print only; write nothing to results/ (the call log remains)",
+    )
+    parser.add_argument(
+        "--latency",
+        type=int,
+        metavar="N",
+        help="latency run: N answerable questions, response cache off, no judge",
     )
     args = parser.parse_args()
     logging.basicConfig(level=get_settings().log_level, format="%(levelname)-7s %(message)s")

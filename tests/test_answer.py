@@ -83,10 +83,61 @@ def test_only_existing_source_labels_become_citations() -> None:
         ["dora#art-28", "dora#art-19"]  # fmt: skip
 
 
-def test_a_model_refusal_is_recognised_in_both_languages() -> None:
+def test_a_model_refusal_is_the_refusal_sentence_alone_in_either_language() -> None:
     assert ans.is_refusal("The corpus does not allow a conclusion on this question.")
-    assert ans.is_refusal("Le corpus ne permet pas de conclure sur cette question")
+    assert ans.is_refusal("  Le corpus ne permet pas de conclure sur cette question.\n")
     assert not ans.is_refusal("DORA requires a notification within 4 hours [S1].")
+
+
+def test_a_partial_answer_containing_the_refusal_sentence_is_an_answer() -> None:
+    text = ("La notification a été envoyée le 2025-11-24 [S2].\nConclusion : Le corpus ne "
+            "permet pas de conclure sur cette question.")  # fmt: skip
+    assert not ans.is_refusal(text)
+
+
+def test_the_judge_context_is_the_source_block_the_generator_reads() -> None:
+    source = ans.Source("S1", "dora", "dora#art-19", "en", "DORA, Art. 19", "Text.")
+    _, user = ans.messages("When?", "en", [source])
+    assert ans.source_block(source) == "[S1] DORA, Art. 19 (dora, en)\nText."
+    assert ans.source_block(source) in user["content"]
+
+
+def incident(parent: str, score: float = 0.5) -> Hit:
+    return hit(parent, score, type_doc="logs", reglement=None)
+
+
+def test_a_pinned_incident_gets_a_source_place_even_when_ranked_low() -> None:
+    hits = [policy("POL-001#s3"), policy("POL-002#s3"), hit("dora#art-19"),
+            policy("POL-003#s3"), policy("POL-004#s3"), policy("POL-006#s3"),
+            incident("incident_log#INC-0001")]  # fmt: skip
+    forced = ans.pinned_hits(hits, "Was INC-0001 reported on time?")
+    assert [h.parent_id for h in forced] == ["incident_log#INC-0001"]
+    chosen = [h.parent_id for h in ans.select_hits(hits, n=5, per_doc=2, forced=forced)]
+    # rank order kept; the pinned incident replaces the 5th pick; the regulation stays
+    assert chosen == ["POL-001#s3", "POL-002#s3", "dora#art-19", "POL-003#s3",
+                      "incident_log#INC-0001"]  # fmt: skip
+
+
+def test_the_regulation_replaces_a_pick_that_is_not_pinned() -> None:
+    hits = [incident("incident_log#INC-0001"), policy("POL-001#s3"), policy("POL-002#s3"),
+            policy("POL-003#s3"), policy("POL-004#s3"), hit("dora#art-19", 0.2)]  # fmt: skip
+    forced = ans.pinned_hits(hits, "INC-0001")
+    chosen = [h.parent_id for h in ans.select_hits(hits, n=5, per_doc=2, forced=forced)]
+    assert chosen == ["incident_log#INC-0001", "POL-001#s3", "POL-002#s3", "POL-003#s3",
+                      "dora#art-19"]  # fmt: skip
+
+
+def test_a_pinned_policy_uses_its_best_ranked_section() -> None:
+    hits = [hit("dora#art-19"), policy("POL-005#s3"), policy("POL-005#s1")]
+    assert [h.parent_id for h in ans.pinned_hits(hits, "Does POL-005 comply?")] == \
+        ["POL-005#s3"]  # fmt: skip
+    assert ans.pinned_hits(hits, "No id here") == []
+
+
+def test_without_pinned_ids_the_selection_is_unchanged() -> None:
+    hits = [policy("POL-051#s3"), policy("POL-051#s1"), policy("POL-051#s0"),
+            policy("POL-052#s3"), hit("psd2_rts_sca#art-4"), policy("POL-053#s3")]  # fmt: skip
+    assert ans.select_hits(hits, 5, 2, forced=[]) == ans.select_hits(hits, 5, 2)
 
 
 def test_parents_that_do_not_fit_the_budget_fall_back_to_the_hit(monkeypatch: Any) -> None:

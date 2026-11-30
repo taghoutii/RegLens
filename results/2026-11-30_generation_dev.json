@@ -13,6 +13,9 @@
     "embedding_model": "BAAI/bge-m3",
     "reranker_model": "BAAI/bge-reranker-v2-m3",
     "reranker_int8": true,
+    "torch_threads": 4,
+    "logical_cpus": 8,
+    "response_cache": true,
     "refusal_threshold": 0.2,
     "prompt_hash": "8e1f6abbdabf",
     "sources": 5,
@@ -29,13 +32,13 @@
   "questions": 32,
   "stopped": null,
   "cost": {
-    "total_usd": 0.01957,
-    "generator_usd": 0.00334,
-    "judge_usd": 0.01623,
-    "calls": 28,
-    "cached_calls": 63
+    "total_usd": 0.05181,
+    "generator_usd": 0.00036,
+    "judge_usd": 0.05145,
+    "calls": 33,
+    "cached_calls": 80
   },
-  "cost_per_question_usd": 0.0014,
+  "cost_per_question_usd": 0.01295,
   "summary": {
     "per_category": {
       "factual": {
@@ -47,10 +50,10 @@
       },
       "logs": {
         "n": 4,
-        "refused": 2,
-        "faithfulness": 0.633,
-        "answer_relevancy": 0.419,
-        "cites_evidence": 2
+        "refused": 0,
+        "faithfulness": 0.6,
+        "answer_relevancy": 0.395,
+        "cites_evidence": 4
       },
       "out_of_corpus": {
         "n": 4,
@@ -62,73 +65,73 @@
       "policy_compliance": {
         "n": 4,
         "refused": 0,
-        "faithfulness": 0.579,
+        "faithfulness": 0.938,
         "answer_relevancy": 0.767,
         "cites_evidence": 3
       },
       "register": {
         "n": 4,
         "refused": 0,
-        "faithfulness": 0.902,
+        "faithfulness": 0.929,
         "answer_relevancy": 0.921,
         "cites_evidence": 4
       }
     },
-    "faithfulness": 0.833,
-    "answer_relevancy": 0.805,
+    "faithfulness": 0.869,
+    "answer_relevancy": 0.774,
     "correct_refusals": "4/4",
-    "false_refusals": "2/28",
-    "answers_with_citation": "25/26",
+    "false_refusals": "0/28",
+    "answers_with_citation": "27/28",
     "latency_ms": {
       "context": {
-        "median": 101.4,
-        "p95": 376.1,
-        "n": 11
+        "median": 142.9,
+        "p95": 142.9,
+        "n": 1
       },
       "dense": {
-        "median": 15.7,
-        "p95": 25.4,
-        "n": 11
+        "median": 7.5,
+        "p95": 7.5,
+        "n": 1
       },
       "embed": {
-        "median": 1301.9,
-        "p95": 1454.2,
-        "n": 11
+        "median": 476.0,
+        "p95": 476.0,
+        "n": 1
       },
       "fuse": {
         "median": 0.1,
-        "p95": 0.2,
-        "n": 11
+        "p95": 0.1,
+        "n": 1
       },
       "generation": {
-        "median": 1696.0,
-        "p95": 2429.0,
-        "n": 11
+        "median": 1271.0,
+        "p95": 1271.0,
+        "n": 1
       },
       "pool": {
-        "median": 39.5,
-        "p95": 52.3,
-        "n": 11
+        "median": 15.9,
+        "p95": 15.9,
+        "n": 1
       },
       "rerank": {
-        "median": 45121.7,
-        "p95": 53085.4,
-        "n": 11
+        "median": 17774.4,
+        "p95": 17774.4,
+        "n": 1
       },
       "sparse": {
-        "median": 9.7,
-        "p95": 31.2,
-        "n": 11
+        "median": 5.5,
+        "p95": 5.5,
+        "n": 1
       },
       "total": {
-        "median": 48206.3,
-        "p95": 56179.8,
-        "n": 11
+        "median": 19699.2,
+        "p95": 19699.2,
+        "n": 1
       },
       "ttft": {
-        "median": 47350.3,
-        "p95": 55519.6,
-        "n": 11
+        "median": 18925.3,
+        "p95": 18925.3,
+        "n": 1
       }
     }
   },
@@ -154,16 +157,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 1598.8,
-        "dense": 31.6,
-        "sparse": 27.6,
-        "fuse": 0.2,
-        "pool": 60.4,
-        "rerank": 46667.2,
-        "context": 165.7,
-        "ttft": 49298.5,
+        "embed": 494.3,
+        "dense": 42.7,
+        "sparse": 13.9,
+        "fuse": 0.1,
+        "pool": 23.8,
+        "rerank": 13803.9,
+        "context": 67.2,
+        "ttft": 15192.9,
         "generation": 1763.0,
-        "total": 48560.0
+        "total": 14448.0
       },
       "cached": true,
       "generator": {
@@ -200,16 +203,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 698.1,
-        "dense": 32.6,
-        "sparse": 16.9,
-        "fuse": 0.1,
-        "pool": 29.0,
-        "rerank": 21945.4,
-        "context": 118.9,
-        "ttft": 23560.0,
+        "embed": 369.2,
+        "dense": 14.7,
+        "sparse": 18.1,
+        "fuse": 0.0,
+        "pool": 22.8,
+        "rerank": 9929.0,
+        "context": 61.4,
+        "ttft": 11134.2,
         "generation": 1490.0,
-        "total": 22848.1
+        "total": 10416.7
       },
       "cached": true,
       "generator": {
@@ -244,16 +247,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 1963.5,
-        "dense": 18.6,
-        "sparse": 12.6,
-        "fuse": 0.2,
-        "pool": 39.5,
-        "rerank": 56737.8,
-        "context": 164.0,
-        "ttft": 59509.2,
+        "embed": 779.9,
+        "dense": 11.5,
+        "sparse": 8.6,
+        "fuse": 0.1,
+        "pool": 15.8,
+        "rerank": 18543.9,
+        "context": 48.6,
+        "ttft": 19981.4,
         "generation": 1491.0,
-        "total": 58943.1
+        "total": 19410.2
       },
       "cached": true,
       "generator": {
@@ -289,16 +292,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 1424.0,
-        "dense": 20.0,
-        "sparse": 33.3,
-        "fuse": 0.2,
-        "pool": 45.3,
-        "rerank": 28616.2,
-        "context": 75.1,
-        "ttft": 30818.1,
+        "embed": 544.2,
+        "dense": 11.2,
+        "sparse": 8.5,
+        "fuse": 0.1,
+        "pool": 16.1,
+        "rerank": 19711.1,
+        "context": 44.9,
+        "ttft": 20940.1,
         "generation": 1217.0,
-        "total": 30216.7
+        "total": 20341.8
       },
       "cached": true,
       "generator": {
@@ -331,16 +334,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 568.9,
-        "dense": 9.5,
-        "sparse": 6.8,
-        "fuse": 0.1,
-        "pool": 12.8,
-        "rerank": 22208.8,
-        "context": 104.7,
-        "ttft": 23655.6,
+        "embed": 680.7,
+        "dense": 10.2,
+        "sparse": 6.6,
+        "fuse": 0.0,
+        "pool": 13.4,
+        "rerank": 24523.2,
+        "context": 65.9,
+        "ttft": 26044.0,
         "generation": 1356.0,
-        "total": 22916.1
+        "total": 25302.5
       },
       "cached": true,
       "generator": {
@@ -374,16 +377,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 475.8,
-        "dense": 10.9,
-        "sparse": 7.3,
+        "embed": 521.2,
+        "dense": 17.1,
+        "sparse": 31.5,
         "fuse": 0.1,
-        "pool": 38.4,
-        "rerank": 20133.6,
-        "context": 30.1,
-        "ttft": 21169.2,
+        "pool": 14.9,
+        "rerank": 24076.2,
+        "context": 25.5,
+        "ttft": 25159.5,
         "generation": 1072.0,
-        "total": 20700.5
+        "total": 24689.5
       },
       "cached": true,
       "generator": {
@@ -417,16 +420,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 541.4,
-        "dense": 27.3,
-        "sparse": 29.6,
-        "fuse": 0.1,
-        "pool": 19.2,
-        "rerank": 15968.0,
-        "context": 44.6,
-        "ttft": 17173.2,
+        "embed": 401.9,
+        "dense": 15.0,
+        "sparse": 29.2,
+        "fuse": 0.0,
+        "pool": 23.0,
+        "rerank": 18402.5,
+        "context": 43.1,
+        "ttft": 19457.7,
         "generation": 1474.0,
-        "total": 16634.7
+        "total": 18920.1
       },
       "cached": true,
       "generator": {
@@ -459,16 +462,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 689.9,
-        "dense": 17.4,
-        "sparse": 6.0,
+        "embed": 656.2,
+        "dense": 9.6,
+        "sparse": 5.9,
         "fuse": 0.1,
-        "pool": 39.0,
-        "rerank": 27891.7,
-        "context": 71.4,
-        "ttft": 29152.5,
+        "pool": 13.7,
+        "rerank": 23571.4,
+        "context": 21.0,
+        "ttft": 24714.9,
         "generation": 2187.0,
-        "total": 28721.0
+        "total": 24286.0
       },
       "cached": true,
       "generator": {
@@ -503,16 +506,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 1303.1,
-        "dense": 27.7,
-        "sparse": 12.4,
-        "fuse": 0.1,
-        "pool": 46.3,
-        "rerank": 49564.0,
-        "context": 77.1,
-        "ttft": 51595.7,
+        "embed": 468.6,
+        "dense": 9.4,
+        "sparse": 6.5,
+        "fuse": 0.0,
+        "pool": 24.2,
+        "rerank": 21465.9,
+        "context": 60.4,
+        "ttft": 22600.0,
         "generation": 1633.0,
-        "total": 51036.1
+        "total": 22039.6
       },
       "cached": true,
       "generator": {
@@ -546,16 +549,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 1301.1,
-        "dense": 33.6,
-        "sparse": 35.8,
-        "fuse": 0.1,
-        "pool": 45.8,
-        "rerank": 51448.6,
-        "context": 139.7,
-        "ttft": 53473.7,
+        "embed": 541.6,
+        "dense": 9.6,
+        "sparse": 6.1,
+        "fuse": 0.0,
+        "pool": 12.8,
+        "rerank": 22115.5,
+        "context": 91.6,
+        "ttft": 23246.2,
         "generation": 1200.0,
-        "total": 53011.5
+        "total": 22782.1
       },
       "cached": true,
       "generator": {
@@ -588,16 +591,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 1914.3,
-        "dense": 17.2,
-        "sparse": 13.1,
+        "embed": 781.2,
+        "dense": 30.4,
+        "sparse": 8.9,
         "fuse": 0.1,
-        "pool": 27.3,
-        "rerank": 55870.6,
-        "context": 42.0,
-        "ttft": 58390.6,
+        "pool": 35.7,
+        "rerank": 22416.3,
+        "context": 59.7,
+        "ttft": 23838.3,
         "generation": 2701.0,
-        "total": 57890.6
+        "total": 23338.1
       },
       "cached": true,
       "generator": {
@@ -630,16 +633,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 1154.3,
-        "dense": 14.6,
-        "sparse": 10.2,
+        "embed": 651.8,
+        "dense": 23.1,
+        "sparse": 29.4,
         "fuse": 0.1,
-        "pool": 71.1,
-        "rerank": 50174.0,
-        "context": 122.4,
-        "ttft": 52040.7,
+        "pool": 63.3,
+        "rerank": 21332.3,
+        "context": 88.7,
+        "ttft": 22682.7,
         "generation": 1417.0,
-        "total": 51553.9
+        "total": 22192.8
       },
       "cached": true,
       "generator": {
@@ -673,22 +676,22 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 1182.9,
-        "dense": 14.3,
-        "sparse": 9.7,
-        "fuse": 0.2,
-        "pool": 52.1,
-        "rerank": 47143.9,
-        "context": 68.0,
-        "ttft": 49330.1,
+        "embed": 517.5,
+        "dense": 8.1,
+        "sparse": 4.7,
+        "fuse": 0.1,
+        "pool": 12.0,
+        "rerank": 19889.1,
+        "context": 103.5,
+        "ttft": 21394.0,
         "generation": 1898.0,
-        "total": 50376.5
+        "total": 20538.9
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00035535,
+        "cost_usd": 0.0,
         "input_tokens": 1781,
         "output_tokens": 147
       },
@@ -715,16 +718,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 1676.7,
-        "dense": 13.1,
-        "sparse": 7.9,
-        "fuse": 0.2,
-        "pool": 18.0,
-        "rerank": 62557.3,
-        "context": 57.5,
-        "ttft": 65183.7,
+        "embed": 629.3,
+        "dense": 7.4,
+        "sparse": 30.4,
+        "fuse": 0.0,
+        "pool": 37.9,
+        "rerank": 27190.2,
+        "context": 63.3,
+        "ttft": 28811.5,
         "generation": 2483.0,
-        "total": 64336.9
+        "total": 27962.7
       },
       "cached": true,
       "generator": {
@@ -760,16 +763,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 1316.2,
-        "dense": 13.6,
-        "sparse": 9.5,
-        "fuse": 0.1,
-        "pool": 26.9,
-        "rerank": 49921.0,
-        "context": 341.9,
-        "ttft": 52051.2,
+        "embed": 481.2,
+        "dense": 7.5,
+        "sparse": 27.2,
+        "fuse": 0.0,
+        "pool": 16.7,
+        "rerank": 21664.9,
+        "context": 188.4,
+        "ttft": 22807.9,
         "generation": 2148.0,
-        "total": 51636.4
+        "total": 22391.0
       },
       "cached": true,
       "generator": {
@@ -802,16 +805,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 1621.5,
-        "dense": 40.1,
-        "sparse": 26.8,
+        "embed": 625.3,
+        "dense": 32.3,
+        "sparse": 6.8,
         "fuse": 0.1,
-        "pool": 43.8,
-        "rerank": 48787.4,
-        "context": 48.5,
-        "ttft": 51640.2,
+        "pool": 14.1,
+        "rerank": 20922.4,
+        "context": 41.7,
+        "ttft": 22714.7,
         "generation": 3339.0,
-        "total": 50576.6
+        "total": 21647.1
       },
       "cached": true,
       "generator": {
@@ -851,26 +854,26 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 1146.6,
-        "dense": 20.4,
-        "sparse": 32.8,
+        "embed": 466.4,
+        "dense": 8.0,
+        "sparse": 5.7,
         "fuse": 0.1,
-        "pool": 43.8,
-        "rerank": 45121.7,
-        "context": 92.9,
-        "ttft": 47350.3,
+        "pool": 36.0,
+        "rerank": 19081.0,
+        "context": 105.2,
+        "ttft": 20594.4,
         "generation": 1741.0,
-        "total": 48206.3
+        "total": 19709.0
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.0002709,
+        "cost_usd": 0.0,
         "input_tokens": 1246,
         "output_tokens": 140
       },
-      "faithfulness": 0.8571428571428571,
+      "faithfulness": 0.7142857142857143,
       "answer_relevancy": 0.8235179974862661
     },
     {
@@ -894,16 +897,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 1264.8,
-        "dense": 17.0,
-        "sparse": 10.8,
+        "embed": 511.5,
+        "dense": 10.1,
+        "sparse": 7.7,
         "fuse": 0.1,
-        "pool": 39.0,
-        "rerank": 39317.9,
-        "context": 147.4,
-        "ttft": 41583.0,
+        "pool": 18.5,
+        "rerank": 22436.4,
+        "context": 159.8,
+        "ttft": 23930.1,
         "generation": 1234.0,
-        "total": 40801.3
+        "total": 23148.7
       },
       "cached": true,
       "generator": {
@@ -913,7 +916,7 @@
         "input_tokens": 1703,
         "output_tokens": 79
       },
-      "faithfulness": 0.75,
+      "faithfulness": 1.0,
       "answer_relevancy": 0.9625733271783588
     },
     {
@@ -940,22 +943,22 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 1223.7,
-        "dense": 10.2,
-        "sparse": 7.6,
+        "embed": 498.6,
+        "dense": 8.0,
+        "sparse": 4.9,
         "fuse": 0.1,
-        "pool": 43.5,
-        "rerank": 47341.1,
-        "context": 151.3,
-        "ttft": 49776.5,
+        "pool": 12.0,
+        "rerank": 19433.0,
+        "context": 93.0,
+        "ttft": 21048.6,
         "generation": 1721.0,
-        "total": 50506.0
+        "total": 20054.4
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.0003255,
+        "cost_usd": 0.0,
         "input_tokens": 1766,
         "output_tokens": 101
       },
@@ -985,22 +988,22 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 1308.2,
-        "dense": 26.3,
-        "sparse": 8.3,
+        "embed": 520.9,
+        "dense": 9.4,
+        "sparse": 4.8,
         "fuse": 0.1,
-        "pool": 38.0,
-        "rerank": 53233.2,
-        "context": 473.5,
-        "ttft": 55892.6,
+        "pool": 14.1,
+        "rerank": 22352.3,
+        "context": 351.8,
+        "ttft": 24058.4,
         "generation": 1083.0,
-        "total": 56176.4
+        "total": 23254.5
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00028395,
+        "cost_usd": 0.0,
         "input_tokens": 1689,
         "output_tokens": 51
       },
@@ -1028,26 +1031,26 @@
       "cited": [],
       "cites_evidence": false,
       "ms": {
-        "embed": 1468.6,
-        "dense": 14.4,
-        "sparse": 11.7,
-        "fuse": 0.2,
-        "pool": 39.5,
-        "rerank": 42184.1,
-        "context": 60.3,
-        "ttft": 44674.8,
+        "embed": 493.0,
+        "dense": 19.1,
+        "sparse": 4.3,
+        "fuse": 0.0,
+        "pool": 11.2,
+        "rerank": 18505.0,
+        "context": 47.1,
+        "ttft": 19975.7,
         "generation": 1682.0,
-        "total": 45469.4
+        "total": 19082.0
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00027615,
+        "cost_usd": 0.0,
         "input_tokens": 1377,
         "output_tokens": 116
       },
-      "faithfulness": 0.5,
+      "faithfulness": 0.75,
       "answer_relevancy": 0.9555274199880868
     },
     {
@@ -1074,26 +1077,26 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 1415.1,
-        "dense": 24.6,
-        "sparse": 9.3,
-        "fuse": 0.2,
-        "pool": 33.1,
-        "rerank": 36161.6,
-        "context": 122.6,
-        "ttft": 38822.5,
+        "embed": 545.2,
+        "dense": 9.3,
+        "sparse": 6.0,
+        "fuse": 0.1,
+        "pool": 14.1,
+        "rerank": 15135.4,
+        "context": 95.9,
+        "ttft": 16862.0,
         "generation": 1634.0,
-        "total": 39408.1
+        "total": 15808.0
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.0002865,
+        "cost_usd": 0.0,
         "input_tokens": 1398,
         "output_tokens": 128
       },
-      "faithfulness": 0.4,
+      "faithfulness": 1.0,
       "answer_relevancy": 0.530632244020088
     },
     {
@@ -1119,26 +1122,26 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 1272.1,
-        "dense": 14.4,
-        "sparse": 29.7,
+        "embed": 554.3,
+        "dense": 23.0,
+        "sparse": 28.7,
         "fuse": 0.1,
-        "pool": 28.0,
-        "rerank": 52478.6,
-        "context": 133.9,
-        "ttft": 54778.8,
+        "pool": 38.0,
+        "rerank": 23518.3,
+        "context": 72.0,
+        "ttft": 25056.4,
         "generation": 1471.0,
-        "total": 55434.9
+        "total": 24239.6
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.0003567,
+        "cost_usd": 0.0,
         "input_tokens": 1910,
         "output_tokens": 117
       },
-      "faithfulness": 0.75,
+      "faithfulness": 1.0,
       "answer_relevancy": 0.6696865727569328
     },
     {
@@ -1165,26 +1168,26 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 1439.9,
-        "dense": 15.7,
-        "sparse": 7.9,
-        "fuse": 0.1,
-        "pool": 23.5,
-        "rerank": 44094.4,
-        "context": 101.4,
-        "ttft": 46577.9,
+        "embed": 549.9,
+        "dense": 7.8,
+        "sparse": 4.7,
+        "fuse": 0.0,
+        "pool": 20.4,
+        "rerank": 20105.6,
+        "context": 89.4,
+        "ttft": 21672.8,
         "generation": 1696.0,
-        "total": 47387.4
+        "total": 20780.2
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.0002418,
+        "cost_usd": 0.0,
         "input_tokens": 1168,
         "output_tokens": 111
       },
-      "faithfulness": 0.6666666666666666,
+      "faithfulness": 1.0,
       "answer_relevancy": 0.9111183320309754
     },
     {
@@ -1209,16 +1212,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 1152.0,
-        "dense": 15.1,
-        "sparse": 7.4,
+        "embed": 509.1,
+        "dense": 7.0,
+        "sparse": 5.4,
         "fuse": 0.1,
-        "pool": 40.7,
-        "rerank": 51375.1,
-        "context": 107.1,
-        "ttft": 53330.5,
+        "pool": 53.6,
+        "rerank": 22565.5,
+        "context": 89.3,
+        "ttft": 23863.0,
         "generation": 1521.0,
-        "total": 52704.5
+        "total": 23234.7
       },
       "cached": true,
       "generator": {
@@ -1237,8 +1240,8 @@
       "language": "fr",
       "question": "L'incident INC-0185 a-t-il été notifié dans les délais DORA ?",
       "answer": "Règle applicable : DORA, Art. 19.4.a exige une notification initiale dans les délais fixés par l’autorité compétente en vertu de l’Art. 20, premier alinéa, point a) ii) [S1].\n\nCe que dit l’incident INC-0185 : la notification initiale a été envoyée le 2025-11-24T10:27:00Z [S2].\n\nConclusion : Le corpus ne permet pas de conclure sur cette question, car les délais fixés par l’autorité compétente ne sont pas indiqués dans les sources.",
-      "refused": true,
-      "refused_by": "model",
+      "refused": false,
+      "refused_by": null,
       "top_score": 0.3673,
       "pinned": 1,
       "candidates": 20,
@@ -1254,66 +1257,73 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 1301.9,
-        "dense": 17.6,
-        "sparse": 13.0,
-        "fuse": 0.1,
-        "pool": 52.5,
-        "rerank": 52937.7,
-        "context": 97.7,
-        "ttft": 55146.5,
+        "embed": 506.6,
+        "dense": 8.8,
+        "sparse": 5.3,
+        "fuse": 0.0,
+        "pool": 26.6,
+        "rerank": 25148.2,
+        "context": 102.8,
+        "ttft": 26524.3,
         "generation": 1755.0,
-        "total": 56183.3
+        "total": 25802.4
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.0003483,
+        "cost_usd": 0.0,
         "input_tokens": 1762,
         "output_tokens": 140
-      }
+      },
+      "faithfulness": 0.8,
+      "answer_relevancy": 0.0
     },
     {
       "id": "dev-log-03",
       "category": "logs",
       "language": "en",
       "question": "Did INC-0001 on card-processing have to be reported to the competent authority?",
-      "answer": "The corpus does not allow a conclusion on this question.",
-      "refused": true,
-      "refused_by": "model",
+      "answer": "To determine if INC-0001 had to be reported to the competent authority, we compare the incident's severity and classification against the relevant regulation.\n\nDORA, Art. 19(1) requires financial entities to report major ICT-related incidents to the competent authority without undue delay [S5]. INC-0001 was classified as non-major (severity low) [S2]. Since it was not classified as major, it did not fall under the mandatory reporting requirement of DORA, Art. 19(1) [S5].\n\nConclusion: INC-0001 did not have to be reported to the competent authority.",
+      "refused": false,
+      "refused_by": null,
       "top_score": 0.8776,
       "pinned": 1,
       "candidates": 20,
       "sources": [
         "incident_log#INC-0126",
-        "incident_log#INC-0197",
+        "incident_log#INC-0001",
         "dora_its_register_of_information#anx-I",
         "psd2#rct-41",
         "dora#art-22"
       ],
-      "cited": [],
-      "cites_evidence": false,
+      "cited": [
+        "dora#art-22",
+        "incident_log#INC-0001"
+      ],
+      "cites_evidence": true,
       "ms": {
-        "embed": 1171.0,
-        "dense": 15.3,
-        "sparse": 8.1,
+        "embed": 476.0,
+        "dense": 7.5,
+        "sparse": 5.5,
         "fuse": 0.1,
-        "pool": 30.8,
-        "rerank": 35827.7,
-        "context": 278.7,
-        "ttft": 37975.7,
-        "generation": 729.0,
-        "total": 38067.5
+        "pool": 15.9,
+        "rerank": 17774.4,
+        "context": 142.9,
+        "ttft": 18925.3,
+        "generation": 1271.0,
+        "total": 19699.2
       },
       "cached": false,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.0002886,
-        "input_tokens": 1876,
-        "output_tokens": 12
-      }
+        "cost_usd": 0.00035925,
+        "input_tokens": 1843,
+        "output_tokens": 138
+      },
+      "faithfulness": 0.3333333333333333,
+      "answer_relevancy": 0.7433402656901182
     },
     {
       "id": "dev-log-04",
@@ -1338,22 +1348,22 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 1427.2,
-        "dense": 18.8,
-        "sparse": 15.4,
-        "fuse": 0.1,
-        "pool": 41.4,
-        "rerank": 23206.6,
-        "context": 89.6,
-        "ttft": 26121.1,
+        "embed": 469.6,
+        "dense": 8.2,
+        "sparse": 4.5,
+        "fuse": 0.0,
+        "pool": 19.0,
+        "rerank": 15706.4,
+        "context": 87.4,
+        "ttft": 17617.1,
         "generation": 2960.0,
-        "total": 27770.0
+        "total": 16296.9
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.000306,
+        "cost_usd": 0.0,
         "input_tokens": 1580,
         "output_tokens": 115
       },
@@ -1375,13 +1385,13 @@
       "cited": [],
       "cites_evidence": null,
       "ms": {
-        "embed": 1110.7,
-        "dense": 12.1,
-        "sparse": 22.3,
-        "fuse": 0.1,
-        "pool": 21.1,
-        "rerank": 43176.1,
-        "total": 44342.7
+        "embed": 501.0,
+        "dense": 7.9,
+        "sparse": 4.4,
+        "fuse": 0.0,
+        "pool": 27.3,
+        "rerank": 20345.9,
+        "total": 20886.7
       },
       "cached": null,
       "generator": null
@@ -1401,13 +1411,13 @@
       "cited": [],
       "cites_evidence": null,
       "ms": {
-        "embed": 1174.0,
-        "dense": 15.7,
-        "sparse": 6.6,
-        "fuse": 0.1,
-        "pool": 35.9,
-        "rerank": 42383.6,
-        "total": 43616.2
+        "embed": 638.8,
+        "dense": 9.3,
+        "sparse": 4.7,
+        "fuse": 0.0,
+        "pool": 58.1,
+        "rerank": 17612.4,
+        "total": 18323.5
       },
       "cached": null,
       "generator": null
@@ -1427,13 +1437,13 @@
       "cited": [],
       "cites_evidence": null,
       "ms": {
-        "embed": 1215.8,
-        "dense": 13.5,
-        "sparse": 8.9,
+        "embed": 477.0,
+        "dense": 25.2,
+        "sparse": 29.8,
         "fuse": 0.1,
-        "pool": 27.2,
-        "rerank": 47850.3,
-        "total": 49116.0
+        "pool": 32.3,
+        "rerank": 23023.7,
+        "total": 23588.2
       },
       "cached": null,
       "generator": null
@@ -1459,16 +1469,16 @@
       "cited": [],
       "cites_evidence": null,
       "ms": {
-        "embed": 1309.4,
-        "dense": 19.9,
-        "sparse": 23.9,
+        "embed": 688.0,
+        "dense": 9.5,
+        "sparse": 32.4,
         "fuse": 0.1,
-        "pool": 25.0,
-        "rerank": 53315.1,
-        "context": 140.8,
-        "ttft": 55385.2,
+        "pool": 31.6,
+        "rerank": 24866.2,
+        "context": 108.1,
+        "ttft": 26286.9,
         "generation": 609.0,
-        "total": 54837.9
+        "total": 25737.0
       },
       "cached": true,
       "generator": {

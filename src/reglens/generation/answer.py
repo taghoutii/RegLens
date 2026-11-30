@@ -5,7 +5,8 @@
 3. source selection: 5 sources from the reranked top 20, at most 2 per document, and at
    least 1 regulation when the top 20 contains one (otherwise policy sections, written
    like the questions, can fill the context and leave out the rule they must be checked
-   against);
+   against); a record or policy whose id is written in the question (INC-, PRV-, POL-)
+   always gets a place, in its best-ranked chunk;
 4. parent expansion: each source becomes its whole parent unit (article, policy
    section, incident, provider) in the hit's language, while the context stays within
    the token budget; a parent that does not fit is replaced by the hit alone;
@@ -23,7 +24,7 @@ from dataclasses import dataclass, field
 from qdrant_client import QdrantClient, models
 
 from reglens.generation.openrouter import Completion, OpenRouterClient
-from reglens.retrieval.search import Hit
+from reglens.retrieval.search import Hit, pinned_ids
 
 REFUSAL = {
     "en": "The corpus does not allow a conclusion on this question.",
@@ -82,26 +83,47 @@ def is_regulation(hit: Hit) -> bool:
     return hit.payload.get("type_doc") == "regulations"
 
 
-def select_hits(hits: list[Hit], n: int, per_doc: int) -> list[Hit]:
-    """`n` distinct parent units in rank order, at most `per_doc` per document, and at
-    least one regulation when `hits` contains one (it replaces the last pick)."""
+def pinned_hits(hits: list[Hit], question: str) -> list[Hit]:
+    """The best-ranked hit of each incident, provider or policy whose id is in the question."""
+    parents, docs = pinned_ids(question)
+    out: list[Hit] = []
+    for key, ids in (("parent_id", parents), ("doc_id", docs)):
+        for wanted in ids:
+            best = next((h for h in hits if h.payload.get(key) == wanted), None)
+            if best is not None and best not in out:
+                out.append(best)
+    return out
+
+
+def select_hits(hits: list[Hit], n: int, per_doc: int,
+                forced: list[Hit] | None = None) -> list[Hit]:  # fmt: skip
+    """`n` distinct parent units, at most `per_doc` per document: the `forced` hits first
+    (at most n - 1, so a regulation still fits), then the others in rank order, and at
+    least one regulation when `hits` contains one (it replaces the last pick that is not
+    forced). Returned in rank order."""
+    kept = (forced or [])[: n - 1]
     chosen: list[Hit] = []
     seen: set[tuple[str, str]] = set()
     per: Counter[str] = Counter()
-    for h in hits:
+    for h in [*kept, *hits]:
+        if len(chosen) == n:
+            break
         key, doc = (h.parent_id, str(h.payload["langue"])), str(h.payload["doc_id"])
         if key in seen or per[doc] >= per_doc:
             continue
         chosen.append(h)
         seen.add(key)
         per[doc] += 1
-        if len(chosen) == n:
-            break
     if chosen and not any(is_regulation(h) for h in chosen):
         regulation = next((h for h in hits if is_regulation(h)), None)
         if regulation is not None:
-            chosen = (chosen[: n - 1] if len(chosen) == n else chosen) + [regulation]
-    return chosen
+            if len(chosen) == n:
+                del chosen[max(i for i, h in enumerate(chosen) if h not in kept)]
+            chosen.append(regulation)
+    rank: dict[str, int] = {}
+    for i, h in enumerate(hits):
+        rank.setdefault(h.chunk_id, i)
+    return sorted(chosen, key=lambda h: rank.get(h.chunk_id, -1))
 
 
 def title(hit: Hit, body: str) -> str:
@@ -154,10 +176,14 @@ def build_sources(hits: list[Hit], client: QdrantClient, collection: str, budget
     return sources
 
 
+def source_block(s: Source) -> str:
+    """A source exactly as the generator reads it (label, act and article, text)."""
+    return SOURCE_TEMPLATE.format(label=s.label, title=s.title, doc_id=s.doc_id,
+                                  langue=s.langue, text=s.text)  # fmt: skip
+
+
 def messages(question: str, langue: str, sources: list[Source]) -> list[dict[str, str]]:
-    blocks = "\n".join(SOURCE_TEMPLATE.format(label=s.label, title=s.title, doc_id=s.doc_id,
-                                              langue=s.langue, text=s.text)
-                       for s in sources)  # fmt: skip
+    blocks = "\n".join(source_block(s) for s in sources)
     return [
         {"role": "system", "content": SYSTEM_PROMPT.format(refusal=REFUSAL[langue])},
         {"role": "user", "content": USER_TEMPLATE.format(sources=blocks, question=question)},
@@ -172,7 +198,8 @@ def cited_parents(text: str, sources: list[Source]) -> list[str]:
 
 
 def is_refusal(text: str) -> bool:
-    return any(r.rstrip(".").lower() in text.lower() for r in REFUSAL.values())
+    """Only the refusal sentence alone; a partial answer that contains it is an answer."""
+    return text.strip() in REFUSAL.values()
 
 
 async def answer(question: str, langue: str, hits: list[Hit], *, threshold: float,
@@ -185,8 +212,8 @@ async def answer(question: str, langue: str, hits: list[Hit], *, threshold: floa
     if top < threshold:
         return Answer(REFUSAL[langue], True, "threshold", top)
     t0 = time.perf_counter()
-    sources = build_sources(select_hits(hits, n_sources, per_doc), qdrant, collection, budget,
-                            count)  # fmt: skip
+    chosen = select_hits(hits, n_sources, per_doc, pinned_hits(hits, question))
+    sources = build_sources(chosen, qdrant, collection, budget, count)
     ms = {"context": round((time.perf_counter() - t0) * 1000, 1)}
     body = OpenRouterClient.body(model=model, messages=messages(question, langue, sources),
                                  temperature=temperature, max_tokens=max_tokens,

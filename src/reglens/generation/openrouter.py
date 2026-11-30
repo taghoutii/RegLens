@@ -291,8 +291,10 @@ class OpenRouterClient:
         await self._http.aclose()
 
 
-def client_from_settings(run: str, budget_usd: float | None = None) -> OpenRouterClient:
-    """The shared client configured from settings (`run` names the run in the call log)."""
+def client_from_settings(run: str, budget_usd: float | None = None,
+                         cache: bool = True) -> OpenRouterClient:  # fmt: skip
+    """The shared client configured from settings (`run` names the run in the call log;
+    `cache=False` makes every call live, e.g. to measure latency)."""
     from reglens.config import get_settings
 
     s = get_settings()
@@ -304,5 +306,5 @@ def client_from_settings(run: str, budget_usd: float | None = None) -> OpenRoute
         backoff_seconds=s.llm_backoff_seconds,
         budget_usd=budget_usd if budget_usd is not None else s.llm_budget_usd,
         max_concurrency=s.llm_max_concurrency, log_file=s.llm_log_file,
-        cache_dir=s.llm_cache_dir, run=run,
+        cache_dir=s.llm_cache_dir if cache else None, run=run,
     )  # fmt: skip
