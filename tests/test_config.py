@@ -12,7 +12,7 @@ def test_env_variables_override_defaults(monkeypatch: pytest.MonkeyPatch) -> Non
 
 
 def test_secrets_are_hidden_when_printed(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("MISTRAL_API_KEY", "super-secret-value")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "super-secret-value")
     settings = Settings(_env_file=None)
     assert "super-secret-value" not in repr(settings)
-    assert settings.mistral_api_key.get_secret_value() == "super-secret-value"
+    assert settings.openrouter_api_key.get_secret_value() == "super-secret-value"

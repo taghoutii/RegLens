@@ -1,0 +1,144 @@
+"""Evaluate retrieval on the golden set: dense, hybrid, hybrid + rerank.
+
+Usage (repository root, virtual environment active, `docker compose up -d`):
+    python scripts/eval_retrieval.py                 # dev questions
+    python scripts/eval_retrieval.py --split test
+
+For every question with evidence: Recall@5, @10, @20 and MRR@10 for each configuration,
+per category and overall (see reglens/evaluation/retrieval_metrics.py). Out-of-corpus
+questions are left out of those means; their best reranker score is reported apart,
+next to the best score of the questions with evidence (the refusal threshold is chosen
+between the two). Hybrid = dense top-20 + sparse top-20 fused with RRF; the reranker
+reorders those 20. Latency per stage is recorded. Writes results/<date>_retrieval_<split>.json.
+"""
+
+import argparse
+import json
+import logging
+import statistics
+import sys
+from collections import defaultdict
+from datetime import date
+from typing import Any
+
+from reglens.config import get_settings
+from reglens.evaluation.golden_set import load, validate
+from reglens.evaluation.results import write_result
+from reglens.evaluation.retrieval_metrics import (
+    Evidence,
+    recall_at,
+    reciprocal_rank,
+    summarize,
+)
+from reglens.ingestion.chunking import MAIN_STRATEGY, Chunk
+from reglens.retrieval.retriever import Retriever
+from reglens.retrieval.search import Hit
+
+logger = logging.getLogger("eval_retrieval")
+CONFIGS = ("dense", "hybrid", "hybrid_rerank")
+K = 20
+
+
+def items(hits: list[Hit]) -> list[Evidence]:
+    return [(str(h.payload["doc_id"]), h.parent_id) for h in hits]
+
+
+def metrics(ranked: list[Evidence], evidence: set[Evidence]) -> dict[str, float]:
+    return {
+        "recall@5": recall_at(ranked, evidence, 5),
+        "recall@10": recall_at(ranked, evidence, 10),
+        "recall@20": recall_at(ranked, evidence, 20),
+        "mrr@10": reciprocal_rank(ranked, evidence, 10),
+    }
+
+
+def main() -> int:
+    settings = get_settings()
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--split", choices=["dev", "test"], default="dev")
+    args = parser.parse_args()
+    logging.basicConfig(level=settings.log_level, format="%(levelname)-7s %(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+
+    path = settings.data_dir / "golden_set" / "questions.yaml"
+    questions = [q for q in load(path) if q.split == args.split]
+    known = set()
+    for f in (settings.processed_dir / "chunks" / MAIN_STRATEGY).glob("*.jsonl"):
+        for line in f.open(encoding="utf-8"):
+            chunk = Chunk.model_validate_json(line)
+            known.add((chunk.doc_id, chunk.parent_id))
+    problems = validate(questions, known)
+    if problems:
+        logger.error("golden set invalid:\n  %s", "\n  ".join(problems))
+        return 1
+
+    retriever = Retriever(settings, rerank=True)
+    rows: dict[str, dict[str, list[dict[str, float]]]] = {c: defaultdict(list) for c in CONFIGS}
+    per_question: list[dict[str, Any]] = []
+    latency: dict[str, list[float]] = defaultdict(list)
+    for i, q in enumerate(questions, 1):
+        dense = retriever.search(q.question, mode="dense", k=K)
+        hybrid = retriever.search(q.question, mode="hybrid", k=K, rerank=True)
+        for stage, ms in {**hybrid.ms, "dense_only": dense.ms["dense"]}.items():
+            latency[stage].append(ms)
+        before = hybrid.before_rerank or []
+        lists = {"dense": items(dense.hits), "hybrid": items(before[:K]),
+                 "hybrid_rerank": items(hybrid.hits)}  # fmt: skip
+        record: dict[str, Any] = {
+            "id": q.id,
+            "category": q.category,
+            "language": q.language,
+            "top_rerank_score": round(hybrid.hits[0].score, 4),
+            "top5_rerank": [p for _, p in lists["hybrid_rerank"][:5]],
+        }
+        if q.evidence:
+            evidence = {(e.doc_id, e.parent_id) for e in q.evidence}
+            for config, ranked in lists.items():
+                m = metrics(ranked, evidence)
+                rows[config][q.category].append(m)
+                rows[config]["all"].append(m)
+                record[config] = {k: round(v, 3) for k, v in m.items()}
+        per_question.append(record)
+        logger.info("%2d/%d %s top rerank %.3f", i, len(questions), q.id,
+                    record["top_rerank_score"])  # fmt: skip
+
+    results = {c: {cat: summarize(r) | {"n": len(r)} for cat, r in sorted(rows[c].items())}
+               for c in CONFIGS}  # fmt: skip
+    ooc = [r["top_rerank_score"] for r in per_question if r["category"] == "out_of_corpus"]
+    inc = [r["top_rerank_score"] for r in per_question if r["category"] != "out_of_corpus"]
+    out_of_corpus = {"top_rerank_scores": sorted(ooc), "in_corpus_min": min(inc, default=None),
+                     "in_corpus_median": statistics.median(inc) if inc else None}  # fmt: skip
+    lat = {s: {"median": round(statistics.median(v), 1), "max": round(max(v), 1)}
+           for s, v in latency.items()}  # fmt: skip
+
+    print(
+        f"\n{'config':<14} {'category':<18} {'n':>3} "
+        f"{'R@5':>6} {'R@10':>6} {'R@20':>6} {'MRR@10':>7}"
+    )
+    for c in CONFIGS:
+        for cat, m in results[c].items():
+            print(f"{c:<14} {cat:<18} {m['n']:>3} {m['recall@5']:>6.3f} {m['recall@10']:>6.3f} "
+                  f"{m['recall@20']:>6.3f} {m['mrr@10']:>7.3f}")  # fmt: skip
+    print(f"\nout-of-corpus top rerank scores: {out_of_corpus['top_rerank_scores']}; "
+          f"in-corpus min {out_of_corpus['in_corpus_min']}, "
+          f"median {out_of_corpus['in_corpus_median']}")  # fmt: skip
+    print("latency (median ms): " + ", ".join(f"{s} {v['median']}" for s, v in lat.items()))
+
+    path_out = write_result(settings.results_dir, {
+        "date": date.today().isoformat(), "name": f"retrieval_{args.split}",
+        "config": {"strategy": MAIN_STRATEGY, "embedding_model": settings.embedding_model,
+                   "reranker_model": settings.reranker_model,
+                   "reranker_int8": settings.reranker_int8,
+                   "candidates": settings.search_candidates,
+                   "rrf_k": settings.rrf_k, "reranker_max_length": settings.reranker_max_length,
+                   "questions": len(questions), "golden_set": str(path)},
+        "metrics": results, "out_of_corpus": out_of_corpus, "latency_ms": lat,
+        "per_question": per_question,
+    })  # fmt: skip
+    logger.info("result written to %s", path_out)
+    print(json.dumps({"file": str(path_out)}))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
