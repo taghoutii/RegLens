@@ -44,3 +44,6 @@ node_modules/
 *.swp
 .DS_Store
 Thumbs.db
+
+# --- Local demo output (backup if the live demo fails) ---
+demo_backup/
