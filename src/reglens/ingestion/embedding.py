@@ -142,9 +142,8 @@ class EncodeStats:
 class ChunkEncoder:
     """bge-m3 through FlagEmbedding, on CPU, in token-budget batches."""
 
-    def __init__(self, model_name: str, *, max_length: int, token_budget: int,
-                 threads: int | None = None) -> None:  # fmt: skip
-        torch.set_num_threads(threads or os.cpu_count() or 4)
+    def __init__(self, model_name: str, *, max_length: int, token_budget: int) -> None:
+        torch.set_num_threads(os.cpu_count() or 4)
         t0 = time.perf_counter()
         # fp16 is only faster on GPU; on CPU float32 is the safe choice.
         self.model: Any = BGEM3FlagModel(model_name, use_fp16=False, devices="cpu")
@@ -159,17 +158,6 @@ class ChunkEncoder:
             return []  # the tokenizer fails on an empty batch
         enc = self.model.tokenizer(list(texts), add_special_tokens=True, verbose=False)
         return [len(ids) for ids in enc["input_ids"]]
-
-    def encode_query(self, text: str) -> tuple[list[float], SparseVector]:
-        """Dense and sparse vectors of one question (no instruction prefix for bge-m3)."""
-        out = self.model.encode([text], batch_size=1, max_length=self.max_length,
-                                return_dense=True, return_sparse=True,
-                                return_colbert_vecs=False)  # fmt: skip
-        dense = torch.nn.functional.normalize(
-            torch.as_tensor(out["dense_vecs"], dtype=torch.float32).reshape(-1), dim=0
-        )
-        weights = out["lexical_weights"][0]
-        return dense.tolist(), {int(t): float(w) for t, w in weights.items()}
 
     def fill(self, store: ChunkVectorStore, chunks: Sequence[Chunk]) -> EncodeStats:
         """Compute the vectors missing from `store` for `chunks` (each distinct text once)."""

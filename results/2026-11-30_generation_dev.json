@@ -18,34 +18,39 @@
     "sources": 5,
     "max_sources_per_document": 2,
     "candidates": 20,
+    "rerank_pool": {
+      "general": 12,
+      "regulation": 8,
+      "max_pinned": 4
+    },
     "context_budget_tokens": 1500,
     "budget_usd": 1.0
   },
   "questions": 32,
   "stopped": null,
   "cost": {
-    "total_usd": 0.07072,
-    "generator_usd": 0.00778,
-    "judge_usd": 0.06294,
-    "calls": 94,
-    "cached_calls": 16
+    "total_usd": 0.01957,
+    "generator_usd": 0.00334,
+    "judge_usd": 0.01623,
+    "calls": 28,
+    "cached_calls": 63
   },
-  "cost_per_question_usd": 0.00253,
+  "cost_per_question_usd": 0.0014,
   "summary": {
     "per_category": {
       "factual": {
         "n": 16,
         "refused": 0,
-        "faithfulness": 0.942,
-        "answer_relevancy": 0.836,
+        "faithfulness": 0.904,
+        "answer_relevancy": 0.834,
         "cites_evidence": 16
       },
       "logs": {
         "n": 4,
-        "refused": 1,
-        "faithfulness": 0.867,
-        "answer_relevancy": 0.273,
-        "cites_evidence": 3
+        "refused": 2,
+        "faithfulness": 0.633,
+        "answer_relevancy": 0.419,
+        "cites_evidence": 2
       },
       "out_of_corpus": {
         "n": 4,
@@ -57,68 +62,73 @@
       "policy_compliance": {
         "n": 4,
         "refused": 0,
-        "faithfulness": 0.49,
-        "answer_relevancy": 0.905,
+        "faithfulness": 0.579,
+        "answer_relevancy": 0.767,
         "cites_evidence": 3
       },
       "register": {
         "n": 4,
         "refused": 0,
-        "faithfulness": 0.743,
-        "answer_relevancy": 0.93,
+        "faithfulness": 0.902,
+        "answer_relevancy": 0.921,
         "cites_evidence": 4
       }
     },
-    "faithfulness": 0.837,
-    "answer_relevancy": 0.798,
+    "faithfulness": 0.833,
+    "answer_relevancy": 0.805,
     "correct_refusals": "4/4",
-    "false_refusals": "1/28",
-    "answers_with_citation": "26/27",
+    "false_refusals": "2/28",
+    "answers_with_citation": "25/26",
     "latency_ms": {
       "context": {
-        "median": 55.8,
-        "p95": 107.3,
-        "n": 25
+        "median": 101.4,
+        "p95": 376.1,
+        "n": 11
       },
       "dense": {
-        "median": 9.2,
-        "p95": 28.3,
-        "n": 25
+        "median": 15.7,
+        "p95": 25.4,
+        "n": 11
       },
       "embed": {
-        "median": 478.7,
-        "p95": 630.9,
-        "n": 25
+        "median": 1301.9,
+        "p95": 1454.2,
+        "n": 11
       },
       "fuse": {
         "median": 0.1,
-        "p95": 0.1,
-        "n": 25
+        "p95": 0.2,
+        "n": 11
       },
       "generation": {
-        "median": 1353.0,
-        "p95": 2657.4,
-        "n": 25
+        "median": 1696.0,
+        "p95": 2429.0,
+        "n": 11
+      },
+      "pool": {
+        "median": 39.5,
+        "p95": 52.3,
+        "n": 11
       },
       "rerank": {
-        "median": 15439.7,
-        "p95": 20817.9,
-        "n": 25
+        "median": 45121.7,
+        "p95": 53085.4,
+        "n": 11
       },
       "sparse": {
-        "median": 5.9,
-        "p95": 23.3,
-        "n": 25
+        "median": 9.7,
+        "p95": 31.2,
+        "n": 11
       },
       "total": {
-        "median": 17307.4,
-        "p95": 22991.2,
-        "n": 25
+        "median": 48206.3,
+        "p95": 56179.8,
+        "n": 11
       },
       "ttft": {
-        "median": 16692.9,
-        "p95": 22142.9,
-        "n": 25
+        "median": 47350.3,
+        "p95": 55519.6,
+        "n": 11
       }
     }
   },
@@ -132,6 +142,8 @@
       "refused": false,
       "refused_by": null,
       "top_score": 0.9826,
+      "pinned": 0,
+      "candidates": 20,
       "sources": [
         "amlr#art-69",
         "amlr#art-11"
@@ -142,15 +154,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 462.6,
-        "dense": 34.8,
-        "sparse": 26.1,
-        "fuse": 0.0,
-        "rerank": 14581.2,
-        "context": 106.5,
-        "ttft": 15958.2,
+        "embed": 1598.8,
+        "dense": 31.6,
+        "sparse": 27.6,
+        "fuse": 0.2,
+        "pool": 60.4,
+        "rerank": 46667.2,
+        "context": 165.7,
+        "ttft": 49298.5,
         "generation": 1763.0,
-        "total": 15212.8
+        "total": 48560.0
       },
       "cached": true,
       "generator": {
@@ -172,6 +185,8 @@
       "refused": false,
       "refused_by": null,
       "top_score": 0.8754,
+      "pinned": 0,
+      "candidates": 20,
       "sources": [
         "dora#art-4",
         "dora#art-4",
@@ -185,21 +200,22 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 429.2,
-        "dense": 8.3,
-        "sparse": 22.6,
+        "embed": 698.1,
+        "dense": 32.6,
+        "sparse": 16.9,
         "fuse": 0.1,
-        "rerank": 10562.5,
-        "context": 59.6,
-        "ttft": 11801.3,
+        "pool": 29.0,
+        "rerank": 21945.4,
+        "context": 118.9,
+        "ttft": 23560.0,
         "generation": 1490.0,
-        "total": 12576.4
+        "total": 22848.1
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00032085,
+        "cost_usd": 0.0,
         "input_tokens": 1559,
         "output_tokens": 145
       },
@@ -215,6 +231,8 @@
       "refused": false,
       "refused_by": null,
       "top_score": 0.4074,
+      "pinned": 0,
+      "candidates": 20,
       "sources": [
         "emd2#art-3",
         "emd2#art-3",
@@ -226,21 +244,22 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 625.4,
-        "dense": 9.1,
-        "sparse": 7.3,
-        "fuse": 0.1,
-        "rerank": 18007.3,
-        "context": 61.9,
-        "ttft": 19284.1,
+        "embed": 1963.5,
+        "dense": 18.6,
+        "sparse": 12.6,
+        "fuse": 0.2,
+        "pool": 39.5,
+        "rerank": 56737.8,
+        "context": 164.0,
+        "ttft": 59509.2,
         "generation": 1491.0,
-        "total": 20205.7
+        "total": 58943.1
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00034275,
+        "cost_usd": 0.0,
         "input_tokens": 1709,
         "output_tokens": 144
       },
@@ -256,6 +275,8 @@
       "refused": false,
       "refused_by": null,
       "top_score": 0.9964,
+      "pinned": 0,
+      "candidates": 20,
       "sources": [
         "dora_rts_incident_classification#art-6",
         "dora_rts_incident_classification#art-6",
@@ -268,21 +289,22 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 478.7,
-        "dense": 10.3,
-        "sparse": 6.1,
-        "fuse": 0.1,
-        "rerank": 15868.9,
-        "context": 39.4,
-        "ttft": 17007.5,
+        "embed": 1424.0,
+        "dense": 20.0,
+        "sparse": 33.3,
+        "fuse": 0.2,
+        "pool": 45.3,
+        "rerank": 28616.2,
+        "context": 75.1,
+        "ttft": 30818.1,
         "generation": 1217.0,
-        "total": 17623.5
+        "total": 30216.7
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.0003444,
+        "cost_usd": 0.0,
         "input_tokens": 1764,
         "output_tokens": 133
       },
@@ -298,6 +320,8 @@
       "refused": false,
       "refused_by": null,
       "top_score": 0.8902,
+      "pinned": 0,
+      "candidates": 20,
       "sources": [
         "dora_rts_ict_risk_framework#art-12",
         "dora_rts_ict_risk_framework#art-11"
@@ -307,21 +331,22 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 577.9,
-        "dense": 8.8,
-        "sparse": 6.2,
+        "embed": 568.9,
+        "dense": 9.5,
+        "sparse": 6.8,
         "fuse": 0.1,
-        "rerank": 19381.9,
-        "context": 61.9,
-        "ttft": 20780.8,
+        "pool": 12.8,
+        "rerank": 22208.8,
+        "context": 104.7,
+        "ttft": 23655.6,
         "generation": 1356.0,
-        "total": 21394.9
+        "total": 22916.1
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00026889,
+        "cost_usd": 0.0,
         "input_tokens": 1783,
         "output_tokens": 78
       },
@@ -337,6 +362,8 @@
       "refused": false,
       "refused_by": null,
       "top_score": 0.9815,
+      "pinned": 0,
+      "candidates": 20,
       "sources": [
         "ai_act#art-49",
         "ai_act#art-6"
@@ -347,21 +374,22 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 465.8,
-        "dense": 8.0,
-        "sparse": 5.4,
+        "embed": 475.8,
+        "dense": 10.9,
+        "sparse": 7.3,
         "fuse": 0.1,
-        "rerank": 16768.6,
-        "context": 46.0,
-        "ttft": 17766.9,
+        "pool": 38.4,
+        "rerank": 20133.6,
+        "context": 30.1,
+        "ttft": 21169.2,
         "generation": 1072.0,
-        "total": 18370.3
+        "total": 20700.5
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00033255,
+        "cost_usd": 0.0,
         "input_tokens": 1713,
         "output_tokens": 126
       },
@@ -377,6 +405,8 @@
       "refused": false,
       "refused_by": null,
       "top_score": 0.9878,
+      "pinned": 0,
+      "candidates": 20,
       "sources": [
         "amlr#anx-III",
         "amlr#anx-III"
@@ -387,21 +417,22 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 437.5,
-        "dense": 9.2,
-        "sparse": 5.5,
+        "embed": 541.4,
+        "dense": 27.3,
+        "sparse": 29.6,
         "fuse": 0.1,
-        "rerank": 12735.8,
-        "context": 39.8,
-        "ttft": 13770.9,
+        "pool": 19.2,
+        "rerank": 15968.0,
+        "context": 44.6,
+        "ttft": 17173.2,
         "generation": 1474.0,
-        "total": 14706.3
+        "total": 16634.7
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00029019,
+        "cost_usd": 0.0,
         "input_tokens": 1433,
         "output_tokens": 201
       },
@@ -417,6 +448,8 @@
       "refused": false,
       "refused_by": null,
       "top_score": 0.9714,
+      "pinned": 0,
+      "candidates": 20,
       "sources": [
         "gdpr#art-37",
         "gdpr#art-47"
@@ -426,21 +459,22 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 581.0,
-        "dense": 38.5,
-        "sparse": 23.5,
+        "embed": 689.9,
+        "dense": 17.4,
+        "sparse": 6.0,
         "fuse": 0.1,
-        "rerank": 17350.8,
-        "context": 33.0,
-        "ttft": 18463.9,
+        "pool": 39.0,
+        "rerank": 27891.7,
+        "context": 71.4,
+        "ttft": 29152.5,
         "generation": 2187.0,
-        "total": 20219.3
+        "total": 28721.0
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00033474,
+        "cost_usd": 0.0,
         "input_tokens": 1258,
         "output_tokens": 319
       },
@@ -456,6 +490,8 @@
       "refused": false,
       "refused_by": null,
       "top_score": 0.9949,
+      "pinned": 0,
+      "candidates": 20,
       "sources": [
         "emd2#art-5",
         "emd2#art-5",
@@ -467,21 +503,22 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 465.9,
-        "dense": 7.9,
-        "sparse": 31.4,
+        "embed": 1303.1,
+        "dense": 27.7,
+        "sparse": 12.4,
         "fuse": 0.1,
-        "rerank": 15927.3,
-        "context": 63.9,
-        "ttft": 17061.5,
+        "pool": 46.3,
+        "rerank": 49564.0,
+        "context": 77.1,
+        "ttft": 51595.7,
         "generation": 1633.0,
-        "total": 18133.4
+        "total": 51036.1
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00036888,
+        "cost_usd": 0.0,
         "input_tokens": 1908,
         "output_tokens": 199
       },
@@ -497,6 +534,8 @@
       "refused": false,
       "refused_by": null,
       "top_score": 0.6925,
+      "pinned": 0,
+      "candidates": 20,
       "sources": [
         "gdpr#rct-164",
         "gdpr#art-58"
@@ -507,21 +546,22 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 540.2,
-        "dense": 7.9,
-        "sparse": 5.3,
+        "embed": 1301.1,
+        "dense": 33.6,
+        "sparse": 35.8,
         "fuse": 0.1,
-        "rerank": 15439.7,
-        "context": 84.9,
-        "ttft": 16547.1,
+        "pool": 45.8,
+        "rerank": 51448.6,
+        "context": 139.7,
+        "ttft": 53473.7,
         "generation": 1200.0,
-        "total": 17280.2
+        "total": 53011.5
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00030159,
+        "cost_usd": 0.0,
         "input_tokens": 1785,
         "output_tokens": 132
       },
@@ -537,6 +577,8 @@
       "refused": false,
       "refused_by": null,
       "top_score": 0.9928,
+      "pinned": 0,
+      "candidates": 20,
       "sources": [
         "mica#art-13",
         "mica#rct-37"
@@ -546,21 +588,22 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 721.6,
-        "dense": 9.8,
-        "sparse": 6.0,
+        "embed": 1914.3,
+        "dense": 17.2,
+        "sparse": 13.1,
         "fuse": 0.1,
-        "rerank": 17785.6,
-        "context": 11.9,
-        "ttft": 19041.0,
+        "pool": 27.3,
+        "rerank": 55870.6,
+        "context": 42.0,
+        "ttft": 58390.6,
         "generation": 2701.0,
-        "total": 21240.4
+        "total": 57890.6
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.0004677,
+        "cost_usd": 0.0,
         "input_tokens": 1270,
         "output_tokens": 462
       },
@@ -576,6 +619,8 @@
       "refused": false,
       "refused_by": null,
       "top_score": 0.8919,
+      "pinned": 0,
+      "candidates": 20,
       "sources": [
         "psd2#art-4",
         "psd2#art-66"
@@ -585,21 +630,22 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 428.6,
-        "dense": 8.4,
-        "sparse": 5.8,
+        "embed": 1154.3,
+        "dense": 14.6,
+        "sparse": 10.2,
         "fuse": 0.1,
-        "rerank": 15007.8,
-        "context": 71.7,
-        "ttft": 16016.4,
+        "pool": 71.1,
+        "rerank": 50174.0,
+        "context": 122.4,
+        "ttft": 52040.7,
         "generation": 1417.0,
-        "total": 16944.1
+        "total": 51553.9
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00029289,
+        "cost_usd": 0.0,
         "input_tokens": 1775,
         "output_tokens": 120
       },
@@ -611,42 +657,43 @@
       "category": "factual",
       "language": "fr",
       "question": "c'est quoi les seuils pour incident majeur dans RTS 2024/1772 pour les clients ?",
-      "answer": "D'après RTS 2024/1772, Art. 9, les seuils pour les clients sont les suivants :\n\n- a) le nombre des clients touchés dépasse 10 % de l’ensemble des clients qui utilisent le service touché [S1, Art. 9(1)(a)];\n- b) le nombre des clients touchés qui utilisent le service touché dépasse 100 000 [S1, Art. 9(1)(b)];\n- f) des clients considérés comme importants en vertu de l’article 1er, paragraphe 3, ont été touchés [S1, Art. 9(1)(f)].",
+      "answer": "Les seuils d'importance significative pour le critère **«clients, contreparties financières et transactions»** (RTS 2024/1772, Art. 9, §1) sont les suivants :\n\n- **a)** Le nombre de clients touchés dépasse **10 %** de l’ensemble des clients utilisant le service touché.\n- **b)** Le nombre de clients touchés dépasse **100 000**.\n- **f)** Des clients considérés comme importants (au sens de l’article 1er, §3) ont été touchés.\n\nSi le nombre réel ne peut être déterminé, une estimation doit être faite à partir de données comparables [S2].",
       "refused": false,
       "refused_by": null,
-      "top_score": 0.996,
+      "top_score": 0.9963,
+      "pinned": 0,
+      "candidates": 20,
       "sources": [
-        "dora_rts_incident_classification#art-9",
         "dora_rts_incident_classification#art-8",
-        "POL-005#s2",
-        "POL-001#s2",
-        "POL-003#s2"
+        "dora_rts_incident_classification#art-9",
+        "dora_rts_ict_risk_framework#art-23"
       ],
       "cited": [
         "dora_rts_incident_classification#art-9"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 428.9,
-        "dense": 28.0,
-        "sparse": 4.7,
-        "fuse": 0.1,
-        "rerank": 13731.5,
-        "context": 43.1,
-        "ttft": 14746.3,
-        "generation": 1250.0,
-        "total": 15489.0
+        "embed": 1182.9,
+        "dense": 14.3,
+        "sparse": 9.7,
+        "fuse": 0.2,
+        "pool": 52.1,
+        "rerank": 47143.9,
+        "context": 68.0,
+        "ttft": 49330.1,
+        "generation": 1898.0,
+        "total": 50376.5
       },
       "cached": false,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00031734,
-        "input_tokens": 1838,
-        "output_tokens": 145
+        "cost_usd": 0.00035535,
+        "input_tokens": 1781,
+        "output_tokens": 147
       },
-      "faithfulness": 1.0,
-      "answer_relevancy": 0.8052962918191637
+      "faithfulness": 0.4,
+      "answer_relevancy": 0.767748451234321
     },
     {
       "id": "dev-fac-14",
@@ -657,6 +704,8 @@
       "refused": false,
       "refused_by": null,
       "top_score": 0.9976,
+      "pinned": 0,
+      "candidates": 20,
       "sources": [
         "dora_rts_ict_risk_framework#art-27",
         "dora_rts_ict_risk_framework#art-41"
@@ -666,21 +715,22 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 556.4,
-        "dense": 8.1,
-        "sparse": 5.7,
-        "fuse": 0.1,
-        "rerank": 18987.9,
-        "context": 52.3,
-        "ttft": 20463.5,
+        "embed": 1676.7,
+        "dense": 13.1,
+        "sparse": 7.9,
+        "fuse": 0.2,
+        "pool": 18.0,
+        "rerank": 62557.3,
+        "context": 57.5,
+        "ttft": 65183.7,
         "generation": 2483.0,
-        "total": 22097.8
+        "total": 64336.9
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.0005295,
+        "cost_usd": 0.0,
         "input_tokens": 1726,
         "output_tokens": 451
       },
@@ -696,6 +746,8 @@
       "refused": false,
       "refused_by": null,
       "top_score": 0.9833,
+      "pinned": 0,
+      "candidates": 20,
       "sources": [
         "dora_rts_incident_reporting#art-3",
         "dora_rts_incident_reporting#art-1",
@@ -708,21 +760,22 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 467.5,
-        "dense": 8.5,
-        "sparse": 5.7,
+        "embed": 1316.2,
+        "dense": 13.6,
+        "sparse": 9.5,
         "fuse": 0.1,
-        "rerank": 15184.1,
-        "context": 108.1,
-        "ttft": 16196.0,
+        "pool": 26.9,
+        "rerank": 49921.0,
+        "context": 341.9,
+        "ttft": 52051.2,
         "generation": 2148.0,
-        "total": 17926.2
+        "total": 51636.4
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.0005082,
+        "cost_usd": 0.0,
         "input_tokens": 1920,
         "output_tokens": 367
       },
@@ -738,6 +791,8 @@
       "refused": false,
       "refused_by": null,
       "top_score": 0.9981,
+      "pinned": 0,
+      "candidates": 20,
       "sources": [
         "amlr#art-62",
         "amlr#art-63"
@@ -747,21 +802,22 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 547.1,
-        "dense": 8.0,
-        "sparse": 5.2,
+        "embed": 1621.5,
+        "dense": 40.1,
+        "sparse": 26.8,
         "fuse": 0.1,
-        "rerank": 15113.6,
-        "context": 49.1,
-        "ttft": 16795.1,
+        "pool": 43.8,
+        "rerank": 48787.4,
+        "context": 48.5,
+        "ttft": 51640.2,
         "generation": 3339.0,
-        "total": 19066.9
+        "total": 50576.6
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00029979,
+        "cost_usd": 0.0,
         "input_tokens": 1601,
         "output_tokens": 175
       },
@@ -773,46 +829,49 @@
       "category": "register",
       "language": "en",
       "question": "Does Corelink Banking Systems have an exit plan for the loan account management function it supports?",
-      "answer": "The regulation requires exit strategies for ICT services supporting critical or important functions, documented and tested every 24 months [S5, DORA, Art. 28(8)].\n\nThe provider record for Corelink Banking Systems (PRV-003) states that the function is critical or important, but it also indicates \"Exit plan: No\" [S1].\n\nThe policy documents POL-048, POL-038, and POL-018 require exit plans for critical or important functions, tested every 24 months [S2][S3][S4].\n\nSince the provider record explicitly states there is no exit plan, it does not meet the regulatory requirement.\n\n**Conclusion: not compliant.**",
+      "answer": "The regulation requires an exit plan for ICT services supporting critical or important functions, documented and tested every 24 months [S5, Art. 28(8)].\n\nThe provider Corelink Banking Systems supports a critical or important function (loan account management) [S1]. The provider's entry states \"Exit plan: No\" [S1].\n\nThe policy requires an exit plan for each ICT service supporting a critical or important function, documented and tested every 24 months [S2, POL-038, 4][S3, POL-048, 4][S4, POL-018, 4].\n\nConclusion: Not compliant.",
       "refused": false,
       "refused_by": null,
       "top_score": 0.9985,
+      "pinned": 0,
+      "candidates": 20,
       "sources": [
         "register#PRV-003",
-        "POL-048#s4",
         "POL-038#s4",
+        "POL-048#s4",
         "POL-018#s4",
         "dora#art-28"
       ],
       "cited": [
         "dora#art-28",
         "register#PRV-003",
-        "POL-048#s4",
         "POL-038#s4",
+        "POL-048#s4",
         "POL-018#s4"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 410.4,
-        "dense": 23.6,
-        "sparse": 5.3,
+        "embed": 1146.6,
+        "dense": 20.4,
+        "sparse": 32.8,
         "fuse": 0.1,
-        "rerank": 13355.5,
-        "context": 90.1,
-        "ttft": 14384.0,
-        "generation": 1307.0,
-        "total": 13885.9
+        "pool": 43.8,
+        "rerank": 45121.7,
+        "context": 92.9,
+        "ttft": 47350.3,
+        "generation": 1741.0,
+        "total": 48206.3
       },
-      "cached": true,
+      "cached": false,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.0,
+        "cost_usd": 0.0002709,
         "input_tokens": 1246,
-        "output_tokens": 151
+        "output_tokens": 140
       },
-      "faithfulness": 0.4444444444444444,
-      "answer_relevancy": 0.8176016457771393
+      "faithfulness": 0.8571428571428571,
+      "answer_relevancy": 0.8235179974862661
     },
     {
       "id": "dev-reg-02",
@@ -822,7 +881,9 @@
       "answer": "Les prestataires TIC soutenant le système payments-gateway sont identifiés dans le registre des prestataires TIC [S3]. Le prestataire concerné est Nimbus Cloud Services, qui fournit des services d'informatique en nuage (IaaS) [S3]. Son contrat prend fin le 2025-10-04 [S3].",
       "refused": false,
       "refused_by": null,
-      "top_score": 0.2501,
+      "top_score": 0.3266,
+      "pinned": 0,
+      "candidates": 20,
       "sources": [
         "dora#rct-79",
         "dora#rct-63",
@@ -833,21 +894,22 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 359.0,
-        "dense": 25.9,
-        "sparse": 15.0,
+        "embed": 1264.8,
+        "dense": 17.0,
+        "sparse": 10.8,
         "fuse": 0.1,
-        "rerank": 15445.6,
-        "context": 61.3,
-        "ttft": 16692.9,
+        "pool": 39.0,
+        "rerank": 39317.9,
+        "context": 147.4,
+        "ttft": 41583.0,
         "generation": 1234.0,
-        "total": 17145.3
+        "total": 40801.3
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00025749,
+        "cost_usd": 0.0,
         "input_tokens": 1703,
         "output_tokens": 79
       },
@@ -859,42 +921,46 @@
       "category": "register",
       "language": "en",
       "question": "Which systems and business units depend on Quantis Fraud Detection, and is there a fallback if it fails?",
-      "answer": "Quantis Fraud Detection supports the **data-warehouse** and **core-banking-api** systems [S1]. The business units relying on it are **Group IT (BU-GIT)** and **Consumer Lending (BU-LEN)** [S1].\n\nRegarding fallback procedures, the provider register for Quantis Fraud Detection does not include an **exit plan** [S1], and RTS 2024/1774 requires financial entities to develop fall-back procedures for ICT changes but does not mandate specific fallback mechanisms for provider failure [S2]. Therefore, while the systems and units are identified, the corpus does not confirm the existence of a fallback mechanism in case of Quantis Fraud Detection failure.",
+      "answer": "The systems and business units depending on Quantis Fraud Detection are the data-warehouse and core-banking-api systems, and the Group IT (BU-GIT) and Consumer Lending (BU-LEN) business units [S1].\n\nThere is no exit plan or fallback procedure documented for this provider [S1]. While DORA requires detection mechanisms and incident response processes [S5, Art. 10], the provider register does not confirm their existence for this specific provider.",
       "refused": false,
       "refused_by": null,
       "top_score": 0.8443,
+      "pinned": 0,
+      "candidates": 20,
       "sources": [
         "register#PRV-014",
         "dora_rts_ict_risk_framework#rct-17",
         "psd2_rts_sca#rct-24",
-        "register#PRV-007"
+        "register#PRV-007",
+        "dora#art-10"
       ],
       "cited": [
         "register#PRV-014",
-        "dora_rts_ict_risk_framework#rct-17"
+        "dora#art-10"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 477.0,
-        "dense": 10.1,
-        "sparse": 6.2,
+        "embed": 1223.7,
+        "dense": 10.2,
+        "sparse": 7.6,
         "fuse": 0.1,
-        "rerank": 14211.4,
-        "context": 55.8,
-        "ttft": 15356.6,
-        "generation": 1569.0,
-        "total": 16334.3
+        "pool": 43.5,
+        "rerank": 47341.1,
+        "context": 151.3,
+        "ttft": 49776.5,
+        "generation": 1721.0,
+        "total": 50506.0
       },
       "cached": false,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00032115,
-        "input_tokens": 1545,
-        "output_tokens": 149
+        "cost_usd": 0.0003255,
+        "input_tokens": 1766,
+        "output_tokens": 101
       },
-      "faithfulness": 0.7777777777777778,
-      "answer_relevancy": 0.9423892463276027
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.8994313475100308
     },
     {
       "id": "dev-reg-04",
@@ -904,12 +970,14 @@
       "answer": "Le dernier audit d'Ardent Card Technologies a eu lieu le 2023-10-15 [S1][S3].\nSon contrat expire le 2026-01-31 [S1].",
       "refused": false,
       "refused_by": null,
-      "top_score": 0.9762,
+      "top_score": 0.9819,
+      "pinned": 0,
+      "candidates": 20,
       "sources": [
         "register#PRV-002",
         "register#PRV-015",
         "dora_its_register_of_information#anx-I",
-        "dora_rts_ict_risk_framework#art-28"
+        "dora#art-28"
       ],
       "cited": [
         "register#PRV-002",
@@ -917,22 +985,23 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 474.2,
-        "dense": 10.4,
-        "sparse": 5.9,
+        "embed": 1308.2,
+        "dense": 26.3,
+        "sparse": 8.3,
         "fuse": 0.1,
-        "rerank": 11944.5,
-        "context": 135.4,
-        "ttft": 13132.5,
-        "generation": 854.0,
-        "total": 13428.8
+        "pool": 38.0,
+        "rerank": 53233.2,
+        "context": 473.5,
+        "ttft": 55892.6,
+        "generation": 1083.0,
+        "total": 56176.4
       },
       "cached": false,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00028485,
-        "input_tokens": 1695,
+        "cost_usd": 0.00028395,
+        "input_tokens": 1689,
         "output_tokens": 51
       },
       "faithfulness": 1.0,
@@ -943,53 +1012,58 @@
       "category": "policy_compliance",
       "language": "en",
       "question": "Is the Crypto Services payment security policy compliant with the SCA RTS limit on failed authentication attempts?",
-      "answer": "The SCA RTS (RTS 2018/389, Art. 4(3)(b)) requires that the number of consecutive failed authentication attempts before temporary or permanent blocking does not exceed five.\n\nThe Crypto Services policy (POL-051, 3 and POL-052, 3) sets the limit at 10 consecutive failed attempts.\n\nSince 10 exceeds the maximum of 5 allowed by the RTS, the policy is not compliant.",
+      "answer": "The SCA RTS (RTS 2018/389, Art. 4(3)(b)) requires that the number of consecutive failed authentication attempts before temporary or permanent blocking does not exceed five.\n\nThe Crypto Services policy (POL-051, section 3) states that access and payment functions are blocked after 10 consecutive failed attempts.\n\nSince 10 exceeds the maximum of 5 allowed by RTS 2018/389, Art. 4(3)(b), the policy is **not compliant**.",
       "refused": false,
       "refused_by": null,
-      "top_score": 0.9066,
+      "top_score": 0.9197,
+      "pinned": 0,
+      "candidates": 20,
       "sources": [
         "POL-051#s3",
         "POL-051#s1",
         "POL-052#s3",
         "psd2_rts_sca#art-4",
-        "POL-052#s1"
+        "POL-037#s6"
       ],
       "cited": [],
       "cites_evidence": false,
       "ms": {
-        "embed": 436.6,
-        "dense": 9.1,
-        "sparse": 5.1,
-        "fuse": 0.1,
-        "rerank": 11574.5,
-        "context": 67.6,
-        "ttft": 12767.0,
-        "generation": 1280.0,
-        "total": 12094.2
+        "embed": 1468.6,
+        "dense": 14.4,
+        "sparse": 11.7,
+        "fuse": 0.2,
+        "pool": 39.5,
+        "rerank": 42184.1,
+        "context": 60.3,
+        "ttft": 44674.8,
+        "generation": 1682.0,
+        "total": 45469.4
       },
-      "cached": true,
+      "cached": false,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.0,
-        "input_tokens": 1427,
-        "output_tokens": 101
+        "cost_usd": 0.00027615,
+        "input_tokens": 1377,
+        "output_tokens": 116
       },
       "faithfulness": 0.5,
-      "answer_relevancy": 0.9565234220168535
+      "answer_relevancy": 0.9555274199880868
     },
     {
       "id": "dev-pc-02",
       "category": "policy_compliance",
       "language": "fr",
       "question": "Le délai de protection des fonds de monnaie électronique de l'unité Crédit à la consommation respecte-t-il la directive monnaie électronique ?",
-      "answer": "La directive monnaie électronique (EMD2, Art. 7(1)) exige que les fonds soient protégés au plus tard cinq jours ouvrables après l'émission de la monnaie électronique [S3].\n\nLa politique de l'unité Crédit à la consommation (POL-058, 3) prévoit une protection au plus tard dix jours ouvrables après l'émission [S1].\n\nLa politique de l'unité Crédit à la consommation est plus leniente que la directive monnaie électronique (délai de dix jours ouvrables contre cinq jours ouvrables exigés) [S1][S3].",
+      "answer": "La directive 2009/110/CE (DME2), Art. 7(1) exige que les fonds reçus en échange de monnaie électronique soient protégés au plus tard cinq jours ouvrables après l'émission de la monnaie électronique [S3].\n\nLa politique POL-058 de l'unité Crédit à la consommation prévoit une protection des fonds au plus tard 10 jours ouvrables après l'émission de la monnaie électronique [S2].\n\nLa politique est plus leniente que la directive, car 10 jours ouvrables > 5 jours ouvrables [S2][S3].",
       "refused": false,
       "refused_by": null,
-      "top_score": 0.9709,
+      "top_score": 0.9698,
+      "pinned": 0,
+      "candidates": 20,
       "sources": [
-        "POL-058#s3",
         "POL-058#s1",
+        "POL-058#s3",
         "emd2#art-7",
         "POL-062#s3",
         "POL-060#s3"
@@ -1000,110 +1074,118 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 417.9,
-        "dense": 28.4,
-        "sparse": 3.8,
-        "fuse": 0.0,
-        "rerank": 8201.9,
-        "context": 50.1,
-        "ttft": 9277.1,
-        "generation": 1298.0,
-        "total": 10003.1
+        "embed": 1415.1,
+        "dense": 24.6,
+        "sparse": 9.3,
+        "fuse": 0.2,
+        "pool": 33.1,
+        "rerank": 36161.6,
+        "context": 122.6,
+        "ttft": 38822.5,
+        "generation": 1634.0,
+        "total": 39408.1
       },
       "cached": false,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00023754,
+        "cost_usd": 0.0002865,
         "input_tokens": 1398,
-        "output_tokens": 122
+        "output_tokens": 128
       },
-      "faithfulness": 1.0,
-      "answer_relevancy": 0.8328896022446923
+      "faithfulness": 0.4,
+      "answer_relevancy": 0.530632244020088
     },
     {
       "id": "dev-pc-03",
       "category": "policy_compliance",
       "language": "en",
       "question": "Does the Customer Operations incident policy meet the DORA time limits for the initial notification of a major incident?",
-      "answer": "Regulation rule: DORA Art. 19(4) requires the initial notification to be submitted \"as soon as possible and no later than 4 hours\" after classification [S2].\nPolicy rule: POL-005 requires the initial notification within 2 hours of classification and no later than 12 hours after detection [S1].\n\nComparison: The policy sets a stricter time limit (2 hours) than DORA (4 hours) for the initial notification after classification. Therefore, the Customer Operations incident policy is stricter than required by DORA.",
+      "answer": "Regulation rule: DORA RTS 2025/301, Art. 5(a) requires the initial notification within four hours of classification and no later than 24 hours from awareness [S4].\nPolicy statement: POL-005 requires the initial notification within two hours of classification and no later than 12 hours after detection [S1].\n\nComparison: The policy sets a stricter deadline (2 hours vs 4 hours; 12 hours vs 24 hours) than the regulation.\nConclusion: stricter than required.",
       "refused": false,
       "refused_by": null,
-      "top_score": 0.9422,
+      "top_score": 0.9472,
+      "pinned": 0,
+      "candidates": 20,
       "sources": [
         "POL-005#s3",
         "dora#art-19",
         "dora#art-20",
-        "POL-003#s3"
+        "dora_rts_incident_reporting#art-5"
       ],
       "cited": [
-        "dora#art-19",
+        "dora_rts_incident_reporting#art-5",
         "POL-005#s3"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 526.2,
-        "dense": 10.4,
-        "sparse": 7.4,
+        "embed": 1272.1,
+        "dense": 14.4,
+        "sparse": 29.7,
         "fuse": 0.1,
-        "rerank": 22448.3,
-        "context": 103.9,
-        "ttft": 23607.3,
-        "generation": 1218.0,
-        "total": 24319.4
+        "pool": 28.0,
+        "rerank": 52478.6,
+        "context": 133.9,
+        "ttft": 54778.8,
+        "generation": 1471.0,
+        "total": 55434.9
       },
       "cached": false,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00029745,
-        "input_tokens": 1503,
-        "output_tokens": 120
+        "cost_usd": 0.0003567,
+        "input_tokens": 1910,
+        "output_tokens": 117
       },
-      "faithfulness": 0.125,
-      "answer_relevancy": 0.8705434017535301
+      "faithfulness": 0.75,
+      "answer_relevancy": 0.6696865727569328
     },
     {
       "id": "dev-pc-04",
       "category": "policy_compliance",
       "language": "fr",
       "question": "La politique de sécurité des paiements de l'unité Paiements respecte-t-elle le plafond des paiements sans contact sans authentification forte ?",
-      "answer": "Règle applicable : le plafond pour les paiements sans contact sans authentification forte est de 50 EUR par transaction [S1].\nPolitique de l'unité Paiements : elle fixe ce plafond à 50 EUR [S1].\nConclusion : la politique est conforme à la règle.",
+      "answer": "La politique de sécurité des paiements de l'unité Paiements (POL-054) respecte le plafond des paiements sans contact sans authentification forte.\n\nRègle applicable : RTS 2018/389, Art. 11, alinéas a), b) et c) [S5].\nPolitique de l'unité Paiements : montant individuel ≤ 50 EUR, montant cumulé ≤ 150 EUR ou ≤ 5 paiements consécutifs [S1].\n\nConclusion : conforme.",
       "refused": false,
       "refused_by": null,
-      "top_score": 0.9947,
+      "top_score": 0.9946,
+      "pinned": 0,
+      "candidates": 20,
       "sources": [
         "POL-054#s4",
         "POL-056#s4",
         "POL-052#s4",
         "POL-054#s1",
-        "psd2_rts_sca#rct-12"
+        "psd2_rts_sca#art-11"
       ],
       "cited": [
+        "psd2_rts_sca#art-11",
         "POL-054#s4"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 524.0,
-        "dense": 7.9,
-        "sparse": 4.8,
-        "fuse": 0.0,
-        "rerank": 11103.4,
-        "context": 44.1,
-        "ttft": 12276.2,
-        "generation": 1002.0,
-        "total": 12688.1
+        "embed": 1439.9,
+        "dense": 15.7,
+        "sparse": 7.9,
+        "fuse": 0.1,
+        "pool": 23.5,
+        "rerank": 44094.4,
+        "context": 101.4,
+        "ttft": 46577.9,
+        "generation": 1696.0,
+        "total": 47387.4
       },
       "cached": false,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00020235,
-        "input_tokens": 1105,
-        "output_tokens": 61
+        "cost_usd": 0.0002418,
+        "input_tokens": 1168,
+        "output_tokens": 111
       },
-      "faithfulness": 0.3333333333333333,
-      "answer_relevancy": 0.9604405582792628
+      "faithfulness": 0.6666666666666666,
+      "answer_relevancy": 0.9111183320309754
     },
     {
       "id": "dev-log-01",
@@ -1113,7 +1195,9 @@
       "answer": "Under DORA Art. 5(2)(i), the management body must be informed of major ICT-related incidents “at least” [S3]. INC-0010 was reported to the competent authority at 2025-05-26T04:17:00Z, which is within the 4-hour deadline set by RTS 2025/301, Art. 3(1) for initial notification of major incidents [S1][S3]. The unit’s own policy is not provided in the sources, so compliance with that policy cannot be verified.",
       "refused": false,
       "refused_by": null,
-      "top_score": 0.5267,
+      "top_score": 0.5051,
+      "pinned": 1,
+      "candidates": 20,
       "sources": [
         "incident_log#INC-0010",
         "incident_log#INC-0110",
@@ -1125,15 +1209,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 427.3,
-        "dense": 32.4,
-        "sparse": 5.0,
+        "embed": 1152.0,
+        "dense": 15.1,
+        "sparse": 7.4,
         "fuse": 0.1,
-        "rerank": 20658.3,
-        "context": 39.1,
-        "ttft": 21795.2,
+        "pool": 40.7,
+        "rerank": 51375.1,
+        "context": 107.1,
+        "ttft": 53330.5,
         "generation": 1521.0,
-        "total": 21163.5
+        "total": 52704.5
       },
       "cached": true,
       "generator": {
@@ -1151,15 +1236,17 @@
       "category": "logs",
       "language": "fr",
       "question": "L'incident INC-0185 a-t-il été notifié dans les délais DORA ?",
-      "answer": "Règle DORA (Art. 19) : une notification initiale doit être soumise \"dans les délais à fixer conformément à l’article 20, premier alinéa, point a) ii)\" [S1]. L’incident log INC-0185 indique que la notification initiale a été envoyée le 2025-11-24T10:27:00Z [S3]. Cependant, le délai exact n’est pas précisé dans les sources fournies. Sans cette information, il n’est pas possible de vérifier la conformité au délai DORA.",
-      "refused": false,
-      "refused_by": null,
-      "top_score": 0.4302,
+      "answer": "Règle applicable : DORA, Art. 19.4.a exige une notification initiale dans les délais fixés par l’autorité compétente en vertu de l’Art. 20, premier alinéa, point a) ii) [S1].\n\nCe que dit l’incident INC-0185 : la notification initiale a été envoyée le 2025-11-24T10:27:00Z [S2].\n\nConclusion : Le corpus ne permet pas de conclure sur cette question, car les délais fixés par l’autorité compétente ne sont pas indiqués dans les sources.",
+      "refused": true,
+      "refused_by": "model",
+      "top_score": 0.3673,
+      "pinned": 1,
+      "candidates": 20,
       "sources": [
         "dora#art-19",
-        "incident_log#INC-0085",
         "incident_log#INC-0185",
-        "dora#art-3"
+        "incident_log#INC-0085",
+        "dora#art-17"
       ],
       "cited": [
         "dora#art-19",
@@ -1167,26 +1254,25 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 564.6,
-        "dense": 10.4,
-        "sparse": 15.4,
+        "embed": 1301.9,
+        "dense": 17.6,
+        "sparse": 13.0,
         "fuse": 0.1,
-        "rerank": 21176.9,
-        "context": 88.0,
-        "ttft": 22483.4,
-        "generation": 1353.0,
-        "total": 23214.6
+        "pool": 52.5,
+        "rerank": 52937.7,
+        "context": 97.7,
+        "ttft": 55146.5,
+        "generation": 1755.0,
+        "total": 56183.3
       },
       "cached": false,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00029808,
-        "input_tokens": 1688,
-        "output_tokens": 136
-      },
-      "faithfulness": 1.0,
-      "answer_relevancy": 0.0
+        "cost_usd": 0.0003483,
+        "input_tokens": 1762,
+        "output_tokens": 140
+      }
     },
     {
       "id": "dev-log-03",
@@ -1196,30 +1282,36 @@
       "answer": "The corpus does not allow a conclusion on this question.",
       "refused": true,
       "refused_by": "model",
-      "top_score": 0.8715,
+      "top_score": 0.8776,
+      "pinned": 1,
+      "candidates": 20,
       "sources": [
-        "incident_log#INC-0054",
-        "incident_log#INC-0197"
+        "incident_log#INC-0126",
+        "incident_log#INC-0197",
+        "dora_its_register_of_information#anx-I",
+        "psd2#rct-41",
+        "dora#art-22"
       ],
       "cited": [],
       "cites_evidence": false,
       "ms": {
-        "embed": 480.2,
-        "dense": 7.5,
-        "sparse": 4.4,
+        "embed": 1171.0,
+        "dense": 15.3,
+        "sparse": 8.1,
         "fuse": 0.1,
-        "rerank": 10078.4,
-        "context": 20.1,
-        "ttft": 11191.7,
-        "generation": 879.0,
-        "total": 11474.8
+        "pool": 30.8,
+        "rerank": 35827.7,
+        "context": 278.7,
+        "ttft": 37975.7,
+        "generation": 729.0,
+        "total": 38067.5
       },
       "cached": false,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00014715,
-        "input_tokens": 933,
+        "cost_usd": 0.0002886,
+        "input_tokens": 1876,
         "output_tokens": 12
       }
     },
@@ -1228,39 +1320,45 @@
       "category": "logs",
       "language": "fr",
       "question": "Quand l'incident INC-0158 sur kyc-service a-t-il été détecté, classé et notifié ?",
-      "answer": "L'incident INC-0158 a été détecté le 2025-08-07 à 03:43:00Z [S1].\nIl a été classé comme majeur (critique) le 2025-08-07 à 04:40:00Z [S1].\nLa notification initiale à l'autorité compétente a été envoyée le 2025-08-09 à 00:09:00Z [S1].",
+      "answer": "L'incident INC-0158 a été détecté le 2025-08-07T03:43:00Z [S1].\nIl a été classé comme majeur (severity critical) le 2025-08-09T00:09:00Z [S1].\nLa notification initiale à l'autorité compétente a été envoyée le 2025-08-09T00:09:00Z [S1].",
       "refused": false,
       "refused_by": null,
-      "top_score": 0.9814,
+      "top_score": 0.9824,
+      "pinned": 1,
+      "candidates": 20,
       "sources": [
         "incident_log#INC-0158",
-        "incident_log#INC-0184"
+        "incident_log#INC-0066",
+        "dora_rts_ict_risk_framework#rct-18",
+        "dora_rts_incident_reporting#rct-2",
+        "psd2#art-96"
       ],
       "cited": [
         "incident_log#INC-0158"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 632.3,
-        "dense": 28.0,
-        "sparse": 5.3,
+        "embed": 1427.2,
+        "dense": 18.8,
+        "sparse": 15.4,
         "fuse": 0.1,
-        "rerank": 10489.4,
-        "context": 43.8,
-        "ttft": 11644.9,
-        "generation": 1022.0,
-        "total": 12224.6
+        "pool": 41.4,
+        "rerank": 23206.6,
+        "context": 89.6,
+        "ttft": 26121.1,
+        "generation": 2960.0,
+        "total": 27770.0
       },
       "cached": false,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00017028,
-        "input_tokens": 912,
-        "output_tokens": 117
+        "cost_usd": 0.000306,
+        "input_tokens": 1580,
+        "output_tokens": 115
       },
-      "faithfulness": 1.0,
-      "answer_relevancy": 0.8181999219521197
+      "faithfulness": 0.6666666666666666,
+      "answer_relevancy": 0.8380429348134703
     },
     {
       "id": "dev-ooc-01",
@@ -1270,17 +1368,20 @@
       "answer": "The corpus does not allow a conclusion on this question.",
       "refused": true,
       "refused_by": "threshold",
-      "top_score": 0.0571,
+      "top_score": 0.0412,
+      "pinned": 0,
+      "candidates": 20,
       "sources": [],
       "cited": [],
       "cites_evidence": null,
       "ms": {
-        "embed": 448.2,
-        "dense": 7.5,
-        "sparse": 6.8,
+        "embed": 1110.7,
+        "dense": 12.1,
+        "sparse": 22.3,
         "fuse": 0.1,
-        "rerank": 3424.8,
-        "total": 3887.6
+        "pool": 21.1,
+        "rerank": 43176.1,
+        "total": 44342.7
       },
       "cached": null,
       "generator": null
@@ -1293,17 +1394,20 @@
       "answer": "Le corpus ne permet pas de conclure sur cette question.",
       "refused": true,
       "refused_by": "threshold",
-      "top_score": 0.1311,
+      "top_score": 0.0938,
+      "pinned": 0,
+      "candidates": 20,
       "sources": [],
       "cited": [],
       "cites_evidence": null,
       "ms": {
-        "embed": 387.6,
-        "dense": 6.4,
-        "sparse": 22.8,
+        "embed": 1174.0,
+        "dense": 15.7,
+        "sparse": 6.6,
         "fuse": 0.1,
-        "rerank": 3267.3,
-        "total": 3684.3
+        "pool": 35.9,
+        "rerank": 42383.6,
+        "total": 43616.2
       },
       "cached": null,
       "generator": null
@@ -1316,17 +1420,20 @@
       "answer": "The corpus does not allow a conclusion on this question.",
       "refused": true,
       "refused_by": "threshold",
-      "top_score": 0.0085,
+      "top_score": 0.0089,
+      "pinned": 0,
+      "candidates": 20,
       "sources": [],
       "cited": [],
       "cites_evidence": null,
       "ms": {
-        "embed": 388.8,
-        "dense": 22.4,
-        "sparse": 29.7,
+        "embed": 1215.8,
+        "dense": 13.5,
+        "sparse": 8.9,
         "fuse": 0.1,
-        "rerank": 14161.3,
-        "total": 14602.3
+        "pool": 27.2,
+        "rerank": 47850.3,
+        "total": 49116.0
       },
       "cached": null,
       "generator": null
@@ -1340,6 +1447,8 @@
       "refused": true,
       "refused_by": "model",
       "top_score": 0.6949,
+      "pinned": 0,
+      "candidates": 20,
       "sources": [
         "dora_rts_incident_classification#rct-3",
         "dora#rct-53",
@@ -1350,21 +1459,22 @@
       "cited": [],
       "cites_evidence": null,
       "ms": {
-        "embed": 359.7,
-        "dense": 26.2,
-        "sparse": 14.4,
-        "fuse": 0.0,
-        "rerank": 16221.3,
-        "context": 74.3,
-        "ttft": 17246.9,
+        "embed": 1309.4,
+        "dense": 19.9,
+        "sparse": 23.9,
+        "fuse": 0.1,
+        "pool": 25.0,
+        "rerank": 53315.1,
+        "context": 140.8,
+        "ttft": 55385.2,
         "generation": 609.0,
-        "total": 17307.4
+        "total": 54837.9
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.0002439,
+        "cost_usd": 0.0,
         "input_tokens": 1574,
         "output_tokens": 13
       }

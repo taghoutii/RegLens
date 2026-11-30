@@ -103,6 +103,10 @@ class Settings(BaseSettings):
 
     # Retrieval. Starting values, to be tested in the retrieval experiments.
     search_candidates: int = 20  # per list (dense, sparse) and passed to the reranker
+    # Rerank pool: general hybrid hits + hybrid hits among regulations only (+ pinned ids).
+    rerank_general: int = 12
+    rerank_regulation: int = 8
+    rerank_max_pinned: int = 4  # pinned chunks take places from rerank_general
     rrf_k: int = 60  # RRF constant: 1 / (k + rank)
     reranker_model: str = "BAAI/bge-reranker-v2-m3"
     reranker_max_length: int = 1024  # question + chunk with its context line

@@ -1,4 +1,9 @@
-"""One retrieval call: embed the question, search, fuse, optionally rerank; time each stage."""
+"""One retrieval call: embed the question, search, fuse, optionally rerank; time each stage.
+
+With reranking (hybrid mode), the candidates are a pool: the chunks of any incident,
+provider or policy id written in the question, ~12 general hybrid hits and ~8 hybrid hits
+among regulations only (deduplicated), so a rule can be reranked next to the policy
+sections that paraphrase it."""
 
 import time
 from dataclasses import dataclass, field
@@ -7,14 +12,17 @@ from qdrant_client import QdrantClient
 
 from reglens.config import Settings
 from reglens.ingestion.chunking import MAIN_STRATEGY
-from reglens.ingestion.embedding import ChunkEncoder
+from reglens.ingestion.embedding import ChunkEncoder, SparseVector
 from reglens.retrieval.index import collection_name
 from reglens.retrieval.rerank import Reranker
 from reglens.retrieval.search import (
     Hit,
     Mode,
     dense_search,
+    fetch_pinned,
     make_filter,
+    merge_candidates,
+    pinned_ids,
     rrf_fuse,
     sparse_search,
 )
@@ -23,7 +31,9 @@ from reglens.retrieval.search import (
 @dataclass
 class Retrieval:
     hits: list[Hit]  # final order (reranked when asked)
-    before_rerank: list[Hit] | None = None
+    before_rerank: list[Hit] | None = None  # the rerank candidates, in pool order
+    hybrid: list[Hit] | None = None  # plain hybrid list (no pool), for comparisons
+    pinned: int = 0  # chunks added because their id is written in the question
     ms: dict[str, float] = field(default_factory=dict)  # milliseconds per stage
 
 
@@ -81,7 +91,42 @@ class Retriever:
             return Retrieval(hits[:k], ms=ms)
         if self.reranker is None:
             raise ValueError("Retriever built without a reranker")
+        candidates, pinned = hits, 0
+        if mode == "hybrid":
+            t = time.perf_counter()
+            candidates, pinned = self.pool(question, dense_vec, sparse_vec, hits, langue,
+                                           doc_type)  # fmt: skip
+            lap("pool", t)
         t = time.perf_counter()
-        reranked = self.reranker.rerank(question, hits)
+        reranked = self.reranker.rerank(question, candidates)
         lap("rerank", t)
-        return Retrieval(reranked[:k], before_rerank=hits, ms=ms)
+        return Retrieval(reranked[:k], before_rerank=candidates, hybrid=hits, pinned=pinned,
+                         ms=ms)  # fmt: skip
+
+    def pool(
+        self,
+        question: str,
+        dense_vec: list[float],
+        sparse_vec: SparseVector,
+        general: list[Hit],
+        langue: str | None,
+        doc_type: str | None,
+    ) -> tuple[list[Hit], int]:
+        """(candidates, number pinned): pinned ids (at most rerank_max_pinned, the most
+        similar to the question) + general hybrid hits up to rerank_general in all +
+        rerank_regulation regulation-only hybrid hits; 20 at most."""
+        s = self.settings
+        regulation: list[Hit] = []
+        if doc_type is None:  # with a type filter, the general list is already one type
+            flt = make_filter(langue, "regulation")
+            n = s.search_candidates
+            regulation = rrf_fuse([
+                dense_search(self.client, self.collection, dense_vec, n, flt),
+                sparse_search(self.client, self.collection, sparse_vec, n, flt),
+            ], s.rrf_k, n)  # fmt: skip
+        parents, docs = pinned_ids(question)
+        pinned = fetch_pinned(self.client, self.collection, dense_vec, parents, docs,
+                              s.rerank_max_pinned, langue)  # fmt: skip
+        n_general = s.rerank_general if regulation else s.search_candidates
+        pool = merge_candidates(pinned, general, regulation, n_general, s.rerank_regulation)
+        return pool, len(pinned)

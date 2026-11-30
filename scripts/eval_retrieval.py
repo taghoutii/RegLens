@@ -81,14 +81,16 @@ def main() -> int:
         hybrid = retriever.search(q.question, mode="hybrid", k=K, rerank=True)
         for stage, ms in {**hybrid.ms, "dense_only": dense.ms["dense"]}.items():
             latency[stage].append(ms)
-        before = hybrid.before_rerank or []
-        lists = {"dense": items(dense.hits), "hybrid": items(before[:K]),
+        plain = hybrid.hybrid or []
+        lists = {"dense": items(dense.hits), "hybrid": items(plain[:K]),
                  "hybrid_rerank": items(hybrid.hits)}  # fmt: skip
         record: dict[str, Any] = {
             "id": q.id,
             "category": q.category,
             "language": q.language,
             "top_rerank_score": round(hybrid.hits[0].score, 4),
+            "pinned": hybrid.pinned,
+            "candidates": len(hybrid.before_rerank or []),
             "top5_rerank": [p for _, p in lists["hybrid_rerank"][:5]],
         }
         if q.evidence:
@@ -130,6 +132,9 @@ def main() -> int:
                    "reranker_model": settings.reranker_model,
                    "reranker_int8": settings.reranker_int8,
                    "candidates": settings.search_candidates,
+                   "rerank_pool": {"general": settings.rerank_general,
+                                   "regulation": settings.rerank_regulation,
+                                   "max_pinned": settings.rerank_max_pinned},
                    "rrf_k": settings.rrf_k, "reranker_max_length": settings.reranker_max_length,
                    "questions": len(questions), "golden_set": str(path)},
         "metrics": results, "out_of_corpus": out_of_corpus, "latency_ms": lat,
