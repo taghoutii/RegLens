@@ -98,10 +98,17 @@ async def extract_verdict(client: OpenRouterClient, settings: Settings, q: Quest
 
 async def judge_correctness(client: OpenRouterClient, settings: Settings, q: Question,
                             answer: str) -> dict[str, Any]:  # fmt: skip
-    messages = correctness_messages(q.question, q.reference_answer, answer)
-    parsed = await judge_json(client, settings, messages, correctness_schema(), max_tokens=3000)
+    if not q.reference_points:
+        raise ValueError(f"{q.id}: factual question without reference_points")
+    n = len(q.reference_points)
+    messages = correctness_messages(q.question, q.reference_points, answer)
+    parsed = await judge_json(client, settings, messages, correctness_schema(n), max_tokens=3000)
     points = parsed.get("points", []) if isinstance(parsed, dict) else []
-    correct, covered = correctness_score(points)
+    correct, covered = correctness_score(points, n)
+    # each judged point with its text, in reference order
+    texts = {i: p for i, p in enumerate(q.reference_points, 1)}
+    points = [{"point": texts.get(p.get("number"), "?"), **p}
+              for p in sorted(points, key=lambda p: p.get("number", 0))]  # fmt: skip
     return {"correct": correct, "covered_share": covered, "points": points}
 
 
@@ -163,12 +170,14 @@ def summarize(rows: list[dict[str, Any]], generation: list[dict[str, Any]]) -> d
                 "score": round(sum(found) / len(found), 3) if found else None}  # fmt: skip
 
     def correctness(rs: list[dict[str, Any]]) -> dict[str, Any]:
+        """Score: share of reference points covered, averaged per question (an unreadable
+        reply counts 0). Counts: questions with every point covered (strict correctness)."""
         cs = [r["correctness"] for r in rs if "correctness" in r]
         ok = sum(c["correct"] for c in cs)
-        shares = [c["covered_share"] for c in cs if c["covered_share"] is not None]
+        shares = [c["covered_share"] or 0.0 for c in cs]
         return {"n": len(cs), "correct": ok, "counts": f"{ok}/{len(cs)}",
-                "score": round(ok / len(cs), 3) if cs else None,
-                "points_covered": mean(shares)}  # fmt: skip
+                "score": mean(shares),
+                "strict": round(ok / len(cs), 3) if cs else None}  # fmt: skip
 
     def citations(rs: list[dict[str, Any]]) -> dict[str, Any]:
         cs = [c for r in rs if "citations" in r for c in r["citations"]["checks"]]
@@ -209,7 +218,9 @@ def markdown(result: dict[str, Any]) -> str:
              "Macro = categories weighted equally.", ""]  # fmt: skip
     for key, title in [("verdict_accuracy", "Verdict accuracy"),
                        ("key_fact_accuracy", "Key-fact accuracy"),
-                       ("answer_correctness", "Answer correctness (all reference points)"),
+                       ("answer_correctness", "Answer correctness: score = reference points "
+                        "covered (mean per question); result = questions with all points "
+                        "covered"),
                        ("faithfulness", "Faithfulness"), ("answer_relevancy", "Answer relevancy"),
                        ("citation_accuracy", "Citation accuracy")]:  # fmt: skip
         m = s[key]

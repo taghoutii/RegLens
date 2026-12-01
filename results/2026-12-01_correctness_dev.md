@@ -19,43 +19,45 @@ Answers from `2026-12-01_generation_dev.json`; judge `google/gemini-3.1-flash-li
 | policy_compliance | 11 | 10/11 | 0.909 |
 | register | 10 | 8/10 | 0.8 |
 
-## Answer correctness (all reference points) (macro 0.938)
+## Answer correctness: score = reference points covered (mean per question); result = questions with all points covered (macro 0.906)
 
 | Category | n | Result | Score |
 | :--- | ---: | ---: | ---: |
-| factual | 16 | 15/16 | 0.938 |
+| factual | 16 | 12/16 | 0.906 |
 
-## Faithfulness (macro 0.916)
-
-| Category | n | Result | Score |
-| :--- | ---: | ---: | ---: |
-| factual | 16 |  | 0.903 |
-| logs | 4 |  | 0.969 |
-| policy_compliance | 4 |  | 0.938 |
-| register | 4 |  | 0.854 |
-
-## Answer relevancy (macro 0.847)
+## Faithfulness (macro 0.894)
 
 | Category | n | Result | Score |
 | :--- | ---: | ---: | ---: |
-| factual | 16 |  | 0.834 |
-| logs | 4 |  | 0.861 |
-| policy_compliance | 4 |  | 0.784 |
-| register | 4 |  | 0.909 |
+| factual | 16 |  | 0.933 |
+| logs | 4 |  | 0.9 |
+| policy_compliance | 4 |  | 0.85 |
+| register | 4 |  | 0.894 |
 
-## Citation accuracy (macro 0.697)
+## Answer relevancy (macro 0.836)
 
 | Category | n | Result | Score |
 | :--- | ---: | ---: | ---: |
-| factual | 13 | 12/13 | 0.923 |
-| logs | 3 | 2/3 | 0.667 |
+| factual | 16 |  | 0.83 |
+| logs | 4 |  | 0.836 |
+| policy_compliance | 4 |  | 0.802 |
+| register | 4 |  | 0.876 |
+
+## Citation accuracy (macro 0.5)
+
+| Category | n | Result | Score |
+| :--- | ---: | ---: | ---: |
+| factual | 11 | 11/11 | 1.0 |
+| logs | 4 | 0/4 | 0.0 |
 | policy_compliance | 4 | 2/4 | 0.5 |
 
 ## Wrong citations
 
 | Question | Act | Article | Cited | Status |
 | :--- | :--- | ---: | :--- | :--- |
-| dev-fac-04 | dora_rts_incident_classification | 6 |  | no_citation |
 | dev-pc-01 | psd2_rts_sca | 4 |  | no_citation |
 | dev-pc-01 | psd2_rts_sca | 4 |  | no_citation |
 | dev-log-01 | dora_rts_incident_reporting | 5 |  | no_citation |
+| dev-log-03 | dora | 19 |  | no_citation |
+| dev-log-03 | dora | 19 |  | no_citation |
+| dev-log-03 | dora | 19 |  | no_citation |

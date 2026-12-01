@@ -44,6 +44,9 @@ class Question(BaseModel):
     key_facts: list[list[str]] = []
     # Earlier reference answers, oldest first (kept when a reference is rewritten).
     reference_history: list[str] = []
+    # The key points of reference_answer, one fact each: the correctness judge classifies
+    # these fixed points instead of splitting the reference itself.
+    reference_points: list[str] = []
 
     @field_validator("expected_verdict", mode="before")
     @classmethod

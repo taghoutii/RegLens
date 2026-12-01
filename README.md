@@ -23,6 +23,13 @@ Question    FastAPI ─► hybrid search in Qdrant (dense + sparse, RRF) ─► 
             ─► streamed to the Next.js interface (SSE)
 ```
 
+How a question is answered:
+- **Search:** dense and sparse hits fused with RRF; a pool of 20 (general hits, regulation-only hits, records whose id is in the question) reranked by the cross-encoder.
+- **Refusal:** if the best reranker score is below the threshold, the answer is a refusal, with no LLM call.
+- **Sources:** 5 parent units, at most 2 per document, at least 1 regulation; an incident named in the question also brings the rule for its classification and its unit's reporting policy section.
+- **Parent expansion:** each source becomes its whole article or section when it fits the 1,500-token budget, otherwise an excerpt.
+- **Prompt:** answer only from the numbered sources, cite every factual sentence, check each condition of a rule separately, and answer in the question's language.
+
 ## Corpus
 Listed in [`data/sources.yaml`](data/sources.yaml); raw files are not committed.
 

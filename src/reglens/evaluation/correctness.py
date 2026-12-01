@@ -27,6 +27,7 @@ the judge what kind of question it is, not the expected answer.
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Any
 
 from reglens.corpus.sources import Corpus
 from reglens.evaluation.golden_set import SINGLE_SCOPE, VERDICTS
@@ -288,8 +289,11 @@ conclusion the answer states, whether or not it is right. Do not use your own kn
 Labels:
 {labels}
 
-Give one label for each scope, among the labels listed for it, and a one-sentence reason:
+Give a one-sentence reason first, then one label for each scope, among the labels listed for \
+it:
 {scopes}
+If the answer gives results for several conditions within a scope, report its overall \
+conclusion for that scope.
 
 Question: {question}
 
@@ -310,62 +314,69 @@ def verdict_messages(question: str, answer: str,
 
 
 def verdict_schema(scopes: dict[str, list[str]]) -> dict[str, object]:
-    """Structured output: one allowed label per scope, and the judge's reason."""
-    properties: dict[str, object] = {s: {"type": "string", "enum": allowed}
-                                     for s, allowed in scopes.items()}  # fmt: skip
-    properties["reason"] = {"type": "string"}
+    """Structured output: the judge's reason, then one allowed label per scope. The reason
+    comes first so the model writes it before choosing (it generates fields in order)."""
+    properties: dict[str, object] = {"reason": {"type": "string"}}
+    properties.update({s: {"type": "string", "enum": allowed} for s, allowed in scopes.items()})
     return {"type": "json_schema", "json_schema": {"name": "verdict", "strict": True, "schema": {
         "type": "object", "properties": properties,
-        "required": [*scopes, "reason"], "additionalProperties": False,
+        "required": ["reason", *scopes], "additionalProperties": False,
     }}}  # fmt: skip
 
 
 # ---------- answer correctness against the reference answer (prompt for the judge) ----------
 
 POINT_STATUS = ["covered", "contradicted", "missing"]
-CORRECTNESS_PROMPT = """You compare an answer with a reference answer to the same question.
+CORRECTNESS_PROMPT = """You check whether an answer states the key points of a reference \
+answer to the same question.
 
-1. Split the reference answer into its key points: the separate facts that answer the \
-question (a rule, a number, a date, a condition, a conclusion).
-2. For each key point, decide:
+For each numbered reference point, give a one-sentence reason first, then decide:
 - covered: the answer states it, in any words or language;
 - contradicted: the answer states something incompatible with it;
 - missing: the answer does not state it.
-Give a one-sentence reason for each decision.
+A point only partly stated (for example 2 of 3 listed measures) counts as missing.
 Extra information in the answer (more details, article references, other sources) is \
 neither good nor bad here: judge only the reference points. Do not use your own knowledge.
 
 Question: {question}
 
-Reference answer:
-{reference}
+Reference points:
+{points}
 
 Answer:
 {answer}"""
 
 
-def correctness_messages(question: str, reference: str, answer: str) -> list[dict[str, str]]:
-    content = CORRECTNESS_PROMPT.format(question=question, reference=reference, answer=answer)
+def correctness_messages(question: str, points: Sequence[str],
+                         answer: str) -> list[dict[str, str]]:  # fmt: skip
+    """`points`: the question's fixed reference points (one fact each), numbered from 1."""
+    numbered = "\n".join(f"{i}. {p}" for i, p in enumerate(points, 1))
+    content = CORRECTNESS_PROMPT.format(question=question, points=numbered, answer=answer)
     return [{"role": "user", "content": content}]
 
 
-def correctness_schema() -> dict[str, object]:
-    point = {"type": "object", "required": ["point", "status", "reason"],
+def correctness_schema(n_points: int) -> dict[str, object]:
+    """One item per reference point: its number, the reason, then the status."""
+    point = {"type": "object", "required": ["number", "reason", "status"],
              "additionalProperties": False,
-             "properties": {"point": {"type": "string"},
-                            "status": {"type": "string", "enum": POINT_STATUS},
-                            "reason": {"type": "string"}}}  # fmt: skip
+             "properties": {"number": {"type": "integer", "enum": list(range(1, n_points + 1))},
+                            "reason": {"type": "string"},
+                            "status": {"type": "string", "enum": POINT_STATUS}}}  # fmt: skip
     return {"type": "json_schema", "json_schema": {"name": "correctness", "strict": True,
             "schema": {"type": "object", "required": ["points"], "additionalProperties": False,
-                       "properties": {"points": {"type": "array", "items": point}}}}}  # fmt: skip
+                       "properties": {"points": {"type": "array", "items": point,
+                                                 "minItems": n_points,
+                                                 "maxItems": n_points}}}}}  # fmt: skip
 
 
-def correctness_score(points: Sequence[dict[str, str]]) -> tuple[bool, float | None]:
-    """(correct: every point covered and none contradicted, share of points covered)."""
-    if not points:
+def correctness_score(points: Sequence[dict[str, Any]],
+                      n_points: int) -> tuple[bool, float | None]:  # fmt: skip
+    """(correct: every point covered and none contradicted, share of points covered).
+    (False, None) when the reply does not judge each of the `n_points` points exactly once."""
+    if sorted(p.get("number", 0) for p in points) != list(range(1, n_points + 1)):
         return False, None
     covered = sum(p["status"] == "covered" for p in points)
-    return covered == len(points), round(covered / len(points), 3)
+    return covered == n_points, round(covered / n_points, 3)
 
 
 # ---------- agreement ----------

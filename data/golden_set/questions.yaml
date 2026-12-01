@@ -14,6 +14,9 @@
 # - key_facts: exact facts the answer must state (dates, times, ids, numbers with units);
 #   each is a list of accepted forms (id, name, French name).
 # - A rewritten reference keeps the earlier text in reference_history.
+# - reference_points (factual questions): the key points of reference_answer, one fact
+#   each, written from the reference answer only. The correctness judge classifies these
+#   fixed points; a point only partly stated counts as missing.
 questions:
   # ---------- factual (questions from Ragas, single hop; chosen by the owner; references
   # rewritten from the evidence article on 2026-12-01) ----------
@@ -29,6 +32,9 @@ questions:
     reference_answer: "Obliged entities must ensure that the compliance officer appointed under Article 11(2), and any employee or person in a comparable position, including agents and distributors, involved in the reporting tasks, are protected against retaliation, discrimination and any other unfair treatment for carrying out those tasks."
     reference_history:
       - "Under Article 69, paragraph 7 of the AMLR, obliged entities are required to ensure that the compliance officer appointed pursuant to Article 11(2), as well as any employees, agents, distributors, or persons in comparable positions involved in the performance of reporting tasks, are protected against retaliation, discrimination, and any other form of unfair treatment. This requirement does not prejudice any additional protections these individuals may be entitled to under Directive (EU) 2019/1937."
+    reference_points:
+      - "The compliance officer appointed under Article 11(2) must be protected."
+      - "The protection is against retaliation, discrimination and any other unfair treatment for carrying out those tasks."
     answer_source: manual
   - id: dev-fac-02
     category: factual
@@ -41,6 +47,10 @@ questions:
     reference_answer: "The application of Chapter IV must be proportionate to the firm's size and overall risk profile, and to the nature, scale and complexity of its services, activities and operations, as specifically provided for in the relevant rules of Chapter IV."
     reference_history:
       - "According to Article 4, paragraph 2, financial entities must ensure that the application of the rules in Chapter IV is proportionate to their size and overall risk profile, as well as the nature, scale, and complexity of their services, activities, and operations, as specifically detailed within the relevant rules of that chapter."
+    reference_points:
+      - "The application of Chapter IV must be proportionate to the firm's size and overall risk profile."
+      - "It must be proportionate to the nature, scale and complexity of the firm's services, activities and operations."
+      - "Proportionality applies as specifically provided for in the relevant rules of Chapter IV."
     answer_source: manual
   - id: dev-fac-03
     category: factual
@@ -55,6 +65,9 @@ questions:
     reference_history:
       - "Under EMD2, any person intending to acquire, dispose of, or change a qualifying holding in an electronic money institution—specifically reaching, exceeding, or falling below thresholds of 20%, 30%, or 50%, or causing the institution to become or cease to be a subsidiary—must inform the competent authorities in advance. If a person fails to comply with this prior notification obligation, the competent authorities may apply measures similar to those used when they oppose a holding that is detrimental to the prudent and sound management of the institution. These measures include injunctions, sanctions against directors or managers, or the suspension of voting rights attached to the shares. Furthermore, if a holding is acquired despite the competent authorities' opposition, the authorities must ensure the suspension of the acquirer's voting rights, the nullity of votes cast, or the possibility of annulling those votes, regardless of any other sanctions adopted."
       - "A person who does not inform the competent authorities in advance of a decision to acquire or increase a qualifying holding reaching or exceeding 20 %, 30 % or 50 % is subject to the same measures as an influence detrimental to the prudent and sound management of the institution: the competent authorities can take measures to bring the situation to an end, which may include injunctions, sanctions against directors or managers, or the suspension of the exercise of the voting rights attached to the shares held."
+    reference_points:
+      - "The competent authorities can take measures to bring the situation to an end."
+      - "These measures may include injunctions, sanctions against directors or managers, or the suspension of the exercise of the voting rights attached to the shares held."
     answer_source: manual
   - id: dev-fac-04
     category: factual
@@ -67,6 +80,10 @@ questions:
     reference_answer: "Whether the incident (a) affects or has affected ICT services or network and information systems that support critical or important functions of the entity; (b) affects or has affected financial services of the entity that require authorisation or registration or are supervised by competent authorities; (c) constitutes or has constituted a successful, malicious and unauthorised access to the entity's network and information systems."
     reference_history:
       - "To determine the criticality of services affected as per Article 6 of RTS 2024/1772, financial entities must assess whether an incident meets any of the following conditions: it affects ICT services or network and information systems supporting critical or important functions; it impacts financial services that require authorization, registration, or supervision by competent authorities; or it involves successful, malicious, and unauthorized access to the entity's network and information systems."
+    reference_points:
+      - "Whether the incident affects or has affected ICT services or network and information systems that support critical or important functions of the entity."
+      - "Whether the incident affects or has affected financial services of the entity that require authorisation or registration or are supervised by competent authorities."
+      - "Whether the incident constitutes or has constituted a successful, malicious and unauthorised access to the entity's network and information systems."
     answer_source: manual
   - id: dev-fac-05
     category: factual
@@ -80,6 +97,9 @@ questions:
     reference_answer: "The logging procedures, protocols and tools must include the synchronisation of the clocks of each of the entity's ICT systems upon a documented, reliable reference time source. This applies without prejudice to any applicable regulatory requirements under Union or national law."
     reference_history:
       - "According to Article 12, paragraph 2(f) of RTS 2024/1774, financial entities are required to synchronize the clocks of each of their ICT systems using a documented, reliable reference time source. This requirement applies without prejudice to any applicable regulatory requirements mandated under Union or national law."
+    reference_points:
+      - "Logging procedures, protocols and tools must include the synchronisation of the clocks of each of the entity's ICT systems upon a documented, reliable reference time source."
+      - "This applies without prejudice to any applicable regulatory requirements under Union or national law."
     answer_source: manual
   - id: dev-fac-06
     category: factual
@@ -92,6 +112,9 @@ questions:
     reference_answer: "Before placing the AI system on the market or putting it into service, the provider, or where applicable its authorised representative, must register itself and the system in the EU database referred to in Article 71."
     reference_history:
       - "According to Article 49(2), before placing an AI system on the market or putting it into service, if the provider has concluded that the system is not high-risk pursuant to Article 6(3), the provider or their authorized representative must register both themselves and the system in the EU database referred to in Article 71."
+    reference_points:
+      - "The provider, or where applicable its authorised representative, must register itself and the system in the EU database referred to in Article 71."
+      - "The registration must take place before the AI system is placed on the market or put into service."
     answer_source: manual
   - id: dev-fac-07
     category: factual
@@ -103,6 +126,12 @@ questions:
     reference_answer: "Private banking; products or transactions that might favour anonymity; payments received from unknown or unassociated third parties; new products and new business practices, including new delivery mechanisms, and the use of new or developing technologies for both new and pre-existing products; transactions related to oil, arms, precious metals or stones, tobacco products, cultural artefacts and other items of archaeological, historical, cultural and religious importance or of rare scientific value, as well as ivory and protected species."
     reference_history:
       - "According to AMLR Annex III, the risk factors related to products, services, transactions, or delivery channels include: private banking; products or transactions that might favor anonymity; payments received from unknown or unassociated third parties; new products, business practices, or delivery mechanisms, including the use of new or developing technologies; and transactions involving oil, arms, precious metals or stones, tobacco products, cultural artifacts, items of archaeological, historical, cultural, or religious importance, items of rare scientific value, as well as ivory and protected species."
+    reference_points:
+      - "Private banking."
+      - "Products or transactions that might favour anonymity."
+      - "Payments received from unknown or unassociated third parties."
+      - "New products and new business practices, including new delivery mechanisms, and the use of new or developing technologies for both new and pre-existing products."
+      - "Transactions related to oil, arms, precious metals or stones, tobacco products, cultural artefacts and other items of archaeological, historical, cultural and religious importance or of rare scientific value, as well as ivory and protected species."
     answer_source: manual
   - id: dev-fac-08
     category: factual
@@ -116,6 +145,13 @@ questions:
     reference_answer: "A data protection officer must be designated where (a) the processing is carried out by a public authority or body, except courts acting in their judicial capacity; (b) the core activities consist of processing operations which require regular and systematic monitoring of data subjects on a large scale; (c) the core activities consist of processing on a large scale of special categories of data or of personal data relating to criminal convictions and offences; or where Union or Member State law requires it. The controller or processor must publish the contact details of the data protection officer and communicate them to the supervisory authority."
     reference_history:
       - "According to Article 37 of the GDPR, a controller or processor must designate a data protection officer if the processing is carried out by a public authority or body (excluding courts acting in their judicial capacity), or if the core activities consist of processing operations that require regular and systematic monitoring of data subjects on a large scale. Additionally, designation is required if core activities involve processing special categories of data on a large scale pursuant to Article 9, or personal data relating to criminal convictions and offences referred to in Article 10. Even if these conditions are not met, a data protection officer may be designated voluntarily, or must be designated if required by Union or Member State law. Regarding documentation and reporting, the controller or processor is required to publish the contact details of the data protection officer and communicate those details to the supervisory authority."
+    reference_points:
+      - "A data protection officer must be designated where the processing is carried out by a public authority or body, except courts acting in their judicial capacity."
+      - "A data protection officer must be designated where the core activities consist of processing operations which require regular and systematic monitoring of data subjects on a large scale."
+      - "A data protection officer must be designated where the core activities consist of processing on a large scale of special categories of data or of personal data relating to criminal convictions and offences."
+      - "A data protection officer must be designated where Union or Member State law requires it."
+      - "The controller or processor must publish the contact details of the data protection officer."
+      - "The controller or processor must communicate the contact details of the data protection officer to the supervisory authority."
     answer_source: manual
   - id: dev-fac-09
     category: factual
@@ -128,6 +164,11 @@ questions:
     reference_answer: "Les autorités compétentes autorisent l'établissement à calculer ses fonds propres requis sur la base d'une partie représentative des fonds présumée utilisée pour l'émission de monnaie électronique, à condition que cette partie puisse être raisonnablement estimée sur la base de données historiques d'une manière jugée satisfaisante par les autorités compétentes. Si l'établissement n'a pas accompli une période d'activité suffisante, ses fonds propres requis sont calculés sur la base de l'estimation de la monnaie électronique en circulation résultant de son plan d'entreprise, sous réserve d'un éventuel ajustement de ce plan exigé par les autorités compétentes."
     reference_history:
       - "Selon l'article 5 de la directive EMD2, si le montant de la monnaie électronique en circulation ne peut être déterminé à l'avance, les autorités compétentes peuvent autoriser l'établissement à calculer ses fonds propres sur la base d'une partie représentative des fonds présumée utilisée pour l'émission de monnaie électronique. Cette estimation doit être jugée satisfaisante par les autorités et s'appuyer sur des données historiques. Si l'établissement est trop récent pour disposer de données suffisantes, le calcul s'effectue alors sur la base des estimations prévues dans son plan d'entreprise, sous réserve d'ajustements potentiels demandés par les autorités."
+    reference_points:
+      - "Les autorités compétentes autorisent l'établissement à calculer ses fonds propres requis sur la base d'une partie représentative des fonds présumée utilisée pour l'émission de monnaie électronique."
+      - "Condition : cette partie peut être raisonnablement estimée sur la base de données historiques, d'une manière jugée satisfaisante par les autorités compétentes."
+      - "Si l'établissement n'a pas accompli une période d'activité suffisante, ses fonds propres requis sont calculés sur la base de l'estimation de la monnaie électronique en circulation résultant de son plan d'entreprise."
+      - "Ce calcul est fait sous réserve d'un éventuel ajustement du plan d'entreprise exigé par les autorités compétentes."
     answer_source: manual
   - id: dev-fac-10
     category: factual
@@ -140,6 +181,9 @@ questions:
     reference_answer: "L'autorité de contrôle peut obtenir l'accès à tous les locaux du responsable du traitement et du sous-traitant, notamment à toute installation et à tout moyen de traitement, conformément au droit de l'Union ou au droit procédural des États membres."
     reference_history:
       - "Selon l'article 58, l'autorité de contrôle a le pouvoir d'obtenir l'accès à tous les locaux du responsable du traitement et du sous-traitant, ce qui inclut toutes les installations et les moyens de traitement, en respectant le droit de l'Union ou le droit procédural des États membres."
+    reference_points:
+      - "L'autorité de contrôle peut obtenir l'accès à tous les locaux du responsable du traitement et du sous-traitant, notamment à toute installation et à tout moyen de traitement."
+      - "Cet accès s'exerce conformément au droit de l'Union ou au droit procédural des États membres."
     answer_source: manual
   - id: dev-fac-11
     category: factual
@@ -153,6 +197,17 @@ questions:
     reference_answer: "Les détenteurs de détail qui achètent des crypto-actifs autres que des jetons se référant à un ou des actifs et des jetons de monnaie électronique, directement à un offreur ou à un prestataire qui les place pour le compte de cet offreur, ont un droit de rétractation. Ils disposent de 14 jours calendaires pour se rétracter, sans frais ni coûts et sans donner de raison ; la période commence le jour où ils donnent leur accord d'achat. Tous les paiements reçus, y compris les charges, sont remboursés sans retard injustifié et au plus tard 14 jours après que l'offreur ou le prestataire est informé de la rétractation, par le même moyen de paiement que la transaction initiale, sauf accord exprès contraire du détenteur et pour autant que cela n'occasionne pas de frais pour lui. Les offreurs informent sur ce droit dans leur livre blanc. Le droit ne s'applique pas lorsque les crypto-actifs ont été admis à la négociation avant leur achat, et ne peut être exercé après la fin de la période de souscription lorsque l'offre a un délai fixé."
     reference_history:
       - "L'Article 13 du règlement MiCA instaure un droit de rétractation pour les détenteurs de détail qui acquièrent des crypto-actifs, à l'exclusion des jetons se référant à des actifs et des jetons de monnaie électronique, que l'achat soit effectué directement auprès d'un offreur ou via un prestataire de services sur crypto-actifs agissant pour le compte de cet offreur. Ce droit permet au détenteur de se rétracter de son accord d'achat dans un délai de 14 jours calendaires, sans avoir à justifier de motif et sans supporter de frais ou de coûts. Ce délai de rétractation débute le jour même où le détenteur de détail donne son accord pour l'achat des crypto-actifs concernés."
+    reference_points:
+      - "Les détenteurs de détail qui achètent des crypto-actifs autres que des jetons se référant à un ou des actifs et des jetons de monnaie électronique, directement à un offreur ou à un prestataire qui les place pour le compte de cet offreur, ont un droit de rétractation."
+      - "Ils disposent de 14 jours calendaires pour se rétracter."
+      - "La rétractation se fait sans frais ni coûts et sans donner de raison."
+      - "La période commence le jour où le détenteur donne son accord d'achat."
+      - "Tous les paiements reçus, y compris les charges, sont remboursés."
+      - "Le remboursement se fait sans retard injustifié et au plus tard 14 jours après que l'offreur ou le prestataire est informé de la rétractation."
+      - "Le remboursement se fait par le même moyen de paiement que la transaction initiale, sauf accord exprès contraire du détenteur et pour autant que cela n'occasionne pas de frais pour lui."
+      - "Les offreurs informent sur ce droit dans leur livre blanc."
+      - "Le droit ne s'applique pas lorsque les crypto-actifs ont été admis à la négociation avant leur achat."
+      - "Le droit ne peut être exercé après la fin de la période de souscription lorsque l'offre a un délai fixé."
     answer_source: manual
   - id: dev-fac-12
     category: factual
@@ -165,6 +220,9 @@ questions:
     reference_answer: "Un compte de paiement est un compte détenu au nom d'un ou de plusieurs utilisateurs de services de paiement et utilisé aux fins de l'exécution d'opérations de paiement. Un service d'initiation de paiement est un service consistant à initier un ordre de paiement à la demande de l'utilisateur de services de paiement concernant un compte de paiement détenu auprès d'un autre prestataire de services de paiement."
     reference_history:
       - "Selon l'Article 4 de la DSP2, un «compte de paiement» est un compte détenu au nom d'un ou plusieurs utilisateurs, utilisé pour exécuter des opérations de paiement. Le «service d'initiation de paiement» désigne un service qui consiste à initier un ordre de paiement à la demande de l'utilisateur, concernant un compte de paiement détenu auprès d'un autre prestataire de services de paiement."
+    reference_points:
+      - "Un compte de paiement est un compte détenu au nom d'un ou de plusieurs utilisateurs de services de paiement et utilisé aux fins de l'exécution d'opérations de paiement."
+      - "Un service d'initiation de paiement est un service consistant à initier un ordre de paiement à la demande de l'utilisateur de services de paiement concernant un compte de paiement détenu auprès d'un autre prestataire de services de paiement."
     answer_source: manual
   - id: dev-fac-13
     category: factual
@@ -176,6 +234,10 @@ questions:
     reference_answer: "Pour les clients, le seuil d'importance significative du critère « clients, contreparties financières et transactions » est atteint lorsque le nombre de clients touchés dépasse 10 % de l'ensemble des clients qui utilisent le service touché, lorsque le nombre de clients touchés qui utilisent ce service dépasse 100 000, ou lorsque des clients ou contreparties financières considérés comme importants en vertu de l'article 1er, paragraphe 3, ont été touchés."
     reference_history:
       - "Selon l'article 9 du RTS 2024/1772, le seuil d'importance significative pour le critère concernant les clients, les contreparties financières et les transactions est atteint si l'une des conditions suivantes est remplie : le nombre de clients touchés excède 10 % de la base totale utilisant le service, le nombre de clients touchés dépasse 100 000, le nombre de contreparties financières touchées dépasse 30 % du total, le nombre ou le volume des transactions touchées dépasse 10 % de la moyenne journalière, ou si des clients/contreparties considérés comme importants selon l'article 1er, paragraphe 3, sont affectés."
+    reference_points:
+      - "Le seuil est atteint lorsque le nombre de clients touchés dépasse 10 % de l'ensemble des clients qui utilisent le service touché."
+      - "Le seuil est atteint lorsque le nombre de clients touchés qui utilisent le service touché dépasse 100 000."
+      - "Le seuil est atteint lorsque des clients ou contreparties financières considérés comme importants en vertu de l'article 1er, paragraphe 3, ont été touchés."
     answer_source: manual
   - id: dev-fac-14
     category: factual
@@ -189,6 +251,24 @@ questions:
     reference_answer: "Le rapport contient : une partie introductive (identification de l'entité et de son groupe, contexte, changements majeurs depuis le rapport précédent, synthèse du profil de risque lié aux TIC) ; la date d'approbation par l'organe de direction ; la raison du réexamen ; les dates de début et de fin de la période examinée ; la fonction responsable du réexamen ; les principales modifications et améliorations depuis le réexamen précédent ; un résumé des conclusions et une évaluation de la gravité des faiblesses, défaillances et lacunes ; les mesures prises face à ces faiblesses ; les évolutions prévues du cadre ; les conclusions du réexamen ; les sources d'information utilisées. Sur l'historique, le rapport contient une liste des réexamens antérieurs, le cas échéant l'état d'avancement de la mise en œuvre des mesures correctives déterminées dans le dernier rapport, et, lorsque des mesures correctives proposées lors de réexamens précédents se sont révélées inefficaces ou ont créé des difficultés inattendues, une description de la manière dont elles pourraient être améliorées ou de ces difficultés."
     reference_history:
       - "Conformément à l'article 27 du RTS 2024/1774, le rapport sur le réexamen du cadre de gestion du risque lié aux TIC doit inclure plusieurs éléments clés. Il doit détailler le risque résiduel associé et les critères d'acceptation appliqués, les évolutions prévues pour le cadre de gestion des risques, ainsi que les conclusions tirées du réexamen. Concernant l'historique des réexamens, le rapport doit obligatoirement fournir une liste des réexamens passés, un état d'avancement de la mise en œuvre des mesures correctives issues du dernier rapport, et, si des mesures précédentes ont échoué ou causé des difficultés, une explication sur la manière d'améliorer ces mesures ou une description des difficultés imprévues rencontrées."
+    reference_points:
+      - "Partie introductive : l'identification de l'entité et de son groupe."
+      - "Partie introductive : le contexte."
+      - "Partie introductive : les changements majeurs depuis le rapport précédent."
+      - "Partie introductive : la synthèse du profil de risque lié aux TIC."
+      - "La date d'approbation du rapport par l'organe de direction."
+      - "La raison du réexamen."
+      - "Les dates de début et de fin de la période examinée."
+      - "La fonction responsable du réexamen."
+      - "Les principales modifications et améliorations depuis le réexamen précédent."
+      - "Un résumé des conclusions et une évaluation de la gravité des faiblesses, défaillances et lacunes."
+      - "Les mesures prises face à ces faiblesses, défaillances et lacunes."
+      - "Les évolutions prévues du cadre."
+      - "Les conclusions du réexamen."
+      - "Les sources d'information utilisées."
+      - "Historique : une liste des réexamens antérieurs."
+      - "Historique : le cas échéant, l'état d'avancement de la mise en œuvre des mesures correctives déterminées dans le dernier rapport."
+      - "Historique : lorsque des mesures correctives proposées lors de réexamens précédents se sont révélées inefficaces ou ont créé des difficultés inattendues, une description de la manière dont elles pourraient être améliorées ou de ces difficultés."
     answer_source: manual
   - id: dev-fac-15
     category: factual
@@ -201,6 +281,19 @@ questions:
     reference_answer: "Le rapport intermédiaire contient au moins : le cas échéant, le code de référence de l'incident attribué par l'autorité compétente ; la date et l'heure de survenance de l'incident ; le cas échéant, la date et l'heure de reprise des activités régulières ; la manière dont les critères de classification ont été remplis pour classer l'incident comme majeur ; le type d'incident ; le cas échéant, les menaces et techniques utilisées par l'acteur de la menace ; les domaines fonctionnels et processus opérationnels concernés ; les composants d'infrastructure concernés ; l'incidence sur les intérêts financiers des clients ; la notification de l'incident à d'autres autorités ; les actions ou mesures temporaires prises ou prévues pour se rétablir ; le cas échéant, les indicateurs de compromis."
     reference_history:
       - "Selon l'article 3 du RTS 2025/301, les rapports intermédiaires doivent inclure plusieurs éléments spécifiques, notamment le code de référence de l'incident, la date et l'heure de l'incident ainsi que celles de la reprise des activités, et les critères justifiant la classification de l'incident comme majeur selon le règlement (UE) 2024/1772. Il faut aussi préciser le type d'incident, les menaces ou techniques utilisées, les processus et composants d'infrastructure touchés, l'impact financier pour les clients, les notifications faites à d'autres autorités, les mesures de rétablissement prises, et, si applicable, les indicateurs de compromis."
+    reference_points:
+      - "Le cas échéant, le code de référence de l'incident attribué par l'autorité compétente."
+      - "La date et l'heure de survenance de l'incident."
+      - "Le cas échéant, la date et l'heure de reprise des activités régulières."
+      - "La manière dont les critères de classification ont été remplis pour classer l'incident comme majeur."
+      - "Le type d'incident."
+      - "Le cas échéant, les menaces et techniques utilisées par l'acteur de la menace."
+      - "Les domaines fonctionnels et processus opérationnels concernés."
+      - "Les composants d'infrastructure concernés."
+      - "L'incidence sur les intérêts financiers des clients."
+      - "La notification de l'incident à d'autres autorités."
+      - "Les actions ou mesures temporaires prises ou prévues pour se rétablir."
+      - "Le cas échéant, les indicateurs de compromis."
     answer_source: manual
   - id: dev-fac-16
     category: factual
@@ -213,6 +306,10 @@ questions:
     reference_answer: "Les entités juridiques obtiennent les informations sur leurs bénéficiaires effectifs dans un délai de vingt-huit jours calendaires à compter de leur création. Ces informations sont mises à jour rapidement, et en tout état de cause dans un délai de vingt-huit jours calendaires à compter de toute modification, ainsi que sur une base annuelle."
     reference_history:
       - "Selon l'article 62 de l'AMLR, les entités juridiques et les trustees doivent obtenir des informations précises et actualisées sur leurs bénéficiaires effectifs dans un délai de vingt-huit jours calendaires suivant leur création. Par la suite, ces données doivent être mises à jour rapidement, au plus tard vingt-huit jours calendaires après tout changement, et doivent également faire l'objet d'une actualisation annuelle."
+    reference_points:
+      - "Les entités juridiques obtiennent les informations sur leurs bénéficiaires effectifs dans un délai de vingt-huit jours calendaires à compter de leur création."
+      - "Ces informations sont mises à jour rapidement, et en tout état de cause dans un délai de vingt-huit jours calendaires à compter de toute modification."
+      - "Ces informations sont aussi mises à jour sur une base annuelle."
     answer_source: manual
   # ---------- register ----------
   - id: dev-reg-01

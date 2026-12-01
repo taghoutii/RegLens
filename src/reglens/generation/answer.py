@@ -53,7 +53,11 @@ compute a duration from timestamps, show the timestamps you used.
 regulation's rule with its citation, state what the policy or record says with its \
 citation, then conclude: compliant, stricter than required, or not compliant (more lenient \
 or late). The regulation prevails. If one of the two sides is missing from the sources, say \
-which one and do not conclude.
+which one and do not conclude. A rule may set several conditions (for example 'within 4 \
+hours of classification and no later than 24 hours after detection'). Check each condition \
+separately and state the result of each; the record is compliant only if every condition is \
+met. For incidents, use the durations given in the record's 'Computed durations' line \
+instead of computing them.
 5. If the sources answer only part of the question, answer that part and say which part \
 cannot be verified from the sources.
 6. If no source is relevant to the question, reply with exactly this sentence and nothing \

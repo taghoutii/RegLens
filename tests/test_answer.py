@@ -243,7 +243,7 @@ def payload(parent: str, langue: str, type_doc: str, **extra: Any) -> dict[str, 
             "type_doc": type_doc, "position": 0, "text": parent, **extra}  # fmt: skip
 
 
-def corpus() -> FakeQdrant:
+def corpus() -> Any:  # a FakeQdrant, passed where a QdrantClient is expected
     return FakeQdrant([
         payload("dora_rts_incident_reporting#art-5", "en", "regulations", reglement="RTS"),
         payload("dora_rts_incident_reporting#art-5", "fr", "regulations", reglement="RTS"),

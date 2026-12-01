@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-30",
+  "date": "2026-12-01",
   "name": "retrieval_dev",
   "config": {
     "strategy": "structure_semantic",
@@ -20,10 +20,10 @@
   "metrics": {
     "dense": {
       "all": {
-        "recall@5": 0.75,
-        "recall@10": 0.8869,
+        "recall@5": 0.7619,
+        "recall@10": 0.9048,
         "recall@20": 0.9048,
-        "mrr@10": 0.7348,
+        "mrr@10": 0.7884,
         "n": 28
       },
       "factual": {
@@ -34,10 +34,10 @@
         "n": 16
       },
       "logs": {
-        "recall@5": 0.375,
+        "recall@5": 0.4583,
         "recall@10": 0.4583,
         "recall@20": 0.4583,
-        "mrr@10": 0.375,
+        "mrr@10": 0.75,
         "n": 4
       },
       "policy_compliance": {
@@ -49,7 +49,7 @@
       },
       "register": {
         "recall@5": 0.75,
-        "recall@10": 0.875,
+        "recall@10": 1.0,
         "recall@20": 1.0,
         "mrr@10": 0.875,
         "n": 4
@@ -57,10 +57,10 @@
     },
     "hybrid": {
       "all": {
-        "recall@5": 0.8333,
+        "recall@5": 0.8452,
         "recall@10": 0.8631,
         "recall@20": 0.9345,
-        "mrr@10": 0.8286,
+        "mrr@10": 0.8315,
         "n": 28
       },
       "factual": {
@@ -71,10 +71,10 @@
         "n": 16
       },
       "logs": {
-        "recall@5": 0.4583,
+        "recall@5": 0.5417,
         "recall@10": 0.5417,
         "recall@20": 0.5417,
-        "mrr@10": 0.7917,
+        "mrr@10": 0.8125,
         "n": 4
       },
       "policy_compliance": {
@@ -97,7 +97,7 @@
         "recall@5": 0.8631,
         "recall@10": 0.9167,
         "recall@20": 0.9167,
-        "mrr@10": 0.8683,
+        "mrr@10": 0.8694,
         "n": 28
       },
       "factual": {
@@ -111,7 +111,7 @@
         "recall@5": 0.4167,
         "recall@10": 0.5417,
         "recall@20": 0.5417,
-        "mrr@10": 0.6528,
+        "mrr@10": 0.6607,
         "n": 4
       },
       "policy_compliance": {
@@ -138,36 +138,36 @@
       0.6949
     ],
     "in_corpus_min": 0.3266,
-    "in_corpus_median": 0.97645
+    "in_corpus_median": 0.9706
   },
   "latency_ms": {
     "embed": {
-      "median": 1234.8,
-      "max": 1876.2
+      "median": 596.9,
+      "max": 705.7
     },
     "dense": {
-      "median": 18.8,
-      "max": 42.8
+      "median": 18.9,
+      "max": 40.8
     },
     "sparse": {
-      "median": 13.8,
-      "max": 40.5
+      "median": 10.1,
+      "max": 33.6
     },
     "fuse": {
-      "median": 0.1,
-      "max": 0.3
+      "median": 0.0,
+      "max": 0.1
     },
     "pool": {
-      "median": 41.2,
-      "max": 74.4
+      "median": 38.5,
+      "max": 77.6
     },
     "rerank": {
-      "median": 39841.6,
-      "max": 55859.3
+      "median": 20498.0,
+      "max": 24711.0
     },
     "dense_only": {
-      "median": 17.2,
-      "max": 42.1
+      "median": 19.5,
+      "max": 32.9
     }
   },
   "per_question": [
@@ -703,19 +703,19 @@
       "id": "dev-reg-01",
       "category": "register",
       "language": "en",
-      "top_rerank_score": 0.9985,
+      "top_rerank_score": 0.9981,
       "pinned": 0,
       "candidates": 20,
       "top5_rerank": [
         "register#PRV-003",
-        "POL-038#s4",
         "POL-048#s4",
+        "POL-038#s4",
         "POL-018#s4",
         "POL-028#s4"
       ],
       "dense": {
         "recall@5": 0.5,
-        "recall@10": 0.5,
+        "recall@10": 1.0,
         "recall@20": 1.0,
         "mrr@10": 1.0
       },
@@ -967,21 +967,21 @@
       "id": "dev-log-01",
       "category": "logs",
       "language": "en",
-      "top_rerank_score": 0.5051,
+      "top_rerank_score": 0.6007,
       "pinned": 1,
       "candidates": 20,
       "top5_rerank": [
         "incident_log#INC-0010",
         "incident_log#INC-0110",
         "dora#art-5",
-        "dora#art-60",
+        "dora#art-17",
         "dora#art-61"
       ],
       "dense": {
-        "recall@5": 0.0,
+        "recall@5": 0.333,
         "recall@10": 0.333,
         "recall@20": 0.333,
-        "mrr@10": 0.167
+        "mrr@10": 1.0
       },
       "hybrid": {
         "recall@5": 0.333,
@@ -1000,13 +1000,13 @@
       "id": "dev-log-02",
       "category": "logs",
       "language": "fr",
-      "top_rerank_score": 0.3673,
+      "top_rerank_score": 0.5235,
       "pinned": 1,
       "candidates": 20,
       "top5_rerank": [
-        "dora#art-19",
-        "incident_log#INC-0185",
         "incident_log#INC-0085",
+        "incident_log#INC-0185",
+        "dora#art-19",
         "dora#art-19",
         "dora#art-19"
       ],
@@ -1017,10 +1017,10 @@
         "mrr@10": 0.0
       },
       "hybrid": {
-        "recall@5": 0.0,
+        "recall@5": 0.333,
         "recall@10": 0.333,
         "recall@20": 0.333,
-        "mrr@10": 0.167
+        "mrr@10": 0.25
       },
       "hybrid_rerank": {
         "recall@5": 0.333,
@@ -1033,21 +1033,21 @@
       "id": "dev-log-03",
       "category": "logs",
       "language": "en",
-      "top_rerank_score": 0.8776,
+      "top_rerank_score": 0.8591,
       "pinned": 1,
       "candidates": 20,
       "top5_rerank": [
+        "incident_log#INC-0114",
         "incident_log#INC-0126",
-        "incident_log#INC-0197",
-        "incident_log#INC-0185",
-        "incident_log#INC-0070",
-        "incident_log#INC-0136"
+        "incident_log#INC-0195",
+        "incident_log#INC-0136",
+        "incident_log#INC-0185"
       ],
       "dense": {
         "recall@5": 0.5,
         "recall@10": 0.5,
         "recall@20": 0.5,
-        "mrr@10": 0.333
+        "mrr@10": 1.0
       },
       "hybrid": {
         "recall@5": 0.5,
@@ -1059,22 +1059,22 @@
         "recall@5": 0.0,
         "recall@10": 0.5,
         "recall@20": 0.5,
-        "mrr@10": 0.111
+        "mrr@10": 0.143
       }
     },
     {
       "id": "dev-log-04",
       "category": "logs",
       "language": "fr",
-      "top_rerank_score": 0.9824,
+      "top_rerank_score": 0.9495,
       "pinned": 1,
       "candidates": 20,
       "top5_rerank": [
         "incident_log#INC-0158",
-        "incident_log#INC-0066",
         "incident_log#INC-0184",
-        "incident_log#INC-0161",
-        "incident_log#INC-0059"
+        "incident_log#INC-0174",
+        "incident_log#INC-0125",
+        "incident_log#INC-0066"
       ],
       "dense": {
         "recall@5": 1.0,
@@ -1103,9 +1103,9 @@
       "pinned": 0,
       "candidates": 20,
       "top5_rerank": [
-        "POL-050#s1",
         "POL-030#s1",
-        "POL-039#s1",
+        "POL-050#s1",
+        "POL-029#s1",
         "POL-009#s1",
         "POL-038#s1"
       ]

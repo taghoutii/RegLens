@@ -121,10 +121,13 @@ def test_the_judge_only_sees_the_labels_of_the_expected_family() -> None:
     schema = cr.verdict_schema(scopes)["json_schema"]
     assert isinstance(schema, dict)
     body = schema["schema"]
-    assert body["required"] == ["DORA", "policy", "reason"]
+    # the reason comes first, so the model writes it before choosing a label
+    assert body["required"] == ["reason", "DORA", "policy"]
+    assert list(body["properties"]) == ["reason", "DORA", "policy"]
     assert body["properties"]["DORA"]["enum"] == ["ON_TIME", "LATE", "CANNOT_CONCLUDE"]
     prompt = cr.verdict_messages("Was it on time?", "Yes.", scopes)[0]["content"]
     assert "ON_TIME" in prompt and "COMPLIANT" not in prompt
+    assert "overall conclusion for that scope" in prompt
 
 
 def test_a_single_expected_verdict_becomes_the_answer_scope() -> None:
@@ -138,17 +141,30 @@ def test_a_single_expected_verdict_becomes_the_answer_scope() -> None:
 
 
 def test_an_answer_is_correct_only_when_every_reference_point_is_covered() -> None:
-    covered = {"point": "p", "status": "covered"}
-    assert cr.correctness_score([covered, covered]) == (True, 1.0)
-    assert cr.correctness_score([covered, {"point": "q", "status": "missing"}]) == (False, 0.5)
-    assert cr.correctness_score([covered, {"point": "q", "status": "contradicted"}]) == \
-        (False, 0.5)  # fmt: skip
-    assert cr.correctness_score([]) == (False, None)  # unreadable reply: not correct
-    schema = cr.correctness_schema()["json_schema"]
+    def p(number: int, status: str) -> dict[str, object]:
+        return {"number": number, "reason": "r", "status": status}
+
+    assert cr.correctness_score([p(1, "covered"), p(2, "covered")], 2) == (True, 1.0)
+    assert cr.correctness_score([p(1, "covered"), p(2, "missing")], 2) == (False, 0.5)
+    assert cr.correctness_score([p(2, "contradicted"), p(1, "covered")], 2) == (False, 0.5)
+    # unreadable reply, a point skipped or judged twice: not correct, no share
+    assert cr.correctness_score([], 2) == (False, None)
+    assert cr.correctness_score([p(1, "covered")], 2) == (False, None)
+    assert cr.correctness_score([p(1, "covered"), p(1, "covered")], 2) == (False, None)
+    schema = cr.correctness_schema(3)["json_schema"]
     assert isinstance(schema, dict)
-    items = schema["schema"]["properties"]["points"]["items"]
+    array = schema["schema"]["properties"]["points"]
+    assert array["minItems"] == array["maxItems"] == 3
+    items = array["items"]
+    assert items["properties"]["number"]["enum"] == [1, 2, 3]
     assert items["properties"]["status"]["enum"] == ["covered", "contradicted", "missing"]
-    assert items["required"] == ["point", "status", "reason"]
+    assert list(items["properties"]) == items["required"] == ["number", "reason", "status"]
+
+
+def test_the_correctness_judge_gets_the_fixed_numbered_points() -> None:
+    prompt = cr.correctness_messages("Q?", ["First fact.", "Second fact."], "A.")[0]["content"]
+    assert "1. First fact.\n2. Second fact." in prompt
+    assert "counts as missing" in prompt and "Split the reference" not in prompt
 
 
 def test_cohen_kappa() -> None:
