@@ -7,16 +7,18 @@
     "temperature": 0.0,
     "reasoning_effort": "low",
     "faithful_threshold": 0.8,
+    "verdict_prompt_hash": "b64b665fb021",
+    "correctness_prompt_hash": "864787eba499",
     "budget_usd": 1.0
   },
   "questions": 32,
   "stopped": null,
   "cost": {
-    "total_usd": 0.01534,
-    "calls": 24,
-    "cached_calls": 1
+    "total_usd": 0.0,
+    "calls": 0,
+    "cached_calls": 25
   },
-  "cost_per_question_usd": 0.00048,
+  "cost_per_question_usd": 0.0,
   "summary": {
     "verdict_accuracy": {
       "per_category": {
@@ -25,12 +27,6 @@
           "matched": 2,
           "counts": "2/3",
           "score": 0.667
-        },
-        "out_of_corpus": {
-          "n": 4,
-          "matched": 4,
-          "counts": "4/4",
-          "score": 1.0
         },
         "policy_compliance": {
           "n": 4,
@@ -45,23 +41,23 @@
           "score": 1.0
         }
       },
-      "macro": 0.917
+      "macro": 0.889
     },
     "key_fact_accuracy": {
       "per_category": {
         "logs": {
           "n": 10,
           "questions": 3,
-          "found": 9,
-          "counts": "9/10",
-          "score": 0.9
+          "found": 10,
+          "counts": "10/10",
+          "score": 1.0
         },
         "policy_compliance": {
           "n": 11,
           "questions": 4,
-          "found": 10,
-          "counts": "10/11",
-          "score": 0.909
+          "found": 11,
+          "counts": "11/11",
+          "score": 1.0
         },
         "register": {
           "n": 10,
@@ -71,7 +67,7 @@
           "score": 0.8
         }
       },
-      "macro": 0.87
+      "macro": 0.933
     },
     "answer_correctness": {
       "per_category": {
@@ -89,18 +85,22 @@
       "per_category": {
         "factual": {
           "n": 16,
+          "nan": 0,
           "score": 0.933
         },
         "logs": {
           "n": 4,
+          "nan": 0,
           "score": 0.9
         },
         "policy_compliance": {
           "n": 4,
+          "nan": 0,
           "score": 0.85
         },
         "register": {
           "n": 4,
+          "nan": 0,
           "score": 0.894
         }
       },
@@ -110,18 +110,22 @@
       "per_category": {
         "factual": {
           "n": 16,
+          "nan": 0,
           "score": 0.83
         },
         "logs": {
           "n": 4,
+          "nan": 0,
           "score": 0.836
         },
         "policy_compliance": {
           "n": 4,
+          "nan": 0,
           "score": 0.802
         },
         "register": {
           "n": 4,
+          "nan": 0,
           "score": 0.876
         }
       },
@@ -155,6 +159,27 @@
         }
       },
       "macro": 0.5
+    },
+    "source_recall": {
+      "per_category": {
+        "factual": {
+          "n": 16,
+          "score": 1.0
+        },
+        "logs": {
+          "n": 4,
+          "score": 1.0
+        },
+        "policy_compliance": {
+          "n": 4,
+          "score": 1.0
+        },
+        "register": {
+          "n": 4,
+          "score": 0.875
+        }
+      },
+      "macro": 0.969
     },
     "wrong_citations": [
       {
@@ -245,7 +270,8 @@
         ],
         "bare_articles": 1,
         "quoted": 0
-      }
+      },
+      "source_recall": 1.0
     },
     {
       "id": "dev-fac-02",
@@ -290,7 +316,8 @@
         ],
         "bare_articles": 0,
         "quoted": 0
-      }
+      },
+      "source_recall": 1.0
     },
     {
       "id": "dev-fac-03",
@@ -329,7 +356,8 @@
         ],
         "bare_articles": 0,
         "quoted": 0
-      }
+      },
+      "source_recall": 1.0
     },
     {
       "id": "dev-fac-04",
@@ -374,7 +402,8 @@
         ],
         "bare_articles": 0,
         "quoted": 0
-      }
+      },
+      "source_recall": 1.0
     },
     {
       "id": "dev-fac-05",
@@ -412,7 +441,8 @@
         ],
         "bare_articles": 0,
         "quoted": 0
-      }
+      },
+      "source_recall": 1.0
     },
     {
       "id": "dev-fac-06",
@@ -440,7 +470,8 @@
         "checks": [],
         "bare_articles": 1,
         "quoted": 0
-      }
+      },
+      "source_recall": 1.0
     },
     {
       "id": "dev-fac-07",
@@ -486,7 +517,8 @@
         "checks": [],
         "bare_articles": 0,
         "quoted": 0
-      }
+      },
+      "source_recall": 1.0
     },
     {
       "id": "dev-fac-08",
@@ -548,7 +580,8 @@
         ],
         "bare_articles": 2,
         "quoted": 0
-      }
+      },
+      "source_recall": 1.0
     },
     {
       "id": "dev-fac-09",
@@ -588,7 +621,8 @@
         "checks": [],
         "bare_articles": 0,
         "quoted": 0
-      }
+      },
+      "source_recall": 1.0
     },
     {
       "id": "dev-fac-10",
@@ -616,7 +650,8 @@
         "checks": [],
         "bare_articles": 0,
         "quoted": 1
-      }
+      },
+      "source_recall": 1.0
     },
     {
       "id": "dev-fac-11",
@@ -702,7 +737,8 @@
         ],
         "bare_articles": 0,
         "quoted": 0
-      }
+      },
+      "source_recall": 1.0
     },
     {
       "id": "dev-fac-12",
@@ -740,7 +776,8 @@
         ],
         "bare_articles": 0,
         "quoted": 0
-      }
+      },
+      "source_recall": 1.0
     },
     {
       "id": "dev-fac-13",
@@ -774,7 +811,8 @@
         "checks": [],
         "bare_articles": 1,
         "quoted": 1
-      }
+      },
+      "source_recall": 1.0
     },
     {
       "id": "dev-fac-14",
@@ -902,7 +940,8 @@
         ],
         "bare_articles": 0,
         "quoted": 0
-      }
+      },
+      "source_recall": 1.0
     },
     {
       "id": "dev-fac-15",
@@ -1000,7 +1039,8 @@
         ],
         "bare_articles": 0,
         "quoted": 1
-      }
+      },
+      "source_recall": 1.0
     },
     {
       "id": "dev-fac-16",
@@ -1044,7 +1084,8 @@
         ],
         "bare_articles": 0,
         "quoted": 0
-      }
+      },
+      "source_recall": 1.0
     },
     {
       "id": "dev-reg-01",
@@ -1064,7 +1105,8 @@
         "checks": [],
         "bare_articles": 0,
         "quoted": 1
-      }
+      },
+      "source_recall": 1.0
     },
     {
       "id": "dev-reg-02",
@@ -1098,7 +1140,8 @@
         "checks": [],
         "bare_articles": 0,
         "quoted": 0
-      }
+      },
+      "source_recall": 0.5
     },
     {
       "id": "dev-reg-03",
@@ -1144,7 +1187,8 @@
         "checks": [],
         "bare_articles": 0,
         "quoted": 0
-      }
+      },
+      "source_recall": 1.0
     },
     {
       "id": "dev-reg-04",
@@ -1168,7 +1212,8 @@
         "checks": [],
         "bare_articles": 0,
         "quoted": 0
-      }
+      },
+      "source_recall": 1.0
     },
     {
       "id": "dev-pc-01",
@@ -1195,7 +1240,7 @@
         ],
         "found": [
           true,
-          false
+          true
         ]
       },
       "citations": {
@@ -1217,7 +1262,8 @@
         ],
         "bare_articles": 0,
         "quoted": 0
-      }
+      },
+      "source_recall": 1.0
     },
     {
       "id": "dev-pc-02",
@@ -1261,7 +1307,8 @@
         ],
         "bare_articles": 0,
         "quoted": 0
-      }
+      },
+      "source_recall": 1.0
     },
     {
       "id": "dev-pc-03",
@@ -1303,7 +1350,8 @@
         "checks": [],
         "bare_articles": 0,
         "quoted": 1
-      }
+      },
+      "source_recall": 1.0
     },
     {
       "id": "dev-pc-04",
@@ -1351,7 +1399,8 @@
         ],
         "bare_articles": 0,
         "quoted": 0
-      }
+      },
+      "source_recall": 1.0
     },
     {
       "id": "dev-log-01",
@@ -1403,7 +1452,8 @@
         ],
         "bare_articles": 0,
         "quoted": 0
-      }
+      },
+      "source_recall": 1.0
     },
     {
       "id": "dev-log-02",
@@ -1434,14 +1484,15 @@
         "found": [
           true,
           true,
-          false
+          true
         ]
       },
       "citations": {
         "checks": [],
         "bare_articles": 0,
         "quoted": 1
-      }
+      },
+      "source_recall": 1.0
     },
     {
       "id": "dev-log-03",
@@ -1483,7 +1534,8 @@
         ],
         "bare_articles": 0,
         "quoted": 0
-      }
+      },
+      "source_recall": 1.0
     },
     {
       "id": "dev-log-04",
@@ -1511,7 +1563,8 @@
         "checks": [],
         "bare_articles": 0,
         "quoted": 0
-      }
+      },
+      "source_recall": 1.0
     },
     {
       "id": "dev-ooc-01",

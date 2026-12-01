@@ -134,8 +134,9 @@ class Settings(BaseSettings):
     # about 20 tokens) and the system prompt are not counted.
     context_budget_tokens: int = 1500
     generator_max_tokens: int = 600
-    # 0.2: between the best out-of-corpus score (0.131, NIS2 excluded at 0.695) and the
-    # lowest in-corpus score (0.250) of the dev set, int8 reranker. Hypothesis (4 OOC).
+    # 0.2: between the best out-of-corpus score (0.094, NIS2 excluded at 0.695: it is named
+    # in the corpus) and the lowest in-corpus score (0.327) of the dev set, int8 reranker
+    # (results/2026-12-01_retrieval_dev.json). Hypothesis (4 OOC questions).
     refusal_threshold: float = 0.2
 
     # Queue, job status + semantic cache (127.0.0.1 for the same reason as Qdrant)

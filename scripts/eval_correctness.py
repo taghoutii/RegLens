@@ -4,20 +4,24 @@ Usage (repository root, virtual environment active):
     python scripts/eval_correctness.py --only dev-pc-01,dev-log-01,dev-fac-01 --check   # pilot
     python scripts/eval_correctness.py                # every dev question
     python scripts/eval_correctness.py --labels       # the human-label sheet, no judge call
+    python scripts/eval_correctness.py --answers results/2026-12-01_generation_dev.json
 
-Reads the answers and the sources the generator read from the latest
-results/<date>_generation_dev.json; the generator is never called. Per answer:
-  - verdict accuracy (questions with `expected_verdict`): a refused answer gives REFUSAL for
-    every scope; otherwise the judge extracts one label per scope (structured output). A
-    question matches when every scope matches.
+Reads the answers and the sources the generator read from --answers, by default the
+latest results/<date>_generation_dev.json (pilot files excluded); the generator is never
+called. Per answer:
+  - verdict accuracy (questions with `expected_verdict`, out-of-corpus questions excluded:
+    refusals are measured by the generation run): the judge extracts one label per scope
+    (structured output, reason first). A question matches when every scope matches.
   - key-fact accuracy (questions with `key_facts`), in code (reglens/evaluation/correctness.py);
-  - answer correctness (factual questions): the judge splits the reference answer into
-    key points and marks each one covered, contradicted or missing in the answer (structured
-    output). Correct = every point covered and none contradicted; the share of points
-    covered is reported too. Extra content in the answer is not judged here (Faithfulness
-    covers it): Ragas FactualCorrectness was not used because its precision side scored
-    correct answers 0 when they cited more articles than the reference answer;
-  - citation accuracy, in code: act + article mentions against the cited source headers.
+  - answer correctness (factual questions): the judge marks each fixed reference point of
+    the golden set covered, contradicted or missing (structured output, reason first; a
+    point only partly stated is missing). Score = share of points covered; correct = every
+    point covered. Extra content in the answer is not judged here (Faithfulness covers it);
+  - citation accuracy, in code: act + article mentions against the cited source headers;
+  - source recall, in code: share of the question's evidence parent units among the
+    sources the generator received.
+Faithfulness and Answer Relevance are copied from the answers file; NaN scores are counted
+and reported, not averaged.
 Every score is reported per category with its n, plus a macro average (each category
 weighted equally). Writes results/<date>_correctness_dev.json and .md (not with --check).
 """
@@ -36,8 +40,10 @@ from typing import Any
 from reglens.config import Settings, get_settings
 from reglens.corpus.sources import load_corpus
 from reglens.evaluation.correctness import (
+    CORRECTNESS_PROMPT_HASH,
     FAITHFUL_THRESHOLD,
     LABELS_FILE,
+    VERDICT_PROMPT_HASH,
     act_aliases,
     check_citations,
     correctness_messages,
@@ -61,7 +67,8 @@ logger = logging.getLogger("eval_correctness")
 
 
 def latest_generation(results_dir: Path) -> Path:
-    files = sorted(results_dir.glob("*_generation_dev*.json"))
+    """The latest full answers file (pilot files are partial runs: excluded)."""
+    files = sorted(p for p in results_dir.glob("*_generation_dev*.json") if "pilot" not in p.name)
     if not files:
         raise FileNotFoundError("no results/*_generation_dev.json: run eval_generation.py first")
     return files[-1]
@@ -139,6 +146,10 @@ async def one(record: dict[str, Any], q: Question, client: OpenRouterClient,
         cit = check_citations(answer, record["contexts"], aliases)
         out["citations"] = {"checks": [vars(c) for c in cit.checks],
                             "bare_articles": cit.bare, "quoted": cit.quoted}  # fmt: skip
+    evidence = {e.parent_id for e in q.evidence}
+    if evidence:  # a refused answer received no source: 0
+        received = set(record.get("sources") or [])
+        out["source_recall"] = round(len(evidence & received) / len(evidence), 3)
     return out
 
 
@@ -157,7 +168,8 @@ def summarize(rows: list[dict[str, Any]], generation: list[dict[str, Any]]) -> d
         return {"per_category": per, "macro": mean(scores)}
 
     def verdicts(rs: list[dict[str, Any]]) -> dict[str, Any]:
-        vs = [r["verdict"] for r in rs if "verdict" in r]
+        # out-of-corpus questions: refusals, measured by the generation run instead
+        vs = [r["verdict"] for r in rs if "verdict" in r and r["category"] != "out_of_corpus"]
         matched = sum(v["match"] for v in vs)
         return {"n": len(vs), "matched": matched, "counts": f"{matched}/{len(vs)}",
                 "score": round(matched / len(vs), 3) if vs else None}  # fmt: skip
@@ -189,13 +201,20 @@ def summarize(rows: list[dict[str, Any]], generation: list[dict[str, Any]]) -> d
                 "bare_articles_not_checked": bare, "quoted_not_checked": quoted}  # fmt: skip
 
     def judged(key: str) -> Any:
+        """Mean of a Ragas score over the answered questions; NaN scores (unreadable judge
+        replies) are counted in `nan`, not averaged."""
+
         def fn(rs: list[dict[str, Any]]) -> dict[str, Any]:
             ids = {r["id"] for r in rs}
-            v = [g[key] for g in generation if g["id"] in ids and g.get(key) is not None
-                 and g[key] == g[key]]  # fmt: skip
-            return {"n": len(v), "score": mean(v)}
+            scored = [g[key] for g in generation if g["id"] in ids and not g["refused"]]
+            v = [x for x in scored if x is not None and x == x]
+            return {"n": len(v), "nan": len(scored) - len(v), "score": mean(v)}
 
         return fn
+
+    def source_recall(rs: list[dict[str, Any]]) -> dict[str, Any]:
+        v = [r["source_recall"] for r in rs if "source_recall" in r]
+        return {"n": len(v), "score": mean(v)}
 
     wrong = [{"id": r["id"], **c} for r in rows if "citations" in r
              for c in r["citations"]["checks"] if c["status"] != "correct"]  # fmt: skip
@@ -206,6 +225,7 @@ def summarize(rows: list[dict[str, Any]], generation: list[dict[str, Any]]) -> d
         "faithfulness": per_cat(judged("faithfulness")),
         "answer_relevancy": per_cat(judged("answer_relevancy")),
         "citation_accuracy": per_cat(citations),
+        "source_recall": per_cat(source_recall),
         "wrong_citations": wrong,
     }
 
@@ -222,12 +242,15 @@ def markdown(result: dict[str, Any]) -> str:
                         "covered (mean per question); result = questions with all points "
                         "covered"),
                        ("faithfulness", "Faithfulness"), ("answer_relevancy", "Answer relevancy"),
-                       ("citation_accuracy", "Citation accuracy")]:  # fmt: skip
+                       ("citation_accuracy", "Citation accuracy"),
+                       ("source_recall", "Source recall (evidence parent units among the "
+                        "sources the generator received)")]:  # fmt: skip
         m = s[key]
         lines += [f"## {title} (macro {m['macro']})", "", "| Category | n | Result | Score |",
                   "| :--- | ---: | ---: | ---: |"]  # fmt: skip
         for cat, v in m["per_category"].items():
-            lines.append(f"| {cat} | {v['n']} | {v.get('counts', '')} | {v['score']} |")
+            shown = str(v.get("counts", "")) or (f"{v['nan']} NaN" if v.get("nan") else "")
+            lines.append(f"| {cat} | {v['n']} | {shown} | {v['score']} |")
         lines.append("")
     lines += ["## Wrong citations", "", "| Question | Act | Article | Cited | Status |",
               "| :--- | :--- | ---: | :--- | :--- |"]  # fmt: skip
@@ -256,7 +279,7 @@ def write_labels(path: Path, records: list[dict[str, Any]], questions: dict[str,
 
 async def run(args: argparse.Namespace) -> int:
     settings = get_settings()
-    answers_file = latest_generation(settings.results_dir)
+    answers_file = Path(args.answers) if args.answers else latest_generation(settings.results_dir)
     generation = json.loads(answers_file.read_text(encoding="utf-8"))["per_question"]
     missing = [g["id"] for g in generation if not g["refused"] and "contexts" not in g]
     if missing:
@@ -296,6 +319,8 @@ async def run(args: argparse.Namespace) -> int:
                    "temperature": settings.llm_temperature,
                    "reasoning_effort": settings.llm_reasoning_effort,
                    "faithful_threshold": FAITHFUL_THRESHOLD,
+                   "verdict_prompt_hash": VERDICT_PROMPT_HASH,
+                   "correctness_prompt_hash": CORRECTNESS_PROMPT_HASH,
                    "budget_usd": settings.llm_budget_usd},
         "questions": len(rows), "stopped": stopped, "cost": cost,
         "cost_per_question_usd": round(cost["total_usd"] / len(rows), 5) if rows else None,
@@ -313,6 +338,8 @@ async def run(args: argparse.Namespace) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--only", help="comma-separated question ids (pilot)")
+    parser.add_argument("--answers", help="answers file (default: the latest full "
+                        "results/<date>_generation_dev.json)")  # fmt: skip
     parser.add_argument("--check", action="store_true", help="print only; write nothing")
     parser.add_argument("--labels", action="store_true",
                         help=f"write data/golden_set/{LABELS_FILE} (no judge call)")  # fmt: skip

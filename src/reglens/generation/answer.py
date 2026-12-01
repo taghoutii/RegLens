@@ -29,6 +29,7 @@ import time
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import Any
 
 from qdrant_client import QdrantClient, models
 
@@ -293,11 +294,17 @@ def source_block(s: Source) -> str:
 
 
 def messages(question: str, langue: str, sources: list[Source]) -> list[dict[str, str]]:
-    blocks = "\n".join(source_block(s) for s in sources)
+    return block_messages(question, langue, [source_block(s) for s in sources])
+
+
+def block_messages(question: str, langue: str, blocks: list[str]) -> list[dict[str, str]]:
+    """The generator's messages from source blocks as `source_block` writes them (also how
+    an evaluation rebuilds a stored request)."""
     return [
         {"role": "system", "content": SYSTEM_PROMPT.format(refusal=REFUSAL[langue])},
-        {"role": "user", "content": USER_TEMPLATE.format(sources=blocks, question=question)},
-    ]
+        {"role": "user", "content": USER_TEMPLATE.format(sources="\n".join(blocks),
+                                                         question=question)},
+    ]  # fmt: skip
 
 
 def cited_parents(text: str, sources: list[Source]) -> list[str]:
@@ -394,24 +401,63 @@ def named_records_only(hits: list[Hit], question: str) -> list[Hit]:
     return [h for h in hits if h.payload.get("doc_id") not in types or h.parent_id in named]
 
 
+@dataclass
+class Prepared:
+    """Everything decided before the LLM call."""
+
+    langue: str
+    top_score: float
+    sources: list[Source]
+    body: dict[str, Any] | None  # the generator request; None = refused below the threshold
+    ms: dict[str, float]
+
+
+def generator_body(question: str, langue: str, blocks: list[str], *, model: str,
+                   providers: list[str], temperature: float,
+                   max_tokens: int) -> dict[str, Any]:  # fmt: skip
+    return OpenRouterClient.body(model=model, messages=block_messages(question, langue, blocks),
+                                 temperature=temperature, max_tokens=max_tokens,
+                                 providers=providers, stream=True)  # fmt: skip
+
+
+def prepare(question: str, langue: str, hits: list[Hit], *, threshold: float, model: str,
+            providers: list[str], temperature: float, max_tokens: int, qdrant: QdrantClient,
+            collection: str, budget: int, count: Callable[[str], int], n_sources: int = 5,
+            per_doc: int = 2, links: IncidentLinks | None = None) -> Prepared:  # fmt: skip
+    """Refusal check, sources and the generator request (no LLM call)."""
+    top = hits[0].score if hits else 0.0
+    if top < threshold:
+        return Prepared(langue, top, [], None, {})
+    t0 = time.perf_counter()
+    sources = choose_sources(question, langue, hits, qdrant=qdrant, collection=collection,
+                             budget=budget, count=count, n_sources=n_sources,
+                             per_doc=per_doc, links=links)  # fmt: skip
+    ms = {"context": round((time.perf_counter() - t0) * 1000, 1)}
+    body = generator_body(question, langue, [source_block(s) for s in sources], model=model,
+                          providers=providers, temperature=temperature,
+                          max_tokens=max_tokens)  # fmt: skip
+    return Prepared(langue, top, sources, body, ms)
+
+
+async def complete(p: Prepared, llm: OpenRouterClient) -> Answer:
+    """The answer for a prepared question (the LLM call, unless refused below the threshold)."""
+    if p.body is None:
+        return Answer(REFUSAL[p.langue], True, "threshold", p.top_score)
+    completion = await llm.chat(p.body)
+    refused = is_refusal(completion.text)
+    return Answer(completion.text, refused, "model" if refused else None, p.top_score,
+                  p.sources, cited_parents(completion.text, p.sources), completion,
+                  p.ms)  # fmt: skip
+
+
 async def answer(question: str, langue: str, hits: list[Hit], *, threshold: float,
                  llm: OpenRouterClient, model: str, providers: list[str],
                  temperature: float, max_tokens: int, qdrant: QdrantClient, collection: str,
                  budget: int, count: Callable[[str], int], n_sources: int = 5,
                  per_doc: int = 2, links: IncidentLinks | None = None) -> Answer:  # fmt: skip
     """`hits`: the reranked top 20, best first."""
-    top = hits[0].score if hits else 0.0
-    if top < threshold:
-        return Answer(REFUSAL[langue], True, "threshold", top)
-    t0 = time.perf_counter()
-    sources = choose_sources(question, langue, hits, qdrant=qdrant, collection=collection,
-                             budget=budget, count=count, n_sources=n_sources,
-                             per_doc=per_doc, links=links)  # fmt: skip
-    ms = {"context": round((time.perf_counter() - t0) * 1000, 1)}
-    body = OpenRouterClient.body(model=model, messages=messages(question, langue, sources),
-                                 temperature=temperature, max_tokens=max_tokens,
-                                 providers=providers, stream=True)  # fmt: skip
-    completion = await llm.chat(body)
-    refused = is_refusal(completion.text)
-    return Answer(completion.text, refused, "model" if refused else None, top, sources,
-                  cited_parents(completion.text, sources), completion, ms)  # fmt: skip
+    p = prepare(question, langue, hits, threshold=threshold, model=model, providers=providers,
+                temperature=temperature, max_tokens=max_tokens, qdrant=qdrant,
+                collection=collection, budget=budget, count=count, n_sources=n_sources,
+                per_doc=per_doc, links=links)  # fmt: skip
+    return await complete(p, llm)

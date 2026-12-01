@@ -6,10 +6,10 @@ RegLens answers compliance questions from a payment or e-money fintech by search
 
 ## What it can answer
 - **Regulation:** "What must an initial notification of a major ICT incident contain?"
-- **Cross-references:** "Which articles does DORA Article 19 depend on?"
 - **Policy compliance:** "Does the safeguarding policy of the Payments unit meet the PSD2 and EMD2 deadlines?"
 - **Incident deadlines:** "Was INC-0010 reported on time, under DORA and under the unit's own policy?"
-- **ICT providers:** "Which critical providers support the payments gateway, and which have no exit plan?"
+- **Incident reportability:** "Did INC-0001 have to be reported?"
+- **ICT providers:** "Does Corelink Banking Systems have an exit plan for the function it supports?"
 - **Payment obligations:** "After how many failed authentication attempts must access be blocked?"
 - **Refusal:** "What were ING's capital ratios in 2025?" (not in the corpus)
 
@@ -18,9 +18,11 @@ RegLens answers compliance questions from a payment or e-money fintech by search
 Ingestion   sources ─► parse (EUR-Lex HTML, Markdown, JSONL, CSV) ─► mask PII (Presidio)
             ─► chunk (structure + semantic) ─► embed (bge-m3, dense + sparse) ─► Qdrant
 
-Question    FastAPI ─► hybrid search in Qdrant (dense + sparse, RRF) ─► cross-encoder reranking
-            ─► refusal if evidence is too weak ─► LLM answer with citations ─► PII check
-            ─► streamed to the Next.js interface (SSE)
+Question    hybrid search in Qdrant (dense + sparse, RRF) ─► cross-encoder reranking
+            ─► refusal if evidence is too weak ─► LLM answer with citations
+
+Planned     FastAPI API with SSE streaming ─► output PII check ─► Next.js interface;
+            Redis (ingestion queue, semantic cache); Langfuse tracing
 ```
 
 How a question is answered:
@@ -39,7 +41,9 @@ Listed in [`data/sources.yaml`](data/sources.yaml); raw files are not committed.
 | Internal records (synthetic) | Policies (EN + FR), ICT incident log, register of ICT providers, generated with fake personal data |
 
 ## Tech stack
-FastAPI · Pydantic v2 · Presidio · BAAI/bge-m3 · Qdrant · BAAI/bge-reranker-v2-m3 · Mistral · Redis · Ragas · Langfuse · Next.js · Docker Compose · GitHub Actions
+Pydantic v2 · Presidio · BAAI/bge-m3 · Qdrant · BAAI/bge-reranker-v2-m3 · Mistral (through OpenRouter) · Ragas · Docker Compose · GitHub Actions
+
+Planned: FastAPI · Redis (the container already runs, unused so far) · Langfuse · Next.js
 
 ## Getting started (Windows, PowerShell)
 Requirements: Python 3.11, Docker Desktop.
@@ -77,7 +81,12 @@ python scripts/index_corpus.py                # embed the main strategy and load
 python scripts/eval_retrieval.py              # Recall@k and MRR on the dev golden set
 python scripts/eval_generation.py --pilot 5   # 5 answers, then a cost estimate (paid calls)
 python scripts/eval_generation.py             # answers and Ragas scores on the dev golden set
+python scripts/eval_generation.py --verify results/<date>_generation_dev.json   # no LLM call:
+                                              # does an answers file match the current pipeline?
 python scripts/eval_generation.py --latency 10   # latency, response cache off
+python scripts/eval_correctness.py            # verdicts, key facts, correctness, citations,
+                                              # source recall (judge calls, paid)
+python scripts/eval_agreement.py              # judge vs labels (data/golden_set/human_labels_dev.csv)
 
 python scripts/demo_search.py "When must a major ICT incident be notified?" --k 5
 python scripts/demo_search.py "failed authentication attempts" --rerank --lang en --type regulation
@@ -94,7 +103,8 @@ data/          sources.yaml, golden_set/; raw/, processed/ and ground_truth/ are
 docs/          project scoping and backlog
 results/       evaluation results
 scripts/       build_corpus.py and one script per stage; measure/ for measurements
-src/reglens/   corpus, ingestion, evaluation, retrieval, generation, api, observability
+src/reglens/   corpus, ingestion, evaluation, retrieval, generation; api and observability
+               are empty (planned)
 tests/
-frontend/
+frontend/      empty (planned)
 ```

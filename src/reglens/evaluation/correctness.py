@@ -5,7 +5,9 @@ and EN/FR written dates turned into YYYY-MM-DD; times into HH:MM; number words u
 twenty-four into digits), then each fact is found when any of its accepted forms is:
   - "YYYY-MM-DD HH:MM": both the date and the time appear in the answer;
   - "<number> <unit>" with a known unit: the number, then a synonym of the unit at most
-    3 words later ("10 consecutive failed attempts", "5 jours ouvrables");
+    3 words later ("10 consecutive failed attempts", "5 jours ouvrables", "4h"); or a
+    synonym of the unit, then the number later in the same sentence with no other number
+    in between ("attempts before blocking does not exceed five");
   - anything else (ids, names): the form itself, as whole words, ignoring case.
 
 Citations: every mention of an act together with an article ("RTS 2025/301, Art. 5",
@@ -24,6 +26,8 @@ Verdicts: the judge chooses only among the labels of the family of the expected 
 the judge what kind of question it is, not the expected answer.
 """
 
+import hashlib
+import json
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -84,7 +88,7 @@ def normalise(text: str) -> str:
     t = re.sub(r"\b(\d{1,2})\s?(?:h|:)\s?(\d{2})\b", lambda m: f"{int(m[1]):02d}:{m[2]}", t)
     t = _WORD_NUMBER.sub(lambda m: str(WORD_NUMBERS[m[1]]), t)
     t = re.sub(r"(\d)-(?=[a-zà-ÿ])", r"\1 ", t)  # "4-hour" -> "4 hour"
-    t = re.sub(r"(\d)(€)", r"\1 \2", t)
+    t = re.sub(r"(\d)(?=[a-zà-ÿ€])", r"\1 ", t)  # "4h" -> "4 h", "50€" -> "50 €"
     t = re.sub(r"(\d),(\d)", r"\1.\2", t)  # French decimal comma
     return re.sub(r"\s+", " ", t)
 
@@ -100,8 +104,12 @@ def form_found(form: str, normalised_answer: str) -> bool:
         return bool(re.search(_word(m[1]), text) and re.search(_word(m[2]), text))
     if (m := _NUMBER_FORM.match(f)) and m[2] in UNITS:
         units = "|".join(re.escape(u) for u in UNITS[m[2]])
-        pattern = rf"(?<![\d.]){re.escape(m[1])}(?![\d.])\s+(?:\S+\s+){{0,3}}?(?:{units})(?!\w)"
-        return bool(re.search(pattern, text))
+        # not part of a bigger or decimal number; a full stop after it ends the sentence
+        number = rf"(?<!\d)(?<!\d\.){re.escape(m[1])}(?!\d|\.\d)"
+        after = rf"{number}\s+(?:\S+\s+){{0,3}}?(?:{units})(?!\w)"
+        # unit first: the number later in the same sentence, no other number in between
+        before = rf"(?<!\w)(?:{units})(?!\w)[^\d.!?;\n]*?{number}"
+        return bool(re.search(after, text) or re.search(before, text))
     return bool(re.search(_word(normalise(f).strip()), text))
 
 
@@ -345,6 +353,15 @@ Reference points:
 
 Answer:
 {answer}"""
+
+
+def _hash(*parts: object) -> str:
+    return hashlib.sha256(json.dumps(parts, ensure_ascii=False).encode()).hexdigest()[:12]
+
+
+# Recorded with every result, so a score always names the judge prompt that produced it.
+VERDICT_PROMPT_HASH = _hash(VERDICT_PROMPT, LABEL_HELP, SCOPE_HELP, LABEL_FAMILIES)
+CORRECTNESS_PROMPT_HASH = _hash(CORRECTNESS_PROMPT, POINT_STATUS)
 
 
 def correctness_messages(question: str, points: Sequence[str],

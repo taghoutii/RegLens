@@ -27,6 +27,26 @@ def test_numbers_with_units_accept_words_synonyms_and_a_few_words_between() -> N
     assert cr.facts_found(facts, answer) == [True, True, True, True, True, False]
 
 
+def test_a_unit_written_against_its_number_is_found() -> None:
+    assert cr.facts_found([["4 hours"], ["24 hours"]], "au plus tôt 4h après, 24h max") == \
+        [True, True]  # fmt: skip
+    # a clock time stays a time, not a number of hours
+    assert cr.facts_found([["10 hours"]], "envoyée à 10h58") == [False]
+
+
+def test_a_number_written_after_its_unit_in_the_same_sentence_is_found() -> None:
+    answer = ("The number of consecutive failed authentication attempts before blocking "
+              "does not exceed five [S2]. Policy: 10.")  # fmt: skip
+    assert cr.facts_found([["5 attempts"], ["10 attempts"]], answer) == [True, False]
+    # the number can end the sentence
+    assert cr.facts_found([["5 attempts"]], "attempts may not exceed five. Next.") == [True]
+    # but not be part of a decimal number
+    assert cr.facts_found([["5 attempts"]], "attempts: 2.5 on average") == [False]
+    # another number in between, or a sentence end, breaks the link
+    assert cr.facts_found([["5 attempts"]], "attempts after 10 days, then 5") == [False]
+    assert cr.facts_found([["5 attempts"]], "Three attempts. Then 5 more") == [False]
+
+
 def test_a_number_inside_a_bigger_number_or_a_citation_marker_is_not_found() -> None:
     assert cr.facts_found([["4 hours"], ["5 payments"]], "within 24 hours [S5] payments") == \
         [False, False]  # fmt: skip

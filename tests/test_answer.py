@@ -5,6 +5,7 @@ from typing import Any
 from unittest.mock import MagicMock
 
 from reglens.generation import answer as ans
+from reglens.generation.openrouter import OpenRouterClient
 from reglens.retrieval.search import Hit
 
 
@@ -221,6 +222,35 @@ def test_a_source_whose_hit_chunk_alone_does_not_fit_is_left_out(monkeypatch: An
                         lambda client, coll, pid, lang: (None, [(0, "y" * 500)]))  # fmt: skip
     assert ans.build_sources([hit("dora#art-28")], MagicMock(), "c", budget=200,
                              count=len) == []  # fmt: skip
+
+
+SETTINGS: dict[str, Any] = {"model": "m", "providers": ["mistral"], "temperature": 0.0,
+                            "max_tokens": 10}  # fmt: skip
+
+
+def test_a_request_rebuilt_from_stored_source_blocks_has_the_same_key(monkeypatch: Any) -> None:
+    monkeypatch.setattr(ans, "parent_chunks",
+                        lambda client, coll, pid, lang: (None, [(0, f"about {pid}")]))  # fmt: skip
+    p = ans.prepare("q?", "en", [hit("dora#art-19"), policy("POL-005#s3")], threshold=0.3,
+                    qdrant=MagicMock(), collection="c", budget=1000, count=len,
+                    **SETTINGS)  # fmt: skip
+    assert p.body is not None
+    rebuilt = ans.generator_body("q?", "en", [ans.source_block(s) for s in p.sources], **SETTINGS)
+    assert OpenRouterClient.request_key(rebuilt) == OpenRouterClient.request_key(p.body)
+    # any change to a source block changes the key
+    changed = ans.generator_body("q?", "en", [ans.source_block(s) + " " for s in p.sources],
+                                 **SETTINGS)  # fmt: skip
+    assert OpenRouterClient.request_key(changed) != OpenRouterClient.request_key(p.body)
+
+
+def test_below_the_threshold_nothing_is_prepared_for_the_llm() -> None:
+    p = ans.prepare("q?", "fr", [hit("dora#art-19", 0.1)], threshold=0.3, qdrant=MagicMock(),
+                    collection="c", budget=1000, count=len, **SETTINGS)  # fmt: skip
+    assert p.body is None and p.sources == []
+    llm: Any = MagicMock()
+    a = asyncio.run(ans.complete(p, llm))
+    assert a.refused and a.refused_by == "threshold" and a.text == ans.REFUSAL["fr"]
+    llm.chat.assert_not_called()
 
 
 class FakeQdrant:

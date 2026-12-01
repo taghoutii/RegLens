@@ -19,7 +19,9 @@ questions, PII leaks in answers, cache.
  
 ## Chunking
  
-**File:** `2026-11-26_chunking_stats.json`
+**File:** `2026-11-26_chunking_stats.json`. It predates the 2026-12-01 change to incident
+chunks (a computed-durations line and the unit and classification fields): chunk counts
+are unchanged; the 200 incident chunks are longer by that line.
  
 | Measure | Result |
 | :--- | :--- |
@@ -32,7 +34,8 @@ questions, PII leaks in answers, cache.
  
 **Files:** `2026-11-28_indexing_structure_semantic.json` (embedding),
 `2026-11-28_indexing_structure_semantic_2.json` (insertion). Information only: indexing is
-offline.
+offline. Both predate the 2026-12-01 re-embedding of the 200 incident chunks and three new
+payload indexes (`unit`, `topic`, `classification`); the point count is unchanged.
  
 | Measure | Result |
 | :--- | :--- |
@@ -72,23 +75,28 @@ citations). Generator `mistralai/mistral-small-2603` (provider Mistral), judge
  
 | Measure | Per category (n) | Overall | Macro | Target |
 | :--- | :--- | ---: | ---: | :--- |
-| Verdict accuracy | policy compliance 4/4, out of corpus 4/4, register 2/2, logs 2/3 | 12/13 | 0.917 | |
-| Key-fact accuracy | policy compliance 10/11, logs 9/10, register 8/10 | 27/31 | 0.870 | |
+| Verdict accuracy | policy compliance 4/4, register 2/2, logs 2/3 | 8/9 | 0.889 | |
+| Key-fact accuracy | policy compliance 11/11, logs 10/10, register 8/10 | 29/31 | 0.933 | |
+| Source recall (28) | factual 1.000, logs 1.000, policy compliance 1.000, register 0.875 | 0.982 | 0.969 | |
 | Answer correctness (factual, 16) | reference points covered 0.906; all points covered 12/16 | 0.906 | | |
-| Faithfulness (28) | factual 0.933, logs 0.900, register 0.894, policy compliance 0.850 | 0.911 | 0.894 | >= 0.85: met on dev |
-| Answer Relevance (28) | register 0.876, logs 0.836, factual 0.830, policy compliance 0.802 | 0.834 | 0.836 | >= 0.80: met on dev |
+| Faithfulness (28, 0 NaN) | factual 0.933, logs 0.900, register 0.894, policy compliance 0.850 | 0.911 | 0.894 | >= 0.85: met on dev |
+| Answer Relevance (28, 0 NaN) | register 0.876, logs 0.836, factual 0.830, policy compliance 0.802 | 0.834 | 0.836 | >= 0.80: met on dev |
 | Citation accuracy (19 mentions) | factual 11/11, policy compliance 2/4, logs 0/4 | 13/19 | | |
 | Refusals | correct 4/4 (3 by score threshold, 1 by the model); false 0/28 | | | >= 90 % |
  
 How each measure is computed:
 - **Verdict accuracy:** the judge extracts the answer's conclusion per scope (e.g. DORA,
   unit policy), among the labels of the expected verdict's family, reason first.
+  Out-of-corpus questions are excluded (their refusals are counted under Refusals).
 - **Key-fact accuracy:** in code; required dates, times, ids and numbers, EN/FR formats
-  normalised, alternative forms accepted.
+  normalised, alternative forms accepted; a number counts with its unit written after it
+  (within 3 words, or glued: "4h") or before it in the same sentence.
+- **Source recall:** in code; share of the question's evidence parent units among the 5
+  sources the generator received.
 - **Answer correctness:** the judge marks each fixed reference point covered, contradicted
   or missing (reason first; partly stated = missing).
 - **Faithfulness, Answer Relevance:** Ragas with the judge, which reads each source
-  exactly as the generator did.
+  exactly as the generator did; NaN scores are counted, not averaged.
 - **Citation accuracy:** in code; each act and article named in a sentence must match the
   header of a source cited in that sentence. Comparisons and conclusions derived from
   cited sentences need no marker.
@@ -103,24 +111,30 @@ Known limitations:
   are measured by verdict accuracy.
 - **Citation breaches:** 6 sentences name an article without an [S] marker, all in
   incident-log and policy-compliance answers.
+- **dev-fac-14** (0.176 of points covered): the source is an excerpt of RTS 2024/1774
+  Art. 27 that starts mid-article, so the answer covers only the review-history items.
+- **dev-reg-02** (source recall 0.5): one of the two providers of the system is not among
+  the sources, and the answer names only the other.
 - **Small n:** 4 questions per template category; dev numbers were used for tuning and are
   optimistic.
 
 ## Latency
  
-**File:** `2026-11-30_latency_dev.json`. 10 dev questions, cache off, live calls, mains
-power; Intel Core i7-11370H (4 cores), CPU only, reranker int8.
+**File:** `2026-12-01_latency_dev.json`. 10 dev questions, cache off, live calls, mains
+power; Intel Core i7-11370H (4 cores), CPU only, reranker int8; current prompt and source
+rules (incident links included).
  
 | Stage | Median | P95 | Target |
 | :--- | ---: | ---: | :--- |
-| Question embedding | 375 ms | 547 ms | |
-| Search (dense + sparse + RRF + pool) | 54 ms | 83 ms | |
-| Reranking, 20 chunks | 16.0 s | 19.4 s | |
+| Question embedding | 429 ms | 658 ms | |
+| Search (dense + sparse + RRF + pool) | 62 ms | 103 ms | |
+| Reranking, 20 chunks | 16.2 s | 22.1 s | |
+| Sources and parent expansion | 98 ms | 189 ms | |
 | Generation | 1.4 s | 2.0 s | |
-| Time to first token | 17.0 s | 20.7 s | < 800 ms: not met |
-| Total | 17.9 s | 21.5 s | < 3.5 s: not met |
+| Time to first token | 17.3 s | 23.5 s | < 800 ms: not met |
+| Total | 18.4 s | 24.4 s | < 3.5 s: not met |
  
-Reranking on CPU is about 93 % of the time to first token.
+Reranking on CPU is about 94 % of the time to first token.
  
 ## Judge agreement
  
