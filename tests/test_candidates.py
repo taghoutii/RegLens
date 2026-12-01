@@ -64,3 +64,17 @@ def test_the_pool_never_exceeds_twenty_with_pinned_chunks() -> None:
     pool = [h.chunk_id for h in merge_candidates(pinned, general, regulation, 12, 8)]
     assert len(pool) == 20
     assert pool[:4] == ["p0", "p1", "p2", "p3"] and pool[4:12] == [f"g{i}" for i in range(8)]
+
+
+def test_missing_payload_indexes_are_added_to_an_existing_collection() -> None:
+    from reglens.retrieval.index import FILTER_FIELDS, ensure_collection
+
+    client: Any = MagicMock()
+    client.collection_exists.return_value = True
+    client.get_collection.return_value = MagicMock(
+        payload_schema={f: "keyword" for f in FILTER_FIELDS if f not in ("unit", "topic")}
+    )
+    assert ensure_collection(client, "coll", dim=4) is False
+    client.create_collection.assert_not_called()
+    added = [c.args[1] for c in client.create_payload_index.call_args_list]
+    assert added == ["unit", "topic"]

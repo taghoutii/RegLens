@@ -5,7 +5,10 @@ on regulation text; policy sections, incidents and providers are chunked the sam
 all three.
 
 Other types (all strategies): 1 policy section = 1 chunk - 1 incident = 1 chunk (timeline,
-no monitoring noise) - 1 provider of the register = 1 chunk (its register line).
+no monitoring noise, and a line with the durations computed from its timestamps) -
+1 provider of the register = 1 chunk (its register line). Policy chunks carry their unit
+code and topic, incident chunks their unit code and classification, so an incident can be
+linked to its unit's policy by metadata.
 
 `context` says where a chunk comes from. It is kept apart from `text`, so `text` stays an
 exact slice of the parsed unit; the embedding reads context + newline + text.
@@ -16,7 +19,8 @@ import uuid
 from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Literal
+from datetime import datetime
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict
 
@@ -63,6 +67,9 @@ class Chunk(BaseModel):
     langue: Language
     references: list[str]
     context: str | None = None  # embedded in front of the text (see the module docstring)
+    unit: str | None = None  # business unit code ("BU-OPS"): policies and incidents
+    topic: str | None = None  # policy topic, from the file name ("ict_incident")
+    classification: str | None = None  # incidents: "major" or "non-major"
 
     def embedding_text(self, *, with_context: bool = True) -> str:
         """What the embedding model reads for this chunk."""
@@ -245,18 +252,34 @@ class Chunker:
             chunk.reglement = reglement
             chunk.context = context
             chunks.append(chunk)
+        header = next((b.text for b in doc.blocks if b.section is None), "")
+        unit = _UNIT.search(header)
+        topic = _POLICY_TOPIC.search(doc.source)
+        for chunk in chunks:
+            chunk.unit = unit.group(1) if unit else None
+            chunk.topic = topic.group(1) if topic else None
         return chunks
 
     def _incident_chunks(self, doc: ParsedDocument, strategy: Strategy) -> list[Chunk]:
         chunks = []
         for b in doc.blocks:
+            records = b.records or []
             lines = [b.text]
-            for r in b.records or []:
+            durations = incident_durations(records)
+            if durations:
+                lines.append(durations)
+            for r in records:
                 if r.get("event") in self.params.noise_events:
                     continue
                 lines.append(f"{r['timestamp']} {r['event']} ({r['status']}): {r['message']}")
-            chunks.append(self._make(doc, strategy, "incident", "\n".join(lines),
-                                     b.parent_id, 0, None))  # fmt: skip
+            chunk = self._make(doc, strategy, "incident", "\n".join(lines), b.parent_id, 0, None)
+            unit = _UNIT.search(str(records[0].get("owning_unit", ""))) if records else None
+            classified = next((m.group(1) for r in records if r.get("event") == "classification"
+                               and (m := _CLASSIFIED.search(str(r.get("message", ""))))),
+                              None)  # fmt: skip
+            chunk.unit = unit.group(1) if unit else None
+            chunk.classification = classified
+            chunks.append(chunk)
         return chunks
 
     def _provider_chunks(self, doc: ParsedDocument, strategy: Strategy) -> list[Chunk]:
@@ -295,6 +318,45 @@ class Chunker:
             langue=doc.langue,
             references=references,
         )
+
+
+_UNIT = re.compile(r"\((BU-[A-Z]+)\)")  # "Customer Operations (BU-OPS)"
+_POLICY_TOPIC = re.compile(r"POL-\d{3}_([a-z_]+)_(?:en|fr)\.md$")
+_CLASSIFIED = re.compile(r"classified as (major|non-major)")
+
+
+def _time(value: object) -> datetime | None:
+    try:
+        return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def incident_durations(records: list[dict[str, Any]]) -> str | None:
+    """The durations a reader would otherwise compute from the timestamps, in hours with
+    2 decimals: detection -> classification -> notification to the competent authority.
+    None when the detection time is unknown."""
+    if not records:
+        return None
+    detected = _time(records[0].get("detected_at"))
+    if detected is None:
+        return None
+
+    def first(event: str) -> datetime | None:
+        return next((t for r in records if r.get("event") == event
+                     and (t := _time(r.get("timestamp")))), None)  # fmt: skip
+
+    classified, notified = first("classification"), first("regulatory_report")
+
+    def hours(a: datetime | None, b: datetime | None, missing: str) -> str:
+        return f"{(b - a).total_seconds() / 3600:.2f} h" if a and b else missing
+
+    return (
+        "Computed durations: "
+        f"detection to classification {hours(detected, classified, 'not classified')}; "
+        f"classification to notification {hours(classified, notified, 'not notified')}; "
+        f"detection to notification {hours(detected, notified, 'not notified')}"
+    )
 
 
 _ANNEX_HEADING = re.compile(r"^(ANNEXE?)\s+([IVXLC\d]+[A-Z]?)$", re.IGNORECASE)

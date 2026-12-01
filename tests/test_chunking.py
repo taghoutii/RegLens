@@ -153,6 +153,45 @@ def test_policy_and_incident_chunks() -> None:
     ]
 
 
+def test_incident_chunks_carry_durations_unit_and_classification() -> None:
+    base = {"detected_at": "2025-05-26T00:30:00Z", "owning_unit": "Customer Operations (BU-OPS)"}
+    events = [
+        {**base, "timestamp": "2025-05-26T00:30:00Z", "event": "status_change",
+         "status": "detected", "message": "Alert raised"},
+        {**base, "timestamp": "2025-05-26T01:45:00Z", "event": "classification",
+         "status": "classified", "message": "Incident classified as major (severity critical)"},
+        {**base, "timestamp": "2025-05-26T04:17:00Z", "event": "regulatory_report",
+         "status": "reported", "message": "Initial notification sent"},
+    ]  # fmt: skip
+    log = ParsedDocument(doc_id="incident_log", source="l.jsonl", type_doc="logs", langue="en",
+                         parser="incident_jsonl", masked=True,
+                         blocks=[Block(block_id="incident_log#INC-0010/events",
+                                       parent_id="incident_log#INC-0010", kind="records",
+                                       text="INC-0010 | system kyc", records=events)])  # fmt: skip
+    (inc,) = chunker().chunk(log, "structure_semantic")
+    assert inc.text.splitlines()[1] == (
+        "Computed durations: detection to classification 1.25 h; "
+        "classification to notification 2.53 h; detection to notification 3.78 h")  # fmt: skip
+    assert inc.unit == "BU-OPS" and inc.classification == "major"
+    # not yet notified
+    block = log.blocks[0].model_copy(update={"records": events[:2]})
+    (open_inc,) = chunker().chunk(log.model_copy(update={"blocks": [block]}), "structure_semantic")
+    assert "classification to notification not notified" in open_inc.text
+
+
+def test_policy_chunks_carry_unit_and_topic() -> None:
+    policy = ParsedDocument(
+        doc_id="POL-002", source="data/raw/policies/POL-002_ict_incident_fr.md",
+        type_doc="policies", langue="fr", parser="policy_md", title="Politique", masked=True,
+        blocks=[Block(block_id="POL-002#s0/t", parent_id="POL-002#s0", kind="title",
+                      text="Politique\n**Unité:** Crédit à la consommation (BU-LEN)"),
+                Block(block_id="POL-002#s3/t", parent_id="POL-002#s3", kind="text",
+                      section="Déclaration", text="Notifier sous 6 heures.")],
+    )  # fmt: skip
+    chunks = chunker().chunk(policy, "structure_semantic")
+    assert {(c.unit, c.topic) for c in chunks} == {("BU-LEN", "ict_incident")}
+
+
 def test_unmasked_documents_are_refused() -> None:
     doc = regulation().model_copy(update={"masked": False})
     with pytest.raises(ValueError, match="unmasked"):

@@ -221,3 +221,106 @@ def test_a_source_whose_hit_chunk_alone_does_not_fit_is_left_out(monkeypatch: An
                         lambda client, coll, pid, lang: (None, [(0, "y" * 500)]))  # fmt: skip
     assert ans.build_sources([hit("dora#art-28")], MagicMock(), "c", budget=200,
                              count=len) == []  # fmt: skip
+
+
+class FakeQdrant:
+    """scroll() over in-memory payloads, with exact-match `must` conditions only."""
+
+    def __init__(self, payloads: list[dict[str, Any]]) -> None:
+        self.points = [MagicMock(id=f"p{i}", payload=p) for i, p in enumerate(payloads)]
+
+    def scroll(self, collection: str, scroll_filter: Any, **_: Any) -> tuple[list[Any], None]:
+        must = scroll_filter.must or []
+        return [p for p in self.points
+                if all(p.payload.get(c.key) == c.match.value for c in must)], None  # fmt: skip
+
+
+LINKS = ans.IncidentLinks("dora_rts_incident_reporting#art-5", "dora#art-19", "ict_incident", 3)
+
+
+def payload(parent: str, langue: str, type_doc: str, **extra: Any) -> dict[str, Any]:
+    return {"parent_id": parent, "doc_id": parent.split("#")[0], "langue": langue,
+            "type_doc": type_doc, "position": 0, "text": parent, **extra}  # fmt: skip
+
+
+def corpus() -> FakeQdrant:
+    return FakeQdrant([
+        payload("dora_rts_incident_reporting#art-5", "en", "regulations", reglement="RTS"),
+        payload("dora_rts_incident_reporting#art-5", "fr", "regulations", reglement="RTS"),
+        payload("dora#art-19", "en", "regulations", reglement="DORA"),
+        payload("POL-005#s2", "en", "policies", unit="BU-OPS", topic="ict_incident"),
+        payload("POL-005#s3", "en", "policies", unit="BU-OPS", topic="ict_incident"),
+        payload("POL-001#s3", "en", "policies", unit="BU-PAY", topic="ict_incident"),
+        payload("POL-055#s3", "en", "policies", unit="BU-OPS", topic="payment_security"),
+    ])  # fmt: skip
+
+
+def linked_incident(classification: str) -> Hit:
+    return Hit("inc", 0.5, payload("incident_log#INC-0010", "en", "logs", unit="BU-OPS",
+                                   classification=classification))  # fmt: skip
+
+
+def test_a_major_incident_links_its_rule_and_its_units_reporting_section() -> None:
+    linked = ans.linked_hits(corpus(), "c", linked_incident("major"), "fr", LINKS)
+    assert [(h.parent_id, h.payload["langue"]) for h in linked] == [
+        ("dora_rts_incident_reporting#art-5", "fr"),  # the question's language
+        ("POL-005#s3", "en"),  # only in English: the other language
+    ]  # fmt: skip
+
+
+def test_a_non_major_incident_links_the_rule_on_which_incidents_are_reported() -> None:
+    linked = ans.linked_hits(corpus(), "c", linked_incident("non-major"), "en", LINKS)
+    assert [h.parent_id for h in linked] == ["dora#art-19", "POL-005#s3"]
+
+
+def test_other_records_of_a_type_named_by_id_are_left_out() -> None:
+    hits = [
+        incident("incident_log#INC-0085"),
+        incident("incident_log#INC-0185"),
+        hit("dora#art-19"),
+        hit("register#PRV-001", type_doc="register", reglement=None),
+    ]
+    kept = ans.named_records_only(hits, "Was INC-0185 notified on time?")
+    assert [h.parent_id for h in kept] == [
+        "incident_log#INC-0185",
+        "dora#art-19",
+        "register#PRV-001",
+    ]  # providers are not named
+    both = ans.named_records_only(hits, "Compare INC-0085 and INC-0185.")
+    assert [h.parent_id for h in both][:2] == ["incident_log#INC-0085", "incident_log#INC-0185"]
+    assert ans.named_records_only(hits, "No id here.") == hits
+
+
+def test_forced_sources_are_budgeted_first_and_listed_in_rank_order(monkeypatch: Any) -> None:
+    parents = {
+        "dora#art-28": (None, [(0, "a" * 75), (1, "b" * 75)]),  # ranked, whole: 151
+        "dora_rts_incident_reporting#art-5": (None, [(0, "r" * 100), (1, "s" * 100)]),  # 201
+    }  # fmt: skip
+    monkeypatch.setattr(ans, "parent_chunks", lambda client, coll, pid, lang: parents[pid])
+    ranked, rule = hit("dora#art-28"), hit("dora_rts_incident_reporting#art-5")
+    # Rank first: the ranked article takes its whole text and the rule is cut.
+    plain = ans.build_sources([ranked, rule], MagicMock(), "c", budget=300, count=len,
+                              forced=[rule])  # fmt: skip
+    assert [s.title.endswith("(excerpt)") for s in plain] == [False, True]
+    # Forced first: the rule is whole; the ranked article becomes its chunk; S1 keeps the rank.
+    sources = ans.build_sources([ranked, rule], MagicMock(), "c", budget=300, count=len,
+                                forced=[rule], first=[rule])  # fmt: skip
+    assert [s.parent_id for s in sources] == ["dora#art-28", "dora_rts_incident_reporting#art-5"]
+    assert sources[1].text == "r" * 100 + "\n" + "s" * 100
+    assert sources[0].text == "a" * 75 and sources[0].title.endswith("(excerpt)")
+
+
+def test_linked_sources_are_forced_into_the_answer_sources(monkeypatch: Any) -> None:
+    monkeypatch.setattr(ans, "parent_chunks",
+                        lambda client, coll, pid, lang: (None, [(0, pid)]))  # fmt: skip
+    hits = [policy(f"POL-0{i}#s1") for i in range(10, 16)] + [linked_incident("major")]
+    sources = ans.choose_sources("Was INC-0010 reported on time?", "en", hits, qdrant=corpus(),
+                                 collection="c", budget=1000, count=len, links=LINKS)  # fmt: skip
+    parents = [s.parent_id for s in sources]
+    assert len(parents) == 5
+    assert {"incident_log#INC-0010", "dora_rts_incident_reporting#art-5",
+            "POL-005#s3"} <= set(parents)  # fmt: skip
+    # without link following, only the pinned incident is forced
+    plain = ans.choose_sources("Was INC-0010 reported on time?", "en", hits, qdrant=corpus(),
+                               collection="c", budget=1000, count=len)  # fmt: skip
+    assert "POL-005#s3" not in [s.parent_id for s in plain]

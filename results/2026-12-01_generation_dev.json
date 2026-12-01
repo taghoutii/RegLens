@@ -27,18 +27,24 @@
       "max_pinned": 4
     },
     "context_budget_tokens": 1500,
+    "incident_links": {
+      "rule_major": "dora_rts_incident_reporting#art-5",
+      "rule_non_major": "dora#art-19",
+      "policy_topic": "ict_incident",
+      "policy_section": 3
+    },
     "budget_usd": 1.0
   },
   "questions": 32,
   "stopped": null,
   "cost": {
-    "total_usd": 0.06501,
-    "generator_usd": 0.00724,
-    "judge_usd": 0.05777,
-    "calls": 84,
+    "total_usd": 0.0172,
+    "generator_usd": 0.00746,
+    "judge_usd": 0.00973,
+    "calls": 20,
     "cached_calls": 0
   },
-  "cost_per_question_usd": 0.00271,
+  "cost_per_question_usd": 0.00072,
   "summary": {
     "per_category": {
       "factual": {
@@ -51,8 +57,8 @@
       "logs": {
         "n": 4,
         "refused": 0,
-        "faithfulness": 0.524,
-        "answer_relevancy": 0.871,
+        "faithfulness": 0.969,
+        "answer_relevancy": 0.861,
         "cites_evidence": 4
       },
       "out_of_corpus": {
@@ -72,20 +78,20 @@
       "register": {
         "n": 4,
         "refused": 0,
-        "faithfulness": 0.866,
-        "answer_relevancy": 0.917,
+        "faithfulness": 0.854,
+        "answer_relevancy": 0.909,
         "cites_evidence": 4
       }
     },
-    "faithfulness": 0.848,
-    "answer_relevancy": 0.844,
+    "faithfulness": 0.91,
+    "answer_relevancy": 0.842,
     "correct_refusals": "4/4",
     "false_refusals": "0/28",
     "answers_with_citation": "27/28",
     "latency_ms": {
       "context": {
-        "median": 78.6,
-        "p95": 146.2,
+        "median": 103.4,
+        "p95": 185.4,
         "n": 21
       },
       "dense": {
@@ -94,43 +100,43 @@
         "n": 21
       },
       "embed": {
-        "median": 461.6,
+        "median": 494.3,
         "p95": 691.9,
         "n": 21
       },
       "fuse": {
-        "median": 0.1,
+        "median": 0.0,
         "p95": 0.1,
         "n": 21
       },
       "generation": {
-        "median": 1491.0,
-        "p95": 2074.0,
+        "median": 1605.0,
+        "p95": 5482.0,
         "n": 21
       },
       "pool": {
-        "median": 20.8,
-        "p95": 64.5,
+        "median": 21.8,
+        "p95": 64.1,
         "n": 21
       },
       "rerank": {
-        "median": 15492.4,
+        "median": 19048.7,
         "p95": 23731.1,
         "n": 21
       },
       "sparse": {
-        "median": 5.6,
-        "p95": 29.3,
+        "median": 6.3,
+        "p95": 30.2,
         "n": 21
       },
       "total": {
-        "median": 18057.0,
-        "p95": 26614.9,
+        "median": 22056.1,
+        "p95": 27448.7,
         "n": 21
       },
       "ttft": {
-        "median": 17084.4,
-        "p95": 25634.1,
+        "median": 21238.3,
+        "p95": 26684.3,
         "n": 21
       }
     }
@@ -907,23 +913,23 @@
       "category": "register",
       "language": "en",
       "question": "Does Corelink Banking Systems have an exit plan for the loan account management function it supports?",
-      "answer": "The regulation requires an exit plan for each ICT service supporting a critical or important function, documented and tested every 24 months (DORA, Art. 28(8))[S5].\n\nThe provider record for Corelink Banking Systems (PRV-003) states that the function is critical or important, but it also explicitly records “Exit plan: No”[S1].\n\nBecause the provider record contradicts the regulatory requirement, the conclusion is not compliant.",
+      "answer": "The regulation requires an exit plan for each ICT service supporting a critical or important function, documented and tested every 24 months (DORA, Art. 28(8))[S5].\n\nThe provider record for Corelink Banking Systems (PRV-003) states that the function is critical or important, but it also explicitly records “Exit plan: No”[S1].\n\nBecause the provider record contradicts the regulatory requirement, the arrangement is not compliant.",
       "refused": false,
       "refused_by": null,
-      "top_score": 0.9985,
+      "top_score": 0.9981,
       "pinned": 0,
       "candidates": 20,
       "sources": [
         "register#PRV-003",
-        "POL-038#s4",
         "POL-048#s4",
+        "POL-038#s4",
         "POL-018#s4",
         "dora#art-28"
       ],
       "contexts": [
         "[S1] ICT provider register — PRV-003 (register, en)\nProvider ID: PRV-003 | Provider name: Corelink Banking Systems | LEI: MKMC6OJT7W6CZ7PD1037 | Country of headquarters: DE | Contractual arrangement: CA-2019-003 | Type of ICT service: Core banking platform (SaaS) | Function: Loan account management | Critical or important function: Yes | Systems: core-banking-api | Business units: Consumer Lending (BU-LEN) | Start date: 2019-06-15 | End date: 2022-06-14 | Notice period of the entity (days): 180 | Notice period of the provider (days): 90 | Governing law: DE | Country of provision: DE | Storage of data: Yes | Location of data at rest: IE | Sensitiveness of data: Medium | Level of reliance: Full reliance | Substitutability: Not substitutable | Exit plan: No | Possibility of reintegration: Easy | Alternative providers identified: No | Date of the last audit: 2023-09-08 | Recovery time objective (hours): 24 | Recovery point objective (hours): 4 | Annual expense (EUR): 578000 | Contact person: <PERSON> | Contact e-mail: <EMAIL_ADDRESS> | Contact phone: <PHONE_NUMBER>",
-        "[S2] POL-038 — 4. Exit strategies (POL-038, en)\nICT Third-Party Risk Management Policy — Consumer Lending\n4. Exit strategies\nFor each ICT service supporting a critical or important function, an exit plan is documented and tested every 24 months, so that the service can be transferred to another provider or brought in-house without disruption.",
-        "[S3] POL-048 — 4. Exit strategies (POL-048, en)\nICT Third-Party Risk Management Policy — Crypto Services\n4. Exit strategies\nFor each ICT service supporting a critical or important function, an exit plan is documented and tested every 24 months, so that the service can be transferred to another provider or brought in-house without disruption.",
+        "[S2] POL-048 — 4. Exit strategies (POL-048, en)\nICT Third-Party Risk Management Policy — Crypto Services\n4. Exit strategies\nFor each ICT service supporting a critical or important function, an exit plan is documented and tested every 24 months, so that the service can be transferred to another provider or brought in-house without disruption.",
+        "[S3] POL-038 — 4. Exit strategies (POL-038, en)\nICT Third-Party Risk Management Policy — Consumer Lending\n4. Exit strategies\nFor each ICT service supporting a critical or important function, an exit plan is documented and tested every 24 months, so that the service can be transferred to another provider or brought in-house without disruption.",
         "[S4] POL-018 — 4. Exit strategies (POL-018, en)\nICT Third-Party Risk Management Policy — Payments\n4. Exit strategies\nFor each ICT service supporting a critical or important function, an exit plan is documented and tested every 24 months, so that the service can be transferred to another provider or brought in-house without disruption.",
         "[S5] DORA, Art. 28 (excerpt) (dora, en)\nDORA — Article 28 — General principles\n7. Financial entities shall ensure that contractual arrangements on the use of ICT services may be terminated in any of the following circumstances:\n(a) significant breach by the ICT third-party service provider of applicable laws, regulations or contractual terms;\n(b) circumstances identified throughout the monitoring of ICT third-party risk that are deemed capable of altering the performance of the functions provided through the contractual arrangement, including material changes that affect the arrangement or the situation of the ICT third-party service provider;\n(c) ICT third-party service provider’s evidenced weaknesses pertaining to its overall ICT risk management and in particular in the way it ensures the availability, authenticity, integrity and, confidentiality, of data, whether personal or otherwise sensitive data, or non-personal data;\n(d) where the competent authority can no longer effectively supervise the financial entity as a result of the conditions of, or circumstances related to, the respective contractual arrangement.\n8. For ICT services supporting critical or important functions, financial entities shall put in place exit strategies. The exit strategies shall take into account risks that may emerge at the level of ICT third-party service providers, in particular a possible failure on their part, a deterioration of the quality of the ICT services provided, any business disruption due to inappropriate or failed provision of ICT services or any material risk arising in relation to the appropriate and continuous deployment of the respective ICT service, or the termination of contractual arrangements with ICT third-party service providers under any of the circumstances listed in paragraph 7.\nFinancial entities shall ensure that they are able to exit contractual arrangements without:\n(a) disruption to their business activities,\n(b) limiting compliance with regulatory requirements,\n(c) detriment to the continuity and quality of services provided to clients.\nExit plans shall be comprehensive, documented and, in accordance with the criteria set out in Article 4(2), shall be sufficiently tested and reviewed periodically.\nFinancial entities shall identify alternative solutions and develop transition plans enabling them to remove the contracted ICT services and the relevant data from the ICT third-party service provider and to securely and integrally transfer them to alternative providers or reincorporate them in-house.\nFinancial entities shall have appropriate contingency measures in place to maintain business continuity in the event of the circumstances referred to in the first subparagraph.\n9. The ESAs shall, through the Joint Committee, develop draft implementing technical standards to establish the standard templates for the purposes of the register of information referred to in paragraph 3, including information that is common to all contractual arrangements on the use of ICT services. The ESAs shall submit those draft implementing technical standards to the Commission by 17 January 2024.\nPower is conferred on the Commission to adopt the implementing technical standards referred to in the first subparagraph in accordance with Article 15 of Regulations (EU) No 1093/2010, (EU) No 1094/2010 and (EU) No 1095/2010.\n10. The ESAs shall, through the Joint Committee, develop draft regulatory technical standards to further specify the detailed content of the policy referred to in paragraph 2 in relation to the contractual arrangements on the use of ICT services supporting critical or important functions provided by ICT third-party service providers.\nWhen developing those draft regulatory technical standards, the ESAs shall take into account the size and the overall risk profile of the financial entity, and the nature, scale and complexity of its services, activities and operations. The ESAs shall submit those draft regulatory technical standards to the Commission by 17 January 2024.\nPower is delegated to the Commission to supplement this Regulation by adopting the regulatory technical standards referred to in the first subparagraph in accordance with Articles 10 to 14 of Regulations (EU) No 1093/2010, (EU) No 1094/2010 and (EU) No 1095/2010."
       ],
@@ -933,27 +939,27 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 399.7,
-        "dense": 7.1,
-        "sparse": 5.6,
+        "embed": 363.8,
+        "dense": 17.3,
+        "sparse": 6.3,
         "fuse": 0.1,
-        "pool": 13.7,
-        "rerank": 12968.3,
-        "context": 56.0,
-        "ttft": 13948.5,
-        "generation": 1096.0,
-        "total": 14551.7
+        "pool": 64.1,
+        "rerank": 16332.3,
+        "context": 104.4,
+        "ttft": 20851.3,
+        "generation": 4595.0,
+        "total": 21488.9
       },
       "cached": false,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00029058,
+        "cost_usd": 0.0003273,
         "input_tokens": 1782,
         "output_tokens": 100
       },
-      "faithfulness": 0.7142857142857143,
-      "answer_relevancy": 0.784887641401432
+      "faithfulness": 0.6666666666666666,
+      "answer_relevancy": 0.7540004582183728
     },
     {
       "id": "dev-reg-02",
@@ -1318,207 +1324,207 @@
       "category": "logs",
       "language": "en",
       "question": "Was INC-0010 reported on time, under DORA and under its unit's own policy?",
-      "answer": "Under DORA, Art. 11(1) and 11(3), a major ICT-related incident must be reported to the competent authority “without undue delay and in any event no later than four hours after the initial detection” [S3].\n\nINC-0010 was detected at 2025-05-26T00:30:00Z and the initial notification was sent at 2025-05-26T04:17:00Z, which is 3 hours 47 minutes after detection [S1].\n\nTherefore, INC-0010 was reported on time under DORA.",
+      "answer": "Under DORA (RTS 2025/301, Art. 5(a)), the initial notification must be sent within 4 hours of classifying an incident as major and no later than 24 hours from detection. INC-0010 was classified as major at 2025-05-26T01:45:00Z and reported at 2025-05-26T04:17:00Z, which is 2 hours 32 minutes after classification and within the 4-hour limit [S1][S3].\n\nUnder the unit's policy (POL-005, 3), the initial notification must be submitted within 2 hours of classification and no later than 12 hours after detection. INC-0010 was reported at 2025-05-26T04:17:00Z, which is 2 hours 32 minutes after classification, exceeding the 2-hour requirement but within the 12-hour limit [S1][S4].\n\nConclusion: Compliant with DORA, not compliant with the unit's own policy (exceeds the 2-hour deadline).",
       "refused": false,
       "refused_by": null,
-      "top_score": 0.5051,
+      "top_score": 0.6007,
       "pinned": 1,
       "candidates": 20,
       "sources": [
         "incident_log#INC-0010",
-        "incident_log#INC-0110",
         "dora#art-5",
-        "dora#art-60"
+        "dora_rts_incident_reporting#art-5",
+        "POL-005#s3"
       ],
       "contexts": [
-        "[S1] Incident log — INC-0010 (incident_log, en)\nINC-0010 | system kyc-service | owning unit Customer Operations (BU-OPS) | severity critical | detected 2025-05-26T00:30:00Z\n2025-05-26T00:30:00Z status_change (detected): Alert raised on kyc-service, owned by Customer Operations (BU-OPS)\n2025-05-26T00:35:00Z status_change (investigating): On-call <PERSON> <<EMAIL_ADDRESS>> acknowledged the page\n2025-05-26T01:45:00Z classification (classified): Incident classified as major (severity critical)\n2025-05-26T04:17:00Z regulatory_report (reported): Initial notification sent to the competent authority\n2025-05-27T10:27:00Z status_change (resolved): Service restored\n2025-05-29T08:27:00Z status_change (closed): Post-incident review scheduled",
-        "[S2] Incident log — INC-0110 (incident_log, en)\nINC-0110 | system payments-gateway | owning unit Payments (BU-PAY) | severity critical | detected 2025-08-25T12:45:00Z\n2025-08-25T12:45:00Z status_change (detected): Alert raised on payments-gateway, owned by Payments (BU-PAY)\n2025-08-25T12:51:00Z status_change (investigating): On-call <PERSON> <<EMAIL_ADDRESS>> acknowledged the page\n2025-08-25T18:22:00Z classification (classified): Incident classified as major (severity critical)\n2025-08-25T20:19:00Z regulatory_report (reported): Initial notification sent to the competent authority\n2025-08-26T03:24:00Z status_change (resolved): Service restored\n2025-08-26T08:24:00Z status_change (closed): Post-incident review scheduled",
-        "[S3] DORA, Art. 5 (dora, en)\nDORA — Article 5 — Governance and organisation\nArticle 5 — Governance and organisation\n1. Financial entities shall have in place an internal governance and control framework that ensures an effective and prudent management of ICT risk, in accordance with Article 6(4), in order to achieve a high level of digital operational resilience.\n2. The management body of the financial entity shall define, approve, oversee and be responsible for the implementation of all arrangements related to the ICT risk management framework referred to in Article 6(1).\nFor the purposes of the first subparagraph, the management body shall:\n(a) bear the ultimate responsibility for managing the financial entity’s ICT risk;\n(b) put in place policies that aim to ensure the maintenance of high standards of availability, authenticity, integrity and confidentiality, of data;\n(c) set clear roles and responsibilities for all ICT-related functions and establish appropriate governance arrangements to ensure effective and timely communication, cooperation and coordination among those functions;\n(d) bear the overall responsibility for setting and approving the digital operational resilience strategy as referred to in Article 6(8), including the determination of the appropriate risk tolerance level of ICT risk of the financial entity, as referred to in Article 6(8), point (b);\n(e) approve, oversee and periodically review the implementation of the financial entity’s ICT business continuity policy and ICT response and recovery plans, referred to, respectively, in Article 11(1) and (3), which may be adopted as a dedicated specific policy forming an integral part of the financial entity’s overall business continuity policy and response and recovery plan;\n(f) approve and periodically review the financial entity’s ICT internal audit plans, ICT audits and material modifications to them;\n(g) allocate and periodically review the appropriate budget to fulfil the financial entity’s digital operational resilience needs in respect of all types of resources, including relevant ICT security awareness programmes and digital operational resilience training referred to in Article 13(6), and ICT skills for all staff;\n(h) approve and periodically review the financial entity’s policy on arrangements regarding the use of ICT services provided by ICT third-party service providers;\n(i) put in place, at corporate level, reporting channels enabling it to be duly informed of the following: (i) arrangements concluded with ICT third-party service providers on the use of ICT services, (ii) any relevant planned material changes regarding the ICT third-party service providers, (iii) the potential impact of such changes on the critical or important functions subject to those arrangements, including a risk analysis summary to assess the impact of those changes, and at least major ICT-related incidents and their impact, as well as response, recovery and corrective measures.\n3. Financial entities, other than microenterprises, shall establish a role in order to monitor the arrangements concluded with ICT third-party service providers on the use of ICT services, or shall designate a member of senior management as responsible for overseeing the related risk exposure and relevant documentation.\n4. Members of the management body of the financial entity shall actively keep up to date with sufficient knowledge and skills to understand and assess ICT risk and its impact on the operations of the financial entity, including by following specific training on a regular basis, commensurate to the ICT risk being managed.",
-        "[S4] DORA, Art. 60 (excerpt) (dora, en)\nDORA — Article 60 — Amendments to Regulation (EU) No 648/2012\n(5) in Article 80, paragraph 1 is deleted.\n(6) in Annex I, Section II is amended as follows: (a) points (a) and (b) are replaced by the following: ‘(a) a trade repository infringes Article 79(1) by not identifying sources of operational risk or by not minimising those risks through the development of appropriate systems, controls and procedures including ICT systems managed in accordance with Regulation (EU) 2022/2554; (b) a trade repository infringes Article 79(2) by not establishing, implementing or maintaining an adequate business continuity policy and disaster recovery plan established in accordance with Regulation (EU) 2022/2554, aiming to ensure the maintenance of its functions, the timely recovery of operations and the fulfilment of the trade repository’s obligations;’; (b) point (c) is deleted."
+        "[S1] Incident log — INC-0010 (incident_log, en)\nINC-0010 | system kyc-service | owning unit Customer Operations (BU-OPS) | severity critical | detected 2025-05-26T00:30:00Z\nComputed durations: detection to classification 1.25 h; classification to notification 2.53 h; detection to notification 3.78 h\n2025-05-26T00:30:00Z status_change (detected): Alert raised on kyc-service, owned by Customer Operations (BU-OPS)\n2025-05-26T00:35:00Z status_change (investigating): On-call <PERSON> <<EMAIL_ADDRESS>> acknowledged the page\n2025-05-26T01:45:00Z classification (classified): Incident classified as major (severity critical)\n2025-05-26T04:17:00Z regulatory_report (reported): Initial notification sent to the competent authority\n2025-05-27T10:27:00Z status_change (resolved): Service restored\n2025-05-29T08:27:00Z status_change (closed): Post-incident review scheduled",
+        "[S2] DORA, Art. 5 (excerpt) (dora, en)\nDORA — Article 5 — Governance and organisation\n(c) set clear roles and responsibilities for all ICT-related functions and establish appropriate governance arrangements to ensure effective and timely communication, cooperation and coordination among those functions;\n(d) bear the overall responsibility for setting and approving the digital operational resilience strategy as referred to in Article 6(8), including the determination of the appropriate risk tolerance level of ICT risk of the financial entity, as referred to in Article 6(8), point (b);\n(e) approve, oversee and periodically review the implementation of the financial entity’s ICT business continuity policy and ICT response and recovery plans, referred to, respectively, in Article 11(1) and (3), which may be adopted as a dedicated specific policy forming an integral part of the financial entity’s overall business continuity policy and response and recovery plan;\n(f) approve and periodically review the financial entity’s ICT internal audit plans, ICT audits and material modifications to them;\n(g) allocate and periodically review the appropriate budget to fulfil the financial entity’s digital operational resilience needs in respect of all types of resources, including relevant ICT security awareness programmes and digital operational resilience training referred to in Article 13(6), and ICT skills for all staff;\n(h) approve and periodically review the financial entity’s policy on arrangements regarding the use of ICT services provided by ICT third-party service providers;\n(i) put in place, at corporate level, reporting channels enabling it to be duly informed of the following: (i) arrangements concluded with ICT third-party service providers on the use of ICT services, (ii) any relevant planned material changes regarding the ICT third-party service providers, (iii) the potential impact of such changes on the critical or important functions subject to those arrangements, including a risk analysis summary to assess the impact of those changes, and at least major ICT-related incidents and their impact, as well as response, recovery and corrective measures.",
+        "[S3] RTS 2025/301, Art. 5 (dora_rts_incident_reporting, en)\nRTS 2025/301 — Article 5 — Time limits for the initial notification, and for the intermediate and final reports\nArticle 5 — Time limits for the initial notification, and for the intermediate and final reports\n1. Financial entities shall submit the initial notification and the intermediate and final reports as referred to in Article 19(4), points (a), (b) and (c), of Regulation (EU) 2022/2554 within the following time limits:\n(a) for the initial report: as early as possible, but in any case, within four hours from the classification of the ICT-related incident as a major ICT-related incident and no later than 24 hours from the moment the financial entity has become aware of the ICT-related incident;\n(b) for the intermediate report: at the latest within 72 hours from the submission of the initial notification, even where the status or the handling of the incident have not changed as referred to in Article 19(4), point (b), of Regulation (EU) 2022/2554. Financial entities shall submit an updated intermediate report without undue delay, and in any case when the regular activities have been recovered;\n(c) for the final report: no later than one month after either the submission of the intermediate report, or, where applicable, after the latest updated intermediate report.\n2. Where the financial entity has not classified an ICT-related incident as major within 24 hours from the moment the financial entity has become aware of the ITC-related incident but classifies that ICT-related incident as major at a later stage, the financial entity shall submit the initial notification within four hours from the classification of the ICT-related incident as a major incident.\n3. Financial entities that are unable to submit the initial notification, intermediate report, or final report within the time limits set out in paragraph 1, shall inform the competent authority thereof without undue delay, but no later than the respective time limits for the submission of the notification or report, and shall explain the reasons for the delay.\n4. Where the time limit for the submission of an initial notification, intermediate report, or a final report falls on a weekend day or a bank holiday in the Member State of the reporting financial entity, the financial entity may submit the initial notification, intermediate or final reports by noon of the next working day.\n5. Paragraph 4 shall not apply for the submission of an initial notification or an intermediate report by credit institutions, central counterparties, operators of trading venues, and other financial entities identified as essential or important entities pursuant to Article 3 of Directive (EU) 2022/2555.\n6. Competent authorities may decide that paragraph 4 shall not apply for the submission of an initial notification or an intermediate report by financial entities, other than those referred to in paragraph 5, which are significant or have a systemic character for the financial sector at national or Union level. Competent authorities shall notify their decision to the identified financial entities. The decision of the competent authority shall only apply in respect of incidents reported after the date of notification of the decision by the competent authority to the identified financial entities.",
+        "[S4] POL-005 — 3. Reporting of major incidents (POL-005, en)\nICT Incident Management and Reporting Policy — Customer Operations\n3. Reporting of major incidents\nWhen an incident is classified as major, the Head of ICT Risk submits the initial notification to the competent authority within 2 hours of the classification, and no later than 12 hours after the incident was detected. An intermediate report follows within 72 hours of the initial notification, and a final report within one month of the latest intermediate report."
       ],
       "cited": [
-        "dora#art-5",
-        "incident_log#INC-0010"
+        "incident_log#INC-0010",
+        "dora_rts_incident_reporting#art-5",
+        "POL-005#s3"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 411.2,
-        "dense": 7.8,
-        "sparse": 5.5,
+        "embed": 499.1,
+        "dense": 9.1,
+        "sparse": 7.1,
         "fuse": 0.1,
-        "pool": 20.1,
-        "rerank": 15229.4,
-        "context": 78.6,
-        "ttft": 16531.7,
-        "generation": 1639.0,
-        "total": 17395.8
+        "pool": 24.2,
+        "rerank": 22030.5,
+        "context": 128.2,
+        "ttft": 26684.3,
+        "generation": 5482.0,
+        "total": 28184.7
       },
       "cached": false,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00033123,
-        "input_tokens": 1861,
-        "output_tokens": 148
+        "cost_usd": 0.00039834,
+        "input_tokens": 1910,
+        "output_tokens": 262
       },
-      "faithfulness": 0.5,
-      "answer_relevancy": 0.8886190917374757
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9034801398409048
     },
     {
       "id": "dev-log-02",
       "category": "logs",
       "language": "fr",
       "question": "L'incident INC-0185 a-t-il été notifié dans les délais DORA ?",
-      "answer": "Règle applicable : DORA, Art. 19.3 impose une notification initiale à l’autorité compétente sans retard injustifié dès qu’un incident majeur est connu [S1].\n\nIncident INC-0185 : classé majeur le 2025-11-24T03:31:00Z et notifié à l’autorité compétente le 2025-11-24T10:27:00Z [S2].\n\nCalcul : délai entre classification et notification = 6h56min, ce qui est sans retard injustifié.\n\nConclusion : conforme à DORA, Art. 19.3 [S1][S2].",
+      "answer": "Règle applicable : RTS 2025/301, Art. 5(a) impose une notification initiale au plus tard 24 heures après la détection de l’incident majeur [S3].\nFait : INC-0185 a été détecté le 2025-11-23T22:49:00Z et classé majeur le 2025-11-24T03:31:00Z. La notification initiale a été envoyée le 2025-11-24T10:27:00Z [S1].\nCalcul : Délai maximal = 2025-11-24T22:49:00Z. La notification a été faite à 10:27 le 24/11, soit avant l’échéance [S1][S3].\nConclusion : conforme à DORA.",
       "refused": false,
       "refused_by": null,
-      "top_score": 0.3673,
+      "top_score": 0.5235,
       "pinned": 1,
       "candidates": 20,
       "sources": [
-        "dora#art-19",
         "incident_log#INC-0185",
-        "incident_log#INC-0085",
-        "dora#art-17"
+        "dora#art-19",
+        "dora_rts_incident_reporting#art-5",
+        "POL-001#s3"
       ],
       "contexts": [
-        "[S1] DORA, Art. 19 (excerpt) (dora, fr)\nDORA — Article 19 — Déclaration des incidents majeurs liés aux TIC et notification volontaire des cybermenaces importantes\n3. Lorsqu’un incident majeur lié aux TIC survient et a une incidence sur les intérêts financiers des clients, les entités financières informent leurs clients de cet incident majeur lié aux TIC et des mesures qui ont été prises pour atténuer les effets préjudiciables de cet incident sans retard injustifié, dès qu’elles en ont connaissance.\nEn cas de cybermenace importante, les entités financières informent, le cas échéant, leurs clients susceptibles d’être affectés de toute mesure de protection appropriée que ces derniers pourraient envisager de prendre.\n4. Les entités financières soumettent, dans les délais à fixer conformément à l’article 20, premier alinéa, point a) ii), à l’autorité compétente concernée les éléments suivants:\na) une notification initiale;\nb) un rapport intermédiaire après la notification initiale visée au point a), dès que la situation de l’incident initial a sensiblement changé ou que le traitement de l’incident majeur lié aux TIC a changé sur la base des nouvelles informations disponibles, suivi, le cas échéant, de notifications actualisées chaque fois qu’une mise à jour pertinente de la situation est disponible, ainsi que sur demande spécifique de l’autorité compétente;\nc) un rapport final, lorsque l’analyse des causes originelles est terminée, que des mesures d’atténuation aient déjà été mises en œuvre ou non, et lorsque les chiffres relatifs aux incidences réelles sont disponibles en lieu et place des estimations.\n5. Les entités financières peuvent externaliser, conformément au droit sectoriel de l’Union et national, les obligations de déclaration prévues par le présent article à un prestataire tiers de services. Dans le cas d’une telle externalisation, l’entité financière reste pleinement responsable du respect des exigences en matière de déclaration des incidents.",
-        "[S2] Incident log — INC-0185 (incident_log, en)\nINC-0185 | system card-processing | owning unit Payments (BU-PAY) | severity high | detected 2025-11-23T22:49:00Z\n2025-11-23T22:49:00Z status_change (detected): Alert raised on card-processing, owned by Payments (BU-PAY)\n2025-11-23T22:57:00Z status_change (investigating): On-call <PERSON> <<EMAIL_ADDRESS>> acknowledged the page\n2025-11-24T03:31:00Z classification (classified): Incident classified as major (severity high)\n2025-11-24T10:27:00Z regulatory_report (reported): Initial notification sent to the competent authority\n2025-11-26T20:37:00Z status_change (resolved): Service restored\n2025-11-27T23:37:00Z status_change (closed): Post-incident review scheduled",
-        "[S3] Incident log — INC-0085 (incident_log, en)\nINC-0085 | system payments-gateway | owning unit Payments (BU-PAY) | severity high | detected 2025-06-14T18:41:00Z\n2025-06-14T18:41:00Z status_change (detected): Alert raised on payments-gateway, owned by Payments (BU-PAY)\n2025-06-14T18:50:00Z status_change (investigating): On-call <PERSON> <<EMAIL_ADDRESS>> acknowledged the page\n2025-06-15T00:14:00Z classification (classified): Incident classified as non-major (severity high)\n2025-06-15T06:21:00Z status_change (resolved): Service restored\n2025-06-15T23:21:00Z status_change (closed): Post-incident review scheduled",
-        "[S4] DORA, Art. 17 (dora, fr)\nDORA — Article 17 — Processus de gestion des incidents liés aux TIC\nArticle 17 — Processus de gestion des incidents liés aux TIC\n1. Les entités financières définissent, établissent et mettent en œuvre un processus de gestion des incidents liés aux TIC afin de détecter, de gérer et de notifier les incidents liés aux TIC.\n2. Les entités financières enregistrent tous les incidents liés aux TIC et les cybermenaces importantes. Les entités financières mettent en place des procédures et des processus adéquats pour assurer une surveillance, un traitement et un suivi cohérents et intégrés des incidents liés aux TIC, pour veiller à ce que les causes originelles soient identifiées et documentées et qu’il y soit remédié pour éviter que de tels incidents ne se produisent.\n3. Le processus de gestion des incidents liés aux TIC visé au paragraphe 1:\na) met en place des indicateurs d’alerte précoce;\nb) instaure des procédures destinées à identifier, suivre, consigner, catégoriser et classer les incidents liés aux TIC en fonction de leur priorité et de leur gravité et en fonction de la criticité des services touchés, conformément aux critères fixés à l’article 18, paragraphe 1;\nc) attribue les rôles et les responsabilités qui doivent être activés pour différents types et scénarios d’incidents liés aux TIC;\nd) établit des plans pour la communication à l’intention du personnel, des parties prenantes externes et des médias, conformément à l’article 14, et pour la notification aux clients, les procédures internes de remontée des informations, y compris les plaintes des clients liées aux TIC, ainsi que pour la fourniture d’informations aux entités financières qui agissent en tant que contreparties, le cas échéant;\ne) permet de notifier au minimum les incidents majeurs liés aux TIC aux membres de la direction concernés et de communiquer à l’organe de direction au minimum des informations sur les incidents majeurs liés aux TIC, expliquant leurs incidences, la réponse à leur apporter et les contrôles supplémentaires à mettre en place à la suite de tels incidents;\nf) définit des procédures de réponse en cas d’incident lié aux TIC, afin d’en atténuer les effets et de garantir que les services redeviennent opérationnels et sécurisés en temps utile."
+        "[S1] Incident log — INC-0185 (incident_log, en)\nINC-0185 | system card-processing | owning unit Payments (BU-PAY) | severity high | detected 2025-11-23T22:49:00Z\nComputed durations: detection to classification 4.70 h; classification to notification 6.93 h; detection to notification 11.63 h\n2025-11-23T22:49:00Z status_change (detected): Alert raised on card-processing, owned by Payments (BU-PAY)\n2025-11-23T22:57:00Z status_change (investigating): On-call <PERSON> <<EMAIL_ADDRESS>> acknowledged the page\n2025-11-24T03:31:00Z classification (classified): Incident classified as major (severity high)\n2025-11-24T10:27:00Z regulatory_report (reported): Initial notification sent to the competent authority\n2025-11-26T20:37:00Z status_change (resolved): Service restored\n2025-11-27T23:37:00Z status_change (closed): Post-incident review scheduled",
+        "[S2] DORA, Art. 19 (excerpt) (dora, fr)\nDORA — Article 19 — Déclaration des incidents majeurs liés aux TIC et notification volontaire des cybermenaces importantes\n4. Les entités financières soumettent, dans les délais à fixer conformément à l’article 20, premier alinéa, point a) ii), à l’autorité compétente concernée les éléments suivants:\na) une notification initiale;\nb) un rapport intermédiaire après la notification initiale visée au point a), dès que la situation de l’incident initial a sensiblement changé ou que le traitement de l’incident majeur lié aux TIC a changé sur la base des nouvelles informations disponibles, suivi, le cas échéant, de notifications actualisées chaque fois qu’une mise à jour pertinente de la situation est disponible, ainsi que sur demande spécifique de l’autorité compétente;\nc) un rapport final, lorsque l’analyse des causes originelles est terminée, que des mesures d’atténuation aient déjà été mises en œuvre ou non, et lorsque les chiffres relatifs aux incidences réelles sont disponibles en lieu et place des estimations.\n5. Les entités financières peuvent externaliser, conformément au droit sectoriel de l’Union et national, les obligations de déclaration prévues par le présent article à un prestataire tiers de services. Dans le cas d’une telle externalisation, l’entité financière reste pleinement responsable du respect des exigences en matière de déclaration des incidents.",
+        "[S3] RTS 2025/301, Art. 5 (dora_rts_incident_reporting, fr)\nRTS 2025/301 — Article 5 — Délais pour la notification initiale et pour les rapports intermédiaire et final\nArticle 5 — Délais pour la notification initiale et pour les rapports intermédiaire et final\n1. Les entités financières soumettent la notification initiale et les rapports intermédiaire et final visés à l’article 19, paragraphe 4, points a), b) et c), du règlement (UE) 2022/2554 dans les délais suivants:\na) pour le rapport initial: le plus tôt possible, mais en tout état de cause, dans un délai de quatre heures à compter de la classification de l’incident lié aux TIC comme majeur et au plus tard 24 heures à compter du moment où l’entité financière en a eu connaissance;\nb) pour le rapport intermédiaire: au plus tard dans un délai de 72 heures à compter de la soumission de la notification initiale, même si la situation ou le traitement de l’incident n’ont pas changé conformément à l’article 19, paragraphe 4, point b), du règlement (UE) 2022/2554. Les entités financières soumettent sans retard injustifié un rapport intermédiaire actualisé et, en tout état de cause, lorsque les activités régulières ont repris;\nc) pour le rapport final: au plus tard un mois après la soumission du rapport intermédiaire ou, le cas échéant, après la dernière mise à jour du rapport intermédiaire.\n2. Lorsque l’entité financière n’a pas classé un incident lié aux TIC comme majeur dans un délai de 24 heures à compter du moment où elle en a eu connaissance, mais qu’elle classe cet incident comme majeur à un stade ultérieur, elle soumet la notification initiale dans un délai de quatre heures à compter de la classification de l’incident lié aux TIC comme majeur.\n3. Les entités financières qui ne sont pas en mesure de soumettre la notification initiale, le rapport intermédiaire ou le rapport final dans les délais fixés au paragraphe 1 en informent l’autorité compétente dans les meilleurs délais, mais au plus tard dans les délais respectifs pour la soumission de la notification ou du rapport, et en expliquent les raisons.\n4. Lorsque le délai de soumission d’une notification initiale, d’un rapport intermédiaire ou d’un rapport final expire un jour de week-end ou un jour férié dans l’État membre de l’entité financière déclarante, l’entité financière peut soumettre la notification initiale, le rapport intermédiaire ou le rapport final au plus tard à midi le jour ouvrable suivant.\n5. Le paragraphe 4 ne s’applique pas à la soumission d’une notification initiale ou d’un rapport intermédiaire par les établissements de crédit, les contreparties centrales, les opérateurs de plates-formes de négociation et d’autres entités financières considérées comme des entités essentielles ou importantes conformément à l’article 3 de la directive (UE) 2022/2555.\n6. Les autorités compétentes peuvent décider que le paragraphe 4 ne s’applique pas à la soumission d’une notification initiale ou d’un rapport intermédiaire par les entités financières, autres que celles visées au paragraphe 5, qui sont classées comme importantes ou présentent un caractère systémique pour le secteur financier au niveau national ou de l’Union. Les autorités compétentes notifient leur décision aux entités financières concernées. La décision de l’autorité compétente ne s’applique qu’en ce qui concerne les incidents déclarés après la date de la notification de la décision par l’autorité compétente aux entités financières concernées.",
+        "[S4] POL-001 — 3. Reporting of major incidents (POL-001, en)\nICT Incident Management and Reporting Policy — Payments\n3. Reporting of major incidents\nWhen an incident is classified as major, the Head of ICT Risk submits the initial notification to the competent authority within 48 hours of the classification, and no later than 72 hours after the incident was detected. An intermediate report follows within 72 hours of the initial notification, and a final report within one month of the latest intermediate report."
       ],
       "cited": [
-        "dora#art-19",
+        "dora_rts_incident_reporting#art-5",
         "incident_log#INC-0185"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 379.1,
+        "embed": 407.2,
         "dense": 7.8,
-        "sparse": 5.7,
-        "fuse": 0.1,
-        "pool": 69.9,
-        "rerank": 15452.4,
-        "context": 64.4,
-        "ttft": 17084.4,
-        "generation": 2074.0,
-        "total": 18057.0
+        "sparse": 5.0,
+        "fuse": 0.0,
+        "pool": 20.0,
+        "rerank": 23306.5,
+        "context": 185.4,
+        "ttft": 24404.9,
+        "generation": 1677.0,
+        "total": 25613.3
       },
       "cached": false,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00037665,
-        "input_tokens": 1883,
-        "output_tokens": 157
+        "cost_usd": 0.0004194,
+        "input_tokens": 1952,
+        "output_tokens": 211
       },
-      "faithfulness": 0.5,
-      "answer_relevancy": 0.8680149631386636
+      "faithfulness": 0.875,
+      "answer_relevancy": 0.9183530554806155
     },
     {
       "id": "dev-log-03",
       "category": "logs",
       "language": "en",
       "question": "Did INC-0001 on card-processing have to be reported to the competent authority?",
-      "answer": "To determine if INC-0001 had to be reported to the competent authority, we compare the incident's severity and classification with the reporting requirements.\n\nINC-0001 was classified as non-major (severity low) [S2]. Under DORA, Art. 19(1), only major ICT-related incidents must be reported to the competent authority [S5]. Since INC-0001 was non-major, it did not require reporting.\n\nConclusion: INC-0001 did not have to be reported to the competent authority.",
+      "answer": "To determine if INC-0001 had to be reported to the competent authority, we compare the incident's classification and severity with the reporting requirements in the sources.\n\n1. **Regulation (DORA, Art. 19(1))**: Major ICT-related incidents must be reported to the competent authority [S4].\n2. **Incident log (INC-0001)**: The incident was classified as **non-major (severity low)** [S1].\n3. **Policy (POL-001)**: Reporting obligations apply only to **major incidents** [S5].\n\nSince INC-0001 was classified as non-major, it did not meet the threshold for mandatory reporting under DORA, Art. 19(1) [S4]. Therefore, no report was required.\n\n**Conclusion**: Not required to report.",
       "refused": false,
       "refused_by": null,
-      "top_score": 0.8776,
+      "top_score": 0.8591,
       "pinned": 1,
       "candidates": 20,
       "sources": [
-        "incident_log#INC-0126",
         "incident_log#INC-0001",
         "dora_its_register_of_information#anx-I",
-        "psd2#rct-41",
-        "dora#art-22"
+        "dora#art-22",
+        "dora#art-19",
+        "POL-001#s3"
       ],
       "contexts": [
-        "[S1] Incident log — INC-0126 (incident_log, en)\nINC-0126 | system card-processing | owning unit Payments (BU-PAY) | severity critical | detected 2025-05-01T04:50:00Z\n2025-05-01T04:50:00Z status_change (detected): Alert raised on card-processing, owned by Payments (BU-PAY)\n2025-05-01T04:51:00Z status_change (investigating): On-call <PERSON> <<EMAIL_ADDRESS>> acknowledged the page\n2025-05-01T09:33:00Z classification (classified): Incident classified as major (severity critical)\n2025-05-01T10:41:00Z regulatory_report (reported): Initial notification sent to the competent authority\n2025-05-03T19:22:00Z status_change (resolved): Service restored\n2025-05-04T14:22:00Z status_change (closed): Post-incident review scheduled",
-        "[S2] Incident log — INC-0001 (incident_log, en)\nINC-0001 | system card-processing | owning unit Payments (BU-PAY) | severity low | detected 2025-04-27T03:14:00Z\n2025-04-27T03:14:00Z status_change (detected): Alert raised on card-processing, owned by Payments (BU-PAY)\n2025-04-27T03:16:00Z status_change (investigating): On-call <PERSON> <<EMAIL_ADDRESS>> acknowledged the page\n2025-04-27T05:29:00Z classification (classified): Incident classified as non-major (severity low)\n2025-04-28T10:42:00Z status_change (resolved): Service restored\n2025-04-28T19:42:00Z status_change (closed): Post-incident review scheduled",
-        "[S3] ITS 2024/2956, Annex I (excerpt) (dora_its_register_of_information, en)\nITS 2024/2956 — Annex I — Instructions for completing the register of information\nB_01.01.0050 | Competent authority | Alphanumerical | Identify the competent authority referred to in Article 46 of Regulation (EU) 2022/2554 to which the register of information is reported. | Mandatory in case of reporting\nB_01.01.0060 | Date of the reporting | Date | Identify the date using ISO 8601 (yyyy–<PERSON>–dd) code of the date of reporting | Mandatory in case of reporting\nInstructions to complete template B_01.02 —List of financial entities within the scope of the register of information\nWhere the register of information is maintained and updated at sub-consolidated and consolidated level, this template identifies all the financial entities belonging to the sub-group and group. Where the financial entity responsible for maintaining and updating the register of information does not belong to a group, only that financial entity shall be reported in this template and the entry of this template shall be the same as template B_01.01.\nWhere an entity is acting on behalf of a financial entity for all the activities of the financial entity (including the ICT services), the direct ICT third-party service providers to that entity should be recorded in the relevant templates of the register of information of the financial entity. In such case, that entity is only registered as an entity maintaining the register and shall not be reported in this template.\nColumn Code | Column Name | Type | Fill-in Instruction | Fill-in Option\nB_01.02.0010 | LEI of the financial entity | Alphanumerical | Identify the financial entity reported in the register of information using the LEI, 20-character, alpha-numeric code based on the ISO 17442 standard | Mandatory\nB_01.02.0020 | Name of the financial entity | Alphanumerical | Legal name of the financial entity reported in the register of information | Mandatory\nB_01.02.0030 | Country of the financial entity | Country | Identify the ISO 3166–1 alpha–2 code of the country where the license or the registration of the financial entity reported in the register of information has been issued. | Mandatory",
-        "[S4] PSD2, Recital 41 (psd2, en)\n(41) Overall, the functioning of cooperation between the national competent authorities responsible for granting authorisations to payment institutions, carrying out controls and deciding on the withdrawal of any authorisations granted, has proven to work satisfactorily. However, cooperation between competent authorities should be enhanced, both with regard to the information exchanged as well as a coherent application and interpretation of this Directive, where an authorised payment institution would like to provide payment services in a Member State other than its home Member State, in exercise of the right of establishment or the freedom to provide services (‘passporting’), including through the internet. EBA should assist in resolving disputes between competent authorities in the context of cross-border cooperation in accordance with Regulation (EU) No 1093/2010. It should also prepare a set of draft regulatory technical standards on cooperation and data exchange.",
-        "[S5] DORA, Art. 22 (dora, en)\nDORA — Article 22 — Supervisory feedback\nArticle 22 — Supervisory feedback\n1. Without prejudice to the technical input, advice or remedies and subsequent follow-up which may be provided, where applicable, in accordance with national law, by the CSIRTs under Directive (EU) 2022/2555, the competent authority shall, upon receipt of the initial notification and of each report as referred to in Article 19(4), acknowledge receipt and may, where feasible, provide in a timely manner relevant and proportionate feedback or high-level guidance to the financial entity, in particular by making available any relevant anonymised information and intelligence on similar threats, and may discuss remedies applied at the level of the financial entity and ways to minimise and mitigate adverse impact across the financial sector. Without prejudice to the supervisory feedback received, financial entities shall remain fully responsible for the handling and for consequences of the ICT-related incidents reported pursuant to Article 19(1).\n2. The ESAs shall, through the Joint Committee, on an anonymised and aggregated basis, report yearly on major ICT-related incidents, the details of which shall be provided by competent authorities in accordance with Article 19(6), setting out at least the number of major ICT-related incidents, their nature and their impact on the operations of financial entities or clients, remedial actions taken and costs incurred.\nThe ESAs shall issue warnings and produce high-level statistics to support ICT threat and vulnerability assessments."
+        "[S1] Incident log — INC-0001 (incident_log, en)\nINC-0001 | system card-processing | owning unit Payments (BU-PAY) | severity low | detected 2025-04-27T03:14:00Z\nComputed durations: detection to classification 2.25 h; classification to notification not notified; detection to notification not notified\n2025-04-27T03:14:00Z status_change (detected): Alert raised on card-processing, owned by Payments (BU-PAY)\n2025-04-27T03:16:00Z status_change (investigating): On-call <PERSON> <<EMAIL_ADDRESS>> acknowledged the page\n2025-04-27T05:29:00Z classification (classified): Incident classified as non-major (severity low)\n2025-04-28T10:42:00Z status_change (resolved): Service restored\n2025-04-28T19:42:00Z status_change (closed): Post-incident review scheduled",
+        "[S2] ITS 2024/2956, Annex I (excerpt) (dora_its_register_of_information, en)\nITS 2024/2956 — Annex I — Instructions for completing the register of information\nB_01.01.0050 | Competent authority | Alphanumerical | Identify the competent authority referred to in Article 46 of Regulation (EU) 2022/2554 to which the register of information is reported. | Mandatory in case of reporting\nB_01.01.0060 | Date of the reporting | Date | Identify the date using ISO 8601 (yyyy–<PERSON>–dd) code of the date of reporting | Mandatory in case of reporting\nInstructions to complete template B_01.02 —List of financial entities within the scope of the register of information\nWhere the register of information is maintained and updated at sub-consolidated and consolidated level, this template identifies all the financial entities belonging to the sub-group and group. Where the financial entity responsible for maintaining and updating the register of information does not belong to a group, only that financial entity shall be reported in this template and the entry of this template shall be the same as template B_01.01.\nWhere an entity is acting on behalf of a financial entity for all the activities of the financial entity (including the ICT services), the direct ICT third-party service providers to that entity should be recorded in the relevant templates of the register of information of the financial entity. In such case, that entity is only registered as an entity maintaining the register and shall not be reported in this template.",
+        "[S3] DORA, Art. 22 (dora, en)\nDORA — Article 22 — Supervisory feedback\nArticle 22 — Supervisory feedback\n1. Without prejudice to the technical input, advice or remedies and subsequent follow-up which may be provided, where applicable, in accordance with national law, by the CSIRTs under Directive (EU) 2022/2555, the competent authority shall, upon receipt of the initial notification and of each report as referred to in Article 19(4), acknowledge receipt and may, where feasible, provide in a timely manner relevant and proportionate feedback or high-level guidance to the financial entity, in particular by making available any relevant anonymised information and intelligence on similar threats, and may discuss remedies applied at the level of the financial entity and ways to minimise and mitigate adverse impact across the financial sector. Without prejudice to the supervisory feedback received, financial entities shall remain fully responsible for the handling and for consequences of the ICT-related incidents reported pursuant to Article 19(1).\n2. The ESAs shall, through the Joint Committee, on an anonymised and aggregated basis, report yearly on major ICT-related incidents, the details of which shall be provided by competent authorities in accordance with Article 19(6), setting out at least the number of major ICT-related incidents, their nature and their impact on the operations of financial entities or clients, remedial actions taken and costs incurred.\nThe ESAs shall issue warnings and produce high-level statistics to support ICT threat and vulnerability assessments.",
+        "[S4] DORA, Art. 19 (excerpt) (dora, en)\nDORA — Article 19 — Reporting of major ICT-related incidents and voluntary notification of significant cyber threats\nArticle 19 — Reporting of major ICT-related incidents and voluntary notification of significant cyber threats\n1. Financial entities shall report major ICT-related incidents to the relevant competent authority as referred to in Article 46 in accordance with paragraph 4 of this Article.\nWhere a financial entity is subject to supervision by more than one national competent authority referred to in Article 46, Member States shall designate a single competent authority as the relevant competent authority responsible for carrying out the functions and duties provided for in this Article.\nCredit institutions classified as significant, in accordance with Article 6(4) of Regulation (EU) No 1024/2013, shall report major ICT-related incidents to the relevant national competent authority designated in accordance with Article 4 of Directive 2013/36/EU, which shall immediately transmit that report to the ECB.\nFor the purpose of the first subparagraph, financial entities shall produce, after collecting and analysing all relevant information, the initial notification and reports referred to in paragraph 4 of this Article using the templates referred to in Article 20 and submit them to the competent authority. In the event that a technical impossibility prevents the submission of the initial notification using the template, financial entities shall notify the competent authority about it via alternative means.\nThe initial notification and reports referred to in paragraph 4 shall include all information necessary for the competent authority to determine the significance of the major ICT-related incident and assess possible cross-border impacts.\nWithout prejudice to the reporting pursuant to the first subparagraph by the financial entity to the relevant competent authority, Member States may additionally determine that some or all financial entities shall also provide the initial notification and each report referred to in paragraph 4 of this Article using the templates referred to in Article 20 to the competent authorities or the computer security incident response teams (CSIRTs) designated or established in accordance with Directive (EU) 2022/2555.",
+        "[S5] POL-001 — 3. Reporting of major incidents (POL-001, en)\nICT Incident Management and Reporting Policy — Payments\n3. Reporting of major incidents\nWhen an incident is classified as major, the Head of ICT Risk submits the initial notification to the competent authority within 48 hours of the classification, and no later than 72 hours after the incident was detected. An intermediate report follows within 72 hours of the initial notification, and a final report within one month of the latest intermediate report."
       ],
       "cited": [
+        "dora#art-19",
         "incident_log#INC-0001",
-        "dora#art-22"
+        "POL-001#s3"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 373.1,
-        "dense": 24.4,
+        "embed": 421.9,
+        "dense": 8.5,
         "sparse": 5.4,
         "fuse": 0.1,
-        "pool": 20.8,
-        "rerank": 11037.9,
-        "context": 139.7,
-        "ttft": 12140.4,
-        "generation": 1376.0,
-        "total": 12979.7
+        "pool": 21.8,
+        "rerank": 17557.4,
+        "context": 183.7,
+        "ttft": 23381.8,
+        "generation": 6291.0,
+        "total": 24492.8
       },
       "cached": false,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00032943,
-        "input_tokens": 1969,
-        "output_tokens": 118
+        "cost_usd": 0.00039225,
+        "input_tokens": 1899,
+        "output_tokens": 179
       },
-      "faithfulness": 0.42857142857142855,
-      "answer_relevancy": 0.886040157929099
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.8505061033174766
     },
     {
       "id": "dev-log-04",
       "category": "logs",
       "language": "fr",
       "question": "Quand l'incident INC-0158 sur kyc-service a-t-il été détecté, classé et notifié ?",
-      "answer": "L'incident INC-0158 a été détecté le 2025-08-07T03:43:00Z [S1].\nIl a été classé comme majeur (critique) le 2025-08-09T00:09:00Z [S1].\nLa notification initiale à l'autorité compétente a été envoyée le 2025-08-09T00:09:00Z [S1].",
+      "answer": "L'incident INC-0158 a été détecté le 2025-08-07T03:43:00Z [S1].\nIl a été classé comme critique (major) le 2025-08-07T04:40:00Z [S1].\nLa notification initiale a été envoyée à l'autorité compétente le 2025-08-09T00:09:00Z [S1].",
       "refused": false,
       "refused_by": null,
-      "top_score": 0.9824,
+      "top_score": 0.9495,
       "pinned": 1,
       "candidates": 20,
       "sources": [
         "incident_log#INC-0158",
-        "incident_log#INC-0066",
-        "dora_rts_ict_risk_framework#rct-18",
         "dora_rts_incident_reporting#rct-2",
-        "psd2#art-96"
+        "dora_rts_incident_reporting#art-5",
+        "POL-005#s3"
       ],
       "contexts": [
-        "[S1] Incident log — INC-0158 (incident_log, en)\nINC-0158 | system kyc-service | owning unit Customer Operations (BU-OPS) | severity critical | detected 2025-08-07T03:43:00Z\n2025-08-07T03:43:00Z status_change (detected): Alert raised on kyc-service, owned by Customer Operations (BU-OPS)\n2025-08-07T03:48:00Z status_change (investigating): On-call <PERSON> <<EMAIL_ADDRESS>> acknowledged the page\n2025-08-07T04:40:00Z classification (classified): Incident classified as major (severity critical)\n2025-08-09T00:09:00Z regulatory_report (reported): Initial notification sent to the competent authority\n2025-08-09T01:34:00Z status_change (resolved): Service restored\n2025-08-10T13:34:00Z status_change (closed): Post-incident review scheduled",
-        "[S2] Incident log — INC-0066 (incident_log, en)\nINC-0066 | system kyc-service | owning unit Customer Operations (BU-OPS) | severity medium | detected 2025-08-18T07:24:00Z\n2025-08-18T07:24:00Z status_change (detected): Alert raised on kyc-service, owned by Customer Operations (BU-OPS)\n2025-08-18T07:33:00Z status_change (investigating): On-call <PERSON> <<EMAIL_ADDRESS>> acknowledged the page\n2025-08-18T11:14:00Z classification (classified): Incident classified as non-major (severity medium)\n2025-08-20T21:18:00Z status_change (resolved): Service restored\n2025-08-22T00:18:00Z status_change (closed): Post-incident review scheduled",
-        "[S3] RTS 2024/1774, Recital 18 (dora_rts_ict_risk_framework, fr)\n(18) Pour détecter, gérer et notifier les incidents liés aux TIC, les entités financières visées au titre II du présent règlement devraient se doter d’une politique en matière d’incidents liés aux TIC qui inclue les composantes d’un processus de gestion des incidents liés aux TIC. À cette fin, les entités financières devraient identifier tous les contacts pertinents, à l’intérieur et à l’extérieur de l’organisation, susceptibles de faciliter la bonne coordination et la bonne mise en œuvre des différentes phases de ce processus. Afin d’optimiser la détection des incidents liés aux TIC et la réponse à ces incidents, et pour cerner les tendances que révèlent ces incidents et qui constituent une source précieuse d’informations permettant aux entités financières d’identifier les causes profondes et les problèmes et d’y remédier de manière efficace, les entités financières devraient en particulier analyser en détail les incidents liés aux TIC qu’elles jugent les plus importants, notamment en raison de leur répétition régulière.",
-        "[S4] RTS 2025/301, Recital 2 (dora_rts_incident_reporting, fr)\n(2) Afin d’éviter d’imposer une charge de déclaration excessive aux entités financières lorsqu’elles traitent l’incident lié aux TIC, le contenu de la notification initiale devrait être limité aux informations les plus importantes. Pour pouvoir prendre des mesures de surveillance appropriées, les autorités compétentes doivent recevoir des informations sur les incidents majeurs liés aux TIC le plus rapidement possible après que l’entité financière a classé un incident lié aux TIC comme majeur. Par conséquent, le délai de soumission d’une notification initiale visée à l’article 19, paragraphe 4, point a), du règlement (UE) 2022/2554 devrait être aussi court que possible après qu’un incident lié aux TIC a été classé comme majeur, tout en permettant une certaine souplesse, en particulier pour les modèles commerciaux de services qui ne sont pas particulièrement limités dans le temps, si les entités financières ont besoin de plus de temps pour traiter l’incident lié aux TIC après en avoir pris connaissance.",
-        "[S5] PSD2, Art. 96 (excerpt) (psd2, fr)\nPSD2 — Article 96 — Notification des incidents\nArticle 96 — Notification des incidents\n1. En cas d’incident opérationnel ou de sécurité majeur, les prestataires de services de paiement informent sans retard injustifié l’autorité compétente dans l’État membre d’origine du prestataire de services de paiement.\nLorsque l’incident a ou est susceptible d’avoir des répercussions sur les intérêts financiers de ses utilisateurs de services de paiement, le prestataire de services de paiement informe sans retard injustifié ses utilisateurs de services de paiement de l’incident et de toutes les mesures disponibles qu’ils peuvent prendre pour atténuer les effets dommageables de l’incident.\n2. Dès réception de la notification visée au paragraphe 1, l’autorité compétente de l’État membre d’origine communique sans retard injustifié les détails importants de l’incident à l’ABE et à la BCE, et, après avoir évalué la pertinence de l’incident pour d’autres autorités concernées de cet État membre, informe celles-ci en conséquence.\nL’ABE et la BCE, en coopération avec l’autorité compétente de l’État membre d’origine, évaluent la pertinence de l’incident pour d’autres autorités concernées au niveau national et de l’Union et informent celles-ci en conséquence. La BCE informe les membres du SEBC des questions pertinentes pour le système de paiement.\nSur la base de cette notification, les autorités compétentes prennent, le cas échéant, toutes les mesures nécessaires afin de protéger la sécurité immédiate du système financier."
+        "[S1] Incident log — INC-0158 (incident_log, en)\nINC-0158 | system kyc-service | owning unit Customer Operations (BU-OPS) | severity critical | detected 2025-08-07T03:43:00Z\nComputed durations: detection to classification 0.95 h; classification to notification 43.48 h; detection to notification 44.43 h\n2025-08-07T03:43:00Z status_change (detected): Alert raised on kyc-service, owned by Customer Operations (BU-OPS)\n2025-08-07T03:48:00Z status_change (investigating): On-call <PERSON> <<EMAIL_ADDRESS>> acknowledged the page\n2025-08-07T04:40:00Z classification (classified): Incident classified as major (severity critical)\n2025-08-09T00:09:00Z regulatory_report (reported): Initial notification sent to the competent authority\n2025-08-09T01:34:00Z status_change (resolved): Service restored\n2025-08-10T13:34:00Z status_change (closed): Post-incident review scheduled",
+        "[S2] RTS 2025/301, Recital 2 (dora_rts_incident_reporting, fr)\n(2) Afin d’éviter d’imposer une charge de déclaration excessive aux entités financières lorsqu’elles traitent l’incident lié aux TIC, le contenu de la notification initiale devrait être limité aux informations les plus importantes. Pour pouvoir prendre des mesures de surveillance appropriées, les autorités compétentes doivent recevoir des informations sur les incidents majeurs liés aux TIC le plus rapidement possible après que l’entité financière a classé un incident lié aux TIC comme majeur. Par conséquent, le délai de soumission d’une notification initiale visée à l’article 19, paragraphe 4, point a), du règlement (UE) 2022/2554 devrait être aussi court que possible après qu’un incident lié aux TIC a été classé comme majeur, tout en permettant une certaine souplesse, en particulier pour les modèles commerciaux de services qui ne sont pas particulièrement limités dans le temps, si les entités financières ont besoin de plus de temps pour traiter l’incident lié aux TIC après en avoir pris connaissance.",
+        "[S3] RTS 2025/301, Art. 5 (dora_rts_incident_reporting, fr)\nRTS 2025/301 — Article 5 — Délais pour la notification initiale et pour les rapports intermédiaire et final\nArticle 5 — Délais pour la notification initiale et pour les rapports intermédiaire et final\n1. Les entités financières soumettent la notification initiale et les rapports intermédiaire et final visés à l’article 19, paragraphe 4, points a), b) et c), du règlement (UE) 2022/2554 dans les délais suivants:\na) pour le rapport initial: le plus tôt possible, mais en tout état de cause, dans un délai de quatre heures à compter de la classification de l’incident lié aux TIC comme majeur et au plus tard 24 heures à compter du moment où l’entité financière en a eu connaissance;\nb) pour le rapport intermédiaire: au plus tard dans un délai de 72 heures à compter de la soumission de la notification initiale, même si la situation ou le traitement de l’incident n’ont pas changé conformément à l’article 19, paragraphe 4, point b), du règlement (UE) 2022/2554. Les entités financières soumettent sans retard injustifié un rapport intermédiaire actualisé et, en tout état de cause, lorsque les activités régulières ont repris;\nc) pour le rapport final: au plus tard un mois après la soumission du rapport intermédiaire ou, le cas échéant, après la dernière mise à jour du rapport intermédiaire.\n2. Lorsque l’entité financière n’a pas classé un incident lié aux TIC comme majeur dans un délai de 24 heures à compter du moment où elle en a eu connaissance, mais qu’elle classe cet incident comme majeur à un stade ultérieur, elle soumet la notification initiale dans un délai de quatre heures à compter de la classification de l’incident lié aux TIC comme majeur.\n3. Les entités financières qui ne sont pas en mesure de soumettre la notification initiale, le rapport intermédiaire ou le rapport final dans les délais fixés au paragraphe 1 en informent l’autorité compétente dans les meilleurs délais, mais au plus tard dans les délais respectifs pour la soumission de la notification ou du rapport, et en expliquent les raisons.\n4. Lorsque le délai de soumission d’une notification initiale, d’un rapport intermédiaire ou d’un rapport final expire un jour de week-end ou un jour férié dans l’État membre de l’entité financière déclarante, l’entité financière peut soumettre la notification initiale, le rapport intermédiaire ou le rapport final au plus tard à midi le jour ouvrable suivant.\n5. Le paragraphe 4 ne s’applique pas à la soumission d’une notification initiale ou d’un rapport intermédiaire par les établissements de crédit, les contreparties centrales, les opérateurs de plates-formes de négociation et d’autres entités financières considérées comme des entités essentielles ou importantes conformément à l’article 3 de la directive (UE) 2022/2555.\n6. Les autorités compétentes peuvent décider que le paragraphe 4 ne s’applique pas à la soumission d’une notification initiale ou d’un rapport intermédiaire par les entités financières, autres que celles visées au paragraphe 5, qui sont classées comme importantes ou présentent un caractère systémique pour le secteur financier au niveau national ou de l’Union. Les autorités compétentes notifient leur décision aux entités financières concernées. La décision de l’autorité compétente ne s’applique qu’en ce qui concerne les incidents déclarés après la date de la notification de la décision par l’autorité compétente aux entités financières concernées.",
+        "[S4] POL-005 — 3. Reporting of major incidents (POL-005, en)\nICT Incident Management and Reporting Policy — Customer Operations\n3. Reporting of major incidents\nWhen an incident is classified as major, the Head of ICT Risk submits the initial notification to the competent authority within 2 hours of the classification, and no later than 12 hours after the incident was detected. An intermediate report follows within 72 hours of the initial notification, and a final report within one month of the latest intermediate report."
       ],
       "cited": [
         "incident_log#INC-0158"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 447.6,
-        "dense": 7.3,
-        "sparse": 4.5,
+        "embed": 486.9,
+        "dense": 7.2,
+        "sparse": 30.2,
         "fuse": 0.0,
-        "pool": 18.9,
-        "rerank": 10513.6,
-        "context": 52.7,
-        "ttft": 11504.6,
-        "generation": 996.0,
-        "total": 12042.7
+        "pool": 19.7,
+        "rerank": 15848.3,
+        "context": 77.5,
+        "ttft": 17180.8,
+        "generation": 1241.0,
+        "total": 17716.6
       },
       "cached": false,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.0003348,
-        "input_tokens": 1776,
-        "output_tokens": 114
+        "cost_usd": 0.00035085,
+        "input_tokens": 1887,
+        "output_tokens": 113
       },
-      "faithfulness": 0.6666666666666666,
-      "answer_relevancy": 0.842436584469475
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.7708946812013158
     },
     {
       "id": "dev-ooc-01",

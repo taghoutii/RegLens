@@ -20,8 +20,10 @@ logger = logging.getLogger(__name__)
 
 DENSE = "dense"
 SPARSE = "sparse"
-# Payload fields used as search filters get an index (exact-match keyword index).
-FILTER_FIELDS = ("type_doc", "reglement", "langue", "doc_id", "parent_id")
+# Payload fields used as search filters get an index (exact-match keyword index); unit,
+# topic and classification serve the incident link lookups.
+FILTER_FIELDS = ("type_doc", "reglement", "langue", "doc_id", "parent_id", "unit", "topic",
+                 "classification")  # fmt: skip
 
 
 def collection_name(prefix: str, strategy: str) -> str:
@@ -29,17 +31,20 @@ def collection_name(prefix: str, strategy: str) -> str:
 
 
 def ensure_collection(client: QdrantClient, name: str, dim: int) -> bool:
-    """Create the collection and its payload indexes if missing. True if created."""
-    if client.collection_exists(name):
-        return False
-    client.create_collection(
-        name,
-        vectors_config={DENSE: models.VectorParams(size=dim, distance=models.Distance.COSINE)},
-        sparse_vectors_config={SPARSE: models.SparseVectorParams()},
-    )
+    """Create the collection if missing, and any missing payload index (also on an existing
+    collection). True if the collection was created."""
+    created = not client.collection_exists(name)
+    if created:
+        client.create_collection(
+            name,
+            vectors_config={DENSE: models.VectorParams(size=dim, distance=models.Distance.COSINE)},
+            sparse_vectors_config={SPARSE: models.SparseVectorParams()},
+        )
+    indexed = client.get_collection(name).payload_schema or {}
     for f in FILTER_FIELDS:
-        client.create_payload_index(name, f, field_schema=models.PayloadSchemaType.KEYWORD)
-    return True
+        if f not in indexed:
+            client.create_payload_index(name, f, field_schema=models.PayloadSchemaType.KEYWORD)
+    return created
 
 
 def build_points(chunks: Sequence[Chunk], vectors: ChunkVectors) -> list[models.PointStruct]:

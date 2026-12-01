@@ -122,6 +122,16 @@ class Settings(BaseSettings):
     # from the dev out-of-corpus questions (see results/EXPERIMENTS.md).
     answer_top_k: int = 5  # sources, chosen from the reranked search_candidates
     answer_max_per_doc: int = 2  # at most this many sources per document
+    # Link following for an incident id written in the question: the rule for its
+    # classification and the reporting section of the policy of the incident's unit
+    # (found by unit code and topic) join the sources.
+    incident_rule_major: str = "dora_rts_incident_reporting#art-5"  # time limits
+    incident_rule_non_major: str = "dora#art-19"  # only major incidents must be reported
+    incident_policy_topic: str = "ict_incident"
+    incident_policy_section: int = 3  # "Reporting of major incidents" in that policy
+    # Tokens (bge-m3 tokenizer) of the source texts given to the generator: each source's
+    # context line + text. The header line of each source ("[S1] DORA, Art. 19 (dora, en)",
+    # about 20 tokens) and the system prompt are not counted.
     context_budget_tokens: int = 1500
     generator_max_tokens: int = 600
     # 0.2: between the best out-of-corpus score (0.131, NIS2 excluded at 0.695) and the

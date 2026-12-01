@@ -145,7 +145,14 @@ pool 41 ms, reranking of 20 chunks 39.8 s on CPU.
 hybrid search -> rerank pool of 20 (pinned ids, general and regulation-only hits) ->
 refusal if the best reranker score is below 0.2 -> 5 sources, at most 2 per document, at
 least 1 regulation, and the record or policy of any id written in the question -> parent
-expansion (<= 1,500 tokens) -> cited answer.
+expansion (<= 1,500 tokens of source text; the header line of each source is not counted)
+-> cited answer.
+Incident questions: each incident chunk carries the durations computed from its timestamps
+(detection -> classification -> notification, in hours). When the question names an
+incident, the rule for its classification (major: RTS 2025/301 Art. 5; non-major: DORA
+Art. 19) and the reporting section of its unit's incident policy join the sources, found by
+metadata (unit code, policy topic), not by search; these forced sources are budgeted first,
+and other incidents are left out of the sources.
 Parent expansion: a parent's chunks are joined without the text they repeat at semantic
 cuts; in rank order a source takes its whole parent if it fits, otherwise the chunk of its
 hit, otherwise it is skipped, with the pinned records and the required regulation always
@@ -179,12 +186,12 @@ Every score per category with its n; macro = categories weighted equally.
 
 | Measure | Per category | Overall | Macro | Target |
 | :--- | :--- | ---: | ---: | :--- |
-| Verdict accuracy (n = 13) | policy compliance 4/4, out of corpus 4/4, register 2/2, logs 1/3 | 11/13 | 0.833 | |
-| Key-fact accuracy (31 facts, 9 questions) | policy compliance 10/11, register 8/10, logs 6/10 | 24/31 | 0.770 | |
+| Verdict accuracy (n = 13) | policy compliance 4/4, out of corpus 4/4, register 2/2, logs 2/3 | 12/13 | 0.917 | |
+| Key-fact accuracy (31 facts, 9 questions) | policy compliance 10/11, logs 9/10, register 8/10 | 27/31 | 0.870 | |
 | Answer correctness (factual, n = 16) | 15/16 (0.95 of reference points covered on average) | 15/16 | 0.938 | |
-| Faithfulness (n = 28) | policy compliance 0.938 (4), factual 0.903 (16), register 0.866 (4), logs 0.524 (4) | 0.848 | 0.808 | >= 0.85: not met |
-| Answer Relevance (n = 28) | factual 0.834 (16), logs 0.871 (4), register 0.917 (4), policy compliance 0.784 (4) | 0.844 | 0.852 | >= 0.80: met on dev |
-| Citation accuracy (21 act + article mentions) | factual 12/13, logs 2/4, policy compliance 2/4 | 16/21 | 0.641 | |
+| Faithfulness (n = 28) | logs 0.969 (4), policy compliance 0.938 (4), factual 0.903 (16), register 0.854 (4) | 0.910 | 0.916 | >= 0.85: met on dev |
+| Answer Relevance (n = 28) | register 0.909 (4), logs 0.861 (4), factual 0.834 (16), policy compliance 0.784 (4) | 0.842 | 0.847 | >= 0.80: met on dev |
+| Citation accuracy (20 act + article mentions) | factual 12/13, logs 2/3, policy compliance 2/4 | 16/20 | 0.697 | |
 | Correct refusals (out of corpus) | 4/4 (3 by the score threshold, 1 by the model) | 4/4 | | >= 90 % (4 questions only) |
 | False refusals (questions with evidence) | | 0/28 | | |
 
@@ -200,15 +207,30 @@ the 21 questions whose sources changed (the 11 others keep identical prompts):
 | Answer Relevance (overall / macro) | 0.774 / 0.729 | 0.844 / 0.852 |
 | Citation accuracy | 15/21 | 16/21 |
 
-The higher Answer Relevance on the incident-log questions (0.395 -> 0.871) comes from
-answers that now state a conclusion, not from better ones: dev-log-02 went from "cannot
-conclude" to a wrong ON_TIME (notified 6 h 56 after classification, limit 4 h), and
-dev-log-01 now attributes a 4-hour limit to DORA Art. 11, which is not in its sources.
-Incident-log questions remain the weakest: the unit's policy and the RTS article they need
-are not named in the question.
+After that fix, the higher Answer Relevance on the incident-log questions (0.395 -> 0.871)
+came from answers that stated a conclusion, not from better ones (dev-log-02 concluded a
+wrong ON_TIME; dev-log-01 attributed a 4-hour limit to DORA Art. 11). Cost: answers
+$0.06501 (21 questions run, 11 reused), correctness $0.01236.
 
-Cost: answers $0.06501 (generator $0.00724, judge $0.05777; 21 questions run, 11 reused);
-correctness $0.01236.
+Effect of the incident fixes (computed durations, linked rule and policy section, forced
+sources budgeted first, other incidents left out), measured on the 5 questions whose
+sources changed (the 4 incident-log questions, and dev-reg-01 whose candidate ranks moved
+with the re-indexed incident vectors):
+
+| Measure | Before | After |
+| :--- | ---: | ---: |
+| Verdict accuracy (logs) | 11/13 (1/3) | 12/13 (2/3) |
+| Key-fact accuracy (logs) | 24/31 (6/10) | 27/31 (9/10) |
+| Faithfulness (overall / macro; logs) | 0.848 / 0.808; 0.524 | 0.910 / 0.916; 0.969 |
+| Answer Relevance (overall / macro; logs) | 0.844 / 0.852; 0.871 | 0.842 / 0.847; 0.861 |
+| Citation accuracy | 16/21 | 16/20 |
+
+dev-log-01 now concludes on both scopes (on time under DORA, late under the unit's 2-hour
+policy); dev-log-03 cites DORA Art. 19 from its sources; dev-log-04 gives the right
+classification time. dev-log-02 still concludes ON_TIME: it applies only the 24-hours-
+from-detection limit of RTS 2025/301 Art. 5 and not the 4 hours from classification (6.93 h
+here, written in the incident's durations line). Cost: answers $0.0172 (5 questions run,
+27 reused), correctness $0.00151.
 
 Latency: 10 answerable dev questions (round robin over the categories), response cache
 off, every call live, laptop on mains power. Hardware: Intel Core i7-11370H, 4 cores /

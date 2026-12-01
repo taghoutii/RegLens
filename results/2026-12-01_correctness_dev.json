@@ -12,19 +12,19 @@
   "questions": 32,
   "stopped": null,
   "cost": {
-    "total_usd": 0.01236,
-    "calls": 18,
-    "cached_calls": 7
+    "total_usd": 0.00151,
+    "calls": 4,
+    "cached_calls": 21
   },
-  "cost_per_question_usd": 0.00039,
+  "cost_per_question_usd": 5e-05,
   "summary": {
     "verdict_accuracy": {
       "per_category": {
         "logs": {
           "n": 3,
-          "matched": 1,
-          "counts": "1/3",
-          "score": 0.333
+          "matched": 2,
+          "counts": "2/3",
+          "score": 0.667
         },
         "out_of_corpus": {
           "n": 4,
@@ -45,16 +45,16 @@
           "score": 1.0
         }
       },
-      "macro": 0.833
+      "macro": 0.917
     },
     "key_fact_accuracy": {
       "per_category": {
         "logs": {
           "n": 10,
           "questions": 3,
-          "found": 6,
-          "counts": "6/10",
-          "score": 0.6
+          "found": 9,
+          "counts": "9/10",
+          "score": 0.9
         },
         "policy_compliance": {
           "n": 11,
@@ -71,7 +71,7 @@
           "score": 0.8
         }
       },
-      "macro": 0.77
+      "macro": 0.87
     },
     "answer_correctness": {
       "per_category": {
@@ -93,7 +93,7 @@
         },
         "logs": {
           "n": 4,
-          "score": 0.524
+          "score": 0.969
         },
         "policy_compliance": {
           "n": 4,
@@ -101,10 +101,10 @@
         },
         "register": {
           "n": 4,
-          "score": 0.866
+          "score": 0.854
         }
       },
-      "macro": 0.808
+      "macro": 0.916
     },
     "answer_relevancy": {
       "per_category": {
@@ -114,7 +114,7 @@
         },
         "logs": {
           "n": 4,
-          "score": 0.871
+          "score": 0.861
         },
         "policy_compliance": {
           "n": 4,
@@ -122,10 +122,10 @@
         },
         "register": {
           "n": 4,
-          "score": 0.917
+          "score": 0.909
         }
       },
-      "macro": 0.852
+      "macro": 0.847
     },
     "citation_accuracy": {
       "per_category": {
@@ -138,12 +138,12 @@
           "quoted_not_checked": 2
         },
         "logs": {
-          "n": 4,
+          "n": 3,
           "correct": 2,
-          "counts": "2/4",
-          "score": 0.5,
+          "counts": "2/3",
+          "score": 0.667,
           "bare_articles_not_checked": 0,
-          "quoted_not_checked": 0
+          "quoted_not_checked": 1
         },
         "policy_compliance": {
           "n": 4,
@@ -154,7 +154,7 @@
           "quoted_not_checked": 0
         }
       },
-      "macro": 0.641
+      "macro": 0.697
     },
     "wrong_citations": [
       {
@@ -183,23 +183,11 @@
       },
       {
         "id": "dev-log-01",
-        "sentence": "Under DORA, Art. 11(1) and 11(3), a major ICT-related incident must be reported to the competent authority “without undue delay and in any event no later than four hours after the initial detection” [S3].",
-        "act": "dora",
-        "article": "11",
-        "cited": [
-          "S3"
-        ],
-        "status": "wrong_source"
-      },
-      {
-        "id": "dev-log-03",
-        "sentence": "Under DORA, Art. 19(1), only major ICT-related incidents must be reported to the competent authority [S5].",
-        "act": "dora",
-        "article": "19",
-        "cited": [
-          "S5"
-        ],
-        "status": "wrong_source"
+        "sentence": "Under DORA (RTS 2025/301, Art. 5(a)), the initial notification must be sent within 4 hours of classifying an incident as major and no later than 24 hours from detection.",
+        "act": "dora_rts_incident_reporting",
+        "article": "5",
+        "cited": [],
+        "status": "no_citation"
       }
     ]
   },
@@ -973,7 +961,7 @@
         "extracted": {
           "answer": "NO"
         },
-        "reason": "The provider record for Corelink Banking Systems explicitly states 'Exit plan: No', indicating that no such plan exists.",
+        "reason": "The answer explicitly states that the provider record for Corelink Banking Systems records 'Exit plan: No', indicating that no exit plan exists.",
         "match": true
       },
       "citations": {
@@ -1280,10 +1268,10 @@
         },
         "extracted": {
           "DORA": "ON_TIME",
-          "policy": "CANNOT_CONCLUDE"
+          "policy": "LATE"
         },
-        "reason": "The answer explicitly concludes that the incident was reported on time under DORA, but it does not provide any information or conclusion regarding the unit's internal policy.",
-        "match": false
+        "reason": "The incident was reported within the 4-hour DORA deadline but exceeded the unit's internal 2-hour policy deadline.",
+        "match": true
       },
       "key_facts": {
         "facts": [
@@ -1301,22 +1289,20 @@
           ]
         ],
         "found": [
-          false,
           true,
           true,
-          false
+          true,
+          true
         ]
       },
       "citations": {
         "checks": [
           {
-            "sentence": "Under DORA, Art. 11(1) and 11(3), a major ICT-related incident must be reported to the competent authority “without undue delay and in any event no later than four hours after the initial detection” [S3].",
-            "act": "dora",
-            "article": "11",
-            "cited": [
-              "S3"
-            ],
-            "status": "wrong_source"
+            "sentence": "Under DORA (RTS 2025/301, Art. 5(a)), the initial notification must be sent within 4 hours of classifying an incident as major and no later than 24 hours from detection.",
+            "act": "dora_rts_incident_reporting",
+            "article": "5",
+            "cited": [],
+            "status": "no_citation"
           }
         ],
         "bare_articles": 0,
@@ -1334,7 +1320,7 @@
         "extracted": {
           "answer": "ON_TIME"
         },
-        "reason": "The assistant concludes that the notification occurred within 6 hours and 56 minutes of the incident's classification, which it deems to be without undue delay.",
+        "reason": "The incident was detected at 22:49 on 2025-11-23 and notified at 10:27 on 2025-11-24, which is well within the 24-hour deadline.",
         "match": false
       },
       "key_facts": {
@@ -1358,21 +1344,11 @@
       "citations": {
         "checks": [
           {
-            "sentence": "Règle applicable : DORA, Art. 19.3 impose une notification initiale à l’autorité compétente sans retard injustifié dès qu’un incident majeur est connu [S1].",
-            "act": "dora",
-            "article": "19",
+            "sentence": "Règle applicable : RTS 2025/301, Art. 5(a) impose une notification initiale au plus tard 24 heures après la détection de l’incident majeur [S3].",
+            "act": "dora_rts_incident_reporting",
+            "article": "5",
             "cited": [
-              "S1"
-            ],
-            "status": "correct"
-          },
-          {
-            "sentence": "Conclusion : conforme à DORA, Art. 19.3 [S1][S2].",
-            "act": "dora",
-            "article": "19",
-            "cited": [
-              "S1",
-              "S2"
+              "S3"
             ],
             "status": "correct"
           }
@@ -1392,23 +1368,23 @@
         "extracted": {
           "answer": "NOT_REPORTABLE"
         },
-        "reason": "The answer concludes that INC-0001 did not have to be reported because it was classified as a non-major incident, and only major ICT-related incidents require reporting under DORA.",
+        "reason": "The incident was classified as non-major and therefore did not meet the threshold for mandatory reporting under the applicable policy and regulation.",
         "match": true
       },
       "citations": {
         "checks": [
           {
-            "sentence": "Under DORA, Art. 19(1), only major ICT-related incidents must be reported to the competent authority [S5].",
+            "sentence": "Since INC-0001 was classified as non-major, it did not meet the threshold for mandatory reporting under DORA, Art. 19(1) [S4].",
             "act": "dora",
             "article": "19",
             "cited": [
-              "S5"
+              "S4"
             ],
-            "status": "wrong_source"
+            "status": "correct"
           }
         ],
         "bare_articles": 0,
-        "quoted": 0
+        "quoted": 1
       }
     },
     {
@@ -1429,7 +1405,7 @@
         ],
         "found": [
           true,
-          false,
+          true,
           true
         ]
       },

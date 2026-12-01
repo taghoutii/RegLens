@@ -41,7 +41,7 @@ from reglens.config import Settings, get_settings
 from reglens.evaluation.golden_set import Question, load
 from reglens.evaluation.ragas_bridge import RagasEmbeddings, RagasLLM
 from reglens.evaluation.results import write_result
-from reglens.generation.answer import PROMPT_HASH, answer, source_block
+from reglens.generation.answer import PROMPT_HASH, IncidentLinks, answer, source_block
 from reglens.generation.openrouter import BudgetExceededError, LLMError, client_from_settings
 from reglens.retrieval.retriever import Retriever
 
@@ -68,6 +68,12 @@ def p95(values: list[float]) -> float:
         else values[0]  # fmt: skip
 
 
+def incident_links(settings: Settings) -> IncidentLinks:
+    s = settings
+    return IncidentLinks(s.incident_rule_major, s.incident_rule_non_major,
+                         s.incident_policy_topic, s.incident_policy_section)  # fmt: skip
+
+
 async def one(q: Question, retriever: Retriever, settings: Settings, llm: Any,
               faith: Faithfulness | None,
               relevancy: AnswerRelevancy | None) -> dict[str, Any]:  # fmt: skip
@@ -82,6 +88,7 @@ async def one(q: Question, retriever: Retriever, settings: Settings, llm: Any,
         budget=settings.context_budget_tokens,
         count=lambda text: retriever.encoder.count([text])[0],
         n_sources=settings.answer_top_k, per_doc=settings.answer_max_per_doc,
+        links=incident_links(settings),
     )  # fmt: skip
     total_ms = round((time.perf_counter() - t0) * 1000, 1)
     ms = {**found.ms, **a.ms}
@@ -257,6 +264,7 @@ async def run(args: argparse.Namespace) -> int:
                                    "regulation": settings.rerank_regulation,
                                    "max_pinned": settings.rerank_max_pinned},
                    "context_budget_tokens": settings.context_budget_tokens,
+                   "incident_links": vars(incident_links(settings)),
                    "budget_usd": settings.llm_budget_usd},
         "questions": len(records), "stopped": stopped, "cost": cost,
         "cost_per_question_usd": per_question,
