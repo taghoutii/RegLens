@@ -98,6 +98,8 @@ async def one(q: Question, retriever: Retriever, settings: Settings, llm: Any,
         "top_score": round(a.top_score, 4), "pinned": found.pinned,
         "candidates": len(found.before_rerank or []),
         "sources": [s.parent_id for s in a.sources],
+        # the sources exactly as the generator read them (header, then the text)
+        "contexts": [source_block(s) for s in a.sources],
         "cited": a.cited, "cites_evidence": bool(evidence & set(a.cited)) if evidence else None,
         "ms": ms, "cached": c.cached if c else None,
         "generator": {"model": c.model, "provider": c.provider, "cost_usd": c.cost_usd,
@@ -105,11 +107,9 @@ async def one(q: Question, retriever: Retriever, settings: Settings, llm: Any,
         if c else None,
     }  # fmt: skip
     if not a.refused and faith is not None and relevancy is not None:
-        # The judge reads the sources exactly as the generator did (header with the act and
-        # article, then the parent-expanded text).
-        contexts = [source_block(s) for s in a.sources]
+        # The judge reads the sources exactly as the generator did.
         sample = SingleTurnSample(user_input=q.question, response=a.text,
-                                  retrieved_contexts=contexts)  # fmt: skip
+                                  retrieved_contexts=record["contexts"])  # fmt: skip
         record["faithfulness"] = await faith.single_turn_ascore(sample)
         record["answer_relevancy"] = await relevancy.single_turn_ascore(sample)
     return record

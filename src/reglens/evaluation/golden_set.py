@@ -6,15 +6,19 @@ chunking changes. `validate` checks every item against the chunks on disk.
 
 from collections.abc import Iterable
 from pathlib import Path
-from typing import Literal
+from typing import Literal, get_args
 
 import yaml
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 
 from reglens.corpus.sources import Language
 
 Category = Literal["factual", "multi_hop", "register", "policy_compliance", "logs",
                    "out_of_corpus"]  # fmt: skip
+Verdict = Literal["COMPLIANT", "STRICTER", "NOT_COMPLIANT", "ON_TIME", "LATE", "REPORTABLE",
+                  "NOT_REPORTABLE", "YES", "NO", "REFUSAL"]  # fmt: skip
+VERDICTS: tuple[str, ...] = get_args(Verdict)
+SINGLE_SCOPE = "answer"  # the scope of a question with a single verdict
 
 
 class EvidenceItem(BaseModel):
@@ -33,6 +37,18 @@ class Question(BaseModel):
     reference_answer: str
     answer_source: Literal["manual", "ground_truth", "ragas"]
     split: Literal["dev", "test"] = "dev"
+    # Expected conclusion, one per scope (e.g. {DORA: ON_TIME, policy: LATE}); a single
+    # label is read as {answer: LABEL}.
+    expected_verdict: dict[str, Verdict] | None = None
+    # Facts the answer must contain; each is a list of accepted forms (id, name...).
+    key_facts: list[list[str]] = []
+    # Earlier reference answers, oldest first (kept when a reference is rewritten).
+    reference_history: list[str] = []
+
+    @field_validator("expected_verdict", mode="before")
+    @classmethod
+    def _single_label(cls, value: object) -> object:
+        return {SINGLE_SCOPE: value} if isinstance(value, str) else value
 
 
 def load(path: Path) -> list[Question]:

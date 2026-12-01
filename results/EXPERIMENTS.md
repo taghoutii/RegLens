@@ -98,6 +98,12 @@ Ragas single-hop candidates (judge model; generation cost $0.049 over 96 calls, 
 included). 16 were written from the synthetic ground truth or by hand: 4 register, 4
 policy compliance, 4 incident log, 4 out of corpus.
 
+Reference answers contain only what the question asks, as stated in the evidence article
+or record, and nothing the question did not ask for. The 16 factual references (first
+written by Ragas) were rewritten under this rule from the question and the evidence
+article only; the earlier texts are kept in `reference_history`. An answer counts as
+correct only when every point of its reference is covered and none is contradicted.
+
 **Goal:** what each retrieval stage adds, on the dev golden set (28 questions with
 evidence; the 4 out-of-corpus questions are left out). A chunk is relevant when its
 parent unit is an expected evidence item, in either language.
@@ -135,28 +141,74 @@ pool 41 ms, reranking of 20 chunks 39.8 s on CPU.
 
 ## Answers (final system)
 
-**Goal:** quality, refusals and latency of the full pipeline on the 32 dev questions:
+**Goal:** correctness, quality and refusals of the full pipeline on the 32 dev questions:
 hybrid search -> rerank pool of 20 (pinned ids, general and regulation-only hits) ->
 refusal if the best reranker score is below 0.2 -> 5 sources, at most 2 per document, at
 least 1 regulation, and the record or policy of any id written in the question -> parent
 expansion (<= 1,500 tokens) -> cited answer.
-Faithfulness and Answer Relevance are scored by Ragas with the judge model on answered
-questions only; the judge reads each source exactly as the generator did (header with the
-act and article, then the parent-expanded text). A refusal is an answer that is exactly
-the refusal sentence; a partial answer that contains it counts as an answer.
-**Files:** `2026-11-30_generation_dev.json` and `.md` (quality),
-`2026-11-30_latency_dev.json` and `.md` (latency). Generator
-`mistralai/mistral-small-2603`, provider Mistral only; judge `google/gemini-3.1-flash-lite`;
-temperature 0; reranker int8; prompt hash `8e1f6abbdabf`.
+Parent expansion: a parent's chunks are joined without the text they repeat at semantic
+cuts; in rank order a source takes its whole parent if it fits, otherwise the chunk of its
+hit, otherwise it is skipped, with the pinned records and the required regulation always
+keeping a place; the tokens left then grow each excerpt one neighbouring chunk at a time,
+and an excerpt is marked "(excerpt)" in its header.
+**Files:** `2026-12-01_generation_dev.json` and `.md` (answers, Faithfulness, Answer
+Relevance, refusals), `2026-12-01_correctness_dev.json` and `.md` (verdicts, key facts,
+answer correctness, citations), `2026-11-30_latency_dev.json` and `.md` (latency).
+Generator `mistralai/mistral-small-2603`, provider Mistral only; judge
+`google/gemini-3.1-flash-lite`; temperature 0; reranker int8; prompt hash `8e1f6abbdabf`.
 
-| Measure | Result | Target |
-| :--- | :--- | :--- |
-| Faithfulness (28 answered) | 0.869 (policy compliance 0.938, register 0.929, factual 0.904, logs 0.600) | >= 0.85: met on dev |
-| Answer Relevance (28 answered) | 0.774 (logs 0.395) | >= 0.80: not met |
-| Correct refusals (out-of-corpus) | 4/4 (3 by the score threshold, 1 by the model) | >= 90 % (4 questions only) |
-| False refusals (questions with evidence) | 0/28 | |
-| Answers with at least one citation | 27/28 | |
-| Cost of the run | $0.05181 (generator $0.00036, judge $0.05145; 80 calls read from the response cache) | |
+How each measure is computed:
+- Verdict accuracy: the judge extracts the conclusion of the answer, one label per scope
+  (e.g. DORA and the unit's policy), choosing only among the labels of the expected
+  verdict's family plus CANNOT_CONCLUDE; a question matches when every scope matches. A
+  refused answer counts as REFUSAL.
+- Key-fact accuracy, in code: dates, times, ids and numbers with units the answer must
+  state, after normalising EN and FR formats; each fact accepts alternative forms.
+- Answer correctness (factual questions): the judge splits the reference answer into key
+  points and marks each covered, contradicted or missing; correct = every point covered
+  and none contradicted.
+- Faithfulness and Answer Relevance: Ragas with the judge, on answered questions only;
+  the judge reads each source exactly as the generator did.
+- Citation accuracy, in code: each act + article named in a sentence must be the act and
+  article in the header of a source cited in that sentence (a sentence ending with ":"
+  takes the citations of the list that follows; references quoted in parentheses from the
+  cited source are not checked).
+- A refusal is an answer that is exactly the refusal sentence.
+
+Every score per category with its n; macro = categories weighted equally.
+
+| Measure | Per category | Overall | Macro | Target |
+| :--- | :--- | ---: | ---: | :--- |
+| Verdict accuracy (n = 13) | policy compliance 4/4, out of corpus 4/4, register 2/2, logs 1/3 | 11/13 | 0.833 | |
+| Key-fact accuracy (31 facts, 9 questions) | policy compliance 10/11, register 8/10, logs 6/10 | 24/31 | 0.770 | |
+| Answer correctness (factual, n = 16) | 15/16 (0.95 of reference points covered on average) | 15/16 | 0.938 | |
+| Faithfulness (n = 28) | policy compliance 0.938 (4), factual 0.903 (16), register 0.866 (4), logs 0.524 (4) | 0.848 | 0.808 | >= 0.85: not met |
+| Answer Relevance (n = 28) | factual 0.834 (16), logs 0.871 (4), register 0.917 (4), policy compliance 0.784 (4) | 0.844 | 0.852 | >= 0.80: met on dev |
+| Citation accuracy (21 act + article mentions) | factual 12/13, logs 2/4, policy compliance 2/4 | 16/21 | 0.641 | |
+| Correct refusals (out of corpus) | 4/4 (3 by the score threshold, 1 by the model) | 4/4 | | >= 90 % (4 questions only) |
+| False refusals (questions with evidence) | | 0/28 | | |
+
+Effect of the parent-expansion fix (chunk overlap removed, excerpt windows), measured on
+the 21 questions whose sources changed (the 11 others keep identical prompts):
+
+| Measure | Before | After |
+| :--- | ---: | ---: |
+| Verdict accuracy | 11/13 | 11/13 |
+| Key-fact accuracy | 23/31 | 24/31 |
+| Answer correctness (factual) | 15/16 | 15/16 |
+| Faithfulness (overall / macro) | 0.869 / 0.843 | 0.848 / 0.808 |
+| Answer Relevance (overall / macro) | 0.774 / 0.729 | 0.844 / 0.852 |
+| Citation accuracy | 15/21 | 16/21 |
+
+The higher Answer Relevance on the incident-log questions (0.395 -> 0.871) comes from
+answers that now state a conclusion, not from better ones: dev-log-02 went from "cannot
+conclude" to a wrong ON_TIME (notified 6 h 56 after classification, limit 4 h), and
+dev-log-01 now attributes a 4-hour limit to DORA Art. 11, which is not in its sources.
+Incident-log questions remain the weakest: the unit's policy and the RTS article they need
+are not named in the question.
+
+Cost: answers $0.06501 (generator $0.00724, judge $0.05777; 21 questions run, 11 reused);
+correctness $0.01236.
 
 Latency: 10 answerable dev questions (round robin over the categories), response cache
 off, every call live, laptop on mains power. Hardware: Intel Core i7-11370H, 4 cores /
@@ -171,6 +223,32 @@ off, every call live, laptop on mains power. Hardware: Intel Core i7-11370H, 4 c
 | Time to first token | 17.0 s | 20.7 s | < 800 ms: not met |
 | Total per question | 17.9 s | 21.5 s | < 3.5 s: not met |
 
-Reranking on CPU is about 93 % of the time to first token (median per question). Incident-log questions remain
-the weakest: the policy and RTS article they need are not named in the question, so the
-model cites articles absent from its sources (e.g. "RTS 2025/301, Art. 3(1)").
+Reranking on CPU is about 93 % of the time to first token (median per question).
+
+### Judge agreement
+
+**Goal:** how far the judge's scores can be trusted, against labels on the 28 answered dev
+questions.
+**File:** `2026-12-01_agreement_dev.json` and `.md` (labels in
+`data/golden_set/human_labels_dev.csv`). The judge figures it used came from the answer
+and correctness files as they were before the parent-expansion fix; those files have since
+been replaced, and the agreement file keeps the compared answers in its disagreement list.
+
+Labels were drafted by a second language model (a different model family from the judge)
+and reviewed by the project owner. Agreement therefore compares the judge with reviewed
+model labels, not with independent human annotation. It was computed on the answers
+before the parent-expansion fix (chunk overlap removed, excerpt windows).
+
+| Comparison | n | Agree | Raw agreement | Cohen's kappa |
+| :--- | ---: | ---: | ---: | ---: |
+| Faithful (Faithfulness >= 0.8, threshold fixed before labelling) | 28 | 25/28 | 0.893 | 0.727 |
+| Correct (factual questions, every reference point covered) | 16 | 16/16 | 1.000 | 1.000 |
+| Verdict (one item per scope) | 10 | 10/10 | 1.000 | 1.000 |
+
+The 3 disagreements, all on Faithfulness:
+
+| Question | Label | Judge | Judge's reason |
+| :--- | :---: | :---: | :--- |
+| dev-fac-13 | 1 | 0 (0.4) | The answer's thresholds were rewritten as "a major incident occurs if..." and judged unsupported, since one threshold alone does not make an incident major; the answer does not claim that. |
+| dev-pc-01 | 1 | 0 (0.75) | "Not compliant" judged an inference beyond the sources, although the rule (at most 5 attempts) and the policy (10) are both quoted and the conclusion follows from them. |
+| dev-log-02 | 0 | 1 (0.8) | One statement unsupported: the answer says DORA Art. 20 defines the deadlines, while the source only says they are set in accordance with it; 0.8 is counted as faithful. |

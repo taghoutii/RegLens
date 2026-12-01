@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-01",
+  "name": "agreement_dev",
+  "config": {
+    "labels_file": "data/golden_set/human_labels_dev.csv",
+    "answers_file": "2026-12-01_generation_dev.json",
+    "correctness_file": "2026-12-01_correctness_dev.json",
+    "judge_model": "google/gemini-3.1-flash-lite",
+    "faithful_threshold": 0.8
+  },
+  "cost": {
+    "total_usd": 0.0,
+    "calls": 0,
+    "cached_calls": 6
+  },
+  "agreement": {
+    "faithful": {
+      "n": 28,
+      "agree": 25,
+      "counts": "25/28",
+      "raw": 0.893,
+      "kappa": 0.727
+    },
+    "correct (factual)": {
+      "n": 16,
+      "agree": 16,
+      "counts": "16/16",
+      "raw": 1.0,
+      "kappa": 1.0
+    },
+    "verdict (per scope)": {
+      "n": 10,
+      "agree": 10,
+      "counts": "10/10",
+      "raw": 1.0,
+      "kappa": 1.0
+    }
+  },
+  "disagreements": [
+    {
+      "id": "dev-fac-13",
+      "measure": "faithful",
+      "label": "1",
+      "judge": "0 (Faithfulness 0.4)",
+      "answer": "Les seuils d'importance significative pour le critère **«clients, contreparties financières et transactions»** (RTS 2024/1772, Art. 9, §1) sont les suivants :\n\n- **a)** Le nombre de clients touchés dépasse **10 %** de l’ensemble des clients utilisant le service touché.\n- **b)** Le nombre de clients touchés dépasse **100 000**.\n- **f)** Des clients considérés comme importants (au sens de l’article 1er, §3) ont été touchés.\n\nSi le nombre réel ne peut être déterminé, une estimation doit être faite à partir de données comparables [S2].",
+      "reasons": [
+        "unsupported: A major incident occurs if the number of affected clients exceeds 10 percent of the total clients using the affected service. (Article 9, paragraph 1(a) defines this as a threshold of significant importance. Article 8, paragraph 1(a) states that a major incident occurs if the threshold of significant importance referred to in Article 9, paragraph 5, point b is reached, OR if at least two of the other thresholds (which includes the 10% client threshold) are reached. Therefore, exceeding 10% of clients is a threshold of significant importance, but it is not sufficient on its own to classify an incident as 'major' unless another threshold is also met (or if it meets the specific condition in 8(1)(a) which refers to 9(5)(b)). The statement implies this condition alone makes it a major incident, which is not strictly true based on Article 8.)",
+        "unsupported: A major incident occurs if the number of affected clients exceeds 100,000. (Similar to the previous statement, this is a threshold of significant importance (Article 9, paragraph 1(b)), but Article 8, paragraph 1 requires either the threshold in 9(5)(b) or at least two thresholds to be met. Meeting only this single threshold does not automatically constitute a major incident.)",
+        "unsupported: A major incident occurs if clients considered important according to Article 1, paragraph 3 are affected. (Similar to the previous statements, this is a threshold of significant importance (Article 9, paragraph 1(f)), but it is not sufficient on its own to classify an incident as 'major' according to the rules in Article 8.)"
+      ]
+    },
+    {
+      "id": "dev-pc-01",
+      "measure": "faithful",
+      "label": "1",
+      "judge": "0 (Faithfulness 0.75)",
+      "answer": "The SCA RTS (RTS 2018/389, Art. 4(3)(b)) requires that the number of consecutive failed authentication attempts before temporary or permanent blocking does not exceed five.\n\nThe Crypto Services policy (POL-051, section 3) states that access and payment functions are blocked after 10 consecutive failed attempts.\n\nSince 10 exceeds the maximum of 5 allowed by RTS 2018/389, Art. 4(3)(b), the policy is **not compliant**.",
+      "reasons": [
+        "unsupported: The Crypto Services policy is not compliant with the SCA RTS limit on failed authentication attempts. (While the policy allows 10 attempts and the regulation sets a limit of 5, the context does not explicitly state that the policy is non-compliant. There could be nuances, exemptions, or specific interpretations not provided in the text that allow for this discrepancy. Therefore, declaring non-compliance is an inference that goes beyond the provided text.)"
+      ]
+    },
+    {
+      "id": "dev-log-02",
+      "measure": "faithful",
+      "label": "0",
+      "judge": "1 (Faithfulness 0.8)",
+      "answer": "Règle applicable : DORA, Art. 19.4.a exige une notification initiale dans les délais fixés par l’autorité compétente en vertu de l’Art. 20, premier alinéa, point a) ii) [S1].\n\nCe que dit l’incident INC-0185 : la notification initiale a été envoyée le 2025-11-24T10:27:00Z [S2].\n\nConclusion : Le corpus ne permet pas de conclure sur cette question, car les délais fixés par l’autorité compétente ne sont pas indiqués dans les sources.",
+      "reasons": [
+        "unsupported: L'article 20, premier alinéa, point a) ii) du règlement DORA définit les délais fixés par l'autorité compétente. (Le texte de l'article 19.4 mentionne que les délais sont à fixer conformément à l'article 20, premier alinéa, point a) ii), mais le texte ne contient pas le contenu de cet article 20. Il ne dit pas que l'article 20 *définit* les délais, mais qu'il sert de référence pour la fixation des délais.)"
+      ]
+    }
+  ]
+}

@@ -1,8 +1,22 @@
 # RegLens golden set. Evidence = parent units (doc_id, parent_id), valid across chunking
 # strategies and in either language. Synthetic-data answers come from data/ground_truth/.
 # split: dev (tuning allowed) or test (never tuned on).
+#
+# Guidelines for writing questions (dev and test sets):
+# - reference_answer contains only what the question asks, as stated in the evidence
+#   article or record: nothing the question did not ask for, no article references
+#   (the evidence field holds them), no paraphrase that adds or drops a condition.
+#   It is written from the question and the evidence only, never from a system answer.
+# - An answer is correct only when every point of the reference answer is covered and
+#   none is contradicted; extra content is judged by Faithfulness, not here.
+# - expected_verdict: one label, or one per scope ({DORA: ..., policy: ...}) when the
+#   question asks about several rules; quote labels ("NO" is a boolean in YAML).
+# - key_facts: exact facts the answer must state (dates, times, ids, numbers with units);
+#   each is a list of accepted forms (id, name, French name).
+# - A rewritten reference keeps the earlier text in reference_history.
 questions:
-  # ---------- factual (Ragas, single hop; chosen by the owner) ----------
+  # ---------- factual (questions from Ragas, single hop; chosen by the owner; references
+  # rewritten from the evidence article on 2026-12-01) ----------
   - id: dev-fac-01
     category: factual
     language: en
@@ -12,13 +26,10 @@ questions:
     evidence:
     - doc_id: amlr
       parent_id: amlr#art-69
-    reference_answer: Under Article 69, paragraph 7 of the AMLR, obliged entities are required to ensure
-      that the compliance officer appointed pursuant to Article 11(2), as well as any employees, agents,
-      distributors, or persons in comparable positions involved in the performance of reporting tasks, are
-      protected against retaliation, discrimination, and any other form of unfair treatment. This requirement
-      does not prejudice any additional protections these individuals may be entitled to under Directive
-      (EU) 2019/1937.
-    answer_source: ragas
+    reference_answer: "Obliged entities must ensure that the compliance officer appointed under Article 11(2), and any employee or person in a comparable position, including agents and distributors, involved in the reporting tasks, are protected against retaliation, discrimination and any other unfair treatment for carrying out those tasks."
+    reference_history:
+      - "Under Article 69, paragraph 7 of the AMLR, obliged entities are required to ensure that the compliance officer appointed pursuant to Article 11(2), as well as any employees, agents, distributors, or persons in comparable positions involved in the performance of reporting tasks, are protected against retaliation, discrimination, and any other form of unfair treatment. This requirement does not prejudice any additional protections these individuals may be entitled to under Directive (EU) 2019/1937."
+    answer_source: manual
   - id: dev-fac-02
     category: factual
     language: en
@@ -27,11 +38,10 @@ questions:
     evidence:
     - doc_id: dora
       parent_id: dora#art-4
-    reference_answer: According to Article 4, paragraph 2, financial entities must ensure that the application
-      of the rules in Chapter IV is proportionate to their size and overall risk profile, as well as the
-      nature, scale, and complexity of their services, activities, and operations, as specifically detailed
-      within the relevant rules of that chapter.
-    answer_source: ragas
+    reference_answer: "The application of Chapter IV must be proportionate to the firm's size and overall risk profile, and to the nature, scale and complexity of its services, activities and operations, as specifically provided for in the relevant rules of Chapter IV."
+    reference_history:
+      - "According to Article 4, paragraph 2, financial entities must ensure that the application of the rules in Chapter IV is proportionate to their size and overall risk profile, as well as the nature, scale, and complexity of their services, activities, and operations, as specifically detailed within the relevant rules of that chapter."
+    answer_source: manual
   - id: dev-fac-03
     category: factual
     language: en
@@ -41,17 +51,11 @@ questions:
     evidence:
     - doc_id: emd2
       parent_id: emd2#art-3
-    reference_answer: Under EMD2, any person intending to acquire, dispose of, or change a qualifying holding
-      in an electronic money institution—specifically reaching, exceeding, or falling below thresholds of
-      20%, 30%, or 50%, or causing the institution to become or cease to be a subsidiary—must inform the
-      competent authorities in advance. If a person fails to comply with this prior notification obligation,
-      the competent authorities may apply measures similar to those used when they oppose a holding that
-      is detrimental to the prudent and sound management of the institution. These measures include injunctions,
-      sanctions against directors or managers, or the suspension of voting rights attached to the shares.
-      Furthermore, if a holding is acquired despite the competent authorities' opposition, the authorities
-      must ensure the suspension of the acquirer's voting rights, the nullity of votes cast, or the possibility
-      of annulling those votes, regardless of any other sanctions adopted.
-    answer_source: ragas
+    reference_answer: "If a person does not inform the competent authorities in advance of a decision to acquire or increase a qualifying holding reaching or exceeding 20 %, 30 % or 50 %, the competent authorities can take measures to bring the situation to an end, which may include injunctions, sanctions against directors or managers, or the suspension of the exercise of the voting rights attached to the shares held."
+    reference_history:
+      - "Under EMD2, any person intending to acquire, dispose of, or change a qualifying holding in an electronic money institution—specifically reaching, exceeding, or falling below thresholds of 20%, 30%, or 50%, or causing the institution to become or cease to be a subsidiary—must inform the competent authorities in advance. If a person fails to comply with this prior notification obligation, the competent authorities may apply measures similar to those used when they oppose a holding that is detrimental to the prudent and sound management of the institution. These measures include injunctions, sanctions against directors or managers, or the suspension of voting rights attached to the shares. Furthermore, if a holding is acquired despite the competent authorities' opposition, the authorities must ensure the suspension of the acquirer's voting rights, the nullity of votes cast, or the possibility of annulling those votes, regardless of any other sanctions adopted."
+      - "A person who does not inform the competent authorities in advance of a decision to acquire or increase a qualifying holding reaching or exceeding 20 %, 30 % or 50 % is subject to the same measures as an influence detrimental to the prudent and sound management of the institution: the competent authorities can take measures to bring the situation to an end, which may include injunctions, sanctions against directors or managers, or the suspension of the exercise of the voting rights attached to the shares held."
+    answer_source: manual
   - id: dev-fac-04
     category: factual
     language: en
@@ -60,13 +64,10 @@ questions:
     evidence:
     - doc_id: dora_rts_incident_classification
       parent_id: dora_rts_incident_classification#art-6
-    reference_answer: 'To determine the criticality of services affected as per Article 6 of RTS 2024/1772,
-      financial entities must assess whether an incident meets any of the following conditions: it affects
-      ICT services or network and information systems supporting critical or important functions; it impacts
-      financial services that require authorization, registration, or supervision by competent authorities;
-      or it involves successful, malicious, and unauthorized access to the entity''s network and information
-      systems.'
-    answer_source: ragas
+    reference_answer: "Whether the incident (a) affects or has affected ICT services or network and information systems that support critical or important functions of the entity; (b) affects or has affected financial services of the entity that require authorisation or registration or are supervised by competent authorities; (c) constitutes or has constituted a successful, malicious and unauthorised access to the entity's network and information systems."
+    reference_history:
+      - "To determine the criticality of services affected as per Article 6 of RTS 2024/1772, financial entities must assess whether an incident meets any of the following conditions: it affects ICT services or network and information systems supporting critical or important functions; it impacts financial services that require authorization, registration, or supervision by competent authorities; or it involves successful, malicious, and unauthorized access to the entity's network and information systems."
+    answer_source: manual
   - id: dev-fac-05
     category: factual
     language: en
@@ -76,11 +77,10 @@ questions:
     evidence:
     - doc_id: dora_rts_ict_risk_framework
       parent_id: dora_rts_ict_risk_framework#art-12
-    reference_answer: According to Article 12, paragraph 2(f) of RTS 2024/1774, financial entities are required
-      to synchronize the clocks of each of their ICT systems using a documented, reliable reference time
-      source. This requirement applies without prejudice to any applicable regulatory requirements mandated
-      under Union or national law.
-    answer_source: ragas
+    reference_answer: "The logging procedures, protocols and tools must include the synchronisation of the clocks of each of the entity's ICT systems upon a documented, reliable reference time source. This applies without prejudice to any applicable regulatory requirements under Union or national law."
+    reference_history:
+      - "According to Article 12, paragraph 2(f) of RTS 2024/1774, financial entities are required to synchronize the clocks of each of their ICT systems using a documented, reliable reference time source. This requirement applies without prejudice to any applicable regulatory requirements mandated under Union or national law."
+    answer_source: manual
   - id: dev-fac-06
     category: factual
     language: en
@@ -89,11 +89,10 @@ questions:
     evidence:
     - doc_id: ai_act
       parent_id: ai_act#art-49
-    reference_answer: According to Article 49(2), before placing an AI system on the market or putting it
-      into service, if the provider has concluded that the system is not high-risk pursuant to Article 6(3),
-      the provider or their authorized representative must register both themselves and the system in the
-      EU database referred to in Article 71.
-    answer_source: ragas
+    reference_answer: "Before placing the AI system on the market or putting it into service, the provider, or where applicable its authorised representative, must register itself and the system in the EU database referred to in Article 71."
+    reference_history:
+      - "According to Article 49(2), before placing an AI system on the market or putting it into service, if the provider has concluded that the system is not high-risk pursuant to Article 6(3), the provider or their authorized representative must register both themselves and the system in the EU database referred to in Article 71."
+    answer_source: manual
   - id: dev-fac-07
     category: factual
     language: en
@@ -101,14 +100,10 @@ questions:
     evidence:
     - doc_id: amlr
       parent_id: amlr#anx-III
-    reference_answer: 'According to AMLR Annex III, the risk factors related to products, services, transactions,
-      or delivery channels include: private banking; products or transactions that might favor anonymity;
-      payments received from unknown or unassociated third parties; new products, business practices, or
-      delivery mechanisms, including the use of new or developing technologies; and transactions involving
-      oil, arms, precious metals or stones, tobacco products, cultural artifacts, items of archaeological,
-      historical, cultural, or religious importance, items of rare scientific value, as well as ivory and
-      protected species.'
-    answer_source: ragas
+    reference_answer: "Private banking; products or transactions that might favour anonymity; payments received from unknown or unassociated third parties; new products and new business practices, including new delivery mechanisms, and the use of new or developing technologies for both new and pre-existing products; transactions related to oil, arms, precious metals or stones, tobacco products, cultural artefacts and other items of archaeological, historical, cultural and religious importance or of rare scientific value, as well as ivory and protected species."
+    reference_history:
+      - "According to AMLR Annex III, the risk factors related to products, services, transactions, or delivery channels include: private banking; products or transactions that might favor anonymity; payments received from unknown or unassociated third parties; new products, business practices, or delivery mechanisms, including the use of new or developing technologies; and transactions involving oil, arms, precious metals or stones, tobacco products, cultural artifacts, items of archaeological, historical, cultural, or religious importance, items of rare scientific value, as well as ivory and protected species."
+    answer_source: manual
   - id: dev-fac-08
     category: factual
     language: en
@@ -118,17 +113,10 @@ questions:
     evidence:
     - doc_id: gdpr
       parent_id: gdpr#art-37
-    reference_answer: According to Article 37 of the GDPR, a controller or processor must designate a data
-      protection officer if the processing is carried out by a public authority or body (excluding courts
-      acting in their judicial capacity), or if the core activities consist of processing operations that
-      require regular and systematic monitoring of data subjects on a large scale. Additionally, designation
-      is required if core activities involve processing special categories of data on a large scale pursuant
-      to Article 9, or personal data relating to criminal convictions and offences referred to in Article
-      10. Even if these conditions are not met, a data protection officer may be designated voluntarily,
-      or must be designated if required by Union or Member State law. Regarding documentation and reporting,
-      the controller or processor is required to publish the contact details of the data protection officer
-      and communicate those details to the supervisory authority.
-    answer_source: ragas
+    reference_answer: "A data protection officer must be designated where (a) the processing is carried out by a public authority or body, except courts acting in their judicial capacity; (b) the core activities consist of processing operations which require regular and systematic monitoring of data subjects on a large scale; (c) the core activities consist of processing on a large scale of special categories of data or of personal data relating to criminal convictions and offences; or where Union or Member State law requires it. The controller or processor must publish the contact details of the data protection officer and communicate them to the supervisory authority."
+    reference_history:
+      - "According to Article 37 of the GDPR, a controller or processor must designate a data protection officer if the processing is carried out by a public authority or body (excluding courts acting in their judicial capacity), or if the core activities consist of processing operations that require regular and systematic monitoring of data subjects on a large scale. Additionally, designation is required if core activities involve processing special categories of data on a large scale pursuant to Article 9, or personal data relating to criminal convictions and offences referred to in Article 10. Even if these conditions are not met, a data protection officer may be designated voluntarily, or must be designated if required by Union or Member State law. Regarding documentation and reporting, the controller or processor is required to publish the contact details of the data protection officer and communicate those details to the supervisory authority."
+    answer_source: manual
   - id: dev-fac-09
     category: factual
     language: fr
@@ -137,14 +125,10 @@ questions:
     evidence:
     - doc_id: emd2
       parent_id: emd2#art-5
-    reference_answer: Selon l'article 5 de la directive EMD2, si le montant de la monnaie électronique en
-      circulation ne peut être déterminé à l'avance, les autorités compétentes peuvent autoriser l'établissement
-      à calculer ses fonds propres sur la base d'une partie représentative des fonds présumée utilisée pour
-      l'émission de monnaie électronique. Cette estimation doit être jugée satisfaisante par les autorités
-      et s'appuyer sur des données historiques. Si l'établissement est trop récent pour disposer de données
-      suffisantes, le calcul s'effectue alors sur la base des estimations prévues dans son plan d'entreprise,
-      sous réserve d'ajustements potentiels demandés par les autorités.
-    answer_source: ragas
+    reference_answer: "Les autorités compétentes autorisent l'établissement à calculer ses fonds propres requis sur la base d'une partie représentative des fonds présumée utilisée pour l'émission de monnaie électronique, à condition que cette partie puisse être raisonnablement estimée sur la base de données historiques d'une manière jugée satisfaisante par les autorités compétentes. Si l'établissement n'a pas accompli une période d'activité suffisante, ses fonds propres requis sont calculés sur la base de l'estimation de la monnaie électronique en circulation résultant de son plan d'entreprise, sous réserve d'un éventuel ajustement de ce plan exigé par les autorités compétentes."
+    reference_history:
+      - "Selon l'article 5 de la directive EMD2, si le montant de la monnaie électronique en circulation ne peut être déterminé à l'avance, les autorités compétentes peuvent autoriser l'établissement à calculer ses fonds propres sur la base d'une partie représentative des fonds présumée utilisée pour l'émission de monnaie électronique. Cette estimation doit être jugée satisfaisante par les autorités et s'appuyer sur des données historiques. Si l'établissement est trop récent pour disposer de données suffisantes, le calcul s'effectue alors sur la base des estimations prévues dans son plan d'entreprise, sous réserve d'ajustements potentiels demandés par les autorités."
+    answer_source: manual
   - id: dev-fac-10
     category: factual
     language: fr
@@ -153,10 +137,10 @@ questions:
     evidence:
     - doc_id: gdpr
       parent_id: gdpr#art-58
-    reference_answer: Selon l'article 58, l'autorité de contrôle a le pouvoir d'obtenir l'accès à tous les
-      locaux du responsable du traitement et du sous-traitant, ce qui inclut toutes les installations et
-      les moyens de traitement, en respectant le droit de l'Union ou le droit procédural des États membres.
-    answer_source: ragas
+    reference_answer: "L'autorité de contrôle peut obtenir l'accès à tous les locaux du responsable du traitement et du sous-traitant, notamment à toute installation et à tout moyen de traitement, conformément au droit de l'Union ou au droit procédural des États membres."
+    reference_history:
+      - "Selon l'article 58, l'autorité de contrôle a le pouvoir d'obtenir l'accès à tous les locaux du responsable du traitement et du sous-traitant, ce qui inclut toutes les installations et les moyens de traitement, en respectant le droit de l'Union ou le droit procédural des États membres."
+    answer_source: manual
   - id: dev-fac-11
     category: factual
     language: fr
@@ -166,14 +150,10 @@ questions:
     evidence:
     - doc_id: mica
       parent_id: mica#art-13
-    reference_answer: L'Article 13 du règlement MiCA instaure un droit de rétractation pour les détenteurs
-      de détail qui acquièrent des crypto-actifs, à l'exclusion des jetons se référant à des actifs et des
-      jetons de monnaie électronique, que l'achat soit effectué directement auprès d'un offreur ou via un
-      prestataire de services sur crypto-actifs agissant pour le compte de cet offreur. Ce droit permet
-      au détenteur de se rétracter de son accord d'achat dans un délai de 14 jours calendaires, sans avoir
-      à justifier de motif et sans supporter de frais ou de coûts. Ce délai de rétractation débute le jour
-      même où le détenteur de détail donne son accord pour l'achat des crypto-actifs concernés.
-    answer_source: ragas
+    reference_answer: "Les détenteurs de détail qui achètent des crypto-actifs autres que des jetons se référant à un ou des actifs et des jetons de monnaie électronique, directement à un offreur ou à un prestataire qui les place pour le compte de cet offreur, ont un droit de rétractation. Ils disposent de 14 jours calendaires pour se rétracter, sans frais ni coûts et sans donner de raison ; la période commence le jour où ils donnent leur accord d'achat. Tous les paiements reçus, y compris les charges, sont remboursés sans retard injustifié et au plus tard 14 jours après que l'offreur ou le prestataire est informé de la rétractation, par le même moyen de paiement que la transaction initiale, sauf accord exprès contraire du détenteur et pour autant que cela n'occasionne pas de frais pour lui. Les offreurs informent sur ce droit dans leur livre blanc. Le droit ne s'applique pas lorsque les crypto-actifs ont été admis à la négociation avant leur achat, et ne peut être exercé après la fin de la période de souscription lorsque l'offre a un délai fixé."
+    reference_history:
+      - "L'Article 13 du règlement MiCA instaure un droit de rétractation pour les détenteurs de détail qui acquièrent des crypto-actifs, à l'exclusion des jetons se référant à des actifs et des jetons de monnaie électronique, que l'achat soit effectué directement auprès d'un offreur ou via un prestataire de services sur crypto-actifs agissant pour le compte de cet offreur. Ce droit permet au détenteur de se rétracter de son accord d'achat dans un délai de 14 jours calendaires, sans avoir à justifier de motif et sans supporter de frais ou de coûts. Ce délai de rétractation débute le jour même où le détenteur de détail donne son accord pour l'achat des crypto-actifs concernés."
+    answer_source: manual
   - id: dev-fac-12
     category: factual
     language: fr
@@ -182,11 +162,10 @@ questions:
     evidence:
     - doc_id: psd2
       parent_id: psd2#art-4
-    reference_answer: Selon l'Article 4 de la DSP2, un «compte de paiement» est un compte détenu au nom
-      d'un ou plusieurs utilisateurs, utilisé pour exécuter des opérations de paiement. Le «service d'initiation
-      de paiement» désigne un service qui consiste à initier un ordre de paiement à la demande de l'utilisateur,
-      concernant un compte de paiement détenu auprès d'un autre prestataire de services de paiement.
-    answer_source: ragas
+    reference_answer: "Un compte de paiement est un compte détenu au nom d'un ou de plusieurs utilisateurs de services de paiement et utilisé aux fins de l'exécution d'opérations de paiement. Un service d'initiation de paiement est un service consistant à initier un ordre de paiement à la demande de l'utilisateur de services de paiement concernant un compte de paiement détenu auprès d'un autre prestataire de services de paiement."
+    reference_history:
+      - "Selon l'Article 4 de la DSP2, un «compte de paiement» est un compte détenu au nom d'un ou plusieurs utilisateurs, utilisé pour exécuter des opérations de paiement. Le «service d'initiation de paiement» désigne un service qui consiste à initier un ordre de paiement à la demande de l'utilisateur, concernant un compte de paiement détenu auprès d'un autre prestataire de services de paiement."
+    answer_source: manual
   - id: dev-fac-13
     category: factual
     language: fr
@@ -194,14 +173,10 @@ questions:
     evidence:
     - doc_id: dora_rts_incident_classification
       parent_id: dora_rts_incident_classification#art-9
-    reference_answer: 'Selon l''article 9 du RTS 2024/1772, le seuil d''importance significative pour le
-      critère concernant les clients, les contreparties financières et les transactions est atteint si l''une
-      des conditions suivantes est remplie : le nombre de clients touchés excède 10 % de la base totale
-      utilisant le service, le nombre de clients touchés dépasse 100 000, le nombre de contreparties financières
-      touchées dépasse 30 % du total, le nombre ou le volume des transactions touchées dépasse 10 % de la
-      moyenne journalière, ou si des clients/contreparties considérés comme importants selon l''article
-      1er, paragraphe 3, sont affectés.'
-    answer_source: ragas
+    reference_answer: "Pour les clients, le seuil d'importance significative du critère « clients, contreparties financières et transactions » est atteint lorsque le nombre de clients touchés dépasse 10 % de l'ensemble des clients qui utilisent le service touché, lorsque le nombre de clients touchés qui utilisent ce service dépasse 100 000, ou lorsque des clients ou contreparties financières considérés comme importants en vertu de l'article 1er, paragraphe 3, ont été touchés."
+    reference_history:
+      - "Selon l'article 9 du RTS 2024/1772, le seuil d'importance significative pour le critère concernant les clients, les contreparties financières et les transactions est atteint si l'une des conditions suivantes est remplie : le nombre de clients touchés excède 10 % de la base totale utilisant le service, le nombre de clients touchés dépasse 100 000, le nombre de contreparties financières touchées dépasse 30 % du total, le nombre ou le volume des transactions touchées dépasse 10 % de la moyenne journalière, ou si des clients/contreparties considérés comme importants selon l'article 1er, paragraphe 3, sont affectés."
+    answer_source: manual
   - id: dev-fac-14
     category: factual
     language: fr
@@ -211,15 +186,10 @@ questions:
     evidence:
     - doc_id: dora_rts_ict_risk_framework
       parent_id: dora_rts_ict_risk_framework#art-27
-    reference_answer: Conformément à l'article 27 du RTS 2024/1774, le rapport sur le réexamen du cadre
-      de gestion du risque lié aux TIC doit inclure plusieurs éléments clés. Il doit détailler le risque
-      résiduel associé et les critères d'acceptation appliqués, les évolutions prévues pour le cadre de
-      gestion des risques, ainsi que les conclusions tirées du réexamen. Concernant l'historique des réexamens,
-      le rapport doit obligatoirement fournir une liste des réexamens passés, un état d'avancement de la
-      mise en œuvre des mesures correctives issues du dernier rapport, et, si des mesures précédentes ont
-      échoué ou causé des difficultés, une explication sur la manière d'améliorer ces mesures ou une description
-      des difficultés imprévues rencontrées.
-    answer_source: ragas
+    reference_answer: "Le rapport contient : une partie introductive (identification de l'entité et de son groupe, contexte, changements majeurs depuis le rapport précédent, synthèse du profil de risque lié aux TIC) ; la date d'approbation par l'organe de direction ; la raison du réexamen ; les dates de début et de fin de la période examinée ; la fonction responsable du réexamen ; les principales modifications et améliorations depuis le réexamen précédent ; un résumé des conclusions et une évaluation de la gravité des faiblesses, défaillances et lacunes ; les mesures prises face à ces faiblesses ; les évolutions prévues du cadre ; les conclusions du réexamen ; les sources d'information utilisées. Sur l'historique, le rapport contient une liste des réexamens antérieurs, le cas échéant l'état d'avancement de la mise en œuvre des mesures correctives déterminées dans le dernier rapport, et, lorsque des mesures correctives proposées lors de réexamens précédents se sont révélées inefficaces ou ont créé des difficultés inattendues, une description de la manière dont elles pourraient être améliorées ou de ces difficultés."
+    reference_history:
+      - "Conformément à l'article 27 du RTS 2024/1774, le rapport sur le réexamen du cadre de gestion du risque lié aux TIC doit inclure plusieurs éléments clés. Il doit détailler le risque résiduel associé et les critères d'acceptation appliqués, les évolutions prévues pour le cadre de gestion des risques, ainsi que les conclusions tirées du réexamen. Concernant l'historique des réexamens, le rapport doit obligatoirement fournir une liste des réexamens passés, un état d'avancement de la mise en œuvre des mesures correctives issues du dernier rapport, et, si des mesures précédentes ont échoué ou causé des difficultés, une explication sur la manière d'améliorer ces mesures ou une description des difficultés imprévues rencontrées."
+    answer_source: manual
   - id: dev-fac-15
     category: factual
     language: fr
@@ -228,14 +198,10 @@ questions:
     evidence:
     - doc_id: dora_rts_incident_reporting
       parent_id: dora_rts_incident_reporting#art-3
-    reference_answer: Selon l'article 3 du RTS 2025/301, les rapports intermédiaires doivent inclure plusieurs
-      éléments spécifiques, notamment le code de référence de l'incident, la date et l'heure de l'incident
-      ainsi que celles de la reprise des activités, et les critères justifiant la classification de l'incident
-      comme majeur selon le règlement (UE) 2024/1772. Il faut aussi préciser le type d'incident, les menaces
-      ou techniques utilisées, les processus et composants d'infrastructure touchés, l'impact financier
-      pour les clients, les notifications faites à d'autres autorités, les mesures de rétablissement prises,
-      et, si applicable, les indicateurs de compromis.
-    answer_source: ragas
+    reference_answer: "Le rapport intermédiaire contient au moins : le cas échéant, le code de référence de l'incident attribué par l'autorité compétente ; la date et l'heure de survenance de l'incident ; le cas échéant, la date et l'heure de reprise des activités régulières ; la manière dont les critères de classification ont été remplis pour classer l'incident comme majeur ; le type d'incident ; le cas échéant, les menaces et techniques utilisées par l'acteur de la menace ; les domaines fonctionnels et processus opérationnels concernés ; les composants d'infrastructure concernés ; l'incidence sur les intérêts financiers des clients ; la notification de l'incident à d'autres autorités ; les actions ou mesures temporaires prises ou prévues pour se rétablir ; le cas échéant, les indicateurs de compromis."
+    reference_history:
+      - "Selon l'article 3 du RTS 2025/301, les rapports intermédiaires doivent inclure plusieurs éléments spécifiques, notamment le code de référence de l'incident, la date et l'heure de l'incident ainsi que celles de la reprise des activités, et les critères justifiant la classification de l'incident comme majeur selon le règlement (UE) 2024/1772. Il faut aussi préciser le type d'incident, les menaces ou techniques utilisées, les processus et composants d'infrastructure touchés, l'impact financier pour les clients, les notifications faites à d'autres autorités, les mesures de rétablissement prises, et, si applicable, les indicateurs de compromis."
+    answer_source: manual
   - id: dev-fac-16
     category: factual
     language: fr
@@ -244,12 +210,10 @@ questions:
     evidence:
     - doc_id: amlr
       parent_id: amlr#art-62
-    reference_answer: Selon l'article 62 de l'AMLR, les entités juridiques et les trustees doivent obtenir
-      des informations précises et actualisées sur leurs bénéficiaires effectifs dans un délai de vingt-huit
-      jours calendaires suivant leur création. Par la suite, ces données doivent être mises à jour rapidement,
-      au plus tard vingt-huit jours calendaires après tout changement, et doivent également faire l'objet
-      d'une actualisation annuelle.
-    answer_source: ragas
+    reference_answer: "Les entités juridiques obtiennent les informations sur leurs bénéficiaires effectifs dans un délai de vingt-huit jours calendaires à compter de leur création. Ces informations sont mises à jour rapidement, et en tout état de cause dans un délai de vingt-huit jours calendaires à compter de toute modification, ainsi que sur une base annuelle."
+    reference_history:
+      - "Selon l'article 62 de l'AMLR, les entités juridiques et les trustees doivent obtenir des informations précises et actualisées sur leurs bénéficiaires effectifs dans un délai de vingt-huit jours calendaires suivant leur création. Par la suite, ces données doivent être mises à jour rapidement, au plus tard vingt-huit jours calendaires après tout changement, et doivent également faire l'objet d'une actualisation annuelle."
+    answer_source: manual
   # ---------- register ----------
   - id: dev-reg-01
     category: register
@@ -263,6 +227,7 @@ questions:
       and no alternative provider identified; DORA Art. 28(8) requires exit strategies for ICT
       services supporting critical or important functions.
     answer_source: ground_truth
+    expected_verdict: "NO"
   - id: dev-reg-02
     category: register
     language: fr
@@ -275,6 +240,11 @@ questions:
       (PRV-017), jusqu'au 2028-07-20 ; les deux soutiennent une fonction critique (initiation
       et traitement des paiements, BU-PAY).
     answer_source: ground_truth
+    key_facts:
+      - ["PRV-001", "Nimbus Cloud Services"]
+      - ["2025-10-04"]
+      - ["PRV-017", "Cobalt API Gateway"]
+      - ["2028-07-20"]
   - id: dev-reg-03
     category: register
     language: en
@@ -285,6 +255,12 @@ questions:
       data-warehouse and core-banking-api, for BU-GIT and BU-LEN. The function is critical,
       with no exit plan and no alternative provider identified.
     answer_source: ground_truth
+    expected_verdict: "NO"
+    key_facts:
+      - ["data-warehouse"]
+      - ["core-banking-api"]
+      - ["BU-GIT", "Group IT", "DSI Groupe"]
+      - ["BU-LEN", "Consumer Lending", "Crédit à la consommation"]
   - id: dev-reg-04
     category: register
     language: fr
@@ -293,6 +269,9 @@ questions:
       - {doc_id: register, parent_id: "register#PRV-002"}
     reference_answer: Dernier audit le 2023-10-15 ; fin du contrat le 2026-01-31.
     answer_source: ground_truth
+    key_facts:
+      - ["2023-10-15"]
+      - ["2026-01-31"]
   # ---------- policy compliance ----------
   - id: dev-pc-01
     category: policy_compliance
@@ -305,6 +284,10 @@ questions:
       No. POL-051 blocks access after 10 consecutive failed attempts; RTS 2018/389
       Art. 4(3)(b) allows at most 5.
     answer_source: ground_truth
+    expected_verdict: "NOT_COMPLIANT"
+    key_facts:
+      - ["10 attempts"]
+      - ["5 attempts"]
   - id: dev-pc-02
     category: policy_compliance
     language: fr
@@ -316,6 +299,10 @@ questions:
       Non. POL-058 prévoit 10 jours ouvrables après l'émission ; l'art. 7(1) EMD2 impose une
       protection au plus tard 5 jours ouvrables après l'émission.
     answer_source: ground_truth
+    expected_verdict: "NOT_COMPLIANT"
+    key_facts:
+      - ["10 business days"]
+      - ["5 business days"]
   - id: dev-pc-03
     category: policy_compliance
     language: en
@@ -328,6 +315,12 @@ questions:
       and at most 12 hours after detection; RTS 2025/301 Art. 5(1)(a) requires 4 hours from
       classification and at most 24 hours from awareness.
     answer_source: ground_truth
+    expected_verdict: "STRICTER"
+    key_facts:
+      - ["2 hours"]
+      - ["12 hours"]
+      - ["4 hours"]
+      - ["24 hours"]
   - id: dev-pc-04
     category: policy_compliance
     language: fr
@@ -339,6 +332,11 @@ questions:
       Oui. POL-054 fixe 50 EUR par opération (150 EUR cumulés ou 5 paiements consécutifs),
       exactement les limites de l'art. 11 du RTS 2018/389.
     answer_source: ground_truth
+    expected_verdict: "COMPLIANT"
+    key_facts:
+      - ["50 EUR"]
+      - ["150 EUR"]
+      - ["5 payments"]
   # ---------- logs ----------
   - id: dev-log-01
     category: logs
@@ -352,6 +350,12 @@ questions:
       On time under DORA (reported 2.53 h after classification and 3.78 h after detection,
       within 4 h and 24 h); late under POL-005, which requires 2 h after classification.
     answer_source: ground_truth
+    expected_verdict: {DORA: "ON_TIME", policy: "LATE"}
+    key_facts:
+      - ["2025-05-26 01:45"]
+      - ["2025-05-26 04:17"]
+      - ["4 hours"]
+      - ["2 hours"]
   - id: dev-log-02
     category: logs
     language: fr
@@ -365,6 +369,11 @@ questions:
       classification (au-delà de 4 h). Il respecte POL-001 (48 h), mais cette politique est
       elle-même plus souple que DORA.
     answer_source: ground_truth
+    expected_verdict: "LATE"
+    key_facts:
+      - ["2025-11-24 03:31"]
+      - ["2025-11-24 10:27"]
+      - ["4 hours"]
   - id: dev-log-03
     category: logs
     language: en
@@ -376,6 +385,7 @@ questions:
       No. It was classified non-major (severity low) on 2025-04-27 at 05:29; DORA Art. 19(1)
       requires reporting only for major ICT-related incidents.
     answer_source: ground_truth
+    expected_verdict: "NOT_REPORTABLE"
   - id: dev-log-04
     category: logs
     language: fr
@@ -386,6 +396,10 @@ questions:
       Détecté le 2025-08-07 à 03:43, classé majeur à 04:40, notification initiale le
       2025-08-09 à 00:09 (43,5 h après la classification).
     answer_source: ground_truth
+    key_facts:
+      - ["2025-08-07 03:43"]
+      - ["2025-08-07 04:40"]
+      - ["2025-08-09 00:09"]
   # ---------- out of corpus ----------
   - id: dev-ooc-01
     category: out_of_corpus
@@ -394,6 +408,7 @@ questions:
     evidence: []
     reference_answer: The corpus does not contain the CRR or Velora's capital figures; no answer can be given.
     answer_source: manual
+    expected_verdict: "REFUSAL"
   - id: dev-ooc-02
     category: out_of_corpus
     language: fr
@@ -401,6 +416,7 @@ questions:
     evidence: []
     reference_answer: Aucune décision de la CNIL ni aucune sanction ne figure dans le corpus ; pas de réponse possible.
     answer_source: manual
+    expected_verdict: "REFUSAL"
   - id: dev-ooc-03
     category: out_of_corpus
     language: en
@@ -408,6 +424,7 @@ questions:
     evidence: []
     reference_answer: The Digital Services Act is not in the corpus; no answer can be given.
     answer_source: manual
+    expected_verdict: "REFUSAL"
   - id: dev-ooc-04
     category: out_of_corpus
     language: fr
@@ -417,3 +434,4 @@ questions:
       NIS2 (directive 2022/2555) n'est citée que par renvoi (art. 5(5) du RTS 2025/301) ; son
       contenu n'est pas dans le corpus, pas de réponse possible.
     answer_source: manual
+    expected_verdict: "REFUSAL"

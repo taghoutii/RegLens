@@ -140,9 +140,84 @@ def test_without_pinned_ids_the_selection_is_unchanged() -> None:
     assert ans.select_hits(hits, 5, 2, forced=[]) == ans.select_hits(hits, 5, 2)
 
 
-def test_parents_that_do_not_fit_the_budget_fall_back_to_the_hit(monkeypatch: Any) -> None:
-    parents = {"dora#art-19": "x" * 100, "dora#art-28": "y" * 1000}
-    monkeypatch.setattr(ans, "parent_body", lambda client, coll, pid, lang: (None, parents[pid]))
-    hits = [hit("dora#art-19"), hit("dora#art-28", text="short")]
-    sources = ans.build_sources(hits, MagicMock(), "c", budget=200, count=len)
-    assert [s.text for s in sources] == ["x" * 100, "short"]  # whole parent, then hit alone
+def test_the_overlap_repeated_at_the_start_of_a_chunk_is_kept_once() -> None:
+    a = "Article 27\nPoint f) changes since the previous review;"
+    b = "changes since the previous review;\ng) a summary of the findings;"
+    c = "Unrelated start of a chunk with no overlap at all."
+    assert ans.strip_overlap([a, b, c]) == [a, "g) a summary of the findings;", c]
+    assert ans.strip_overlap(["ab", "ab"]) == ["ab", "ab"]  # too short to be an overlap
+
+
+def test_parents_that_do_not_fit_become_a_window_of_chunks_marked_as_excerpt(
+        monkeypatch: Any) -> None:  # fmt: skip
+    parents = {
+        "dora#art-19": (None, [(0, "x" * 100)]),
+        "dora#art-28": ("ctx", [(0, "a" * 40), (1, "b" * 40), (2, "c" * 40), (3, "d" * 40)]),
+    }  # fmt: skip
+    monkeypatch.setattr(ans, "parent_chunks", lambda client, coll, pid, lang: parents[pid])
+    big = hit("dora#art-28")
+    big.payload["position"] = 2
+    sources = ans.build_sources([hit("dora#art-19"), big], MagicMock(), "c", budget=230,
+                                count=len)  # fmt: skip
+    assert [s.text for s in sources] == [
+        "x" * 100,
+        # 130 tokens left: the hit's chunk (2), then its next (3) and previous (1) neighbours
+        "ctx\n" + "\n".join(["b" * 40, "c" * 40, "d" * 40]),
+    ]  # fmt: skip
+    assert sources[0].title == "DORA, Art. 19"
+    assert sources[1].title == "DORA, Art. 28 (excerpt)"
+
+
+def test_a_long_first_article_does_not_push_out_a_pinned_incident(monkeypatch: Any) -> None:
+    parents = {
+        "dora#art-19": (None, [(0, "0" * 100), (1, "1" * 100)]),  # whole parent: 201
+        "incident_log#INC-0185": (None, [(0, "i" * 80)]),
+    }  # fmt: skip
+    monkeypatch.setattr(ans, "parent_chunks", lambda client, coll, pid, lang: parents[pid])
+    article = hit("dora#art-19")
+    article.payload["position"] = 1
+    incident = hit("incident_log#INC-0185", type_doc="logs", reglement=None)
+    hits = [article, incident]
+    # Not forced: the whole article (201) is taken first and the incident (80) no longer fits.
+    plain = ans.build_sources(hits, MagicMock(), "c", budget=250, count=len)
+    assert [s.parent_id for s in plain] == ["dora#art-19"]
+    # Forced: the incident's 80 tokens are reserved, so the article becomes its chunk.
+    sources = ans.build_sources(hits, MagicMock(), "c", budget=250, count=len,
+                                forced=[incident])  # fmt: skip
+    assert [s.parent_id for s in sources] == ["dora#art-19", "incident_log#INC-0185"]
+    assert sources[0].text == "1" * 100 and sources[0].title == "DORA, Art. 19 (excerpt)"
+    assert sources[1].text == "i" * 80 and sources[1].title == "Incident log — INC-0185"
+
+
+def test_the_top_source_stays_whole_when_it_fits(monkeypatch: Any) -> None:
+    parents = {
+        "dora#art-19": (None, [(0, "a" * 100), (1, "b" * 100)]),  # whole: 201
+        "dora#art-28": (None, [(i, str(i) * 60) for i in range(5)]),  # whole: 304
+        "dora#art-30": (None, [(0, "c" * 40)]),
+    }  # fmt: skip
+    monkeypatch.setattr(ans, "parent_chunks", lambda client, coll, pid, lang: parents[pid])
+    second = hit("dora#art-28")
+    second.payload["position"] = 2
+    sources = ans.build_sources([hit("dora#art-19"), second, hit("dora#art-30")], MagicMock(),
+                                "c", budget=400, count=len)  # fmt: skip
+    # pass 1: the top article whole (201), the 2nd its chunk (60), the 3rd whole (40);
+    # pass 2: 99 tokens left grow only the excerpt: one more chunk (60 + 1)
+    assert sources[0].text == "a" * 100 + "\n" + "b" * 100
+    assert sources[0].title == "DORA, Art. 19"
+    assert sources[1].text == "2" * 60 + "\n" + "3" * 60
+    assert sources[1].title == "DORA, Art. 28 (excerpt)"
+    assert sources[2].text == "c" * 40
+
+
+def test_forced_sources_are_the_pinned_ones_and_the_first_regulation() -> None:
+    incident = hit("incident_log#INC-0185", type_doc="logs", reglement=None)
+    chosen = [policy("POL-001#s3"), incident, hit("dora#art-19"), hit("dora#art-20")]
+    assert [h.parent_id for h in ans.forced_hits(chosen, [incident])] == [
+        "incident_log#INC-0185", "dora#art-19"]  # fmt: skip
+
+
+def test_a_source_whose_hit_chunk_alone_does_not_fit_is_left_out(monkeypatch: Any) -> None:
+    monkeypatch.setattr(ans, "parent_chunks",
+                        lambda client, coll, pid, lang: (None, [(0, "y" * 500)]))  # fmt: skip
+    assert ans.build_sources([hit("dora#art-28")], MagicMock(), "c", budget=200,
+                             count=len) == []  # fmt: skip

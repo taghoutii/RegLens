@@ -8,8 +8,13 @@
    against); a record or policy whose id is written in the question (INC-, PRV-, POL-)
    always gets a place, in its best-ranked chunk;
 4. parent expansion: each source becomes its whole parent unit (article, policy
-   section, incident, provider) in the hit's language, while the context stays within
-   the token budget; a parent that does not fit is replaced by the hit alone;
+   section, incident, provider) in the hit's language, its chunks joined without the
+   text they repeat from each other (the overlap at semantic cuts), while the context
+   stays within the token budget: in rank order, a source takes its whole parent if it
+   fits, otherwise the chunk of its hit (an excerpt), otherwise it is skipped; the
+   pinned records and the required regulation always keep a place; the tokens left
+   then grow each excerpt one neighbouring chunk at a time; an excerpt says
+   "(excerpt)" in its header;
 5. the generator answers from the numbered sources only, with a citation after every
    claim (system prompt below; its hash is recorded with every result).
 """
@@ -142,9 +147,26 @@ def title(hit: Hit, body: str) -> str:
     return f"ICT provider register — {unit}"
 
 
-def parent_body(client: QdrantClient, collection: str, parent_id: str,
-                langue: str) -> tuple[str | None, str]:  # fmt: skip
-    """(context line, text) of the whole parent unit: its chunks in order."""
+EXCERPT = " (excerpt)"  # added to the title of a source that is part of its parent unit
+MIN_OVERLAP_CHARS = 20
+
+
+def strip_overlap(texts: list[str]) -> list[str]:
+    """Consecutive chunks cut at a topic change repeat the end of the previous chunk at
+    their start; keep that text once."""
+    out = texts[:1]
+    for prev, cur in zip(texts, texts[1:], strict=False):
+        longest = min(len(prev), len(cur))
+        k = next((k for k in range(longest, MIN_OVERLAP_CHARS - 1, -1)
+                  if prev.endswith(cur[:k])), 0)  # fmt: skip
+        out.append(cur[k:].lstrip())
+    return out
+
+
+def parent_chunks(client: QdrantClient, collection: str, parent_id: str,
+                  langue: str) -> tuple[str | None, list[tuple[int, str]]]:  # fmt: skip
+    """(context line, [(position, text)]) of the parent unit's chunks, in order, without
+    the overlap they repeat."""
     flt = models.Filter(must=[
         models.FieldCondition(key="parent_id", match=models.MatchValue(value=parent_id)),
         models.FieldCondition(key="langue", match=models.MatchValue(value=langue)),
@@ -153,26 +175,100 @@ def parent_body(client: QdrantClient, collection: str, parent_id: str,
                                with_vectors=False)  # fmt: skip
     chunks = sorted((r.payload or {} for r in records), key=lambda p: int(p["position"]))
     context = next((p.get("context") for p in chunks if p.get("context")), None)
-    return context, "\n".join(str(p["text"]) for p in chunks)
+    texts = strip_overlap([str(p["text"]) for p in chunks])
+    return context, [(int(p["position"]), t) for p, t in zip(chunks, texts, strict=True)]
+
+
+def with_context(context: str | None, body: str) -> str:
+    return f"{context}\n{body}" if context else body
+
+
+def forced_hits(chosen: list[Hit], pinned: list[Hit]) -> list[Hit]:
+    """The chosen sources that must keep a place: the pinned ones and the first
+    regulation (the one the at-least-one-regulation rule guarantees)."""
+    out = [h for h in chosen if h in pinned]
+    regulation = next((h for h in chosen if is_regulation(h)), None)
+    return out + [regulation] if regulation is not None and regulation not in out else out
+
+
+@dataclass
+class _Window:
+    """A source being built: its parent's chunks and the window [lo, hi] kept."""
+
+    hit: Hit
+    context: str | None
+    parts: list[tuple[int, str]]
+    lo: int
+    hi: int
+
+    def text(self, lo: int | None = None, hi: int | None = None) -> str:
+        a, b = self.lo if lo is None else lo, self.hi if hi is None else hi
+        return with_context(self.context, "\n".join(t for _, t in self.parts[a : b + 1]))
+
+    @property
+    def whole(self) -> bool:
+        return self.lo == 0 and self.hi == len(self.parts) - 1
+
+
+def grow(w: _Window, room: int, count: Callable[[str], int]) -> None:
+    """Add neighbouring chunks one at a time (next, then previous) while the text fits in
+    `room` tokens; stops at the whole parent."""
+    grew = True
+    while grew:
+        grew = False
+        if w.hi + 1 < len(w.parts) and count(w.text(w.lo, w.hi + 1)) <= room:
+            w.hi, grew = w.hi + 1, True
+        if w.lo > 0 and count(w.text(w.lo - 1, w.hi)) <= room:
+            w.lo, grew = w.lo - 1, True
 
 
 def build_sources(hits: list[Hit], client: QdrantClient, collection: str, budget: int,
-                  count: Callable[[str], int]) -> list[Source]:  # fmt: skip
-    sources: list[Source] = []
-    used = 0
+                  count: Callable[[str], int],
+                  forced: list[Hit] | None = None) -> list[Source]:  # fmt: skip
+    """Two passes:
+    1. in rank order, each hit takes its whole parent if it fits, otherwise its own
+       chunk, otherwise it is skipped. The chunk of every `forced` hit (pinned record,
+       required regulation) is reserved first, so an earlier long source can never push
+       a forced one out;
+    2. the tokens left grow each excerpt, in rank order, one neighbouring chunk at a
+       time, up to its whole parent."""
+    forced_ids = {h.chunk_id for h in forced or []}
+    windows: list[_Window] = []
     for hit in hits:
-        langue = str(hit.payload["langue"])
-        context, body = parent_body(client, collection, hit.parent_id, langue)
-        text = f"{context}\n{body}" if context else body
-        n = count(text)
-        if used + n > budget:
-            body, text = str(hit.payload["text"]), hit.text  # too long: the hit alone
-            n = count(text)
-            if used + n > budget:
-                continue
+        context, parts = parent_chunks(client, collection, hit.parent_id,
+                                       str(hit.payload["langue"]))  # fmt: skip
+        if parts:
+            position = int(hit.payload.get("position", -1))
+            index = next((i for i, (pos, _) in enumerate(parts) if pos == position), 0)
+            windows.append(_Window(hit, context, parts, index, index))
+    reserved = {w.hit.chunk_id: count(w.text()) for w in windows
+                if w.hit.chunk_id in forced_ids}  # fmt: skip
+    kept: list[_Window] = []
+    used = 0
+    for w in windows:
+        reserved.pop(w.hit.chunk_id, None)  # its own reservation is now part of the room
+        room = budget - used - sum(reserved.values())  # later forced sources keep theirs
+        whole = count(w.text(0, len(w.parts) - 1))
+        if whole <= room:
+            w.lo, w.hi, n = 0, len(w.parts) - 1, whole
+        else:
+            n = count(w.text())
+            if n > room:
+                continue  # its chunk does not fit either (a forced chunk was reserved)
         used += n
-        sources.append(Source(f"S{len(sources) + 1}", str(hit.payload["doc_id"]),
-                              hit.parent_id, langue, title(hit, body), text))  # fmt: skip
+        kept.append(w)
+    for w in kept:
+        if not w.whole:
+            before = count(w.text())
+            grow(w, budget - used + before, count)
+            used += count(w.text()) - before
+    windows = kept
+    sources: list[Source] = []
+    for w in windows:
+        label = title(w.hit, "\n".join(t for _, t in w.parts))
+        sources.append(Source(f"S{len(sources) + 1}", str(w.hit.payload["doc_id"]),
+                              w.hit.parent_id, str(w.hit.payload["langue"]),
+                              label if w.whole else label + EXCERPT, w.text()))  # fmt: skip
     return sources
 
 
@@ -212,8 +308,10 @@ async def answer(question: str, langue: str, hits: list[Hit], *, threshold: floa
     if top < threshold:
         return Answer(REFUSAL[langue], True, "threshold", top)
     t0 = time.perf_counter()
-    chosen = select_hits(hits, n_sources, per_doc, pinned_hits(hits, question))
-    sources = build_sources(chosen, qdrant, collection, budget, count)
+    pinned = pinned_hits(hits, question)
+    chosen = select_hits(hits, n_sources, per_doc, pinned)
+    sources = build_sources(chosen, qdrant, collection, budget, count,
+                            forced=forced_hits(chosen, pinned))  # fmt: skip
     ms = {"context": round((time.perf_counter() - t0) * 1000, 1)}
     body = OpenRouterClient.body(model=model, messages=messages(question, langue, sources),
                                  temperature=temperature, max_tokens=max_tokens,
