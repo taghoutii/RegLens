@@ -2,11 +2,29 @@
 
 import pytest
 
-from reglens.evaluation.retrieval_metrics import recall_at, reciprocal_rank, summarize
+from reglens.config import Settings
+from reglens.evaluation.retrieval_metrics import (
+    recall_at,
+    reciprocal_rank,
+    result_name,
+    summarize,
+)
+from reglens.ingestion.chunking import MAIN_STRATEGY
+from reglens.retrieval.index import collection_name
 from reglens.retrieval.search import Hit, rrf_fuse
 
 A, B, C, D = ("dora", "dora#art-19"), ("dora", "dora#art-28"), ("psd2", "psd2#art-10"), \
     ("emd2", "emd2#art-7")  # fmt: skip
+
+
+def test_the_main_strategy_keeps_its_result_name_and_collection() -> None:
+    # the default of eval_retrieval.py --strategy: same file name and collection as before
+    assert result_name("dev", MAIN_STRATEGY) == "retrieval_dev"
+    prefix = Settings().qdrant_collection_prefix
+    assert collection_name(prefix, MAIN_STRATEGY) == "reglens_structure_semantic"
+    # a baseline never replaces the main result, and has its own collection
+    assert result_name("dev", "recursive") == "retrieval_dev_recursive"
+    assert collection_name(prefix, "recursive") == "reglens_recursive"
 
 
 def test_recall_counts_evidence_items_not_chunks() -> None:

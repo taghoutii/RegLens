@@ -77,8 +77,10 @@ python scripts/chunk_corpus.py --baselines   # also the two comparison strategie
 ```powershell
 python scripts/index_corpus.py --sample 300   # time a sample and estimate the full run
 python scripts/index_corpus.py                # embed the main strategy and load it into Qdrant
+python scripts/index_corpus.py --strategy recursive   # a baseline, in reglens_recursive
 
 python scripts/eval_retrieval.py              # Recall@k and MRR on the dev golden set
+python scripts/eval_retrieval.py --strategy recursive   # the same on the recursive baseline
 python scripts/eval_generation.py --pilot 5   # 5 answers, then a cost estimate (paid calls)
 python scripts/eval_generation.py             # answers and Ragas scores on the dev golden set
 python scripts/eval_generation.py --verify results/<date>_generation_dev.json   # no LLM call:

@@ -3,6 +3,8 @@
 Usage (repository root, virtual environment active, `docker compose up -d`):
     python scripts/eval_retrieval.py                 # dev questions
     python scripts/eval_retrieval.py --split test
+    python scripts/eval_retrieval.py --strategy recursive   # a baseline, in its own
+                                                            # collection reglens_recursive
 
 For every question with evidence: Recall@5, @10, @20 and MRR@10 for each configuration,
 per category and overall (see reglens/evaluation/retrieval_metrics.py). Out-of-corpus
@@ -11,7 +13,11 @@ next to the best score of the questions with evidence (the refusal threshold is 
 between the two). Hybrid = dense top-20 + sparse top-20 fused with RRF; the reranker
 reorders a pool of at most 20 (pinned ids, general and regulation-only hybrid hits; see
 reglens/retrieval/retriever.py). Latency per stage is recorded.
-Writes results/<date>_retrieval_<split>.json.
+Writes results/<date>_retrieval_<split>.json (main strategy) or
+results/<date>_retrieval_<split>_<strategy>.json (another strategy). The golden set is
+checked against the main strategy's chunks. Every strategy is scored by chunk label
+(parent_id), which also drives citations and parent expansion; evidence with no chunk
+labelled with it in a baseline counts as not found and is listed in the result file.
 """
 
 import argparse
@@ -21,6 +27,7 @@ import statistics
 import sys
 from collections import defaultdict
 from datetime import date
+from pathlib import Path
 from typing import Any
 
 from reglens.config import get_settings
@@ -30,15 +37,26 @@ from reglens.evaluation.retrieval_metrics import (
     Evidence,
     recall_at,
     reciprocal_rank,
+    result_name,
     summarize,
 )
-from reglens.ingestion.chunking import MAIN_STRATEGY, Chunk
+from reglens.ingestion.chunking import MAIN_STRATEGY, STRATEGIES, Chunk
 from reglens.retrieval.retriever import Retriever
 from reglens.retrieval.search import Hit
 
 logger = logging.getLogger("eval_retrieval")
 CONFIGS = ("dense", "hybrid", "hybrid_rerank")
 K = 20
+
+
+def labels(processed: Path, strategy: str) -> set[Evidence]:
+    """(doc_id, parent_id) of every chunk of a strategy."""
+    known = set()
+    for f in (processed / "chunks" / strategy).glob("*.jsonl"):
+        for line in f.open(encoding="utf-8"):
+            chunk = Chunk.model_validate_json(line)
+            known.add((chunk.doc_id, chunk.parent_id))
+    return known
 
 
 def items(hits: list[Hit]) -> list[Evidence]:
@@ -58,23 +76,29 @@ def main() -> int:
     settings = get_settings()
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--split", choices=["dev", "test"], default="dev")
+    parser.add_argument("--strategy", choices=STRATEGIES, default=MAIN_STRATEGY)
     args = parser.parse_args()
     logging.basicConfig(level=settings.log_level, format="%(levelname)-7s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
 
     path = settings.data_dir / "golden_set" / "questions.yaml"
     questions = [q for q in load(path) if q.split == args.split]
-    known = set()
-    for f in (settings.processed_dir / "chunks" / MAIN_STRATEGY).glob("*.jsonl"):
-        for line in f.open(encoding="utf-8"):
-            chunk = Chunk.model_validate_json(line)
-            known.add((chunk.doc_id, chunk.parent_id))
-    problems = validate(questions, known)
+    problems = validate(questions, labels(settings.processed_dir, MAIN_STRATEGY))
     if problems:
         logger.error("golden set invalid:\n  %s", "\n  ".join(problems))
         return 1
+    # A baseline is scored by label, like the main strategy. Evidence whose unit carries
+    # no chunk label in this strategy (its text sits in a chunk labelled with a
+    # neighbouring unit) cannot be found: it counts as not found, and is listed.
+    own = labels(settings.processed_dir, args.strategy)
+    unlabelled = [{"id": q.id, "doc_id": e.doc_id, "parent_id": e.parent_id}
+                  for q in questions for e in q.evidence
+                  if (e.doc_id, e.parent_id) not in own]  # fmt: skip
+    for u in unlabelled:
+        logger.warning("%s: no %s chunk labelled %s (counted as not found)",
+                       u["id"], args.strategy, u["parent_id"])  # fmt: skip
 
-    retriever = Retriever(settings, rerank=True)
+    retriever = Retriever(settings, rerank=True, strategy=args.strategy)
     rows: dict[str, dict[str, list[dict[str, float]]]] = {c: defaultdict(list) for c in CONFIGS}
     per_question: list[dict[str, Any]] = []
     latency: dict[str, list[float]] = defaultdict(list)
@@ -129,8 +153,8 @@ def main() -> int:
     print("latency (median ms): " + ", ".join(f"{s} {v['median']}" for s, v in lat.items()))
 
     path_out = write_result(settings.results_dir, {
-        "date": date.today().isoformat(), "name": f"retrieval_{args.split}",
-        "config": {"strategy": MAIN_STRATEGY, "embedding_model": settings.embedding_model,
+        "date": date.today().isoformat(), "name": result_name(args.split, args.strategy),
+        "config": {"strategy": args.strategy, "embedding_model": settings.embedding_model,
                    "reranker_model": settings.reranker_model,
                    "reranker_int8": settings.reranker_int8,
                    "candidates": settings.search_candidates,
@@ -140,6 +164,7 @@ def main() -> int:
                    "rrf_k": settings.rrf_k, "reranker_max_length": settings.reranker_max_length,
                    "questions": len(questions), "golden_set": str(path)},
         "metrics": results, "out_of_corpus": out_of_corpus, "latency_ms": lat,
+        "unlabelled_evidence": unlabelled,
         "per_question": per_question,
     })  # fmt: skip
     logger.info("result written to %s", path_out)

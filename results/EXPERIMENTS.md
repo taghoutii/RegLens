@@ -28,7 +28,7 @@ are unchanged; the 200 incident chunks are longer by that line.
 | Chunks (structure + semantic) | 6,886: regulations 6,222, policy sections 446, incidents 200, providers 18 |
 | Tokens per chunk | median 195, P95 456, max 512 |
 | Semantic threshold | 0.4561 (5th percentile of neighbour-sentence similarities) |
-| Baselines (not indexed yet) | recursive 4,075 chunks (median 430), semantic-only 5,538 (median 250) |
+| Baselines | recursive 4,075 chunks (median 430; indexed), semantic-only 5,538 (median 250; not indexed) |
  
 ## Indexing
  
@@ -52,16 +52,29 @@ factual questions have fixed reference points, one fact each.
  
 ## Retrieval
  
-**File:** `2026-12-01_retrieval_dev.json`. 28 questions with evidence; a chunk is relevant
-when its parent unit is an expected evidence item, in either language.
+**Files:** `2026-12-01_retrieval_dev.json` (structure + semantic),
+`2026-12-02_retrieval_dev_recursive.json` (recursive baseline, collection
+`reglens_recursive`, 4,075 points). 28 questions with evidence; a chunk is relevant when
+its parent unit label is an expected evidence item, in either language.
  
-| Configuration | Recall@5 | Recall@10 | Recall@20 | MRR@10 |
-| :--- | ---: | ---: | ---: | ---: |
-| Dense | 0.762 | 0.905 | 0.905 | 0.788 |
-| Hybrid (RRF, k = 60) | 0.845 | 0.863 | 0.934 | 0.832 |
-| Hybrid + rerank (pool of 20) | 0.863 | 0.917 | 0.917 | 0.869 |
+| Chunking | Configuration | Recall@5 | Recall@10 | Recall@20 | MRR@10 |
+| :--- | :--- | ---: | ---: | ---: | ---: |
+| Structure + semantic | Dense | 0.762 | 0.905 | 0.905 | 0.788 |
+| Structure + semantic | Hybrid (RRF, k = 60) | 0.845 | 0.863 | 0.934 | 0.832 |
+| Structure + semantic | Hybrid + rerank (pool of 20) | 0.863 | 0.917 | 0.917 | 0.869 |
+| Recursive | Dense | 0.762 | 0.780 | 0.833 | 0.683 |
+| Recursive | Hybrid (RRF, k = 60) | 0.756 | 0.845 | 0.881 | 0.753 |
+| Recursive | Hybrid + rerank (pool of 20) | 0.792 | 0.881 | 0.881 | 0.868 |
+
+Both strategies are scored by chunk label, because in this pipeline the label drives
+citations and parent expansion: a chunk labelled with the wrong unit would produce a
+wrong citation. A recursive chunk spans unit boundaries and carries the label of the unit
+holding most of its characters, so a short unit can have no chunk of its own; its
+evidence then counts as not found. On dev this affects one question: dev-fac-04
+(RTS 2024/1772 Art. 6, whose text sits in a chunk labelled Art. 7). The result file lists
+such cases under `unlabelled_evidence`.
  
-Hybrid + rerank, per category (Recall@5 / MRR@10): factual 1.000 / 0.938 (16), policy
+Structure + semantic, hybrid + rerank, per category (Recall@5 / MRR@10): factual 1.000 / 0.938 (16), policy
 compliance 0.875 / 0.875 (4), register 0.750 / 0.800 (4), logs 0.417 / 0.661 (4).
 Out-of-corpus questions, best reranker score: 0.009, 0.041, 0.094, 0.695 (NIS2, cited by
 name in the corpus); lowest best score of a question with evidence: 0.327.
