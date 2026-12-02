@@ -4,7 +4,7 @@ Usage (repository root, virtual environment active):
     python scripts/eval_correctness.py --only dev-pc-01,dev-log-01,dev-fac-01 --check   # pilot
     python scripts/eval_correctness.py                # every dev question
     python scripts/eval_correctness.py --labels       # the human-label sheet, no judge call
-    python scripts/eval_correctness.py --answers results/2026-12-01_generation_dev.json
+    python scripts/eval_correctness.py --answers results/<date>_generation_dev.json
 
 Reads the answers and the sources the generator read from --answers, by default the
 latest results/<date>_generation_dev.json (pilot files excluded); the generator is never
@@ -13,7 +13,8 @@ called. Per answer:
     refusals are measured by the generation run): the judge extracts one label per scope
     (structured output, reason first). A question matches when every scope matches.
   - key-fact accuracy (questions with `key_facts`), in code (reglens/evaluation/correctness.py);
-  - answer correctness (factual questions): the judge marks each fixed reference point of
+  - answer correctness (questions with `reference_points`: factual and multi-hop, reported
+    per category): the judge marks each fixed reference point of
     the golden set covered, contradicted or missing (structured output, reason first; a
     point only partly stated is missing). Score = share of points covered; correct = every
     point covered. Extra content in the answer is not judged here (Faithfulness covers it);
@@ -109,8 +110,6 @@ async def extract_verdict(client: OpenRouterClient, settings: Settings, q: Quest
 
 async def judge_correctness(client: OpenRouterClient, settings: Settings, q: Question,
                             answer: str) -> dict[str, Any]:  # fmt: skip
-    if not q.reference_points:
-        raise ValueError(f"{q.id}: factual question without reference_points")
     n = len(q.reference_points)
     messages = correctness_messages(q.question, q.reference_points, answer)
     parsed = await judge_json(client, settings, messages, correctness_schema(n), max_tokens=3000)
@@ -144,7 +143,9 @@ async def one(record: dict[str, Any], q: Question, client: OpenRouterClient,
     if q.key_facts:
         found = facts_found(q.key_facts, "" if refused else answer)
         out["key_facts"] = {"facts": q.key_facts, "found": found}
-    if q.category == "factual" and not refused:
+    if q.category == "factual" and not q.reference_points:
+        raise ValueError(f"{q.id}: factual question without reference_points")
+    if q.reference_points and not refused:  # factual and multi-hop questions
         out["correctness"] = await judge_correctness(client, settings, q, answer)
     if not refused:
         cit = check_citations(answer, record["contexts"], aliases)

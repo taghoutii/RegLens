@@ -14,7 +14,7 @@
 # - key_facts: exact facts the answer must state (dates, times, ids, numbers with units);
 #   each is a list of accepted forms (id, name, French name).
 # - A rewritten reference keeps the earlier text in reference_history.
-# - reference_points (factual questions): the key points of reference_answer, one fact
+# - reference_points (factual and multi-hop questions): the key points of reference_answer, one fact
 #   each, written from the reference answer only. The correctness judge classifies these
 #   fixed points; a point only partly stated counts as missing.
 questions:
@@ -310,6 +310,151 @@ questions:
       - "Les entités juridiques obtiennent les informations sur leurs bénéficiaires effectifs dans un délai de vingt-huit jours calendaires à compter de leur création."
       - "Ces informations sont mises à jour rapidement, et en tout état de cause dans un délai de vingt-huit jours calendaires à compter de toute modification."
       - "Ces informations sont aussi mises à jour sur une base annuelle."
+    answer_source: manual
+  # ---------- multi-hop (article A cites article B, and the question needs both; written
+  # by hand from the two articles on 2026-12-02) ----------
+  - id: dev-mh-01
+    category: multi_hop
+    language: en
+    question: A payee has no payment account with us, but we receive funds on their behalf. By when must
+      we make the funds available to the payee?
+    evidence:
+    - doc_id: psd2
+      parent_id: psd2#art-84
+    - doc_id: psd2
+      parent_id: psd2#art-83
+    reference_answer: "The payment service provider that receives the funds for the payee must make them available to the payee by the end of the business day following the time of receipt; that time limit may be extended by a further business day for paper-initiated payment transactions."
+    reference_points:
+      - "The payment service provider that receives the funds for the payee must make them available to the payee."
+      - "The funds must be made available by the end of the business day following the time of receipt."
+      - "That time limit may be extended by a further business day for paper-initiated payment transactions."
+    answer_source: manual
+  - id: dev-mh-02
+    category: multi_hop
+    language: en
+    question: When we renew or re-activate a customer's personalised security credentials, what rules
+      apply to associating the customer with them, in particular through our mobile app?
+    evidence:
+    - doc_id: psd2_rts_sca
+      parent_id: psd2_rts_sca#art-26
+    - doc_id: psd2_rts_sca
+      parent_id: psd2_rts_sca#art-24
+    reference_answer: "Renewal or re-activation must follow the procedures for the creation, association and delivery of the credentials and authentication devices. Only the payment service user may be associated, in a secure manner, with the credentials, authentication devices and software; the association is carried out in secure environments under the provider's responsibility (at least its premises, its internet environment or similar secure websites, and its ATM services), taking into account the risks of devices and components used during the association that are not under its responsibility; association through a remote channel is performed using strong customer authentication."
+    reference_points:
+      - "Renewal or re-activation must follow the procedures for the creation, association and delivery of the credentials and authentication devices."
+      - "Only the payment service user may be associated, in a secure manner, with the credentials, authentication devices and software."
+      - "The association is carried out in secure environments under the provider's responsibility (at least its premises, its internet environment or similar secure websites, and its ATM services)."
+      - "The association takes into account the risks of devices and components used during the association that are not under the provider's responsibility."
+      - "Association through a remote channel is performed using strong customer authentication."
+    answer_source: manual
+  - id: dev-mh-03
+    category: multi_hop
+    language: fr
+    question: Pouvons-nous accorder à nos clients une rémunération liée à la durée de détention de notre
+      monnaie électronique et de nos jetons de monnaie électronique ?
+    evidence:
+    - doc_id: emd2
+      parent_id: emd2#art-12
+    - doc_id: mica
+      parent_id: mica#art-50
+    reference_answer: "Non. L'octroi d'intérêts ou de tout autre avantage lié à la durée de détention de la monnaie électronique est interdit, et les émetteurs de jetons de monnaie électronique ne versent pas d'intérêts en lien avec ces jetons ; toute rémunération ou tout autre avantage lié à la durée de détention d'un jeton est considéré comme un intérêt, y compris la compensation ou les remises nettes ayant un effet équivalent à un intérêt, reçues de l'émetteur ou de tiers."
+    reference_points:
+      - "L'octroi d'intérêts ou de tout autre avantage lié à la durée de détention de la monnaie électronique est interdit."
+      - "Les émetteurs de jetons de monnaie électronique ne versent pas d'intérêts en lien avec ces jetons."
+      - "Toute rémunération ou tout autre avantage lié à la durée de détention d'un jeton est considéré comme un intérêt."
+      - "Cela inclut la compensation ou les remises nettes ayant un effet équivalent à un intérêt, reçues de l'émetteur ou de tiers."
+    answer_source: manual
+  - id: dev-mh-04
+    category: multi_hop
+    language: fr
+    question: Une opération non autorisée a été initiée via un prestataire de services d'initiation de
+      paiement responsable de l'incident. En tant que gestionnaire du compte, dans quel délai devons-nous
+      rembourser le payeur, et pouvons-nous nous faire indemniser ?
+    evidence:
+    - doc_id: psd2
+      parent_id: psd2#art-92
+    - doc_id: psd2
+      parent_id: psd2#art-73
+    reference_answer: "Le gestionnaire du compte rembourse immédiatement, et au plus tard à la fin du premier jour ouvrable suivant, le montant de l'opération et rétablit, le cas échéant, le compte débité dans l'état où il se serait trouvé sans l'opération. Le prestataire d'initiation responsable l'indemnise immédiatement, à sa demande, pour les pertes subies ou les sommes payées, y compris le montant de l'opération ; lorsque la responsabilité est imputable à un autre prestataire ou à un intermédiaire, celui-ci indemnise toute perte subie ou somme payée, y compris en cas de non-recours à l'authentification forte."
+    reference_points:
+      - "Le gestionnaire du compte rembourse immédiatement, et au plus tard à la fin du premier jour ouvrable suivant, le montant de l'opération."
+      - "Il rétablit, le cas échéant, le compte débité dans l'état où il se serait trouvé sans l'opération."
+      - "Le prestataire d'initiation responsable l'indemnise immédiatement, à sa demande, pour les pertes subies ou les sommes payées, y compris le montant de l'opération."
+      - "Lorsque la responsabilité est imputable à un autre prestataire ou à un intermédiaire, celui-ci indemnise toute perte subie ou somme payée, y compris en cas de non-recours à l'authentification forte."
+    answer_source: manual
+  - id: dev-mh-05
+    category: multi_hop
+    language: en
+    question: Until when can a payer withdraw consent to a direct debit, and what happens after that
+      deadline?
+    evidence:
+    - doc_id: psd2
+      parent_id: psd2#art-64
+    - doc_id: psd2
+      parent_id: psd2#art-80
+    reference_answer: "Consent may be withdrawn at any time, but no later than the moment the payment order becomes irrevocable: for a direct debit, the payer may revoke the payment order at the latest by the end of the business day preceding the day agreed for debiting the funds. After that, the order can be revoked only if the payer and the payment service providers concerned agree, and the payee's agreement is also required; if the framework contract provides for it, the provider may charge for the revocation."
+    reference_points:
+      - "Consent may be withdrawn at any time, but no later than the moment the payment order becomes irrevocable."
+      - "For a direct debit, the payer may revoke the payment order at the latest by the end of the business day preceding the day agreed for debiting the funds."
+      - "After that, the order can be revoked only if the payer and the payment service providers concerned agree."
+      - "The payee's agreement is also required."
+      - "If the framework contract provides for it, the provider may charge for the revocation."
+    answer_source: manual
+  - id: dev-mh-06
+    category: multi_hop
+    language: fr
+    question: Nos systèmes d'IA à haut risque doivent-ils produire des journaux, et combien de temps
+      devons-nous les conserver, en tant que fournisseur et établissement financier ?
+    evidence:
+    - doc_id: ai_act
+      parent_id: ai_act#art-19
+    - doc_id: ai_act
+      parent_id: ai_act#art-12
+    reference_answer: "Oui : les systèmes d'IA à haut risque permettent techniquement l'enregistrement automatique des événements (journaux) tout au long de leur durée de vie. Le fournisseur assure la tenue des journaux générés automatiquement, dans la mesure où ils sont sous son contrôle ; ils sont conservés pendant une période adaptée à la destination du système, d'au moins six mois, sauf disposition contraire du droit de l'Union ou national. Un établissement financier tient ces journaux dans le cadre de la documentation conservée en vertu de la législation sur les services financiers."
+    key_facts:
+      - ["six mois", "6 mois"]
+    reference_points:
+      - "Les systèmes d'IA à haut risque permettent techniquement l'enregistrement automatique des événements (journaux) tout au long de leur durée de vie."
+      - "Le fournisseur assure la tenue des journaux générés automatiquement, dans la mesure où ils sont sous son contrôle."
+      - "Les journaux sont conservés pendant une période adaptée à la destination du système, d'au moins six mois, sauf disposition contraire du droit de l'Union ou national."
+      - "Un établissement financier tient ces journaux dans le cadre de la documentation conservée en vertu de la législation sur les services financiers."
+    answer_source: manual
+  - id: dev-mh-07
+    category: multi_hop
+    language: en
+    question: A customer asks us to correct inaccurate personal data about them. What must we do,
+      including towards the third parties we shared the data with?
+    evidence:
+    - doc_id: gdpr
+      parent_id: gdpr#art-19
+    - doc_id: gdpr
+      parent_id: gdpr#art-16
+    reference_answer: "Rectify the inaccurate personal data without undue delay and have incomplete data completed, including by means of a supplementary statement, taking into account the purposes of the processing. Communicate the rectification to each recipient to whom the data were disclosed, unless this is impossible or involves disproportionate effort, and inform the customer about those recipients if they request it."
+    reference_points:
+      - "Rectify the inaccurate personal data without undue delay."
+      - "Have incomplete data completed, including by means of a supplementary statement, taking into account the purposes of the processing."
+      - "Communicate the rectification to each recipient to whom the data were disclosed, unless this is impossible or involves disproportionate effort."
+      - "Inform the customer about those recipients if they request it."
+    answer_source: manual
+  - id: dev-mh-08
+    category: multi_hop
+    language: fr
+    question: Quels plans de communication notre processus de gestion des incidents liés aux TIC doit-il
+      prévoir, et que doivent contenir nos dispositifs de communication de crise ?
+    evidence:
+    - doc_id: dora
+      parent_id: dora#art-17
+    - doc_id: dora
+      parent_id: dora#art-14
+    reference_answer: "Le processus prévoit des plans de communication à l'intention du personnel, des parties prenantes externes et des médias, des plans de notification aux clients, des procédures internes de remontée des informations, y compris les plaintes des clients liées aux TIC, et la fourniture d'informations aux entités financières qui agissent en tant que contreparties, le cas échéant. Les dispositifs comprennent des plans de communication de crise favorisant une divulgation responsable, au minimum, des incidents majeurs ou des vulnérabilités majeures aux clients, aux contreparties et au public, le cas échéant ; des politiques de communication distinguant le personnel participant à la gestion du risque lié aux TIC, en particulier la réponse et le rétablissement, du personnel qui doit être informé ; et au moins une personne chargée de la stratégie de communication sur les incidents et de la fonction d'information du public et des médias."
+    reference_points:
+      - "Des plans de communication à l'intention du personnel, des parties prenantes externes et des médias."
+      - "Des plans de notification aux clients."
+      - "Des procédures internes de remontée des informations, y compris les plaintes des clients liées aux TIC."
+      - "La fourniture d'informations aux entités financières qui agissent en tant que contreparties, le cas échéant."
+      - "Des plans de communication de crise favorisant une divulgation responsable, au minimum, des incidents majeurs ou des vulnérabilités majeures aux clients, aux contreparties et au public, le cas échéant."
+      - "Des politiques de communication distinguant le personnel participant à la gestion du risque lié aux TIC (en particulier la réponse et le rétablissement) du personnel qui doit être informé."
+      - "Au moins une personne chargée de la stratégie de communication sur les incidents et de la fonction d'information du public et des médias."
     answer_source: manual
   # ---------- register ----------
   - id: dev-reg-01

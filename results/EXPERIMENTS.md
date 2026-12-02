@@ -3,9 +3,9 @@
 The measurements behind every number reported for the current corpus and pipeline, by
 stage. Each run writes `results/<date>_<name>.json` (configuration, metrics, timing);
 alternative configurations (baselines, variants tested and rejected) are in
-`results/ablations/`. A target counts as met only when a file here shows it. All answer and retrieval figures are
-on the 32 dev questions (the test set is not written yet). Not yet measured: multi-hop
-questions, PII leaks in answers, cache.
+`results/ablations/`. A target counts as met only when a file here shows it. All answer
+and retrieval figures are on the 40 dev questions (the test set is not written yet). Not
+yet measured: PII leaks in answers, cache.
  
 ## Masking
  
@@ -16,7 +16,7 @@ questions, PII leaks in answers, cache.
 | Recall on planted values (seed 42 and held-out seed 43) | 1.0 for names (342), e-mails (342), phones (80), IBANs (62), secrets (62) |
 | Planted values left in processed data | 0 |
 | Register of ICT providers | 18 contacts, e-mails and phones masked; every provider name kept |
-| False positives in the regulations | 108 words masked as person names over 24 files |
+| False positives in the regulations | 108 words masked as person names over 24 files, including legal phrases (PSD2 Art. 102: "Titles III and IV") |
  
 ## Chunking
  
@@ -46,26 +46,32 @@ payload indexes (`unit`, `topic`, `classification`); the point count is unchange
  
 ## Golden dev set
  
-32 questions, 16 EN and 16 FR: 16 factual (chosen from 32 Ragas single-hop candidates,
-$0.049), 4 register, 4 policy compliance, 4 incident log (from the synthetic ground
-truth), 4 out of corpus (by hand). Reference answers contain only what the question asks;
-factual questions have fixed reference points, one fact each.
+40 questions, 20 EN and 20 FR: 16 factual (chosen from 32 Ragas single-hop candidates,
+$0.049), 8 multi-hop (an article and the article it cites, both needed; written by hand
+from the two articles), 4 register, 4 policy compliance, 4 incident log (from the
+synthetic ground truth), 4 out of corpus (by hand). Reference answers contain only what
+the question asks; factual and multi-hop questions have fixed reference points, one fact
+each.
  
 ## Retrieval
  
-**Files:** `2026-12-01_retrieval_dev.json` (structure + semantic),
-`ablations/2026-12-02_retrieval_dev_recursive.json` (recursive baseline, collection
-`reglens_recursive`, 4,075 points). 28 questions with evidence; a chunk is relevant when
-its parent unit label is an expected evidence item, in either language.
+**Files:** `2026-12-02_retrieval_dev.json` (structure + semantic, 36 questions with
+evidence), `ablations/2026-12-02_retrieval_dev_recursive.json` (recursive baseline,
+collection `reglens_recursive`, 4,075 points; measured before the multi-hop questions were
+added, so it is compared on the same 28 questions). A chunk is relevant when its parent
+unit label is an expected evidence item, in either language.
  
-| Chunking | Configuration | Recall@5 | Recall@10 | Recall@20 | MRR@10 |
-| :--- | :--- | ---: | ---: | ---: | ---: |
-| Structure + semantic | Dense | 0.762 | 0.905 | 0.905 | 0.788 |
-| Structure + semantic | Hybrid (RRF, k = 60) | 0.845 | 0.863 | 0.934 | 0.832 |
-| Structure + semantic | Hybrid + rerank (pool of 20) | 0.863 | 0.917 | 0.917 | 0.869 |
-| Recursive | Dense | 0.762 | 0.780 | 0.833 | 0.683 |
-| Recursive | Hybrid (RRF, k = 60) | 0.756 | 0.845 | 0.881 | 0.753 |
-| Recursive | Hybrid + rerank (pool of 20) | 0.792 | 0.881 | 0.881 | 0.868 |
+| Chunking | Questions | Configuration | Recall@5 | Recall@10 | Recall@20 | MRR@10 |
+| :--- | ---: | :--- | ---: | ---: | ---: | ---: |
+| Structure + semantic | 36 | Dense | 0.759 | 0.884 | 0.884 | 0.798 |
+| Structure + semantic | 36 | Hybrid (RRF, k = 60) | 0.810 | 0.838 | 0.907 | 0.837 |
+| Structure + semantic | 36 | Hybrid + rerank (pool of 20) | 0.838 | 0.894 | 0.894 | 0.885 |
+| Structure + semantic | 28 | Dense | 0.762 | 0.905 | 0.905 | 0.788 |
+| Structure + semantic | 28 | Hybrid (RRF, k = 60) | 0.845 | 0.863 | 0.935 | 0.832 |
+| Structure + semantic | 28 | Hybrid + rerank (pool of 20) | 0.863 | 0.917 | 0.917 | 0.869 |
+| Recursive | 28 | Dense | 0.762 | 0.780 | 0.833 | 0.683 |
+| Recursive | 28 | Hybrid (RRF, k = 60) | 0.756 | 0.845 | 0.881 | 0.753 |
+| Recursive | 28 | Hybrid + rerank (pool of 20) | 0.792 | 0.881 | 0.881 | 0.868 |
 
 Both strategies are scored by chunk label, because in this pipeline the label drives
 citations and parent expansion: a chunk labelled with the wrong unit would produce a
@@ -75,32 +81,42 @@ evidence then counts as not found. On dev this affects one question: dev-fac-04
 (RTS 2024/1772 Art. 6, whose text sits in a chunk labelled Art. 7). The result file lists
 such cases under `unlabelled_evidence`.
  
-Structure + semantic, hybrid + rerank, per category (Recall@5 / MRR@10): factual 1.000 / 0.938 (16), policy
-compliance 0.875 / 0.875 (4), register 0.750 / 0.800 (4), logs 0.417 / 0.661 (4).
-Out-of-corpus questions, best reranker score: 0.009, 0.041, 0.094, 0.695 (NIS2, cited by
-name in the corpus); lowest best score of a question with evidence: 0.327.
+Structure + semantic, hybrid + rerank, per category (Recall@5 / MRR@10): factual 1.000 /
+0.938 (16), multi-hop 0.750 / 0.938 (8), policy compliance 0.875 / 0.875 (4), register
+0.750 / 0.800 (4), logs 0.417 / 0.661 (4). Out-of-corpus questions, best reranker score:
+0.009, 0.041, 0.117, 0.695 (NIS2, cited by name in the corpus); lowest best score of a
+question with evidence: 0.182 (dev-mh-07), then 0.327.
 
-Pool of 10 tested (`ablations/2026-12-02_retrieval_dev_pool10.json`): it meets the Recall@5 rule but
+Pool of 10 tested on the 28 earlier questions
+(`ablations/2026-12-02_retrieval_dev_pool10.json`): it meets the Recall@5 rule but
 loses evidence for 2 questions (source recall 0.982 → 0.929; dev-fac-06's evidence is
 ranked 11-20 before reranking), for about 4-5 s less reranking. Pool kept at 20.
  
 ## Answers
  
-**Files:** `2026-12-01_generation_dev.json` (answers, Faithfulness, Answer Relevance,
-refusals), `2026-12-01_correctness_dev.json` (verdicts, key facts, correctness,
+**Files:** `2026-12-02_generation_dev.json` (answers, Faithfulness, Answer Relevance,
+refusals), `2026-12-02_correctness_dev.json` (verdicts, key facts, correctness,
 citations). Generator `mistralai/mistral-small-2603` (provider Mistral), judge
 `google/gemini-3.1-flash-lite`, temperature 0, reranker int8, prompt hash `855e22af4a79`.
+The answers to the 32 earlier questions are identical to those of 2026-12-01.
  
 | Measure | Per category (n) | Overall | Macro | Target |
 | :--- | :--- | ---: | ---: | :--- |
 | Verdict accuracy | policy compliance 4/4, register 2/2, logs 2/3 | 8/9 | 0.889 | |
-| Key-fact accuracy | policy compliance 11/11, logs 10/10, register 8/10 | 29/31 | 0.933 | |
-| Source recall (28) | factual 1.000, logs 1.000, policy compliance 1.000, register 0.875 | 0.982 | 0.969 | |
-| Answer correctness (factual, 16) | reference points covered 0.906; all points covered 12/16 | 0.906 | | |
-| Faithfulness (28, 0 NaN) | factual 0.933, logs 0.900, register 0.894, policy compliance 0.850 | 0.911 | 0.894 | >= 0.85: met on dev |
-| Answer Relevance (28, 0 NaN) | register 0.876, logs 0.836, factual 0.830, policy compliance 0.802 | 0.834 | 0.836 | >= 0.80: met on dev |
-| Citation accuracy (19 mentions) | factual 11/11, policy compliance 2/4, logs 0/4 | 13/19 | | |
-| Refusals | correct 4/4 (3 by score threshold, 1 by the model); false 0/28 | | | >= 90 % |
+| Key-fact accuracy | policy compliance 11/11, logs 10/10, multi-hop 1/1, register 8/10 | 30/32 | 0.950 | |
+| Source recall (36) | factual 1.000, logs 1.000, policy compliance 1.000, register 0.875, multi-hop 0.562 | 0.889 | 0.887 | |
+| Answer correctness (reference points covered; all points covered) | factual 0.906, 12/16; multi-hop 0.555, 2/7 | 0.799, 14/23 | 0.731 | |
+| Faithfulness (35, 0 NaN) | factual 0.933, logs 0.900, register 0.894, policy compliance 0.850, multi-hop 0.769 | 0.882 | 0.869 | >= 0.85: met on dev |
+| Answer Relevance (35, 0 NaN) | register 0.876, logs 0.836, factual 0.830, policy compliance 0.802, multi-hop 0.762 | 0.819 | 0.821 | >= 0.80: met on dev |
+| Citation accuracy (32 mentions) | factual 11/11, multi-hop 10/13, policy compliance 2/4, logs 0/4 | 23/32 | | |
+| Refusals | correct 4/4 (3 by score threshold, 1 by the model); false 1/36 (dev-mh-07, by score threshold) | | | >= 90 % |
+
+Multi-hop (7 answered): both articles reach the sources for 2 of 8 questions (dev-mh-01,
+dev-mh-08). In the others the second article is left out by the limit of 2 sources per
+document (dev-mh-02, -05, -06) or is not retrieved (dev-mh-03, -04); those answers cover
+only the article they received (points covered 0.2 to 0.6), except dev-mh-03, whose
+received article states all points. With both articles, dev-mh-01 still covers 1 of 3
+points (the paper-based extension is left out).
  
 How each measure is computed:
 - **Verdict accuracy:** the judge extracts the answer's conclusion per scope (e.g. DORA,
@@ -119,7 +135,8 @@ How each measure is computed:
   header of a source cited in that sentence. Comparisons and conclusions derived from
   cited sentences need no marker.
 
-Fair packing tested (`ablations/2026-12-02_*_dev_packing.json`): verdicts 9/9 (dev-log-02 fixed),
+Fair packing tested on the 32 earlier questions (`ablations/2026-12-02_*_dev_packing.json`):
+verdicts 9/9 (dev-log-02 fixed),
 but points covered 0.906 → 0.890 and Faithfulness 0.911 → 0.890; current packing kept.
 
 Known limitations:
@@ -131,8 +148,15 @@ Known limitations:
 - **Faithfulness and conclusions:** Ragas marks required compliance conclusions as
   unsupported (dev-pc-02: facts and comparison supported, conclusions not). Conclusions
   are measured by verdict accuracy.
-- **Citation breaches:** 6 sentences name an article without an [S] marker, all in
-  incident-log and policy-compliance answers.
+- **Citation breaches:** 7 sentences name an article without an [S] marker (incident-log
+  and policy-compliance answers, dev-mh-03); 2 cite a source that does not hold the
+  article they name (dev-mh-01, dev-mh-02: the cited article's text refers to it).
+- **Cross-references are not followed yet:** an article's references to other articles
+  do not bring those articles into the sources (multi-hop source recall 0.562).
+- **Refusal threshold:** 0.2 was set from 4 out-of-corpus questions; dev-mh-07 (best
+  score 0.182) is a false refusal. To be recalibrated on the test set.
+- **Reranker score variation:** int8 reranker scores vary slightly between runs
+  (dev-ooc-02: 0.094 → 0.117), which matters near the threshold.
 - **dev-fac-14** (0.176 of points covered): the source is an excerpt of RTS 2024/1774
   Art. 27 that starts mid-article, so the answer covers only the review-history items.
 - **dev-reg-02** (source recall 0.5): one of the two providers of the system is not among

@@ -8,7 +8,7 @@ Usage (repository root, virtual environment active, `docker compose up -d`):
     python scripts/eval_generation.py               # every dev question
     python scripts/eval_generation.py --latency 10  # latency only: 10 answerable questions,
                                                     # response cache off, no judge
-    python scripts/eval_generation.py --verify results/2026-12-01_generation_dev.json
+    python scripts/eval_generation.py --verify results/<date>_generation_dev.json
                                                     # no LLM call: does this answers file
                                                     # match the current pipeline?
     python scripts/eval_generation.py --tag packing  # a pipeline variant under test: writes

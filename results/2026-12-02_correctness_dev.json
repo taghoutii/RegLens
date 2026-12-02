@@ -1,24 +1,24 @@
 {
-  "date": "2026-12-01",
+  "date": "2026-12-02",
   "name": "correctness_dev",
   "config": {
-    "answers_file": "2026-12-01_generation_dev.json",
+    "answers_file": "2026-12-02_generation_dev.json",
     "judge_model": "google/gemini-3.1-flash-lite",
     "temperature": 0.0,
     "reasoning_effort": "low",
     "faithful_threshold": 0.8,
     "verdict_prompt_hash": "b64b665fb021",
     "correctness_prompt_hash": "864787eba499",
-    "budget_usd": 1.0
+    "budget_usd": 0.1
   },
-  "questions": 32,
+  "questions": 40,
   "stopped": null,
   "cost": {
-    "total_usd": 0.0,
-    "calls": 0,
+    "total_usd": 0.00485,
+    "calls": 7,
     "cached_calls": 25
   },
-  "cost_per_question_usd": 0.0,
+  "cost_per_question_usd": 0.00012,
   "summary": {
     "verdict_accuracy": {
       "per_category": {
@@ -52,6 +52,13 @@
           "counts": "10/10",
           "score": 1.0
         },
+        "multi_hop": {
+          "n": 1,
+          "questions": 1,
+          "found": 1,
+          "counts": "1/1",
+          "score": 1.0
+        },
         "policy_compliance": {
           "n": 11,
           "questions": 4,
@@ -67,7 +74,7 @@
           "score": 0.8
         }
       },
-      "macro": 0.933
+      "macro": 0.95
     },
     "answer_correctness": {
       "per_category": {
@@ -77,9 +84,16 @@
           "counts": "12/16",
           "score": 0.906,
           "strict": 0.75
+        },
+        "multi_hop": {
+          "n": 7,
+          "correct": 2,
+          "counts": "2/7",
+          "score": 0.555,
+          "strict": 0.286
         }
       },
-      "macro": 0.906
+      "macro": 0.731
     },
     "faithfulness": {
       "per_category": {
@@ -93,6 +107,11 @@
           "nan": 0,
           "score": 0.9
         },
+        "multi_hop": {
+          "n": 7,
+          "nan": 0,
+          "score": 0.769
+        },
         "policy_compliance": {
           "n": 4,
           "nan": 0,
@@ -104,7 +123,7 @@
           "score": 0.894
         }
       },
-      "macro": 0.894
+      "macro": 0.869
     },
     "answer_relevancy": {
       "per_category": {
@@ -118,6 +137,11 @@
           "nan": 0,
           "score": 0.836
         },
+        "multi_hop": {
+          "n": 7,
+          "nan": 0,
+          "score": 0.762
+        },
         "policy_compliance": {
           "n": 4,
           "nan": 0,
@@ -129,7 +153,7 @@
           "score": 0.876
         }
       },
-      "macro": 0.836
+      "macro": 0.821
     },
     "citation_accuracy": {
       "per_category": {
@@ -149,6 +173,14 @@
           "bare_articles_not_checked": 0,
           "quoted_not_checked": 1
         },
+        "multi_hop": {
+          "n": 13,
+          "correct": 10,
+          "counts": "10/13",
+          "score": 0.769,
+          "bare_articles_not_checked": 2,
+          "quoted_not_checked": 0
+        },
         "policy_compliance": {
           "n": 4,
           "correct": 2,
@@ -158,7 +190,7 @@
           "quoted_not_checked": 1
         }
       },
-      "macro": 0.5
+      "macro": 0.567
     },
     "source_recall": {
       "per_category": {
@@ -170,6 +202,10 @@
           "n": 4,
           "score": 1.0
         },
+        "multi_hop": {
+          "n": 8,
+          "score": 0.562
+        },
         "policy_compliance": {
           "n": 4,
           "score": 1.0
@@ -179,9 +215,37 @@
           "score": 0.875
         }
       },
-      "macro": 0.969
+      "macro": 0.887
     },
     "wrong_citations": [
+      {
+        "id": "dev-mh-01",
+        "sentence": "Under PSD2, Art. 84, if the payee does not have a payment account with the payment service provider, the funds must be made available to the payee within the time limit laid down in PSD2, Art. 83 [S1].",
+        "act": "psd2",
+        "article": "83",
+        "cited": [
+          "S1"
+        ],
+        "status": "wrong_source"
+      },
+      {
+        "id": "dev-mh-02",
+        "sentence": "When renewing or re-activating personalised security credentials, the procedures must adhere to the same rules as for their initial creation, association, and delivery under Articles 23, 24, and 25 of RTS 2018/389 [S1].",
+        "act": "psd2_rts_sca",
+        "article": "23",
+        "cited": [
+          "S1"
+        ],
+        "status": "wrong_source"
+      },
+      {
+        "id": "dev-mh-03",
+        "sentence": "La politique proposée est **non conforme** à MiCA, Art. 50.",
+        "act": "mica",
+        "article": "50",
+        "cited": [],
+        "status": "no_citation"
+      },
       {
         "id": "dev-pc-01",
         "sentence": "The SCA RTS (RTS 2018/389, Art. 4(3)(b)) requires that the number of consecutive failed authentication attempts before temporary or permanent blocking does not exceed five.",
@@ -1083,6 +1147,459 @@
           }
         ],
         "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-mh-01",
+      "category": "multi_hop",
+      "refused": false,
+      "correctness": {
+        "correct": false,
+        "covered_share": 0.333,
+        "points": [
+          {
+            "point": "The payment service provider that receives the funds for the payee must make them available to the payee.",
+            "number": 1,
+            "reason": "The answer mentions that the funds must be made available to the payee but fails to explicitly state that the payment service provider receiving the funds is the one responsible for making them available.",
+            "status": "missing"
+          },
+          {
+            "point": "The funds must be made available by the end of the business day following the time of receipt.",
+            "number": 2,
+            "reason": "The answer correctly states that the funds must be made available by the end of the business day following the time of receipt.",
+            "status": "covered"
+          },
+          {
+            "point": "That time limit may be extended by a further business day for paper-initiated payment transactions.",
+            "number": 3,
+            "reason": "The answer does not mention the extension for paper-initiated payment transactions.",
+            "status": "missing"
+          }
+        ]
+      },
+      "citations": {
+        "checks": [
+          {
+            "sentence": "Under PSD2, Art. 84, if the payee does not have a payment account with the payment service provider, the funds must be made available to the payee within the time limit laid down in PSD2, Art. 83 [S1].",
+            "act": "psd2",
+            "article": "84",
+            "cited": [
+              "S1"
+            ],
+            "status": "correct"
+          },
+          {
+            "sentence": "Under PSD2, Art. 84, if the payee does not have a payment account with the payment service provider, the funds must be made available to the payee within the time limit laid down in PSD2, Art. 83 [S1].",
+            "act": "psd2",
+            "article": "83",
+            "cited": [
+              "S1"
+            ],
+            "status": "wrong_source"
+          },
+          {
+            "sentence": "PSD2, Art. 83(1) requires the payer’s payment service provider to credit the amount to the payee’s payment service provider’s account by the end of the following business day after receipt [S2].",
+            "act": "psd2",
+            "article": "83",
+            "cited": [
+              "S2"
+            ],
+            "status": "correct"
+          }
+        ],
+        "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-mh-02",
+      "category": "multi_hop",
+      "refused": false,
+      "correctness": {
+        "correct": false,
+        "covered_share": 0.2,
+        "points": [
+          {
+            "point": "Renewal or re-activation must follow the procedures for the creation, association and delivery of the credentials and authentication devices.",
+            "number": 1,
+            "reason": "The answer explicitly states that renewal or re-activation must adhere to the same rules as for initial creation, association, and delivery.",
+            "status": "covered"
+          },
+          {
+            "point": "Only the payment service user may be associated, in a secure manner, with the credentials, authentication devices and software.",
+            "number": 2,
+            "reason": "The answer mentions the need for secure binding of credentials to the customer but does not explicitly state that only the payment service user may be associated with them.",
+            "status": "missing"
+          },
+          {
+            "point": "The association is carried out in secure environments under the provider's responsibility (at least its premises, its internet environment or similar secure websites, and its ATM services).",
+            "number": 3,
+            "reason": "The answer does not mention the requirement for the association to be carried out in secure environments under the provider's responsibility.",
+            "status": "missing"
+          },
+          {
+            "point": "The association takes into account the risks of devices and components used during the association that are not under the provider's responsibility.",
+            "number": 4,
+            "reason": "The answer does not address the requirement to take into account the risks of devices and components used during the association that are not under the provider's responsibility.",
+            "status": "missing"
+          },
+          {
+            "point": "Association through a remote channel is performed using strong customer authentication.",
+            "number": 5,
+            "reason": "The answer does not state that association through a remote channel must be performed using strong customer authentication.",
+            "status": "missing"
+          }
+        ]
+      },
+      "citations": {
+        "checks": [
+          {
+            "sentence": "When renewing or re-activating personalised security credentials, the procedures must adhere to the same rules as for their initial creation, association, and delivery under Articles 23, 24, and 25 of RTS 2018/389 [S1].",
+            "act": "psd2_rts_sca",
+            "article": "23",
+            "cited": [
+              "S1"
+            ],
+            "status": "wrong_source"
+          }
+        ],
+        "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 0.5
+    },
+    {
+      "id": "dev-mh-03",
+      "category": "multi_hop",
+      "refused": false,
+      "correctness": {
+        "correct": true,
+        "covered_share": 1.0,
+        "points": [
+          {
+            "point": "L'octroi d'intérêts ou de tout autre avantage lié à la durée de détention de la monnaie électronique est interdit.",
+            "number": 1,
+            "reason": "The answer explicitly states that remuneration linked to the holding period of electronic money tokens is prohibited, covering the prohibition of interest or benefits.",
+            "status": "covered"
+          },
+          {
+            "point": "Les émetteurs de jetons de monnaie électronique ne versent pas d'intérêts en lien avec ces jetons.",
+            "number": 2,
+            "reason": "The answer confirms that the proposed policy is not authorized and refers to the prohibition of interest, covering the requirement that issuers do not pay interest.",
+            "status": "covered"
+          },
+          {
+            "point": "Toute rémunération ou tout autre avantage lié à la durée de détention d'un jeton est considéré comme un intérêt.",
+            "number": 3,
+            "reason": "The answer explicitly mentions that MiCA considers any remuneration or benefit linked to the holding period as interest.",
+            "status": "covered"
+          },
+          {
+            "point": "Cela inclut la compensation ou les remises nettes ayant un effet équivalent à un intérêt, reçues de l'émetteur ou de tiers.",
+            "number": 4,
+            "reason": "The answer explicitly includes net discounts or compensation having an equivalent effect to interest in its explanation.",
+            "status": "covered"
+          }
+        ]
+      },
+      "citations": {
+        "checks": [
+          {
+            "sentence": "- **Règle applicable** : MiCA, Art. 50(3) considère toute rémunération ou avantage lié à la durée de détention comme un intérêt, y compris les remises nettes ou compensations ayant un effet équivalent [S2].",
+            "act": "mica",
+            "article": "50",
+            "cited": [
+              "S2"
+            ],
+            "status": "correct"
+          },
+          {
+            "sentence": "- **Votre question** : Accorder une rémunération liée à la durée de détention est explicitement interdit par MiCA, Art. 50(1) et (2) [S2].",
+            "act": "mica",
+            "article": "50",
+            "cited": [
+              "S2"
+            ],
+            "status": "correct"
+          },
+          {
+            "sentence": "La politique proposée est **non conforme** à MiCA, Art. 50.",
+            "act": "mica",
+            "article": "50",
+            "cited": [],
+            "status": "no_citation"
+          }
+        ],
+        "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 0.5
+    },
+    {
+      "id": "dev-mh-04",
+      "category": "multi_hop",
+      "refused": false,
+      "correctness": {
+        "correct": false,
+        "covered_share": 0.5,
+        "points": [
+          {
+            "point": "Le gestionnaire du compte rembourse immédiatement, et au plus tard à la fin du premier jour ouvrable suivant, le montant de l'opération.",
+            "number": 1,
+            "reason": "The answer explicitly states that the account manager must refund the payer no later than the end of the first business day following the unauthorized operation.",
+            "status": "covered"
+          },
+          {
+            "point": "Il rétablit, le cas échéant, le compte débité dans l'état où il se serait trouvé sans l'opération.",
+            "number": 2,
+            "reason": "The answer does not mention the obligation to restore the debited account to the state it would have been in without the operation.",
+            "status": "missing"
+          },
+          {
+            "point": "Le prestataire d'initiation responsable l'indemnise immédiatement, à sa demande, pour les pertes subies ou les sommes payées, y compris le montant de l'opération.",
+            "number": 3,
+            "reason": "The answer confirms that the payment initiation service provider must immediately compensate the account manager upon request for the losses incurred.",
+            "status": "covered"
+          },
+          {
+            "point": "Lorsque la responsabilité est imputable à un autre prestataire ou à un intermédiaire, celui-ci indemnise toute perte subie ou somme payée, y compris en cas de non-recours à l'authentification forte.",
+            "number": 4,
+            "reason": "The answer does not address the scenario where liability is attributable to another provider or intermediary.",
+            "status": "missing"
+          }
+        ]
+      },
+      "citations": {
+        "checks": [
+          {
+            "sentence": "- PSD2, Art. 73(2) : le gestionnaire du compte doit rembourser immédiatement, et en tout état de cause au plus tard à la fin du premier jour ouvrable suivant [S1].",
+            "act": "psd2",
+            "article": "73",
+            "cited": [
+              "S1"
+            ],
+            "status": "correct"
+          },
+          {
+            "sentence": "- PSD2, Art. 73(2) : si le prestataire de services d’initiation de paiement est responsable, il indemnise immédiatement le gestionnaire du compte à sa demande [S1].",
+            "act": "psd2",
+            "article": "73",
+            "cited": [
+              "S1"
+            ],
+            "status": "correct"
+          }
+        ],
+        "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 0.5
+    },
+    {
+      "id": "dev-mh-05",
+      "category": "multi_hop",
+      "refused": false,
+      "correctness": {
+        "correct": false,
+        "covered_share": 0.6,
+        "points": [
+          {
+            "point": "Consent may be withdrawn at any time, but no later than the moment the payment order becomes irrevocable.",
+            "number": 1,
+            "reason": "The answer does not explicitly state the general rule that consent can be withdrawn at any time up to the point of irrevocability.",
+            "status": "missing"
+          },
+          {
+            "point": "For a direct debit, the payer may revoke the payment order at the latest by the end of the business day preceding the day agreed for debiting the funds.",
+            "number": 2,
+            "reason": "The answer explicitly states that the payer may revoke the payment order by the end of the business day preceding the debit day.",
+            "status": "covered"
+          },
+          {
+            "point": "After that, the order can be revoked only if the payer and the payment service providers concerned agree.",
+            "number": 3,
+            "reason": "The answer confirms that after the deadline, revocation requires agreement between the payer and the payment service providers.",
+            "status": "covered"
+          },
+          {
+            "point": "The payee's agreement is also required.",
+            "number": 4,
+            "reason": "The answer explicitly mentions that the payee's agreement is also required.",
+            "status": "covered"
+          },
+          {
+            "point": "If the framework contract provides for it, the provider may charge for the revocation.",
+            "number": 5,
+            "reason": "The answer does not mention the possibility of the provider charging for the revocation.",
+            "status": "missing"
+          }
+        ]
+      },
+      "citations": {
+        "checks": [
+          {
+            "sentence": "Under PSD2, Art. 80(3), a payer may revoke a direct debit payment order at the latest by the end of the business day preceding the day agreed for debiting the funds [S1].",
+            "act": "psd2",
+            "article": "80",
+            "cited": [
+              "S1"
+            ],
+            "status": "correct"
+          }
+        ],
+        "bare_articles": 1,
+        "quoted": 0
+      },
+      "source_recall": 0.5
+    },
+    {
+      "id": "dev-mh-06",
+      "category": "multi_hop",
+      "refused": false,
+      "key_facts": {
+        "facts": [
+          [
+            "six mois",
+            "6 mois"
+          ]
+        ],
+        "found": [
+          true
+        ]
+      },
+      "correctness": {
+        "correct": false,
+        "covered_share": 0.25,
+        "points": [
+          {
+            "point": "Les systèmes d'IA à haut risque permettent techniquement l'enregistrement automatique des événements (journaux) tout au long de leur durée de vie.",
+            "number": 1,
+            "reason": "The answer mentions the obligation to keep logs but does not state that the systems must technically allow for automatic logging throughout their lifecycle.",
+            "status": "missing"
+          },
+          {
+            "point": "Le fournisseur assure la tenue des journaux générés automatiquement, dans la mesure où ils sont sous son contrôle.",
+            "number": 2,
+            "reason": "The answer does not mention the provider's responsibility to ensure the maintenance of these logs.",
+            "status": "missing"
+          },
+          {
+            "point": "Les journaux sont conservés pendant une période adaptée à la destination du système, d'au moins six mois, sauf disposition contraire du droit de l'Union ou national.",
+            "number": 3,
+            "reason": "The answer explicitly states that logs must be kept for at least six months, which aligns with the requirement.",
+            "status": "covered"
+          },
+          {
+            "point": "Un établissement financier tient ces journaux dans le cadre de la documentation conservée en vertu de la législation sur les services financiers.",
+            "number": 4,
+            "reason": "The answer mentions internal policies for financial services but fails to state that the financial institution must keep these logs as part of the documentation required by financial services legislation.",
+            "status": "missing"
+          }
+        ]
+      },
+      "citations": {
+        "checks": [
+          {
+            "sentence": "Règle applicable : L'AI Act, Art. 19(1) impose aux fournisseurs de systèmes d'IA à haut risque de tenir des journaux générés automatiquement pendant au moins six mois [S1].",
+            "act": "ai_act",
+            "article": "19",
+            "cited": [
+              "S1"
+            ],
+            "status": "correct"
+          },
+          {
+            "sentence": "La durée de conservation de 6 mois respecte l'exigence minimale de l'AI Act, Art. 19(1) [S1][S3][S4].",
+            "act": "ai_act",
+            "article": "19",
+            "cited": [
+              "S1",
+              "S3",
+              "S4"
+            ],
+            "status": "correct"
+          }
+        ],
+        "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 0.5
+    },
+    {
+      "id": "dev-mh-07",
+      "category": "multi_hop",
+      "refused": true,
+      "source_recall": 0.0
+    },
+    {
+      "id": "dev-mh-08",
+      "category": "multi_hop",
+      "refused": false,
+      "correctness": {
+        "correct": true,
+        "covered_share": 1.0,
+        "points": [
+          {
+            "point": "Des plans de communication à l'intention du personnel, des parties prenantes externes et des médias.",
+            "number": 1,
+            "reason": "The answer explicitly mentions communication plans for staff, external stakeholders, and the media.",
+            "status": "covered"
+          },
+          {
+            "point": "Des plans de notification aux clients.",
+            "number": 2,
+            "reason": "The answer explicitly mentions plans for client notification.",
+            "status": "covered"
+          },
+          {
+            "point": "Des procédures internes de remontée des informations, y compris les plaintes des clients liées aux TIC.",
+            "number": 3,
+            "reason": "The answer explicitly includes internal escalation procedures, including ICT-related client complaints.",
+            "status": "covered"
+          },
+          {
+            "point": "La fourniture d'informations aux entités financières qui agissent en tant que contreparties, le cas échéant.",
+            "number": 4,
+            "reason": "The answer explicitly mentions the notification to counterparties.",
+            "status": "covered"
+          },
+          {
+            "point": "Des plans de communication de crise favorisant une divulgation responsable, au minimum, des incidents majeurs ou des vulnérabilités majeures aux clients, aux contreparties et au public, le cas échéant.",
+            "number": 5,
+            "reason": "The answer explicitly mentions responsible disclosure of major incidents or vulnerabilities to clients, counterparties, and the public.",
+            "status": "covered"
+          },
+          {
+            "point": "Des politiques de communication distinguant le personnel participant à la gestion du risque lié aux TIC (en particulier la réponse et le rétablissement) du personnel qui doit être informé.",
+            "number": 6,
+            "reason": "The answer explicitly mentions the distinction between staff involved in ICT risk management and staff to be informed.",
+            "status": "covered"
+          },
+          {
+            "point": "Au moins une personne chargée de la stratégie de communication sur les incidents et de la fonction d'information du public et des médias.",
+            "number": 7,
+            "reason": "The answer explicitly mentions at least one person dedicated to public and media communication.",
+            "status": "covered"
+          }
+        ]
+      },
+      "citations": {
+        "checks": [
+          {
+            "sentence": "D'après DORA Art. 17(3)(d) et Art. 14, le processus de gestion des incidents liés aux TIC doit prévoir des plans de communication pour le personnel, les parties prenantes externes et les médias, ainsi que pour la notification aux clients et aux contreparties [S1][S2].",
+            "act": "dora",
+            "article": "17",
+            "cited": [
+              "S1",
+              "S2"
+            ],
+            "status": "correct"
+          }
+        ],
+        "bare_articles": 1,
         "quoted": 0
       },
       "source_recall": 1.0

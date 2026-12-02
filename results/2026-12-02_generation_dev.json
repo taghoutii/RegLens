@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-01",
+  "date": "2026-12-02",
   "name": "generation_dev",
   "config": {
     "split": "dev",
@@ -33,18 +33,18 @@
       "policy_topic": "ict_incident",
       "policy_section": 3
     },
-    "budget_usd": 1.0
+    "budget_usd": 0.1
   },
-  "questions": 32,
+  "questions": 40,
   "stopped": null,
   "cost": {
-    "total_usd": 0.08369,
-    "generator_usd": 0.00964,
-    "judge_usd": 0.07405,
-    "calls": 107,
-    "cached_calls": 6
+    "total_usd": 0.02179,
+    "generator_usd": 0.00196,
+    "judge_usd": 0.01983,
+    "calls": 28,
+    "cached_calls": 113
   },
-  "cost_per_question_usd": 0.00262,
+  "cost_per_question_usd": 0.00198,
   "summary": {
     "per_category": {
       "factual": {
@@ -52,6 +52,8 @@
         "refused": 0,
         "faithfulness": 0.933,
         "answer_relevancy": 0.83,
+        "faithfulness_nan": 0,
+        "answer_relevancy_nan": 0,
         "cites_evidence": 16
       },
       "logs": {
@@ -59,13 +61,26 @@
         "refused": 0,
         "faithfulness": 0.9,
         "answer_relevancy": 0.836,
+        "faithfulness_nan": 0,
+        "answer_relevancy_nan": 0,
         "cites_evidence": 4
+      },
+      "multi_hop": {
+        "n": 8,
+        "refused": 1,
+        "faithfulness": 0.769,
+        "answer_relevancy": 0.762,
+        "faithfulness_nan": 0,
+        "answer_relevancy_nan": 0,
+        "cites_evidence": 7
       },
       "out_of_corpus": {
         "n": 4,
         "refused": 4,
         "faithfulness": null,
         "answer_relevancy": null,
+        "faithfulness_nan": 0,
+        "answer_relevancy_nan": 0,
         "cites_evidence": 0
       },
       "policy_compliance": {
@@ -73,6 +88,8 @@
         "refused": 0,
         "faithfulness": 0.85,
         "answer_relevancy": 0.802,
+        "faithfulness_nan": 0,
+        "answer_relevancy_nan": 0,
         "cites_evidence": 3
       },
       "register": {
@@ -80,64 +97,68 @@
         "refused": 0,
         "faithfulness": 0.894,
         "answer_relevancy": 0.876,
+        "faithfulness_nan": 0,
+        "answer_relevancy_nan": 0,
         "cites_evidence": 4
       }
     },
-    "faithfulness": 0.911,
-    "answer_relevancy": 0.834,
+    "faithfulness": 0.882,
+    "answer_relevancy": 0.819,
+    "faithfulness_nan": 0,
+    "answer_relevancy_nan": 0,
     "correct_refusals": "4/4",
-    "false_refusals": "0/28",
-    "answers_with_citation": "27/28",
+    "false_refusals": "1/36",
+    "answers_with_citation": "34/35",
     "latency_ms": {
       "context": {
-        "median": 76.4,
-        "p95": 154.8,
-        "n": 29
+        "median": 63.1,
+        "p95": 71.6,
+        "n": 7
       },
       "dense": {
-        "median": 9.3,
-        "p95": 26.2,
-        "n": 29
+        "median": 8.2,
+        "p95": 19.6,
+        "n": 7
       },
       "embed": {
-        "median": 437.0,
-        "p95": 627.5,
-        "n": 29
+        "median": 532.1,
+        "p95": 578.5,
+        "n": 7
       },
       "fuse": {
-        "median": 0.0,
+        "median": 0.1,
         "p95": 0.1,
-        "n": 29
+        "n": 7
       },
       "generation": {
-        "median": 1545.0,
-        "p95": 2267.0,
-        "n": 29
+        "median": 1339.0,
+        "p95": 2261.2,
+        "n": 7
       },
       "pool": {
-        "median": 15.7,
-        "p95": 68.7,
-        "n": 29
+        "median": 14.1,
+        "p95": 36.9,
+        "n": 7
       },
       "rerank": {
-        "median": 15284.8,
-        "p95": 18045.7,
-        "n": 29
+        "median": 14988.9,
+        "p95": 18055.1,
+        "n": 7
       },
       "sparse": {
-        "median": 6.2,
-        "p95": 30.3,
-        "n": 29
+        "median": 5.6,
+        "p95": 18.6,
+        "n": 7
       },
       "total": {
-        "median": 17442.6,
-        "p95": 20797.5,
-        "n": 29
+        "median": 17643.5,
+        "p95": 20016.8,
+        "n": 7
       },
       "ttft": {
-        "median": 16637.5,
-        "p95": 19418.1,
-        "n": 29
+        "median": 16037.9,
+        "p95": 19196.8,
+        "n": 7
       }
     }
   },
@@ -161,28 +182,29 @@
         "[S1] AMLR, Art. 69 (amlr, en)\nAMLR — Article 69 — Reporting of suspicions\nArticle 69 — Reporting of suspicions\n1. Obliged entities, and, where applicable, their directors and employees, shall cooperate fully with the FIU by promptly:\n(a) reporting to the FIU, on their own initiative, where the obliged entity knows, suspects or has reasonable grounds to suspect that funds or activities, regardless of the amount involved, are the proceeds of criminal activity or are related to terrorist financing or criminal activity and by responding to requests by the FIU for additional information in such cases;\n(b) providing the FIU, at its request, with all necessary information, including information on transaction records, within the deadlines imposed.\nAll suspicious transactions, including attempted transactions and suspicions arising from the inability to conduct customer due diligence shall be reported in accordance with the first subparagraph.\nFor the purposes of the first subparagraph, obliged entities shall reply to requests for information by the FIU within 5 working days. In justified and urgent cases, FIUs may shorten that deadline, including to less than 24 hours.\nBy way of derogation from the third subparagraph, the FIU may extend the deadline for a response beyond the 5 working days where it considers it justified and provided that the extension does not undermine the FIU’s analysis.\n2. For the purposes of paragraph 1, obliged entities shall assess transactions or activities carried out by their customers on the basis of and against any relevant fact and information known to them or which they are in possession of. Where necessary, obliged entities shall prioritise their assessment taking into consideration the urgency of the transaction or activity and the risks affecting the Member State in which they are established.\nA suspicion pursuant to paragraph 1, point (a), shall be based on the characteristics of the customer and their counterparts, the size and nature of the transaction or activity or the methods and patterns thereof, the link between several transactions or activities, the origin, destination or use of funds, or any other circumstance known to the obliged entity, including the consistency of the transaction or activity with the information obtained pursuant to Chapter III including the risk profile of the client.\n3. By 10 July 2026, AMLA shall develop draft implementing technical standards and submit them to the Commission for adoption. Those draft implementing technical standards shall specify the format to be used for the reporting of suspicions pursuant to paragraph 1, point (a), and for the provision of transaction records pursuant to paragraph 1, point (b).\n4. Power is conferred on the Commission to adopt the implementing technical standards referred to in paragraph 3 of this Article in accordance with Article 53 of Regulation (EU) 2024/1620.\n5. By 10 July 2027, AMLA shall issue guidelines on indicators of suspicious activity or behaviours. Those guidelines shall be periodically updated.\n6. The compliance officer appointed in accordance with Article 11(2) shall transmit the information referred to in paragraph 1 of this Article to the FIU of the Member State in whose territory the obliged entity transmitting the information is established.\n7. Obliged entities shall ensure that the compliance officer appointed in accordance with Article 11(2), as well as any employee or person in a comparable position, including agents and distributors, involved in the performance of the tasks covered by this Article are protected against retaliation, discrimination and any other unfair treatment for carrying out those tasks.\nThis paragraph shall not affect the protection that the persons referred to in the first subparagraph may be entitled to under Directive (EU) 2019/1937.\n8. Where the activities of a partnership for information sharing result in the knowledge, suspicion or reasonable grounds to suspect that funds, regardless of the amount involved, are the proceeds of criminal activity or are related to terrorist financing, obliged entities which identified suspicions in relation to the activities of their customers may designate one among them which shall be tasked with the submission of a report to the FIU pursuant to paragraph 1, point (a). Such submission shall include at least the name and contact details of all the obliged entities that participated in the activities giving rise to the report.\nWhere the obliged entities referred to in the first subparagraph are established in several Member States, the information shall be reported to each relevant FIU. To that end, obliged entities shall ensure that the report is submitted by an obliged entity within the territory of the Member States where the FIU is located.\nWhere the obliged entities decide not to avail themselves of the possibility to submit a single report with the FIU pursuant to the first subparagraph, they shall include a reference in their reports to the fact that the suspicion is the result of the activities of a partnership for information sharing.\n9. The obliged entities referred to in paragraph 8 of this Article shall retain a copy of any reports submitted pursuant to that paragraph in accordance with Article 77.",
         "[S2] AMLR, Art. 11 (excerpt) (amlr, en)\nAMLR — Article 11 — Compliance functions\n4. Obliged entities shall take measures to ensure that the compliance officer is protected against retaliation, discrimination and any other unfair treatment, and that decisions of the compliance officer are not undermined or unduly influenced by commercial interests of the obliged entity.\n5. Obliged entities shall ensure that the compliance officer and the person responsible for the audit function referred to in Article 9(2), point (b), can report directly to the management body in its management function and, where such a body exists, to the management body in its supervisory function independently, and can raise concerns and warn the management body, where specific risk developments affect or may affect the obliged entity.\nObliged entities shall ensure that the persons directly or indirectly participating in implementation of this Regulation, Regulation (EU) 2023/1113 and any administrative act issued by any supervisor, have access to all information and data necessary to perform their tasks.\n6. The compliance manager shall regularly report on the implementation of the obliged entity’s internal policies, procedures and controls to the management body. In particular, the compliance manager shall submit once a year, or, where appropriate, more frequently, to the management body a report on the implementation of the obliged entity’s internal policies, procedures and controls drawn up by the compliance officer, and shall keep that body informed of the outcome of any reviews. The compliance manager shall take the necessary actions to remedy in a timely manner any deficiencies identified."
       ],
+      "request_key": "ff54049659cc90d34dc2e2ef1adf07c00135f695372d3a8ced6664948cccd84d",
       "cited": [
         "amlr#art-69",
         "amlr#art-11"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 783.4,
-        "dense": 50.2,
-        "sparse": 11.2,
+        "embed": 584.7,
+        "dense": 14.6,
+        "sparse": 20.0,
         "fuse": 0.1,
-        "pool": 25.3,
-        "rerank": 15950.8,
-        "context": 105.5,
-        "ttft": 17614.5,
+        "pool": 39.7,
+        "rerank": 18258.2,
+        "context": 145.5,
+        "ttft": 19750.8,
         "generation": 1643.0,
-        "total": 18573.2
+        "total": 19068.7
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00037425,
+        "cost_usd": 0.0,
         "input_tokens": 1831,
         "output_tokens": 166
       },
@@ -214,28 +236,29 @@
         "[S4] GDPR, Recital 170 (gdpr, en)\n(170) Since the objective of this Regulation, namely to ensure an equivalent level of protection of natural persons and the free flow of personal data throughout the Union, cannot be sufficiently achieved by the Member States and can rather, by reason of the scale or effects of the action, be better achieved at Union level, the Union may adopt measures, in accordance with the principle of subsidiarity as set out in Article 5 of the Treaty on European Union (TEU). In accordance with the principle of proportionality as set out in that Article, this Regulation does not go beyond what is necessary in order to achieve that objective.",
         "[S5] AMLR, Recital 46 (amlr, en)\n(46) There are circumstances where branches and subsidiaries of obliged entities are located in third countries where the minimum AML/CFT requirements, including data protection obligations, are less strict than the Union AML/CFT framework. In such situations, and in order to fully prevent the use of the Union’s financial system for the purposes of money laundering and terrorist financing and to ensure the highest standard of protection for personal data of Union citizens, those branches and subsidiaries should comply with AML/CFT requirements laid down at Union level. Where the law of a third country does not permit compliance with those requirements, for example because of limitations to the group’s ability to access, process or exchange information due to an insufficient level of data protection or banking secrecy law in that third country, obliged entities should take additional measures to ensure that branches and subsidiaries located in that country effectively handle the risks. AMLA should be tasked with developing draft regulatory technical standards specifying the type of such additional measures, taking into account the principle of proportionality."
       ],
+      "request_key": "fbf09290ed008200ed275e141c9a2fe350b96f26d791747b23e01aac35c5cf25",
       "cited": [
         "dora#art-4",
         "dora#art-4"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 437.0,
-        "dense": 15.6,
-        "sparse": 6.7,
+        "embed": 657.5,
+        "dense": 33.4,
+        "sparse": 31.4,
         "fuse": 0.1,
-        "pool": 14.6,
-        "rerank": 9596.5,
-        "context": 107.6,
-        "ttft": 10665.1,
+        "pool": 31.8,
+        "rerank": 12982.0,
+        "context": 103.7,
+        "ttft": 14326.9,
         "generation": 772.0,
-        "total": 10955.1
+        "total": 13844.4
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.0002979,
+        "cost_usd": 0.0,
         "input_tokens": 1774,
         "output_tokens": 53
       },
@@ -263,28 +286,29 @@
         "[S2] EMD2, Art. 3 (excerpt) (emd2, fr)\nEMD2 — Article 3 — Règles prudentielles générales\nAu cas où l’influence exercée par les personnes visées au deuxième alinéa est susceptible de se faire au détriment d’une gestion prudente et saine de l’établissement, les autorités compétentes expriment leur opposition ou prennent d’autres mesures appropriées pour mettre fin à cette situation. Ces mesures peuvent comprendre des injonctions, des sanctions à l’égard des dirigeants ou des responsables de la gestion, ou la suspension de l’exercice des droits de vote attachés aux actions ou parts détenues par les actionnaires ou associés en question.\nDes mesures similaires s’appliquent aux personnes physiques ou morales qui ne respectent pas l’obligation d’information préalable prévue au présent paragraphe.\nLorsqu’une participation est acquise en dépit de l’opposition des autorités compétentes, celles-ci, indépendamment d’autres sanctions à adopter, prévoient soit la suspension de l’exercice des droits de vote de l’acquéreur, soit la nullité des votes émis ou la possibilité de les annuler.\nLes États membres peuvent exempter ou autoriser leurs autorités compétentes à exempter totalement ou partiellement des obligations en vertu du présent paragraphe les établissements de monnaie électronique qui effectuent une ou plusieurs des activités énumérées à l’article 6, paragraphe 1, point e).",
         "[S3] PSD2, Art. 6 (psd2, en)\nPSD2 — Article 6 — Control of the shareholding\nArticle 6 — Control of the shareholding\n1. Any natural or legal person who has taken a decision to acquire or to further increase, directly or indirectly, a qualifying holding within the meaning of point (36) of Article 4(1)of Regulation (EU) No 575/2013 in a payment institution, as a result of which the proportion of the capital or of the voting rights held would reach or exceed 20 %, 30 % or 50 %, or so that the payment institution would become its subsidiary, shall inform the competent authorities of that payment institution in writing of their intention in advance. The same applies to any natural or legal person who has taken a decision to dispose, directly or indirectly, of a qualifying holding, or to reduce its qualifying holding so that the proportion of the capital or of the voting rights held would fall below 20 %, 30 % or 50 %, or so that the payment institution would cease to be its subsidiary.\n2. The proposed acquirer of a qualifying holding shall supply to the competent authority information indicating the size of the intended holding and relevant information referred to in Article 23(4) of Directive 2013/36/EU.\n3. Member States shall require that where the influence exercised by a proposed acquirer, as referred to in paragraph 2 is likely to operate to the detriment of the prudent and sound management of the payment institution, the competent authorities shall express their opposition or take other appropriate measures to bring that situation to an end. Such measures may include injunctions, penalties against directors or the persons responsible for the management, or the suspension of the exercise of the voting rights attached to the shares held by the shareholders or members of the payment institution in question.\nSimilar measures shall apply to natural or legal persons who fail to comply with the obligation to provide prior information, as laid down in this Article.\n4. If a holding is acquired despite the opposition of the competent authorities, Member States shall, regardless of any other penalty to be adopted, provide for the exercise of the corresponding voting rights to be suspended, the nullity of votes cast or the possibility of annulling those votes."
       ],
+      "request_key": "46559dfb030b98cd7a749adee031b029928e737176fce8c7364a1ffb6b2bb7bc",
       "cited": [
         "emd2#art-3",
         "emd2#art-3"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 482.5,
-        "dense": 25.0,
-        "sparse": 30.1,
+        "embed": 810.8,
+        "dense": 30.6,
+        "sparse": 26.9,
         "fuse": 0.0,
-        "pool": 31.9,
-        "rerank": 16993.7,
-        "context": 77.9,
-        "ttft": 18345.1,
+        "pool": 65.6,
+        "rerank": 24000.4,
+        "context": 97.0,
+        "ttft": 25735.3,
         "generation": 1492.0,
-        "total": 19138.1
+        "total": 25035.9
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.0003249,
+        "cost_usd": 0.0,
         "input_tokens": 1974,
         "output_tokens": 138
       },
@@ -314,28 +338,29 @@
         "[S3] RTS 2024/1774, Art. 23 (dora_rts_ict_risk_framework, en)\nRTS 2024/1774 — Article 23 — Anomalous activities detection and criteria for ICT-related incidents detection and response\nArticle 23 — Anomalous activities detection and criteria for ICT-related incidents detection and response\n1. Financial entities shall set clear roles and responsibilities to effectively detect and respond to ICT-related incidents and anomalous activities.\n2. The mechanism to promptly detect anomalous activities, including ICT network performance issues and ICT-related incidents, as referred to in Article 10(1) of Regulation (EU) 2022/2554, shall enable financial entities to:\n(a) collect, monitor, and analyse all of the following: (i) internal and external factors, including at least the logs collected in accordance with Article 12 of this Regulation, information from business and ICT functions, and any problem reported by users of the financial entity; (ii) potential internal and external cyber threats, considering scenarios commonly used by threat actors and scenarios based on threat intelligence activity; (iii) ICT-related incident notification from an ICT third-party service provider of the financial entity detected in the ICT systems and networks of the ICT third-party service provider and that may affect the financial entity;\n(b) identify anomalous activities and behaviour, and implement tools generating alerts for anomalous activities and behaviour, at least for ICT assets and information assets supporting critical or important functions;\n(c) prioritise the alerts referred to in point (b) to allow for the management of the detected ICT-related incidents within the expected resolution time, as specified by financial entities, both during and outside working hours;\n(d) record, analyse, and evaluate any relevant information on all anomalous activities and behaviours automatically or manually.\nFor the purposes of point (b), the tools referred to in that point shall contain the tools that provide automated alerts based on pre-defined rules to identify anomalies affecting the completeness and integrity of the data sources or log collection.\n3. Financial entities shall protect any recording of the anomalous activities against tampering and unauthorised access at rest, in transit and, where relevant, in use.\n4. Financial entities shall log all relevant information for each detected anomalous activity enabling:\n(a) the identification of the date and time of occurrence of the anomalous activity;\n(b) the identification of the date and time of detection of the anomalous activity;\n(c) the identification of the type of the anomalous activity.\n5. Financial entities shall consider all of the following criteria to trigger the ICT-related incident detection and response processes referred to in Article 10(2) of Regulation (EU) 2022/2554:\n(a) indications that malicious activity may have been carried out in an ICT system or network, or that such ICT system or network may have been compromised;\n(b) data losses detected in relation to the availability, authenticity, integrity, and confidentiality of data;\n(c) adverse impact detected on financial entity’s transactions and operations;\n(d) ICT systems’ and network unavailability.\n6. For the purposes of paragraph 5, financial entities shall also consider the criticality of the services affected.",
         "[S4] RTS 2024/1774, Art. 23 (excerpt) (dora_rts_ict_risk_framework, fr)\nRTS 2024/1774 — Article 23 — Détection des activités anormales et critères pour la détection des incidents liés aux TIC et la réponse à ces incidents\n3. Les entités financières protègent tout enregistrement d’activités anormales contre toute falsification et tout accès non autorisé au repos, en transit et, le cas échéant, en cours d’utilisation.\n4. Les entités financières journalisent, pour chaque activité anormale détectée, toutes les informations pertinentes permettant:\na) de déterminer la date et l’heure de survenance de l’activité anormale;\nb) de déterminer la date et l’heure de détection de l’activité anormale;\nc) de déterminer le type d’activité anormale.\n5. Pour déclencher les processus de détection des incidents liés aux TIC et de réponse à ces incidents visés à l’article 10, paragraphe 2, du règlement (UE) 2022/2554, les entités financières tiennent compte de l’ensemble des critères suivants:\na) des éléments indiquant qu’une activité malveillante est susceptible d’avoir été menée dans un système ou un réseau de TIC, ou que ce système ou réseau de TIC est susceptible d’avoir été compromis;\nb) des pertes de données détectées en lien avec la disponibilité, l’authenticité, l’intégrité et la confidentialité des données;\nc) une incidence négative détectée sur les transactions et opérations de l’entité financière;\nd) l’indisponibilité des systèmes et réseaux de TIC.\n6. Aux fins du paragraphe 5, les entités financières tiennent également compte de la criticité des services affectés."
       ],
+      "request_key": "2036b8a77fb9ae30fdcda90a2117e9b2b52faefa968e7c77af1f40db5b8011b4",
       "cited": [
         "dora_rts_incident_classification#art-6",
         "dora_rts_incident_classification#art-6"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 477.0,
-        "dense": 10.5,
-        "sparse": 7.0,
-        "fuse": 0.0,
-        "pool": 14.0,
-        "rerank": 15600.3,
-        "context": 86.0,
-        "ttft": 16719.8,
+        "embed": 619.9,
+        "dense": 29.5,
+        "sparse": 7.7,
+        "fuse": 0.1,
+        "pool": 13.6,
+        "rerank": 21475.2,
+        "context": 61.0,
+        "ttft": 22732.0,
         "generation": 1243.0,
-        "total": 17442.6
+        "total": 22210.3
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00032385,
+        "cost_usd": 0.0,
         "input_tokens": 1967,
         "output_tokens": 138
       },
@@ -363,27 +388,28 @@
         "[S2] RTS 2024/1774, Art. 11 (dora_rts_ict_risk_framework, en)\nRTS 2024/1774 — Article 11 — Data and system security\nArticle 11 — Data and system security\n1. As part of the ICT security policies, procedures, protocols, and tools referred to in Article 9(2) of Regulation (EU) 2022/2554, financial entities shall develop, document, and implement a data and system security procedure.\n2. The data and system security procedure referred to in paragraph 1 shall contain all of the following elements related to data and ICT system security, in accordance with the classification established in accordance with Article 8(1) of Regulation (EU) 2022/2554:\n(a) the access restrictions referred to in Article 21 of this Regulation, supporting the protection requirements for each level of classification;\n(b) the identification of a secure configuration baseline for ICT assets that minimise exposure of those ICT assets to cyber threats and measures to verify regularly that those baselines are effectively deployed;\n(c) the identification of security measures to ensure that only authorised software is installed in ICT systems and endpoint devices;\n(d) the identification of security measures against malicious codes;\n(e) the identification of security measures to ensure that only authorised data storage media, systems, and endpoint devices are used to transfer and store data of the financial entity;\n(f) the following requirements to secure the use of portable endpoint devices and private non-portable endpoint devices: (i) the requirement to use a management solution to remotely manage the endpoint devices and remotely wipe the financial entity’s data; (ii) the requirement to use security mechanisms that cannot be modified, removed or bypassed by staff members or ICT third-party service providers in an unauthorised manner; (iii) the requirement to use removable data storage devices only where the residual ICT risk remains within the financial entity’s risk tolerance level referred to in Article 3, first subparagraph, point (a);\n(g) the process to securely delete data, present on premises of the financial entity or stored externally, that the financial entity no longer needs to collect or to store;\n(h) the process to securely dispose or decommission of data storage devices present on premises of the financial entity or stored externally containing confidential information;\n(i) the identification and implementation of security measures to prevent data loss and leakage for systems and endpoint devices;\n(j) the implementation of security measures to ensure that teleworking and the use of private endpoint devices does not adversely impact the ICT security of the financial entity;\n(k) for ICT assets or services operated by an ICT third-party service provider, the identification and implementation of requirements to maintain digital operational resilience, in accordance with the results of the data classification and ICT risk assessment.\nFor the purposes of point (b), the secure configuration baseline referred to in that point shall take into account leading practices and appropriate techniques laid down in the standards defined in Article 2, point (1), of\nRegulation (EU) No 1025/2012.\nFor the purposes of point (k), financial entities shall consider the following:\n(a) the implementation of vendor recommended settings on the elements operated by the financial entity;\n(b) a clear allocation of information security roles and responsibilities between the financial entity and the ICT third-party service provider, in accordance with the principle of full responsibility of the financial entity over its ICT third-party service provider referred to in Article 28(1), point (a), of Regulation (EU) 2022/2554, and for financial entities referred to in Article 28(2) of that Regulation, and in accordance with the financial entity’s policy on the use of ICT services supporting critical or important functions;\n(c) the need to ensure and maintain adequate competences within the financial entity in the management and security of the service used;\n(d) technical and organisational measures to minimise the risks related to the infrastructure used by the ICT third-party service provider for its ICT services, considering leading practices, and standards as defined in Article 2, point (1), of Regulation (EU) No 1025/2012.",
         "[S3] RTS 2025/301, Recital 1 (dora_rts_incident_reporting, en)\n(1) To ensure the harmonisation and simplication of the notification and reporting requirements for major ICT-related incidents referred to in Article 19(4) of Regulation (EU) 2022/2554, the time limits for reporting major ICT-related incidents should follow a consistent approach for all types of financial entities. For these reasons, the time limits should also, to the greatest extent possible, follow a consistent approach with, and at least be equivalent in effect to, the requirements set out in Directive (EU) 2022/2555 of the European Parliament and of the Council ( 2 ) ."
       ],
+      "request_key": "9db5f46796db452acc284dbe9677cbb2801498223b0f412647279c8882996ccf",
       "cited": [
         "dora_rts_ict_risk_framework#art-12"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 606.6,
-        "dense": 8.8,
-        "sparse": 5.9,
-        "fuse": 0.0,
-        "pool": 13.8,
-        "rerank": 18998.9,
-        "context": 56.6,
-        "ttft": 20405.6,
+        "embed": 759.8,
+        "dense": 9.1,
+        "sparse": 22.2,
+        "fuse": 0.1,
+        "pool": 23.2,
+        "rerank": 24228.6,
+        "context": 37.8,
+        "ttft": 25795.8,
         "generation": 1246.0,
-        "total": 20941.4
+        "total": 25085.3
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.0003399,
+        "cost_usd": 0.0,
         "input_tokens": 1914,
         "output_tokens": 88
       },
@@ -409,28 +435,29 @@
         "[S1] AI Act, Art. 49 (ai_act, en)\nAI Act — Article 49 — Registration\nArticle 49 — Registration\n1. Before placing on the market or putting into service a high-risk AI system listed in Annex III, with the exception of high-risk AI systems referred to in point 2 of Annex III, the provider or, where applicable, the authorised representative shall register themselves and their system in the EU database referred to in Article 71.\n2. Before placing on the market or putting into service an AI system for which the provider has concluded that it is not high-risk according to Article 6(3), that provider or, where applicable, the authorised representative shall register themselves and that system in the EU database referred to in Article 71.\n3. Before putting into service or using a high-risk AI system listed in Annex III, with the exception of high-risk AI systems listed in point 2 of Annex III, deployers that are public authorities, Union institutions, bodies, offices or agencies or persons acting on their behalf shall register themselves, select the system and register its use in the EU database referred to in Article 71.\n4. For high-risk AI systems referred to in points 1, 6 and 7 of Annex III, in the areas of law enforcement, migration, asylum and border control management, the registration referred to in paragraphs 1, 2 and 3 of this Article shall be in a secure non-public section of the EU database referred to in Article 71 and shall include only the following information, as applicable, referred to in:\n(a) Section A, points 1 to 10, of Annex VIII, with the exception of points 6, 8 and 9;\n(b) Section B, points 1 to 5, and points 8 and 9 of Annex VIII;\n(c) Section C, points 1 to 3, of Annex VIII;\n(d) points 1, 2, 3 and 5, of Annex IX.\nOnly the Commission and national authorities referred to in Article 74(8) shall have access to the respective restricted sections of the EU database listed in the first subparagraph of this paragraph.\n5. High-risk AI systems referred to in point 2 of Annex III shall be registered at national level.",
         "[S2] AI Act, Art. 6 (ai_act, en)\nAI Act — Article 6 — Classification rules for high-risk AI systems\nArticle 6 — Classification rules for high-risk AI systems\n1. Irrespective of whether an AI system is placed on the market or put into service independently of the products referred to in points (a) and (b), that AI system shall be considered to be high-risk where both of the following conditions are fulfilled:\n(a) the AI system is intended to be used as a safety component of a product, or the AI system is itself a product, covered by the Union harmonisation legislation listed in Annex I;\n(b) the product whose safety component pursuant to point (a) is the AI system, or the AI system itself as a product, is required to undergo a third-party conformity assessment, with a view to the placing on the market or the putting into service of that product pursuant to the Union harmonisation legislation listed in Annex I.\n2. In addition to the high-risk AI systems referred to in paragraph 1, AI systems referred to in Annex III shall be considered to be high-risk.\n3. By derogation from paragraph 2, an AI system referred to in Annex III shall not be considered to be high-risk where it does not pose a significant risk of harm to the health, safety or fundamental rights of natural persons, including by not materially influencing the outcome of decision making.\nThe first subparagraph shall apply where any of the following conditions is fulfilled:\n(a) the AI system is intended to perform a narrow procedural task;\n(b) the AI system is intended to improve the result of a previously completed human activity;\n(c) the AI system is intended to detect decision-making patterns or deviations from prior decision-making patterns and is not meant to replace or influence the previously completed human assessment, without proper human review; or\n(d) the AI system is intended to perform a preparatory task to an assessment relevant for the purposes of the use cases listed in Annex III.\nNotwithstanding the first subparagraph, an AI system referred to in Annex III shall always be considered to be high-risk where the AI system performs profiling of natural persons.\n4. A provider who considers that an AI system referred to in Annex III is not high-risk shall document its assessment before that system is placed on the market or put into service. Such provider shall be subject to the registration obligation set out in Article 49(2). Upon request of national competent authorities, the provider shall provide the documentation of the assessment.\n5. The Commission shall, after consulting the European Artificial Intelligence Board (the ‘Board’), and no later than 2 February 2026, provide guidelines specifying the practical implementation of this Article in line with Article 96 together with a comprehensive list of practical examples of use cases of AI systems that are high-risk and not high-risk.\n6. The Commission is empowered to adopt delegated acts in accordance with Article 97 in order to amend paragraph 3, second subparagraph, of this Article by adding new conditions to those laid down therein, or by modifying them, where there is concrete and reliable evidence of the existence of AI systems that fall under the scope of Annex III, but do not pose a significant risk of harm to the health, safety or fundamental rights of natural persons.\n7. The Commission shall adopt delegated acts in accordance with Article 97 in order to amend paragraph 3, second subparagraph, of this Article by deleting any of the conditions laid down therein, where there is concrete and reliable evidence that this is necessary to maintain the level of protection of health, safety and fundamental rights provided for by this Regulation.\n8. Any amendment to the conditions laid down in paragraph 3, second subparagraph, adopted in accordance with paragraphs 6 and 7 of this Article shall not decrease the overall level of protection of health, safety and fundamental rights provided for by this Regulation and shall ensure consistency with the delegated acts adopted pursuant to Article 7(1), and take account of market and technological developments."
       ],
+      "request_key": "d36883fddbdf1e3335673e7c19421ab2f1163a5e33024cabc73475b8212dbd61",
       "cited": [
         "ai_act#art-49",
         "ai_act#art-6"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 416.1,
-        "dense": 10.8,
-        "sparse": 6.7,
+        "embed": 516.3,
+        "dense": 20.5,
+        "sparse": 27.1,
         "fuse": 0.1,
-        "pool": 71.9,
-        "rerank": 16514.8,
-        "context": 40.5,
-        "ttft": 17609.9,
+        "pool": 13.6,
+        "rerank": 21885.5,
+        "context": 49.0,
+        "ttft": 23061.1,
         "generation": 1093.0,
-        "total": 18157.8
+        "total": 22517.1
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.0003282,
+        "cost_usd": 0.0,
         "input_tokens": 1784,
         "output_tokens": 101
       },
@@ -456,28 +483,29 @@
         "[S1] AMLR, Annex III (amlr, fr)\nAMLR — Annexe III — Facteurs de risque plus élevé\nANNEXE III\nFacteurs de risque plus élevé\nLa liste figurant ci-après est une liste non exhaustive des facteurs et des types d’éléments indicatifs d’un risque potentiellement plus élevé visés à l’article 20:\n1) Facteurs de risque liés aux clients: a) relation d’affaires ou transaction à titre occasionnel se déroulant dans des circonstances inhabituelles; b) clients résidant dans des zones géographiques à haut risque visées au point 3); c) personnes morales ou constructions juridiques qui sont des structures de détention d’actifs personnels; d) sociétés dont le capital est détenu par des actionnaires mandataires (<PERSON>) ou représenté par des actions au porteur; e) activités nécessitant beaucoup d’argent liquide; f) sociétés dont la structure de propriété paraît inhabituelle ou exagérément complexe au regard de la nature de leurs activités; g) client ressortissant d’un pays tiers qui demande des droits de séjour dans un État membre en échange de tout type d’investissements, y compris les transferts de capitaux, l’achat ou la location de biens, les investissements en obligations d’État, les investissements dans des sociétés, le don ou la dotation d’une activité contribuant au bien public et les contributions au budget de l’État; h) le client est une entité ou construction juridique crée ou mise en place dans un pays ou territoire où elle n’a pas d’activité économique réelle, de présence économique substantielle ou de justification économique apparente; i) le client est détenu directement ou indirectement par une ou plusieurs entités ou constructions en vertu du point h);\n2) Facteurs de risque liés aux produits, aux services, aux transactions ou aux canaux de distribution: a) banque privée; b) produits ou transactions susceptibles de favoriser l’anonymat; c) paiements reçus de tiers inconnus ou non associés; d) nouveaux produits et nouvelles pratiques commerciales, notamment les nouveaux mécanismes de distribution, et utilisation de technologies nouvelles ou en cours de développement pour des produits nouveaux ou préexistants; e) transactions liées au pétrole, aux armes, aux métaux précieux ou aux pierres précieuses, aux produits du tabac, aux biens culturels et autres objets ayant une valeur archéologique, historique, culturelle et religieuse, ou une valeur scientifique rare, ainsi qu’à l’ivoire et aux espèces protégées;\n3) Facteurs de risques géographiques: a) pays tiers faisant l’objet d’une surveillance accrue ou identifiés d’une autre manière par le GAFI en raison des faiblesses en matière de conformité que présentent leurs dispositifs de LBC/FT; b) pays tiers identifiés par des sources crédibles/procédures reconnues, telles que des évaluations mutuelles, des rapports d’évaluation détaillée ou des rapports de suivi publiés, comme n’étant pas dotés de dispositifs efficaces de LBC/FT; c) pays tiers identifiés par des sources crédibles/procédures reconnues comme présentant des niveaux significatifs de corruption ou d’autre activité criminelle; d) pays tiers faisant l’objet de sanctions, d’embargos ou d’autres mesures similaires imposés, par exemple, par l’Union ou par les Nations unies; e) pays tiers qui financent ou soutiennent des activités terroristes ou sur le territoire desquels opèrent des organisations terroristes désignées; f) pays tiers identifiés par des sources crédibles ou selon des procédures reconnues comme favorisant l’opacité financière: i) en créant des obstacles à la coopération et à l’échange d’informations avec d’autres pays ou territoires; ii) en ayant des lois strictes en matière de secret des affaires ou de secret bancaire qui empêchent les établissements et les membres de leur personnel de fournir aux autorités compétentes des informations relatives au client, y compris au moyen d’amendes et de sanctions; iii) en ayant des contrôles insuffisants en ce qui concerne la création d’entités juridiques ou la mise en place de constructions juridiques; ou iv) en n’exigeant pas l’enregistrement ou la conservation des informations sur les bénéficiaires effectifs dans une base de données centrale ou un registre central.",
         "[S2] AMLR, Annex III (excerpt) (amlr, en)\nAMLR — Annex III — Higher risk factors\n(2) Product, service, transaction or delivery channel risk factors: (a) private banking; (b) products or transactions that might favour anonymity; (c) payment received from unknown or unassociated third parties; (d) new products and new business practices, including new delivery mechanism, and the use of new or developing technologies for both new and pre-existing products; (e) transactions related to oil, arms, precious metals or stones, tobacco products, cultural artefacts and other items of archaeological, historical, cultural and religious importance, or of rare scientific value, as well as ivory and protected species;\n(3) Geographical risk factors: (a) third countries subject to increased monitoring or otherwise identified by the FATF due to the compliance weaknesses in their AML/CFT systems; (b) third countries identified by credible sources / acknowledged processes, such as mutual evaluations, detailed assessment reports or published follow-up reports, as not having effective AML/CFT systems; (c) third countries identified by credible sources / acknowledged processes as having significant levels of corruption or other criminal activity; (d) third countries subject to sanctions, embargos or similar measures issued by, for example, the Union or the UN; (e) third countries providing funding or support for terrorist activities, or that have designated terrorist organisations operating within their country; (f) third countries identified by credible sources or pursuant to acknowledged processes as enabling financial secrecy by: (i) posing barriers to the cooperation and exchange of information with other jurisdictions; (ii) having strict corporate or banking secrecy laws which prevent institutions and their employees from providing customer information to competent authorities, including through fines and penalties; (iii) having weak controls for the creation of legal entities or setting up of legal arrangements; or (iv) not requiring beneficial ownership information to be recorded or held in a central database or register."
       ],
+      "request_key": "fefca6144e70cd7bb74e0d45c913fd5d3fd4b343c14e27e4aa1a9e7167817e7d",
       "cited": [
         "amlr#anx-III",
         "amlr#anx-III"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 411.5,
-        "dense": 9.5,
-        "sparse": 5.6,
-        "fuse": 0.1,
-        "pool": 13.9,
-        "rerank": 13107.2,
-        "context": 44.1,
-        "ttft": 14787.9,
+        "embed": 417.5,
+        "dense": 28.2,
+        "sparse": 6.0,
+        "fuse": 0.0,
+        "pool": 14.1,
+        "rerank": 18064.4,
+        "context": 37.5,
+        "ttft": 19763.7,
         "generation": 2032.0,
-        "total": 15628.6
+        "total": 18579.7
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00032775,
+        "cost_usd": 0.0,
         "input_tokens": 1761,
         "output_tokens": 196
       },
@@ -503,27 +531,28 @@
         "[S1] GDPR, Art. 37 (gdpr, en)\nGDPR — Article 37 — Designation of the data protection officer\nArticle 37 — Designation of the data protection officer\n1. The controller and the processor shall designate a data protection officer in any case where:\n(a) the processing is carried out by a public authority or body, except for courts acting in their judicial capacity;\n(b) the core activities of the controller or the processor consist of processing operations which, by virtue of their nature, their scope and/or their purposes, require regular and systematic monitoring of data subjects on a large scale; or\n(c) the core activities of the controller or the processor consist of processing on a large scale of special categories of data pursuant to Article 9 and personal data relating to criminal convictions and offences referred to in Article 10.\n2. A group of undertakings may appoint a single data protection officer provided that a data protection officer is easily accessible from each establishment.\n3. Where the controller or the processor is a public authority or body, a single data protection officer may be designated for several such authorities or bodies, taking account of their organisational structure and size.\n4. In cases other than those referred to in paragraph 1, the controller or processor or associations and other bodies representing categories of controllers or processors may or, where required by Union or Member State law shall, designate a data protection officer. The data protection officer may act for such associations and other bodies representing controllers or processors.\n5. The data protection officer shall be designated on the basis of professional qualities and, in particular, expert knowledge of data protection law and practices and the ability to fulfil the tasks referred to in Article 39.\n6. The data protection officer may be a staff member of the controller or processor, or fulfil the tasks on the basis of a service contract.\n7. The controller or the processor shall publish the contact details of the data protection officer and communicate them to the supervisory authority.",
         "[S2] GDPR, Art. 47 (gdpr, en)\nGDPR — Article 47 — Binding corporate rules\nArticle 47 — Binding corporate rules\n1. The competent supervisory authority shall approve binding corporate rules in accordance with the consistency mechanism set out in Article 63, provided that they:\n(a) are legally binding and apply to and are enforced by every member concerned of the group of undertakings, or group of enterprises engaged in a joint economic activity, including their employees;\n(b) expressly confer enforceable rights on data subjects with regard to the processing of their personal data; and\n(c) fulfil the requirements laid down in paragraph 2.\n2. The binding corporate rules referred to in paragraph 1 shall specify at least:\n(a) the structure and contact details of the group of undertakings, or group of enterprises engaged in a joint economic activity and of each of its members;\n(b) the data transfers or set of transfers, including the categories of personal data, the type of processing and its purposes, the type of data subjects affected and the identification of the third country or countries in question;\n(c) their legally binding nature, both internally and externally;\n(d) the application of the general data protection principles, in particular purpose limitation, data minimisation, limited storage periods, data quality, data protection by design and by default, legal basis for processing, processing of special categories of personal data, measures to ensure data security, and the requirements in respect of onward transfers to bodies not bound by the binding corporate rules;\n(e) the rights of data subjects in regard to processing and the means to exercise those rights, including the right not to be subject to decisions based solely on automated processing, including profiling in accordance with Article 22, the right to lodge a complaint with the competent supervisory authority and before the competent courts of the Member States in accordance with Article 79, and to obtain redress and, where appropriate, compensation for a breach of the binding corporate rules;\n(f) the acceptance by the controller or processor established on the territory of a Member State of liability for any breaches of the binding corporate rules by any member concerned not established in the Union; the controller or the processor shall be exempt from that liability, in whole or in part, only if it proves that that member is not responsible for the event giving rise to the damage;\n(g) how the information on the binding corporate rules, in particular on the provisions referred to in points (d), (e) and (f) of this paragraph is provided to the data subjects in addition to Articles 13 and 14;\n(h) the tasks of any data protection officer designated in accordance with Article 37 or any other person or entity in charge of the monitoring compliance with the binding corporate rules within the group of undertakings, or group of enterprises engaged in a joint economic activity, as well as monitoring training and complaint-handling;\n(i) the complaint procedures;\n(j) the mechanisms within the group of undertakings, or group of enterprises engaged in a joint economic activity for ensuring the verification of compliance with the binding corporate rules. Such mechanisms shall include data protection audits and methods for ensuring corrective actions to protect the rights of the data subject. Results of such verification should be communicated to the person or entity referred to in point (h) and to the board of the controlling undertaking of a group of undertakings, or of the group of enterprises engaged in a joint economic activity, and should be available upon request to the competent supervisory authority;\n(k) the mechanisms for reporting and recording changes to the rules and reporting those changes to the supervisory authority;\n(l) the cooperation mechanism with the supervisory authority to ensure compliance by any member of the group of undertakings, or group of enterprises engaged in a joint economic activity, in particular by making available to the supervisory authority the results of verifications of the measures referred to in point (j);\n(m) the mechanisms for reporting to the competent supervisory authority any legal requirements to which a member of the group of undertakings, or group of enterprises engaged in a joint economic activity is subject in a third country which are likely to have a substantial adverse effect on the guarantees provided by the binding corporate rules; and\n(n) the appropriate data protection training to personnel having permanent or regular access to personal data.\n3. The Commission may specify the format and procedures for the exchange of information between controllers, processors and supervisory authorities for binding corporate rules within the meaning of this Article. Those implementing acts shall be adopted in accordance with the examination procedure set out in Article 93(2)."
       ],
+      "request_key": "376e9f37922a6c5d96b782a42646cc52f053c6412696b7b8c97acf8e9466e904",
       "cited": [
         "gdpr#art-37"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 534.2,
-        "dense": 24.3,
-        "sparse": 30.4,
+        "embed": 708.0,
+        "dense": 8.5,
+        "sparse": 15.4,
         "fuse": 0.1,
-        "pool": 14.0,
-        "rerank": 17321.7,
-        "context": 26.6,
-        "ttft": 18530.3,
+        "pool": 35.8,
+        "rerank": 22303.0,
+        "context": 69.7,
+        "ttft": 23719.5,
         "generation": 2183.0,
-        "total": 20139.4
+        "total": 23145.3
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00038505,
+        "cost_usd": 0.0,
         "input_tokens": 1831,
         "output_tokens": 274
       },
@@ -551,28 +580,29 @@
         "[S2] EMD2, Art. 5 (excerpt) (emd2, en)\nEMD2 — Article 5 — Own funds\n4. Where an electronic money institution carries out any of the activities referred to in Article 6(1)(a) that are not linked to the issuance of electronic money or any of the activities referred to in Article 6(1)(b) to (e) and the amount of outstanding electronic money is unknown in advance, the competent authorities shall allow that electronic money institution to calculate its own funds requirements on the basis of a representative portion assumed to be used for the issuance of electronic money, provided such a representative portion can be reasonably estimated on the basis of historical data and to the satisfaction of the competent authorities. Where an electronic money institution has not completed a sufficient period of business, its own funds requirements shall be calculated on the basis of projected outstanding electronic money evidenced by its business plan subject to any adjustment to that plan having been required by the competent authorities.",
         "[S3] PSD2, Art. 9 (excerpt) (psd2, fr)\nPSD2 — Article 9 — Calcul des fonds propres\nMéthode B Le montant des fonds propres de l’établissement de paiement est au moins égal à la somme des éléments suivants, multipliée par le facteur d’échelle k déterminé au paragraphe 2, où le volume des paiements représente un douzième du montant total des opérations de paiement exécutées par l’établissement de paiement au cours de l’année précédente: a) 4,0 % de la tranche du volume des paiements allant jusqu’à 5 000 000 EUR; plus b) 2,5 % de la tranche du volume des paiements comprise entre 5 000 000 EUR et 10 000 000 EUR; plus c) 1 % de la tranche du volume des paiements comprise entre 10 000 000 EUR et 100 000 000 EUR; plus d) 0,5 % de la tranche du volume des paiements comprise entre 100 000 000 EUR et 250 000 000 EUR; plus e) 0,25 % de la tranche du volume des paiements supérieure à 250 000 000 EUR."
       ],
+      "request_key": "c11666f010bb5e9c1327c8003d97053d867a310b8959bb56387e24ef44f3e4db",
       "cited": [
         "emd2#art-5",
         "emd2#art-5"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 469.9,
-        "dense": 9.5,
-        "sparse": 5.7,
+        "embed": 605.1,
+        "dense": 19.8,
+        "sparse": 6.6,
         "fuse": 0.0,
-        "pool": 13.7,
-        "rerank": 15136.1,
-        "context": 33.2,
-        "ttft": 16223.1,
+        "pool": 14.5,
+        "rerank": 20914.2,
+        "context": 76.2,
+        "ttft": 22191.4,
         "generation": 1281.0,
-        "total": 16954.4
+        "total": 21640.8
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.0003705,
+        "cost_usd": 0.0,
         "input_tokens": 1930,
         "output_tokens": 135
       },
@@ -598,27 +628,28 @@
         "[S1] GDPR, Recital 164 (gdpr, fr)\n(164) En ce qui concerne les pouvoirs qu'ont les autorités de contrôle d'obtenir du responsable du traitement ou du sous-traitant l'accès aux données à caractère personnel et l'accès à leurs locaux, les États membres peuvent adopter par la loi, dans les limites du présent règlement, des règles spécifiques visant à garantir l'obligation de secret professionnel ou d'autres obligations de secret équivalentes, dans la mesure où cela est nécessaire pour concilier le droit à la protection des données à caractère personnel et l'obligation de secret professionnel. Cela s'entend sans préjudice des obligations existantes incombant aux États membres en matière d'adoption de règles relatives au secret professionnel lorsque le droit de l'Union l'impose.",
         "[S2] GDPR, Art. 58 (gdpr, fr)\nGDPR — Article 58 — Pouvoirs\nArticle 58 — Pouvoirs\n1. Chaque autorité de contrôle dispose de tous les pouvoirs d'enquête suivants:\na) ordonner au responsable du traitement et au sous-traitant, et, le cas échéant, au représentant du responsable du traitement ou du sous-traitant, de lui communiquer toute information dont elle a besoin pour l'accomplissement de ses missions;\nb) mener des enquêtes sous la forme d'audits sur la protection des données;\nc) procéder à un examen des certifications délivrées en application de l'article 42, paragraphe 7;\nd) notifier au responsable du traitement ou au sous-traitant une violation alléguée du présent règlement;\ne) obtenir du responsable du traitement et du sous-traitant l'accès à toutes les données à caractère personnel et à toutes les informations nécessaires à l'accomplissement de ses missions;\nf) obtenir l'accès à tous les locaux du responsable du traitement et du sous-traitant, notamment à toute installation et à tout moyen de traitement, conformément au droit de l'Union ou au droit procédural des États membres.\n2. Chaque autorité de contrôle dispose du pouvoir d'adopter toutes les mesures correctrices suivantes:\na) avertir un responsable du traitement ou un sous-traitant du fait que les opérations de traitement envisagées sont susceptibles de violer les dispositions du présent règlement;\nb) rappeler à l'ordre un responsable du traitement ou un sous-traitant lorsque les opérations de traitement ont entraîné une violation des dispositions du présent règlement;\nc) ordonner au responsable du traitement ou au sous-traitant de satisfaire aux demandes présentées par la personne concernée en vue d'exercer ses droits en application du présent règlement;\nd) ordonner au responsable du traitement ou au sous-traitant de mettre les opérations de traitement en conformité avec les dispositions du présent règlement, le cas échéant, de manière spécifique et dans un délai déterminé;\ne) ordonner au responsable du traitement de communiquer à la personne concernée une violation de données à caractère personnel;\nf) imposer une limitation temporaire ou définitive, y compris une interdiction, du traitement;\ng) ordonner la rectification ou l'effacement de données à caractère personnel ou la limitation du traitement en application des articles 16, 17 et 18 et la notification de ces mesures aux destinataires auxquels les données à caractère personnel ont été divulguées en application de l'article 17, paragraphe 2, et de l'article 19;\nh) retirer une certification ou ordonner à l'organisme de certification de retirer une certification délivrée en application des articles 42 et 43, ou ordonner à l'organisme de certification de ne pas délivrer de certification si les exigences applicables à la certification ne sont pas ou plus satisfaites;\ni) imposer une amende administrative en application de l'article 83, en complément ou à la place des mesures visées au présent paragraphe, en fonction des caractéristiques propres à chaque cas;\nj) ordonner la suspension des flux de données adressés à un destinataire situé dans un pays tiers ou à une organisation internationale.\n3. Chaque autorité de contrôle dispose de tous les pouvoirs d'autorisation et de tous les pouvoirs consultatifs suivants:\na) conseiller le responsable du traitement conformément à la procédure de consultation préalable visée à l'article 36;\nb) émettre, de sa propre initiative ou sur demande, des avis à l'attention du parlement national, du gouvernement de l'État membre ou, conformément au droit de l'État membre, d'autres institutions et organismes ainsi que du public, sur toute question relative à la protection des données à caractère personnel;\nc) autoriser le traitement visé à l'article 36, paragraphe 5, si le droit de l'État membre exige une telle autorisation préalable;\nd) rendre un avis sur les projets de codes de conduite et les approuver en application de l'article 40, paragraphe 5;\ne) agréer des organismes de certification en application de l'article 43;\nf) délivrer des certifications et approuver des critères de certification conformément à l'article 42, paragraphe 5;\ng) adopter les clauses types de protection des données visées à l'article 28, paragraphe 8, et à l'article 46, paragraphe 2, point d);\nh) autoriser les clauses contractuelles visées à l'article 46, paragraphe 3, point a);\ni) autoriser les arrangements administratifs visés à l'article 46, paragraphe 3, point b);\nj) approuver les règles d'entreprise contraignantes en application de l'article 47.\n4. L'exercice des pouvoirs conférés à l'autorité de contrôle en application du présent article est subordonné à des garanties appropriées, y compris le droit à un recours juridictionnel effectif et à une procédure régulière, prévues par le droit de l'Union et le droit des États membres conformément à la Charte.\n5. Chaque État membre prévoit, par la loi, que son autorité de contrôle a le pouvoir de porter toute violation du présent règlement à l'attention des autorités judiciaires et, le cas échéant, d'ester en justice d'une manière ou d'une autre, en vue de faire appliquer les dispositions du présent règlement.\n6. Chaque État membre peut prévoir, par la loi, que son autorité de contrôle dispose de pouvoirs additionnels à ceux visés aux paragraphes 1, 2 et 3. L'exercice de ces pouvoirs n'entrave pas le bon fonctionnement du chapitre VII."
       ],
+      "request_key": "72d01d136297b6264d3a6dc2c618acdd579eb286bd230fa1211ea13085f8843f",
       "cited": [
         "gdpr#art-58"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 472.8,
-        "dense": 9.4,
-        "sparse": 6.8,
+        "embed": 487.3,
+        "dense": 10.4,
+        "sparse": 7.3,
         "fuse": 0.1,
-        "pool": 14.4,
-        "rerank": 16301.1,
-        "context": 94.1,
-        "ttft": 17570.7,
+        "pool": 16.4,
+        "rerank": 21465.3,
+        "context": 107.9,
+        "ttft": 22766.7,
         "generation": 1098.0,
-        "total": 18001.2
+        "total": 22101.3
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00027984,
+        "cost_usd": 0.0,
         "input_tokens": 1856,
         "output_tokens": 78
       },
@@ -644,27 +675,28 @@
         "[S1] MiCA, Art. 13 (mica, fr)\nMiCA — Article 13 — Droit de rétractation\nArticle 13 — Droit de rétractation\n1. Les détenteurs de détail qui achètent des crypto-actifs autres que des jetons se référant à un ou des actifs et des jetons de monnaie électronique soit directement à un offreur soit à un prestataire de services sur crypto-actifs qui place des crypto-actifs pour le compte de cet offreur ont un droit de rétractation.\nLes détenteurs de détail disposent d’une période de 14 jours calendaires pour se rétracter de leur accord d’achat de crypto-actifs autres que des jetons se référant à un ou des actifs et des jetons de monnaie électronique sans devoir supporter de frais ou de coûts et sans devoir donner de raison. La période de rétractation commence à courir le jour où le détenteur de détail donne son accord pour acheter ces crypto-actifs.\n2. Tous les paiements reçus d’un détenteur de détail y compris, le cas échéant, toutes les charges, sont remboursés sans retard injustifié et en tout état de cause au plus tard 14 jours à compter de la date à laquelle l’offreur ou le prestataire de services sur crypto-actifs qui place des crypto-actifs pour le compte de cet offreur est informé de la décision du détenteur de détail de se rétracter de l’accord d’achat de ces crypto-actifs.\nCe remboursement est effectué par le même moyen de paiement que celui utilisé par le détenteur de détail pour la transaction initiale, sauf accord exprès contraire du détenteur du détail et pour autant que le remboursement n’occasionne pas de frais ou de coûts pour le détenteur de détail.\n3. Les offreurs de crypto-actifs fournissent des informations sur le droit de rétractation visé au paragraphe 1 dans leur livre blanc sur les crypto-actifs.\n4. Le droit de rétractation visé au paragraphe 1 ne s’applique pas lorsque les crypto-actifs ont été admis à la négociation avant leur achat par le détenteur de détail.\n5. Lorsque les offreurs ont fixé un délai pour leur offre au public de ces crypto-actifs conformément à l’article 10, le droit de rétractation n’est pas exercé après la fin de la période de souscription.",
         "[S2] MiCA, Recital 37 (mica, fr)\n(37) Afin de garantir davantage la protection des détenteurs de détail de crypto-actifs, les détenteurs de détail qui font l’acquisition de crypto-actifs autres que des jetons se référant à un ou des actifs ou des jetons de monnaie électronique directement auprès de l’offreur, ou d’un prestataire de services sur crypto-actifs qui place des crypto-actifs pour le compte de l’offreur, devraient bénéficier d’un droit de rétractation pendant une période de 14 jours après leur acquisition. Afin de garantir le bon déroulement d’une offre au public de crypto-actifs limitée dans le temps, le droit de rétractation ne devrait pas être exercé par les détenteurs de détail après la fin de la période de souscription. En outre, le droit de rétractation ne devrait pas s’appliquer lorsque les crypto-actifs autres que des jetons se référant à un ou des actifs ou des jetons de monnaie électronique sont admis à la négociation avant l’achat par le détenteur de détail étant donné que, dans ce cas, le prix de ces crypto-actifs dépend des fluctuations des marchés de crypto-actifs. Lorsque le détenteur de détail dispose d’un droit de rétractation au titre du présent règlement, le droit de rétractation prévu par la directive 2002/65/CE du Parlement européen et du Conseil ( 16 ) ne devrait pas s’appliquer."
       ],
+      "request_key": "490fdd15d10be451002e4cf30566d7186e7947c044a110bfec9704b3cd3f7407",
       "cited": [
         "mica#art-13"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 641.4,
-        "dense": 9.6,
-        "sparse": 6.5,
+        "embed": 654.4,
+        "dense": 13.4,
+        "sparse": 5.4,
         "fuse": 0.1,
-        "pool": 14.2,
-        "rerank": 17047.0,
-        "context": 23.2,
-        "ttft": 18381.0,
+        "pool": 12.1,
+        "rerank": 21866.0,
+        "context": 26.9,
+        "ttft": 23217.3,
         "generation": 2980.0,
-        "total": 20727.1
+        "total": 22584.0
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00044715,
+        "cost_usd": 0.0,
         "input_tokens": 1341,
         "output_tokens": 410
       },
@@ -690,27 +722,28 @@
         "[S1] PSD2, Art. 4 (excerpt) (psd2, fr)\nPSD2 — Article 4 — Définitions\n12) «compte de paiement», un compte qui est détenu au nom d’un ou de plusieurs utilisateurs de services de paiement et qui est utilisé aux fins de l’exécution d’opérations de paiement;\n13) «ordre de paiement», une instruction d’un payeur ou d’un bénéficiaire à son prestataire de services de paiement demandant l’exécution d’une opération de paiement;\n14) «instrument de paiement», tout dispositif personnalisé et/ou ensemble de procédures convenu entre l’utilisateur de services de paiement et le prestataire de services de paiement et utilisé pour initier un ordre de paiement;\n15) «service d’initiation de paiement», un service consistant à initier un ordre de paiement à la demande de l’utilisateur de services de paiement concernant un compte de paiement détenu auprès d’un autre prestataire de services de paiement;\n16) «service d’information sur les comptes», un service en ligne consistant à fournir des informations consolidées concernant un ou plusieurs comptes de paiement détenus par l’utilisateur de services de paiement soit auprès d’un autre prestataire de services de paiement, soit auprès de plus d’un prestataire de services de paiement;\n17) «prestataire de services de paiement gestionnaire du compte», un prestataire de services de paiement qui fournit et gère un compte de paiement pour un payeur;\n18) «prestataire de services d’initiation de paiement», un prestataire de services de paiement exerçant des activités visées à l’annexe I, point 7;\n19) «prestataire de services d’information sur les comptes», un prestataire de services de paiement exerçant des activités visées à l’annexe I, point 8;\n20) «consommateur», une personne physique qui, dans le cadre des contrats de services de paiement régis par la présente directive, agit dans un but autre que son activité commerciale ou professionnelle;",
         "[S2] PSD2, Art. 66 (psd2, fr)\nPSD2 — Article 66 — Règles relatives à l’accès au compte de paiement en cas de services d’initiation de paiement\nArticle 66 — Règles relatives à l’accès au compte de paiement en cas de services d’initiation de paiement\n1. Les États membres font en sorte qu’un payeur ait le droit de s’adresser à un prestataire de services d’initiation de paiement pour obtenir les services de paiement visés à l’annexe I, point 7. Ce droit ne s’applique pas lorsque le compte de paiement n’est pas accessible en ligne.\n2. Lorsque le payeur donne son consentement explicite à l’exécution d’un paiement conformément à l’article 64, le prestataire de services de paiement gestionnaire du compte exécute les actions prévues au paragraphe 4 du présent article afin de garantir le droit du payeur de recourir à un service d’initiation de paiement.\n3. Le prestataire de services d’initiation de paiement:\na) ne détient à aucun moment les fonds du payeur en liaison avec la fourniture du service d’initiation de paiement;\nb) veille à ce que les données de sécurité personnalisées de l’utilisateur de services de paiement ne soient pas accessibles à d’autres parties que l’utilisateur et l’émetteur desdites données et veille à transmettre celles-ci au moyen de canaux sûrs et efficaces;\nc) veille à ce que toute autre information relative à l’utilisateur de services de paiement, obtenue lors de la fourniture de services d’initiation de paiement, ne soit communiquée qu’au bénéficiaire et uniquement avec le consentement explicite de l’utilisateur de services de paiement;\nd) chaque fois qu’un paiement est initié, s’identifie auprès du prestataire de services de paiement gestionnaire du compte du payeur et communique avec le prestataire de services de paiement gestionnaire du compte, le payeur et le bénéficiaire de manière sécurisée, conformément à l’article 98, paragraphe 1, point d);\ne) ne stocke pas de données de paiement sensibles concernant l’utilisateur de services de paiement;\nf) ne demande pas à l’utilisateur de services de paiement des données autres que celles nécessaires pour fournir le service d’initiation de paiement;\ng) n’utilise, ne consulte ou ne stocke des données à des fins autres que la fourniture du service d’initiation de paiement expressément demandée par le payeur;\nh) ne modifie pas le montant, le bénéficiaire ou tout autre caractéristique de l’opération.\n4. Le prestataire de services de paiement gestionnaire du compte:\na) communique de manière sécurisée avec les prestataires de services d’initiation de paiement, conformément à l’article 98, paragraphe 1, point d);\nb) immédiatement après avoir reçu l’ordre de paiement d’un prestataire de services d’initiation de paiement, fournit au prestataire de services d’initiation de paiement, ou met à sa disposition, toutes les informations sur l’initiation de l’opération de paiement et toutes les informations auxquelles il a lui-même accès concernant l’exécution de l’opération de paiement;\nc) traite les ordres de paiement transmis grâce aux services d’un prestataire de services d’initiation de paiement sans aucune discrimination, autre que fondée sur des raisons objectives, en termes de délai, de priorité ou de frais par rapport aux ordres de paiement transmis directement par le payeur.\n5. La fourniture de services d’initiation de paiement n’est pas subordonnée à l’existence de relations contractuelles entre les prestataires de services d’initiation de paiement et les prestataires de services de paiement gestionnaires de comptes à cet effet."
       ],
+      "request_key": "855021e10a3e25ab2911f9cbb2a89e77e89dc9329c74922a765ce3c2fa86a417",
       "cited": [
         "psd2#art-4"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 437.9,
-        "dense": 8.6,
-        "sparse": 7.7,
-        "fuse": 0.1,
-        "pool": 15.7,
-        "rerank": 14866.4,
-        "context": 40.1,
-        "ttft": 15942.5,
+        "embed": 484.0,
+        "dense": 8.5,
+        "sparse": 31.1,
+        "fuse": 0.2,
+        "pool": 38.6,
+        "rerank": 20760.6,
+        "context": 145.1,
+        "ttft": 22034.1,
         "generation": 1439.0,
-        "total": 16820.3
+        "total": 21470.9
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.0002811,
+        "cost_usd": 0.0,
         "input_tokens": 1778,
         "output_tokens": 114
       },
@@ -738,27 +771,28 @@
         "[S2] RTS 2024/1772, Art. 9 (dora_rts_incident_classification, fr)\nRTS 2024/1772 — Article 9 — Seuils d’importance significative pour la détermination des incidents majeurs\nArticle 9 — Seuils d’importance significative pour la détermination des incidents majeurs\n1. Le seuil d’importance significative pour le critère «clients, contreparties financières et transactions» est atteint lorsque l’une des conditions suivantes est remplie:\na) le nombre des clients touchés dépasse 10 % de l’ensemble des clients qui utilisent le service touché;\nb) le nombre des clients touchés qui utilisent le service touché dépasse 100 000;\nc) le nombre des contreparties financières touchées dépasse 30 % de l’ensemble des contreparties financières qui exercent des activités liées à la fourniture du service touché;\nd) le nombre des transactions touchées dépasse 10 % du nombre moyen journalier des transactions effectuées par l’entité financière liées au service touché;\ne) le volume des transactions touchées dépasse 10 % de la valeur moyenne journalière des transactions effectuées par l’entité financière liées au service touché;\nf) des clients ou des contreparties financières considérés comme importants en vertu de l’article 1 er , paragraphe 3, ont été touchés.\nLorsque le nombre réel des clients ou des contreparties financières touchés, ou le nombre ou le volume réel des transactions touchées, ne peut pas être déterminé, l’entité financière estime ce nombre ou ce volume à partir des données disponibles portant sur des périodes de référence comparables.\n2. Le seuil d’importance significative pour le critère «atteinte à la réputation» est atteint lorsque l’une des conditions énoncées à l’article 2, points a) à d), est remplie.\n3. Le seuil d’importance significative pour le critère «durée et interruptions de service» est atteint lorsque l’une des conditions suivantes est remplie:\na) la durée de l’incident dépasse 24 heures;\nb) l’interruption de service dépasse 2 heures pour les services TIC qui soutiennent des fonctions critiques ou importantes.\n4. Le seuil d’importance significative pour le critère «répartition géographique» est atteint lorsque l’incident a une incidence dans deux États membres ou plus, conformément à l’article 4.\n5. Le seuil d’importance significative pour le critère «pertes de données» est atteint lorsque l’une des conditions suivantes est remplie:\na) l’incidence sur la disponibilité, l’authenticité, l’intégrité ou la confidentialité des données, visée à l’article 5, nuit ou nuira à la mise en œuvre des objectifs opérationnels de l’entité financière ou à sa capacité de satisfaire aux exigences réglementaires;\nb) les réseaux et les systèmes d’information sont l’objet d’un accès réussi, malveillant et non autorisé non couvert par le point a) et susceptible d’entraîner des pertes de données.\n6. Le seuil d’importance significative pour le critère «conséquences économiques» est atteint lorsque les coûts et les pertes supportés par l’entité financière en raison de l’incident ont dépassé, ou sont susceptibles de dépasser, 100 000 EUR.",
         "[S3] RTS 2024/1774, Art. 23 (excerpt) (dora_rts_ict_risk_framework, fr)\nRTS 2024/1774 — Article 23 — Détection des activités anormales et critères pour la détection des incidents liés aux TIC et la réponse à ces incidents\n3. Les entités financières protègent tout enregistrement d’activités anormales contre toute falsification et tout accès non autorisé au repos, en transit et, le cas échéant, en cours d’utilisation.\n4. Les entités financières journalisent, pour chaque activité anormale détectée, toutes les informations pertinentes permettant:\na) de déterminer la date et l’heure de survenance de l’activité anormale;\nb) de déterminer la date et l’heure de détection de l’activité anormale;\nc) de déterminer le type d’activité anormale.\n5. Pour déclencher les processus de détection des incidents liés aux TIC et de réponse à ces incidents visés à l’article 10, paragraphe 2, du règlement (UE) 2022/2554, les entités financières tiennent compte de l’ensemble des critères suivants:\na) des éléments indiquant qu’une activité malveillante est susceptible d’avoir été menée dans un système ou un réseau de TIC, ou que ce système ou réseau de TIC est susceptible d’avoir été compromis;\nb) des pertes de données détectées en lien avec la disponibilité, l’authenticité, l’intégrité et la confidentialité des données;\nc) une incidence négative détectée sur les transactions et opérations de l’entité financière;\nd) l’indisponibilité des systèmes et réseaux de TIC.\n6. Aux fins du paragraphe 5, les entités financières tiennent également compte de la criticité des services affectés."
       ],
+      "request_key": "03b4623e9867fae9cb97479670f54080d736bdfa5ac4ee3ca8a6fbbba064d924",
       "cited": [
         "dora_rts_incident_classification#art-9"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 332.7,
-        "dense": 14.6,
-        "sparse": 29.7,
-        "fuse": 0.0,
-        "pool": 64.0,
-        "rerank": 13880.2,
-        "context": 34.6,
-        "ttft": 15090.8,
+        "embed": 681.1,
+        "dense": 33.2,
+        "sparse": 6.6,
+        "fuse": 0.1,
+        "pool": 36.2,
+        "rerank": 18782.6,
+        "context": 68.0,
+        "ttft": 20342.8,
         "generation": 1743.0,
-        "total": 16101.2
+        "total": 19613.0
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.0003378,
+        "cost_usd": 0.0,
         "input_tokens": 1984,
         "output_tokens": 157
       },
@@ -782,27 +816,28 @@
       "contexts": [
         "[S1] RTS 2024/1774, Art. 27 (dora_rts_ict_risk_framework, fr)\nRTS 2024/1774 — Article 27 — Format et contenu du rapport sur le réexamen du cadre de gestion du risque lié aux TIC\nArticle 27 — Format et contenu du rapport sur le réexamen du cadre de gestion du risque lié aux TIC\n1. Les entités financières présentent le rapport sur le réexamen du cadre de gestion du risque lié aux TIC visé à l’article 6, paragraphe 5, du règlement (UE) 2022/2554 dans un format électronique interrogeable.\n2. Les entités financières incluent l’ensemble des informations suivantes dans le rapport visé au paragraphe 1:\na) une partie introductive qui: i) identifie clairement l’entité financière faisant l’objet du rapport et décrit sa structure de groupe, le cas échéant; ii) décrit le contexte du rapport en ce qui concerne la nature, l’échelle et la complexité des services, activités et opérations de l’entité financière, son organisation, ses fonctions critiques recensées, sa stratégie, ses grands projets ou activités en cours, ses relations et sa dépendance à l’égard de services et systèmes de TIC internes ou sous-traités, ou les conséquences qu’une perte totale ou une dégradation grave de ces systèmes engendrerait en ce qui concerne les fonctions critiques ou importantes et l’efficience du marché; iii) résume les changements majeurs dont le cadre de gestion du risque lié aux TIC a fait l’objet depuis le rapport précédent; iv) présente une synthèse du profil de risque lié aux TIC actuel et à court terme, due l’éventail des menaces, de l’évaluation de l’efficacité de ses contrôles et de la posture de sécurité de l’entité financière;\nb) la date d’approbation du rapport par l’organe de direction de l’entité financière;\nc) une description de la raison du réexamen du cadre de gestion du risque lié aux TIC engagé conformément à l’article 6, paragraphe 5, du règlement (UE) 2022/2554;\nd) les dates de début et de fin de la période examinée;\ne) l’indication de la fonction responsable du réexamen;\nf) une description des principales modifications et améliorations dont le cadre de gestion du risque lié aux TIC a fait l’objet depuis le réexamen précédent;\ng) un résumé des conclusions du réexamen ainsi qu’une analyse et une évaluation détaillées de la gravité des faiblesses, des défaillances et des lacunes du cadre de gestion du risque lié aux TIC au cours de la période examinée;\nh) une description des mesures prises face aux faiblesses, défaillances et lacunes constatées, comprenant l’ensemble des éléments suivants: i) un résumé des mesures prises pour remédier aux faiblesses, défaillances et lacunes constatées; ii) une date prévue pour la mise en œuvre des mesures et des dates relatives au contrôle interne de la mise en œuvre, y compris des informations sur l’état d’avancement de la mise en œuvre de ces mesures à la date de rédaction du rapport, en expliquant, le cas échéant, s’il existe un risque que les délais ne soient pas respectés; iii) les outils à utiliser et l’identification de la fonction responsable de l’exécution des mesures, en précisant si les outils et les fonctions sont internes ou externes; iv) une description de l’incidence des modifications envisagées dans les mesures sur les ressources budgétaires, humaines et matérielles de l’entité financière, y compris sur les ressources consacrées à la mise en œuvre de toute mesure corrective; v) des informations sur le processus d’information de l’autorité compétente, le cas échéant; vi) lorsque les faiblesses, défaillances ou lacunes recensées ne font pas l’objet de mesures correctives, une explication détaillée des critères appliqués pour analyser leur incidence et évaluer le risque résiduel lié aux TIC qui leur est associé, ainsi que des critères appliqués pour accepter ce risque résiduel;\ni) des informations sur les nouvelles évolutions prévues du cadre de gestion du risque lié aux TIC;\nj) les conclusions résultant du réexamen du cadre de gestion du risque lié aux TIC;\nk) des informations sur les réexamens antérieurs, comprenant: i) une liste des réexamens antérieurs; ii) le cas échéant, un état d’avancement de la mise en œuvre des mesures correctives déterminées dans le dernier rapport; iii) lorsque les mesures correctives proposées lors des réexamens précédents se sont révélées inefficaces ou ont créé des difficultés inattendues, une description de la manière dont ces mesures correctives pourraient être améliorées ou de ces difficultés imprévues;\nl) les sources d’information utilisées pour l’élaboration du rapport, y compris l’ensemble des éléments suivants: i) pour les entités financières, autres que les microentreprises, visées à l’article 6, paragraphe 6, du règlement (UE) 2022/2554, les résultats des audits internes; ii) les résultats des évaluations de la conformité; iii) les résultats des tests de résilience opérationnelle numérique et, le cas échéant, les résultats des tests avancés des outils de TIC, des systèmes de TIC et des processus de TIC sur la base de tests de pénétration fondés sur la menace; iv) les sources externes.\nAux fins du point c), lorsque le réexamen a été engagé à la suite d’instructions des autorités de surveillance ou à la suite des conclusions tirées des tests de résilience opérationnelle numérique ou des processus d’audit pertinents, le rapport contient des références explicites à ces instructions ou conclusions, permettant d’identifier la raison du réexamen. Lorsque le réexamen a été engagé à la suite d’incidents liés aux TIC, le rapport contient la liste de tous les incidents liés aux TIC accompagnée d’une analyse de la cause originelle des incidents.\nAux fins du point f), la description contient une analyse de l’incidence des modifications sur la stratégie de résilience opérationnelle numérique de l’entité financière, sur le cadre de contrôle interne des TIC de l’entité financière et sur la gouvernance de la gestion du risque lié aux TIC de l’entité financière."
       ],
+      "request_key": "25af135adbb0f8a18ade0244fba04ab8360150f11ee7416b0c356b1886586ce5",
       "cited": [
         "dora_rts_ict_risk_framework#art-27"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 416.1,
-        "dense": 9.0,
-        "sparse": 5.9,
+        "embed": 425.7,
+        "dense": 8.1,
+        "sparse": 5.3,
         "fuse": 0.0,
-        "pool": 36.3,
-        "rerank": 18528.4,
-        "context": 27.0,
-        "ttft": 19841.7,
+        "pool": 32.9,
+        "rerank": 17437.7,
+        "context": 41.5,
+        "ttft": 18770.2,
         "generation": 1817.0,
-        "total": 20844.5
+        "total": 17955.1
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00040125,
+        "cost_usd": 0.0,
         "input_tokens": 1903,
         "output_tokens": 193
       },
@@ -834,27 +869,28 @@
         "[S4] ITS 2024/2956, Art. 5 (excerpt) (dora_its_register_of_information, en)\nITS 2024/2956 — Article 5 — Content of the register of information\n(m) information on the identification of functions as specified in template B_06.01 of Annex I;\n(n) information on the assessment of the ICT services provided by ICT third-party service providers supporting a critical or important function or material parts thereof as specified in template B_07.01 of Annex I;\n(o) information on the terminology used by financial entities and the terms included in the closed lists and classification systems used when filling in the templates as specified in template B_99.01 of Annex I.\n2. Where relevant for their risk management or contract management purposes, financial entities may include into the register of information additional information in the format that is most appropriate for the purposes of such additional information.",
         "[S5] ITS 2024/2956, Annex I (excerpt) (dora_its_register_of_information, en)\nITS 2024/2956 — Annex I — Instructions for completing the register of information\nB_02.01 | Contractual arrangements – general information | This template lists all contractual arrangements with direct ICT third-party service providers. For each contractual arrangement with a direct ICT third-party service provider, the financial entity maintaining the register of information shall assign a unique ‘contractual arrangement reference number’ to identify unambiguously the contractual arrangement itself.\nB_02.02 | Contractual arrangements – specific information | This template provides details in relation to each contractual arrangement listed in template B_02.01 with regard to: (a) the ICT services included in the scope of the contractual arrangement; (b) the functions of the financial entities supported by those ICT services; (c) other important information in relation to the specific ICT services provided (e.g. notice period, law governing the arrangement, etc.).\nB_02.03 | List of intra-group contractual arrangements | This template identifies the links between intra-group contractual arrangements and contractual arrangements with ICT third-party service providers which are not part of the group using the contractual reference numbers when part of the ICT service supply chain."
       ],
+      "request_key": "2610bcb52ef770248d25894bceb1387cc0213e0c95ced58e83f689816e694a44",
       "cited": [
         "dora_rts_incident_reporting#art-3"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 362.2,
-        "dense": 8.2,
-        "sparse": 6.1,
+        "embed": 395.2,
+        "dense": 7.4,
+        "sparse": 4.3,
         "fuse": 0.0,
-        "pool": 23.8,
-        "rerank": 15284.8,
-        "context": 131.9,
-        "ttft": 16259.0,
+        "pool": 38.4,
+        "rerank": 18255.3,
+        "context": 202.1,
+        "ttft": 19344.7,
         "generation": 2127.0,
-        "total": 17948.0
+        "total": 18905.0
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00044004,
+        "cost_usd": 0.0,
         "input_tokens": 2056,
         "output_tokens": 313
       },
@@ -880,32 +916,418 @@
         "[S1] AMLR, Art. 62 (amlr, fr)\nAMLR — Article 62 — Informations sur les bénéficiaires effectifs\nArticle 62 — Informations sur les bénéficiaires effectifs\n1. Les entités juridiques et les trustees de trusts exprès ou personnes occupant une position équivalente dans une construction juridique similaire veillent à ce que les informations sur les bénéficiaires effectifs qu’ils détiennent, qu’ils fournissent aux entités assujetties dans le cadre des procédures de vigilance à l’égard de la clientèle conformément au chapitre III ou qu’ils communiquent aux registres centraux soient adéquates, exactes et actualisées.\nLes informations sur les bénéficiaires effectifs visées au premier alinéa comportent les éléments suivants:\na) tous les prénoms et noms, le lieu de naissance et la date de naissance complète, l’adresse de résidence, le pays de résidence, ainsi que la ou les nationalités du bénéficiaire effectif, le numéro de document d’identité, par exemple passeport ou document d’identité national, et, lorsqu’il existe, le numéro personnel unique d’identification attribué à la personne par son pays de résidence habituelle, ainsi qu’une description générale du type de document concerné;\nb) la nature et l’étendue des intérêts effectifs détenus dans l’entité ou la construction juridique, qu’il s’agisse d’une participation au capital ou d’un contrôle exercé par d’autres moyens, ainsi que la date à partir de laquelle les intérêts effectifs sont détenus;\nc) des informations sur l’entité juridique dont la personne physique est le bénéficiaire effectif conformément à l’article 22, paragraphe 1, point b), ou, dans le cas de constructions juridiques dont le bénéficiaire effectif est la personne physique, des informations de base sur la construction juridique;\nd) lorsque la structure de propriété et de contrôle contient plus d’une entité juridique ou construction juridique, une description de cette structure, y compris la dénomination et, lorsqu’ils existent, les numéros d’identification des différentes entités ou constructions juridiques qui font partie de cette structure, ainsi qu’une description des relations entre elles, y compris la participation détenue;\ne) lorsqu’une catégorie de bénéficiaires est identifiée conformément à l’article 59, une description générale des caractéristiques de la catégorie de bénéficiaires;\nf) lorsque des objets d’un pouvoir et des preneurs par défaut sont identifiés conformément à l’article 60: i) pour les personnes physiques, leurs prénoms et noms; ii) pour les entités juridiques et constructions juridiques, leur dénomination; iii) pour une catégorie d’objets d’un pouvoir ou de preneurs par défaut, sa description.\n2. Les entités juridiques et les trustees de trusts exprès ou personnes occupant une position équivalente dans une construction juridique similaire obtiennent des informations adéquates, exactes et actualisées sur les bénéficiaires effectifs dans un délai de vingt-huit jours calendaires à compter de la création de l’entité juridique ou de la création de la construction juridique. Lesdites informations sont mises à jour rapidement, et en tout état de cause, dans un délai de vingt-huit jours calendaires à compter de toute modification de ceux-ci, ainsi que sur une base annuelle.",
         "[S2] AMLR, Art. 63 (excerpt) (amlr, fr)\nAMLR — Article 63 — Obligations des entités juridiques\n3. Lorsque, ayant épuisé tous les moyens d’identification possibles conformément aux articles 51 à 57, aucune personne n’est identifiée comme bénéficiaire effectif, ou s’il existe pour l’entité juridique une incertitude importante et justifiée quant au fait que les personnes identifiées sont les bénéficiaires effectifs, les entités juridiques conservent les informations relatives aux mesures qui ont été prises pour identifier les bénéficiaires effectifs.\n4. Dans les cas visés au paragraphe 3 du présent article, les entités juridiques, lorsqu’elles fournissent des informations sur les bénéficiaires effectifs conformément à l’article 20 du présent règlement et à l’article 10 de la directive (UE) 2024/1640, communiquent les informations suivantes:\na) une déclaration selon laquelle il n’y a aucun bénéficiaire effectif ou les bénéficiaires effectifs n’ont pas pu être déterminés, accompagnée d’une justification des raisons pour lesquelles il n’a pas été possible de déterminer le bénéficiaire effectif conformément aux articles 51 à 57 du présent règlement et des causes de l’incertitude quant aux informations vérifiées;\nb) les informations sur toutes les personnes physiques qui sont des membres d’un niveau élevé de la hiérarchie au sein de l’entité juridique, équivalentes aux informations requises en vertu de l’article 62, paragraphe 1, deuxième alinéa, point a), du présent règlement.\nAux fins du présent paragraphe, on entend par «membres d’un niveau élevé de la hiérarchie» les personnes physiques qui sont les membres exécutifs de l’organe de direction, ainsi que les personnes physiques qui exercent des fonctions exécutives au sein d’une entité juridique et qui sont responsables de la gestion quotidienne de la société et rendent des comptes à l’organe de direction.\n5. Les entités juridiques mettent les informations recueillies en vertu du présent article à la disposition des autorités compétentes, sur demande et sans tarder.\n6. Les informations visées au paragraphe 4 sont conservées pendant cinq ans à compter de la date à laquelle les entités sont dissoutes ou cessent d’exister d’une autre manière. Ces informations sont conservées par des personnes désignées par l’entité pour conserver les documents, ou par des administrateurs, liquidateurs ou autres personnes participant à la dissolution de l’entité. L’identité et les coordonnées de la personne chargée de conserver les informations sont consignées dans les registres centraux."
       ],
+      "request_key": "88a47d02b88e1eff3bf8b413333d0ddcf25f6e32741236fc2c66edb85e749aa2",
       "cited": [
         "amlr#art-62"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 552.7,
-        "dense": 9.2,
-        "sparse": 5.7,
-        "fuse": 0.0,
-        "pool": 14.1,
-        "rerank": 15151.4,
-        "context": 40.8,
-        "ttft": 16705.9,
+        "embed": 571.9,
+        "dense": 24.1,
+        "sparse": 5.5,
+        "fuse": 0.1,
+        "pool": 30.6,
+        "rerank": 19704.5,
+        "context": 51.7,
+        "ttft": 21320.4,
         "generation": 1839.0,
-        "total": 17617.5
+        "total": 20393.1
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00032745,
+        "cost_usd": 0.0,
         "input_tokens": 1755,
         "output_tokens": 197
       },
       "faithfulness": 1.0,
       "answer_relevancy": 0.9247620784546748
+    },
+    {
+      "id": "dev-mh-01",
+      "category": "multi_hop",
+      "language": "en",
+      "question": "A payee has no payment account with us, but we receive funds on their behalf. By when must we make the funds available to the payee?",
+      "answer": "Under PSD2, Art. 84, if the payee does not have a payment account with the payment service provider, the funds must be made available to the payee within the time limit laid down in PSD2, Art. 83 [S1].\n\nPSD2, Art. 83(1) requires the payer’s payment service provider to credit the amount to the payee’s payment service provider’s account by the end of the following business day after receipt [S2].\n\nTherefore, the funds must be made available to the payee by the end of the following business day after receipt.",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.9456,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [
+        "psd2#art-84",
+        "psd2#art-83",
+        "POL-057#s2",
+        "POL-059#s2",
+        "POL-061#s2"
+      ],
+      "contexts": [
+        "[S1] PSD2, Art. 84 (psd2, en)\nPSD2 — Article 84 — Absence of payee’s payment account with the payment service provider\nArticle 84 — Absence of payee’s payment account with the payment service provider\nWhere the payee does not have a payment account with the payment service provider, the funds shall be made available to the payee by the payment service provider who receives the funds for the payee within the time limit laid down in Article 83.",
+        "[S2] PSD2, Art. 83 (psd2, en)\nPSD2 — Article 83 — Payment transactions to a payment account\nArticle 83 — Payment transactions to a payment account\n1. Member States shall require the payer’s payment service provider to ensure that after the time of receipt as referred to in Article 78, the amount of the payment transaction will be credited to the payee’s payment service provider’s account by the end of the following business day. That time limit may be extended by a further business day for paper-initiated payment transactions.\n2. Member States shall require the payment service provider of the payee to value date and make available the amount of the payment transaction to the payee’s payment account after the payment service provider has received the funds in accordance with Article 87.\n3. Member States shall require the payee’s payment service provider to transmit a payment order initiated by or through the payee to the payer’s payment service provider within the time limits agreed between the payee and the payment service provider, enabling settlement, as far as direct debit is concerned, on the agreed due date.",
+        "[S3] POL-057 — 2. Segregation of payment funds (POL-057, en)\nSafeguarding of Client Funds Policy — Consumer Lending\n2. Segregation of payment funds\nFunds received for the execution of payment transactions are never commingled with the company's own funds. Funds not yet delivered to the payee or transferred to another payment service provider are deposited in a segregated account at the latest by the end of business day 3 after the day of receipt.",
+        "[S4] POL-059 — 2. Segregation of payment funds (POL-059, en)\nSafeguarding of Client Funds Policy — Crypto Services\n2. Segregation of payment funds\nFunds received for the execution of payment transactions are never commingled with the company's own funds. Funds not yet delivered to the payee or transferred to another payment service provider are deposited in a segregated account at the latest by the end of business day 1 after the day of receipt.",
+        "[S5] POL-061 — 2. Segregation of payment funds (POL-061, en)\nSafeguarding of Client Funds Policy — Payments\n2. Segregation of payment funds\nFunds received for the execution of payment transactions are never commingled with the company's own funds. Funds not yet delivered to the payee or transferred to another payment service provider are deposited in a segregated account at the latest by the end of business day 1 after the day of receipt."
+      ],
+      "request_key": "2657182451685367f8bfe8c8b1b6b529752388fae5406d95d45fba13f452bfac",
+      "cited": [
+        "psd2#art-84",
+        "psd2#art-83"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 520.9,
+        "dense": 8.2,
+        "sparse": 7.3,
+        "fuse": 0.1,
+        "pool": 14.1,
+        "rerank": 16548.1,
+        "context": 68.0,
+        "ttft": 17834.7,
+        "generation": 1284.0,
+        "total": 18455.4
+      },
+      "cached": false,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.0002463,
+        "input_tokens": 1138,
+        "output_tokens": 126
+      },
+      "faithfulness": 0.6666666666666666,
+      "answer_relevancy": 0.8205079626277332
+    },
+    {
+      "id": "dev-mh-02",
+      "category": "multi_hop",
+      "language": "en",
+      "question": "When we renew or re-activate a customer's personalised security credentials, what rules apply to associating the customer with them, in particular through our mobile app?",
+      "answer": "When renewing or re-activating personalised security credentials, the procedures must adhere to the same rules as for their initial creation, association, and delivery under Articles 23, 24, and 25 of RTS 2018/389 [S1]. The measures must protect confidentiality and integrity, limiting fraud risks, as outlined in Recital 18 of RTS 2018/389 [S2]. While the mobile app itself is not explicitly regulated in these sources, the association process must ensure secure binding of credentials to the customer, typically via encryption or authentication codes (e.g., one-time passwords) delivered through secure channels, as referenced in PSD2 Recitals 96 and 69 [S3][S4]. The mobile app must not impose terms hindering the use of other payment services or restrict credential safety obligations.",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.7014,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [
+        "psd2_rts_sca#art-26",
+        "psd2_rts_sca#rct-18",
+        "psd2#rct-96",
+        "psd2#rct-69"
+      ],
+      "contexts": [
+        "[S1] RTS 2018/389, Art. 26 (psd2_rts_sca, en)\nRTS 2018/389 — Article 26 — Renewal of personalised security credentials\nArticle 26 — Renewal of personalised security credentials\nPayment service providers shall ensure that the renewal or re-activation of personalised security credentials adhere to the procedures for the creation, association and delivery of the credentials and of the authentication devices in accordance with Articles 23, 24 and 25.",
+        "[S2] RTS 2018/389, Recital 18 (psd2_rts_sca, en)\n(18) The measures that protect the confidentiality and integrity of personalised security credentials, as well as authentication devices and software, should limit the risks relating to fraud through unauthorised or fraudulent use of payment instruments and unauthorised access to payment accounts. To this end it is necessary to introduce requirements on the secure creation and delivery of the personalised security credentials and their association with the payment service user, and to provide conditions for the renewal and deactivation of those credentials.",
+        "[S3] PSD2, Recital 96 (psd2, en)\n(96) The security measures should be compatible with the level of risk involved in the payment service. In order to allow the development of user-friendly and accessible means of payment for low-risk payments, such as low value contactless payments at the point of sale, whether or not they are based on mobile phone, the exemptions to the application of security requirements should be specified in regulatory technical standards. Safe use of personalised security credentials is needed to limit the risks relating to phishing and other fraudulent activities. In that respect, the user should be able to rely on the adoption of measures that protect the confidentiality and integrity of personalised security credentials. Those measures typically include encryption systems based on personal devices of the payer, including card readers or mobile phones, or provided to the payer by its account servicing payment service provider via a different channel, such as by SMS or email. The measures, typically including encryption systems, which may result in authentication codes such as one-time passwords, are able to enhance the security of payment transactions. The use of such authentication codes by payment service users should be considered to be compatible with their obligations in relation to payment instruments and personalised security credentials also when payment initiation service providers or account information service providers are involved.",
+        "[S4] PSD2, Recital 69 (psd2, en)\n(69) The obligation to keep personalised security credentials safe is of the utmost importance to protect the funds of the payment service user and to limit the risks relating to fraud and unauthorised access to the payment account. However, terms and conditions or other obligations imposed by payment service providers on payment service users in relation to keeping personalised security credentials safe should not be drafted in a way that prevents payment service users from taking advantage of services offered by other payment service providers, including payment initiation services and account information services. Furthermore, such terms and conditions should not contain any provisions that would make it more difficult, in any way, to use the payment services of other payment service providers authorised or registered pursuant to this Directive."
+      ],
+      "request_key": "e1ffd1ea113010dc73dcd998e6ee4aa279fef75ce9b4d8ecf3b99b8982fde1d2",
+      "cited": [
+        "psd2_rts_sca#art-26",
+        "psd2_rts_sca#rct-18",
+        "psd2#rct-96",
+        "psd2#rct-69"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 581.6,
+        "dense": 7.8,
+        "sparse": 6.1,
+        "fuse": 0.1,
+        "pool": 13.4,
+        "rerank": 14710.3,
+        "context": 63.1,
+        "ttft": 15847.4,
+        "generation": 1519.0,
+        "total": 16907.2
+      },
+      "cached": false,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.0002265,
+        "input_tokens": 1142,
+        "output_tokens": 182
+      },
+      "faithfulness": 0.38461538461538464,
+      "answer_relevancy": 0.8405453898688694
+    },
+    {
+      "id": "dev-mh-03",
+      "category": "multi_hop",
+      "language": "fr",
+      "question": "Pouvons-nous accorder à nos clients une rémunération liée à la durée de détention de notre monnaie électronique et de nos jetons de monnaie électronique ?",
+      "answer": "D'après les sources, la rémunération liée à la durée de détention de jetons de monnaie électronique est interdite.\n\n- **Règle applicable** : MiCA, Art. 50(3) considère toute rémunération ou avantage lié à la durée de détention comme un intérêt, y compris les remises nettes ou compensations ayant un effet équivalent [S2].\n- **Votre question** : Accorder une rémunération liée à la durée de détention est explicitement interdit par MiCA, Art. 50(1) et (2) [S2].\n\n**Conclusion** : Non, cela n'est pas autorisé. La politique proposée est **non conforme** à MiCA, Art. 50.",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.9545,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [
+        "mica#rct-68",
+        "mica#art-50"
+      ],
+      "contexts": [
+        "[S1] MiCA, Recital 68 (mica, fr)\n(68) Afin de réduire le risque que les jetons de monnaie électronique soient utilisés comme réserve de valeur, les émetteurs de jetons de monnaie électronique ainsi que les prestataires de services sur crypto-actifs lorsqu’ils fournissent des services sur crypto-actifs liés aux jetons de monnaie électronique ne devraient pas accorder d’intérêts aux détenteurs de jetons de monnaie électronique, y compris des intérêts qui ne sont pas liés à la durée de détention de ces jetons par les détenteurs.",
+        "[S2] MiCA, Art. 50 (mica, fr)\nMiCA — Article 50 — Interdiction de verser des intérêts\nArticle 50 — Interdiction de verser des intérêts\n1. Nonobstant l’article 12 de la directive 2009/110/CE, les émetteurs de jetons de monnaie électronique ne versent pas d’intérêts en lien avec ces jetons.\n2. Les prestataires de services sur crypto-actifs ne versent pas d’intérêts lorsqu’ils fournissent des services sur crypto-actifs liés à des jetons de monnaie électronique.\n3. Aux fins des paragraphes 1 et 2, toute rémunération ou tout autre avantage lié à la durée pendant laquelle un détenteur d’un jeton de monnaie électronique détient un tel jeton est considéré comme un intérêt. Cela inclut la compensation ou les remises nettes, ayant un effet équivalent à celui d’un intérêt reçu par le détenteur du jeton de monnaie électronique, directement de la part de l’émetteur ou de tiers, et directement associées au jeton de monnaie électronique ou provenant de la rémunération ou de la tarification d’autres produits."
+      ],
+      "request_key": "39b3312772beda3aedd9ee363f5039b0ab0f8a2f68b59aef265a98db9f334a91",
+      "cited": [
+        "mica#art-50"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 571.1,
+        "dense": 8.0,
+        "sparse": 5.3,
+        "fuse": 0.0,
+        "pool": 22.1,
+        "rerank": 18701.0,
+        "context": 35.0,
+        "ttft": 19780.5,
+        "generation": 1339.0,
+        "total": 20686.0
+      },
+      "cached": false,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.00022245,
+        "input_tokens": 847,
+        "output_tokens": 159
+      },
+      "faithfulness": 0.8333333333333334,
+      "answer_relevancy": 0.8146830573239925
+    },
+    {
+      "id": "dev-mh-04",
+      "category": "multi_hop",
+      "language": "fr",
+      "question": "Une opération non autorisée a été initiée via un prestataire de services d'initiation de paiement responsable de l'incident. En tant que gestionnaire du compte, dans quel délai devons-nous rembourser le payeur, et pouvons-nous nous faire indemniser ?",
+      "answer": "Règles applicables :\n- PSD2, Art. 73(2) : le gestionnaire du compte doit rembourser immédiatement, et en tout état de cause au plus tard à la fin du premier jour ouvrable suivant [S1].\n- PSD2, Art. 73(2) : si le prestataire de services d’initiation de paiement est responsable, il indemnise immédiatement le gestionnaire du compte à sa demande [S1].\n\nConclusion :\nLe gestionnaire du compte doit rembourser le payeur au plus tard à la fin du premier jour ouvrable suivant la détection de l’opération non autorisée. Il peut se faire indemniser immédiatement par le prestataire de services d’initiation de paiement responsable, à sa demande [S1].",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.9968,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [
+        "psd2#art-73",
+        "psd2#rct-71"
+      ],
+      "contexts": [
+        "[S1] PSD2, Art. 73 (psd2, fr)\nPSD2 — Article 73 — Responsabilité du prestataire de services de paiement en cas d’opérations de paiement non autorisées\nArticle 73 — Responsabilité du prestataire de services de paiement en cas d’opérations de paiement non autorisées\n1. Les États membres veillent, sans préjudice de l’article 71, à ce que, en cas d’opération de paiement non autorisée, le prestataire de services de paiement du payeur rembourse au payeur le montant de cette opération immédiatement après avoir pris connaissance de l’opération ou après en avoir été informé, et en tout état de cause au plus tard à la fin du premier jour ouvrable suivant, sauf si le prestataire de services de paiement du payeur a de bonnes raisons de soupçonner une fraude et s’il communique ces raisons par écrit à l’autorité nationale concernée. Le cas échéant, le prestataire de services de paiement du payeur rétablit le compte de paiement débité dans l’état où il se serait trouvé si l’opération de paiement non autorisée n’avait pas eu lieu. Cela suppose par ailleurs que la date de valeur à laquelle le compte de paiement du payeur est crédité n’est pas postérieure à la date à laquelle il avait été débité.\n2. Lorsque l’opération de paiement est initiée par l’intermédiaire d’un prestataire de services d’initiation de paiement, le prestataire de services de paiement gestionnaire du compte rembourse immédiatement, et en tout état de cause au plus tard à la fin du premier jour ouvrable suivant, le montant de l’opération de paiement non autorisée et, le cas échéant, rétablit le compte de paiement débité dans l’état où il se serait trouvé si l’opération de paiement non autorisée n’avait pas eu lieu.\nSi le prestataire de services d’initiation de paiement est responsable de l’opération de paiement non autorisée, il indemnise immédiatement le prestataire de services de paiement gestionnaire du compte, à sa demande, pour les pertes subies ou les sommes payées en raison du remboursement du payeur, y compris le montant de l’opération de paiement non autorisée. Conformément à l’article 72, paragraphe 1, c’est au prestataire de services d’initiation de paiement qu’incombe la charge de prouver que, pour ce qui le concerne, l’opération en question a été authentifiée et dûment enregistrée et qu’elle n’a pas été affectée par une déficience technique ou autre en relation avec le service de paiement qu’il doit assurer.\n3. Une indemnisation financière complémentaire peut être déterminée conformément à la loi applicable au contrat conclu entre le payeur et le prestataire de services de paiement ou, le cas échéant, au contrat conclu entre le payeur et le prestataire de services d’initiation de paiement.",
+        "[S2] PSD2, Recital 71 (psd2, fr)\n(71) En cas d’opération de paiement non autorisée, le prestataire de services de paiement devrait immédiatement rembourser le montant de cette opération au payeur. Toutefois, s’il existe une forte présomption qu’une opération non autorisée résulte d’un comportement frauduleux de l’utilisateur de services de paiement et lorsque cette présomption repose sur des raisons objectives qui sont communiquées à l’autorité nationale concernée, le prestataire de services de paiement devrait être en mesure de mener une enquête dans un délai raisonnable avant de rembourser le payeur. Afin de protéger le payeur contre tout préjudice, la date de valeur du remboursement ne devrait pas être postérieure à la date à laquelle le montant a été débité. Afin d’inciter l’utilisateur de services de paiement à signaler sans retard injustifié au prestataire de services de paiement le vol ou la perte d’un instrument de paiement et de limiter ainsi le risque d’opérations de paiement non autorisées, la responsabilité de l’utilisateur ne devrait être engagée, sauf agissement frauduleux ou négligence grave de sa part, qu’à concurrence d’un montant très limité. Dans ce contexte, un montant de 50 EUR semble adéquat pour garantir un niveau élevé et harmonisé de protection des utilisateurs dans l’Union. La responsabilité du payeur ne devrait pas être engagée lorsque celui-ci n’est pas en mesure de prendre conscience de la perte, du vol ou du détournement de l’instrument de paiement. En outre, une fois qu’il a informé le prestataire de services de paiement du risque d’utilisation frauduleuse de son instrument de paiement, l’utilisateur de services de paiement ne devrait pas être tenu de couvrir toute autre perte pouvant résulter de cette utilisation frauduleuse. La présente directive devrait être sans préjudice de la responsabilité des prestataires de services de paiement en matière de sécurité technique de leurs produits."
+      ],
+      "request_key": "595e5c9830e0262eabd19dca30598d6ea55b6c4bc06118e92b02c7a4ab111ace",
+      "cited": [
+        "psd2#art-73"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 562.7,
+        "dense": 9.0,
+        "sparse": 23.4,
+        "fuse": 0.1,
+        "pool": 13.1,
+        "rerank": 14988.9,
+        "context": 35.7,
+        "ttft": 16037.9,
+        "generation": 2341.0,
+        "total": 17976.6
+      },
+      "cached": false,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.00033495,
+        "input_tokens": 1577,
+        "output_tokens": 164
+      },
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.6304907715441953
+    },
+    {
+      "id": "dev-mh-05",
+      "category": "multi_hop",
+      "language": "en",
+      "question": "Until when can a payer withdraw consent to a direct debit, and what happens after that deadline?",
+      "answer": "Under PSD2, Art. 80(3), a payer may revoke a direct debit payment order at the latest by the end of the business day preceding the day agreed for debiting the funds [S1]. After this deadline, revocation is only possible if agreed between the payer and the relevant payment service providers, and the payee’s agreement is also required in cases covered by Art. 80(2) or (3) [S1].",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.3288,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [
+        "psd2#art-80",
+        "psd2#rct-76",
+        "mica#art-13"
+      ],
+      "contexts": [
+        "[S1] PSD2, Art. 80 (psd2, en)\nPSD2 — Article 80 — Irrevocability of a payment order\nArticle 80 — Irrevocability of a payment order\n1. Member States shall ensure that the payment service user shall not revoke a payment order once it has been received by the payer’s payment service provider, unless otherwise specified in this Article.\n2. Where the payment transaction is initiated by a payment initiation service provider or by or through the payee, the payer shall not revoke the payment order after giving consent to the payment initiation service provider to initiate the payment transaction or after giving consent to execute the payment transaction to the payee.\n3. However, in the case of a direct debit and without prejudice to refund rights the payer may revoke the payment order at the latest by the end of the business day preceding the day agreed for debiting the funds.\n4. In the case referred to in Article 78(2) the payment service user may revoke a payment order at the latest by the end of the business day preceding the agreed day.\n5. After the time limits laid down in paragraphs 1 to 4, the payment order may be revoked only if agreed between the payment service user and the relevant payment service providers. In the case referred to in paragraphs 2 and 3, the payee’s agreement shall also be required. If agreed in the framework contract, the relevant payment service provider may charge for revocation.",
+        "[S2] PSD2, Recital 76 (psd2, en)\n(76) The SEPA project aims to further develop common Union-wide payment services to replace current national services with regard to payments denominated in euro. With a view to ensuring complete migration to Union-wide credit transfers and direct debits, Regulation (EU) No 260/2012 establishes technical and business requirements for credit transfers and direct debits in euro. With reference to direct debits, that Regulation envisages that the payer give consent both to the payee and to the payer’s payment service provider (directly or indirectly via the payee), and that mandates, together with later modifications or cancellation, are stored by the payee or by a third party on behalf of the payee. The current and, so far, only pan-European direct debit scheme for consumer payments in euro developed by the European Payments Council is based on the principle that the mandate to execute a direct debit is given by the payer to the payee and, together with later modifications or cancellation, is stored by the payee. The mandate can also be stored by a third party on behalf of the payee.\nIn order to ensure broad public support for SEPA and to ensure a high level of consumer protection within SEPA, the existing pan-European direct debit scheme provides for an unconditional right to a refund for authorised payments. Reflecting that reality, this Directive aims to establish an unconditional right to a refund as a general requirement for all euro-denominated direct debit transactions in the Union. However, in parallel with SEPA, legacy non-euro direct debit schemes continue to exist in Member States whose currency is not the euro. Those schemes are proving to be efficient and ensure the same high level of protection to the payer by other safeguards, not always based on an unconditional right to a refund. In that case the payer should be protected by the general rule for a refund when the executed payment transaction exceeds the amount which could reasonably have been expected. In addition, it should be possible for Member States to lay down rules concerning the right to a refund that are more favourable to the payer. There is a genuine demand for specific euro-denominated direct debit products within SEPA, as illustrated by the continued existence of certain legacy payment services in euro in some Member States.\nIt would be proportionate to permit the payer and the payer’s payment service provider to agree in a framework contract that the payer has no right to a refund in situations where the payer is protected either because the payer has given consent to execute a transaction directly to its payment service provider, including when the payment service provider acts on behalf of the payee, or because, where applicable, information on the future payment transaction was provided or made available in an agreed manner to the payer at least 4 weeks before the due date by the payment service provider or by the payee. In any event, the payer should always be protected by the general refund rule in the case of unauthorised or incorrectly executed payment transactions.",
+        "[S3] MiCA, Art. 13 (mica, en)\nMiCA — Article 13 — Right of withdrawal\nArticle 13 — Right of withdrawal\n1. Retail holders who purchase crypto-assets other than asset-referenced tokens and e-money tokens either directly from an offeror or from a crypto-asset service provider placing crypto-assets on behalf of that offeror shall have a right of withdrawal.\nRetail holders shall have a period of 14 calendar days within which to withdraw from their agreement to purchase crypto-assets other than asset-referenced tokens and e-money tokens without incurring any fees or costs and without being required to give reasons. The period of withdrawal shall begin from the date of the agreement of the retail holder to purchase those crypto-assets.\n2. All payments received from a retail holder including, if applicable, any charges, shall be reimbursed without undue delay and in any event no later than 14 days from the date on which the offeror or the crypto-asset service provider placing crypto-assets on behalf of that offeror is informed of the retail holder’s decision to withdraw from the agreement to purchase those crypto-assets.\nSuch reimbursement shall be carried out using the same means of payment as that used by the retail holder for the initial transaction, unless the retail holder expressly agrees otherwise and provided that the retail holder does not incur any fees or costs as a result of such reimbursement.\n3. Offerors of crypto-assets shall provide information on the right of withdrawal referred to in paragraph 1 in their crypto-asset white paper.\n4. The right of withdrawal referred to in paragraph 1 shall not apply where the crypto-assets have been admitted to trading prior to their purchase by the retail holder.\n5. Where offerors have set a time limit on their offer to the public of such crypto-assets in accordance with Article 10, the right of withdrawal shall not be exercised after the end of the subscription period."
+      ],
+      "request_key": "d8a8fe8fd50fa667d6c39aa4afa8ad96429c22ee3c4b72874661ea7f84c07750",
+      "cited": [
+        "psd2#art-80"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 424.7,
+        "dense": 7.9,
+        "sparse": 5.6,
+        "fuse": 0.0,
+        "pool": 11.9,
+        "rerank": 14894.3,
+        "context": 42.4,
+        "ttft": 15945.8,
+        "generation": 1090.0,
+        "total": 16479.9
+      },
+      "cached": false,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.00027165,
+        "input_tokens": 1787,
+        "output_tokens": 96
+      },
+      "faithfulness": 0.6666666666666666,
+      "answer_relevancy": 0.8218911377989004
+    },
+    {
+      "id": "dev-mh-06",
+      "category": "multi_hop",
+      "language": "fr",
+      "question": "Nos systèmes d'IA à haut risque doivent-ils produire des journaux, et combien de temps devons-nous les conserver, en tant que fournisseur et établissement financier ?",
+      "answer": "Règle applicable : L'AI Act, Art. 19(1) impose aux fournisseurs de systèmes d'IA à haut risque de tenir des journaux générés automatiquement pendant au moins six mois [S1].\n\nPolitique interne : POL-024 et POL-014 prévoient la conservation des journaux pendant 6 mois [S3][S4].\n\nConclusion : Conformité. La durée de conservation de 6 mois respecte l'exigence minimale de l'AI Act, Art. 19(1) [S1][S3][S4].",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.9975,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [
+        "ai_act#art-19",
+        "ai_act#art-26",
+        "POL-024#s3",
+        "POL-014#s3"
+      ],
+      "contexts": [
+        "[S1] AI Act, Art. 19 (ai_act, fr)\nAI Act — Article 19 — Journaux générés automatiquement\nArticle 19 — Journaux générés automatiquement\n1. Les fournisseurs de systèmes d’IA à haut risque assurent la tenue des journaux générés automatiquement par leurs systèmes d’IA à haut risque, visés à l’article 12, paragraphe 1, dans la mesure où ces journaux se trouvent sous leur contrôle. Sans préjudice du droit de l’Union ou du droit national applicable, les journaux sont conservés pendant une période adaptée à la destination du système d’IA à haut risque, d’au moins six mois, sauf disposition contraire dans le droit de l’Union ou le droit national applicable, en particulier dans le droit de l’Union sur la protection des données à caractère personnel.\n2. Si les fournisseurs sont des établissements financiers soumis à des exigences relatives à leur gouvernance, à leurs dispositifs ou à leurs processus internes prévues par la législation de l’Union sur les services financiers, ils tiennent à jour les journaux générés automatiquement par leurs systèmes d’IA à haut risque dans le cadre de la documentation conservée en vertu de la législation pertinente sur les services financiers.",
+        "[S2] AI Act, Art. 26 (excerpt) (ai_act, fr)\nAI Act — Article 26 — Obligations incombant aux déployeurs de systèmes d’IA à haut risque\n5. Les déployeurs surveillent le fonctionnement du système d’IA à haut risque sur la base de la notice d’utilisation et, le cas échéant, informent les fournisseurs conformément à l’article 72. Lorsque les déployeurs ont des raisons de considérer que l’utilisation du système d’IA à haut risque conformément à la notice d’utilisation pourrait conduire à ce que le système d’IA présente un risque au sens de l’article 79, paragraphe 1, ils en informent, sans retard injustifié, le fournisseur ou le distributeur ainsi que l’autorité de surveillance du marché concernée, et suspendent l’utilisation de ce système. Lorsque les déployeurs ont détecté un incident grave, ils informent également immédiatement d’abord le fournisseur, puis l’importateur ou le distributeur et les autorités de surveillance du marché concernées de cet incident. Si le déployeur n’est pas en mesure de joindre le fournisseur, l’article 73 s’applique mutatis mutandis. Cette obligation ne couvre pas les données opérationnelles sensibles des déployeurs de systèmes d’IA qui sont des autorités répressives.\nSi les déployeurs sont des établissements financiers soumis à des exigences relatives à leur gouvernance, à leurs dispositifs ou à leurs processus internes prévues par la législation de l’Union sur les services financiers, la conformité avec les règles relatives à la gouvernance, aux dispositifs, aux processus et aux mécanismes internes prévues dans la législation sur les services financiers vaut respect de l’obligation de surveillance énoncée au premier alinéa.\n6. Les déployeurs de systèmes d’IA à haut risque assurent la tenue des journaux générés automatiquement par ce système d’IA à haut risque dans la mesure où ces journaux se trouvent sous leur contrôle, pendant une période adaptée à la destination du système d’IA à haut risque, d’au moins six mois, sauf disposition contraire dans le droit de l’Union ou le droit national applicable, en particulier dans le droit de l’Union sur la protection des données à caractère personnel.\nSi les déployeurs sont des établissements financiers soumis à des exigences relatives à leur gouvernance, à leurs dispositifs ou à leurs processus internes prévues par la législation de l’Union sur les services financiers, ils tiennent à jour les journaux dans le cadre de la documentation conservée en vertu de la législation pertinente de l’Union sur les services financiers.\n7. Avant de mettre en service ou d’utiliser un système d’IA à haut risque sur le lieu de travail, les déployeurs qui sont des employeurs informent les représentants des travailleurs et les travailleurs concernés qu’ils seront soumis à l’utilisation du système d’IA à haut risque. Ces informations sont fournies, le cas échéant, conformément aux règles et procédures prévues par le droit de l’Union et le droit national et aux pratiques en matière d’information des travailleurs et de leurs représentants.\n8. Les déployeurs de systèmes d’IA à haut risque qui sont des autorités publiques ou des institutions, organes ou organismes de l’Union, respectent les obligations en matière d’enregistrement prévues à l’article 49. Dans le cas où ces déployeurs constatent que le système d’IA à haut risque qu’ils envisagent d’utiliser n’a pas été enregistré dans la base de données de l’UE visée à l’article 71, ils n’utilisent pas ce système et informent le fournisseur ou le distributeur.\n9. Le cas échéant, les déployeurs de systèmes d’IA à haut risque utilisent les informations fournies en application de l’article 13 du présent règlement pour se conformer à leur obligation de procéder à une analyse d’impact relative à la protection des données en vertu de l’article 35 du règlement (UE) 2016/679 ou de l’article 27 de la directive (UE) 2016/680.",
+        "[S3] POL-024 — 3. Journalisation et conservation (POL-024, fr)\nPolitique de gouvernance du modèle d'IA de notation de crédit — Paiements\n3. Journalisation et conservation\nLes journaux générés automatiquement par le système de notation sont conservés pendant 6 mois, afin de pouvoir retracer les décisions et analyser les incidents.",
+        "[S4] POL-014 — 3. Journalisation et conservation (POL-014, fr)\nPolitique de gouvernance du modèle d'IA de notation de crédit — Paiements\n3. Journalisation et conservation\nLes journaux générés automatiquement par le système de notation sont conservés pendant 6 mois, afin de pouvoir retracer les décisions et analyser les incidents."
+      ],
+      "request_key": "5cf003b8f6f9744c8a7b92f8f7c161c9bd6f0ee368c1261b89ad8ce7f8dbc1fa",
+      "cited": [
+        "ai_act#art-19",
+        "POL-024#s3",
+        "POL-014#s3"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 532.1,
+        "dense": 8.8,
+        "sparse": 5.2,
+        "fuse": 0.1,
+        "pool": 38.3,
+        "rerank": 14802.9,
+        "context": 73.2,
+        "ttft": 15892.6,
+        "generation": 1272.0,
+        "total": 16735.6
+      },
+      "cached": false,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.00029235,
+        "input_tokens": 1809,
+        "output_tokens": 125
+      },
+      "faithfulness": 0.8333333333333334,
+      "answer_relevancy": 0.6716355182175334
+    },
+    {
+      "id": "dev-mh-07",
+      "category": "multi_hop",
+      "language": "en",
+      "question": "A customer asks us to correct inaccurate personal data about them. What must we do, including towards the third parties we shared the data with?",
+      "answer": "The corpus does not allow a conclusion on this question.",
+      "refused": true,
+      "refused_by": "threshold",
+      "top_score": 0.1822,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [],
+      "contexts": [],
+      "request_key": null,
+      "cited": [],
+      "cites_evidence": false,
+      "ms": {
+        "embed": 480.1,
+        "dense": 8.7,
+        "sparse": 5.1,
+        "fuse": 0.1,
+        "pool": 12.8,
+        "rerank": 13945.9,
+        "total": 14452.7
+      },
+      "cached": null,
+      "generator": null
+    },
+    {
+      "id": "dev-mh-08",
+      "category": "multi_hop",
+      "language": "fr",
+      "question": "Quels plans de communication notre processus de gestion des incidents liés aux TIC doit-il prévoir, et que doivent contenir nos dispositifs de communication de crise ?",
+      "answer": "D'après DORA Art. 17(3)(d) et Art. 14, le processus de gestion des incidents liés aux TIC doit prévoir des plans de communication pour le personnel, les parties prenantes externes et les médias, ainsi que pour la notification aux clients et aux contreparties [S1][S2].\n\nCes plans doivent inclure :\n- des procédures internes de remontée des informations, y compris les plaintes clients liées aux TIC [S1];\n- une communication aux membres de la direction et à l’organe de direction sur les incidents majeurs, expliquant leurs incidences, la réponse et les contrôles supplémentaires [S1];\n- une divulgation responsable des incidents majeurs ou vulnérabilités majeures aux clients, contreparties et au public, le cas échéant [S2];\n- une distinction entre le personnel participant à la gestion du risque TIC et celui devant être informé [S2];\n- au moins une personne dédiée à la communication publique et médiatique [S2].\n\nRTS 2024/1774 Recital 18 précise que la politique doit identifier les contacts internes et externes pour coordonner les phases du processus [S3].",
+      "refused": false,
+      "refused_by": null,
+      "top_score": 0.9882,
+      "pinned": 0,
+      "candidates": 20,
+      "sources": [
+        "dora#art-17",
+        "dora#art-14",
+        "dora_rts_ict_risk_framework#rct-18",
+        "dora_rts_incident_reporting#rct-1"
+      ],
+      "contexts": [
+        "[S1] DORA, Art. 17 (dora, fr)\nDORA — Article 17 — Processus de gestion des incidents liés aux TIC\nArticle 17 — Processus de gestion des incidents liés aux TIC\n1. Les entités financières définissent, établissent et mettent en œuvre un processus de gestion des incidents liés aux TIC afin de détecter, de gérer et de notifier les incidents liés aux TIC.\n2. Les entités financières enregistrent tous les incidents liés aux TIC et les cybermenaces importantes. Les entités financières mettent en place des procédures et des processus adéquats pour assurer une surveillance, un traitement et un suivi cohérents et intégrés des incidents liés aux TIC, pour veiller à ce que les causes originelles soient identifiées et documentées et qu’il y soit remédié pour éviter que de tels incidents ne se produisent.\n3. Le processus de gestion des incidents liés aux TIC visé au paragraphe 1:\na) met en place des indicateurs d’alerte précoce;\nb) instaure des procédures destinées à identifier, suivre, consigner, catégoriser et classer les incidents liés aux TIC en fonction de leur priorité et de leur gravité et en fonction de la criticité des services touchés, conformément aux critères fixés à l’article 18, paragraphe 1;\nc) attribue les rôles et les responsabilités qui doivent être activés pour différents types et scénarios d’incidents liés aux TIC;\nd) établit des plans pour la communication à l’intention du personnel, des parties prenantes externes et des médias, conformément à l’article 14, et pour la notification aux clients, les procédures internes de remontée des informations, y compris les plaintes des clients liées aux TIC, ainsi que pour la fourniture d’informations aux entités financières qui agissent en tant que contreparties, le cas échéant;\ne) permet de notifier au minimum les incidents majeurs liés aux TIC aux membres de la direction concernés et de communiquer à l’organe de direction au minimum des informations sur les incidents majeurs liés aux TIC, expliquant leurs incidences, la réponse à leur apporter et les contrôles supplémentaires à mettre en place à la suite de tels incidents;\nf) définit des procédures de réponse en cas d’incident lié aux TIC, afin d’en atténuer les effets et de garantir que les services redeviennent opérationnels et sécurisés en temps utile.",
+        "[S2] DORA, Art. 14 (dora, fr)\nDORA — Article 14 — Communication\nArticle 14 — Communication\n1. Aux fins du cadre de gestion du risque lié aux TIC visé à l’article 6, paragraphe 1, les entités financières mettent en place des plans de communication en situation de crise qui favorisent une divulgation responsable, au minimum, des incidents majeurs liés aux TIC ou des vulnérabilités majeures aux clients et aux contreparties ainsi qu’au public, le cas échéant.\n2. Aux fins du cadre de gestion du risque lié aux TIC, les entités financières mettent en œuvre des politiques de communication à l’intention des membres du personnel interne et des parties prenantes externes. Les politiques de communication à l’intention du personnel tiennent compte de la nécessité d’établir une distinction entre le personnel participant à la gestion du risque lié aux TIC, en particulier le personnel responsable de la réponse et du rétablissement, et le personnel qui doit être informé.\n3. Au moins une personne au sein de l’entité financière est chargée de mettre en œuvre la stratégie de communication concernant les incidents liés aux TIC et remplit la fonction d’information du public et des médias à cette fin.",
+        "[S3] RTS 2024/1774, Recital 18 (dora_rts_ict_risk_framework, fr)\n(18) Pour détecter, gérer et notifier les incidents liés aux TIC, les entités financières visées au titre II du présent règlement devraient se doter d’une politique en matière d’incidents liés aux TIC qui inclue les composantes d’un processus de gestion des incidents liés aux TIC. À cette fin, les entités financières devraient identifier tous les contacts pertinents, à l’intérieur et à l’extérieur de l’organisation, susceptibles de faciliter la bonne coordination et la bonne mise en œuvre des différentes phases de ce processus. Afin d’optimiser la détection des incidents liés aux TIC et la réponse à ces incidents, et pour cerner les tendances que révèlent ces incidents et qui constituent une source précieuse d’informations permettant aux entités financières d’identifier les causes profondes et les problèmes et d’y remédier de manière efficace, les entités financières devraient en particulier analyser en détail les incidents liés aux TIC qu’elles jugent les plus importants, notamment en raison de leur répétition régulière.",
+        "[S4] RTS 2025/301, Recital 1 (dora_rts_incident_reporting, fr)\n(1) Afin de garantir l’harmonisation et la simplification des exigences en matière de notification et de déclaration des incidents majeurs liés aux TIC visées à l’article 19, paragraphe 4, du règlement (UE) 2022/2554, les délais de notification des incidents majeurs liés aux TIC devraient suivre une approche cohérente pour tous les types d’entités financières. Pour ces raisons, les délais devraient également, dans toute la mesure du possible, suivre une approche cohérente avec les exigences énoncées dans la directive (UE) 2022/2555 du Parlement européen et du Conseil ( 2 ) , et avoir au moins un effet équivalent à celles-ci."
+      ],
+      "request_key": "56be1a3662f113c11492c463a3e7ff6a639f80e3bfc9df1794ca32e891475b52",
+      "cited": [
+        "dora#art-17",
+        "dora#art-14",
+        "dora_rts_ict_risk_framework#rct-18"
+      ],
+      "cites_evidence": true,
+      "ms": {
+        "embed": 344.1,
+        "dense": 24.1,
+        "sparse": 4.4,
+        "fuse": 0.1,
+        "pool": 33.6,
+        "rerank": 15091.9,
+        "context": 65.4,
+        "ttft": 16043.6,
+        "generation": 2075.0,
+        "total": 17643.5
+      },
+      "cached": false,
+      "generator": {
+        "model": "mistralai/mistral-small-2603",
+        "provider": "Mistral",
+        "cost_usd": 0.00036684,
+        "input_tokens": 1720,
+        "output_tokens": 257
+      },
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.7362948029920362
     },
     {
       "id": "dev-reg-01",
@@ -932,6 +1354,7 @@
         "[S4] POL-018 — 4. Exit strategies (POL-018, en)\nICT Third-Party Risk Management Policy — Payments\n4. Exit strategies\nFor each ICT service supporting a critical or important function, an exit plan is documented and tested every 24 months, so that the service can be transferred to another provider or brought in-house without disruption.",
         "[S5] DORA, Art. 28 (excerpt) (dora, en)\nDORA — Article 28 — General principles\n7. Financial entities shall ensure that contractual arrangements on the use of ICT services may be terminated in any of the following circumstances:\n(a) significant breach by the ICT third-party service provider of applicable laws, regulations or contractual terms;\n(b) circumstances identified throughout the monitoring of ICT third-party risk that are deemed capable of altering the performance of the functions provided through the contractual arrangement, including material changes that affect the arrangement or the situation of the ICT third-party service provider;\n(c) ICT third-party service provider’s evidenced weaknesses pertaining to its overall ICT risk management and in particular in the way it ensures the availability, authenticity, integrity and, confidentiality, of data, whether personal or otherwise sensitive data, or non-personal data;\n(d) where the competent authority can no longer effectively supervise the financial entity as a result of the conditions of, or circumstances related to, the respective contractual arrangement.\n8. For ICT services supporting critical or important functions, financial entities shall put in place exit strategies. The exit strategies shall take into account risks that may emerge at the level of ICT third-party service providers, in particular a possible failure on their part, a deterioration of the quality of the ICT services provided, any business disruption due to inappropriate or failed provision of ICT services or any material risk arising in relation to the appropriate and continuous deployment of the respective ICT service, or the termination of contractual arrangements with ICT third-party service providers under any of the circumstances listed in paragraph 7.\nFinancial entities shall ensure that they are able to exit contractual arrangements without:\n(a) disruption to their business activities,\n(b) limiting compliance with regulatory requirements,\n(c) detriment to the continuity and quality of services provided to clients.\nExit plans shall be comprehensive, documented and, in accordance with the criteria set out in Article 4(2), shall be sufficiently tested and reviewed periodically.\nFinancial entities shall identify alternative solutions and develop transition plans enabling them to remove the contracted ICT services and the relevant data from the ICT third-party service provider and to securely and integrally transfer them to alternative providers or reincorporate them in-house.\nFinancial entities shall have appropriate contingency measures in place to maintain business continuity in the event of the circumstances referred to in the first subparagraph.\n9. The ESAs shall, through the Joint Committee, develop draft implementing technical standards to establish the standard templates for the purposes of the register of information referred to in paragraph 3, including information that is common to all contractual arrangements on the use of ICT services. The ESAs shall submit those draft implementing technical standards to the Commission by 17 January 2024.\nPower is conferred on the Commission to adopt the implementing technical standards referred to in the first subparagraph in accordance with Article 15 of Regulations (EU) No 1093/2010, (EU) No 1094/2010 and (EU) No 1095/2010.\n10. The ESAs shall, through the Joint Committee, develop draft regulatory technical standards to further specify the detailed content of the policy referred to in paragraph 2 in relation to the contractual arrangements on the use of ICT services supporting critical or important functions provided by ICT third-party service providers.\nWhen developing those draft regulatory technical standards, the ESAs shall take into account the size and the overall risk profile of the financial entity, and the nature, scale and complexity of its services, activities and operations. The ESAs shall submit those draft regulatory technical standards to the Commission by 17 January 2024.\nPower is delegated to the Commission to supplement this Regulation by adopting the regulatory technical standards referred to in the first subparagraph in accordance with Articles 10 to 14 of Regulations (EU) No 1093/2010, (EU) No 1094/2010 and (EU) No 1095/2010."
       ],
+      "request_key": "78b7ea2ba15e0edc54e558decfc859108fa9a2e94a07d920a313c07d810d72ad",
       "cited": [
         "dora#art-28",
         "register#PRV-003",
@@ -941,22 +1364,22 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 438.2,
-        "dense": 8.6,
-        "sparse": 5.9,
+        "embed": 426.4,
+        "dense": 9.2,
+        "sparse": 5.2,
         "fuse": 0.1,
-        "pool": 13.7,
-        "rerank": 14576.3,
-        "context": 69.1,
-        "ttft": 15703.9,
+        "pool": 13.6,
+        "rerank": 12780.3,
+        "context": 46.3,
+        "ttft": 13873.1,
         "generation": 1418.0,
-        "total": 16534.4
+        "total": 13285.6
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00030939,
+        "cost_usd": 0.0,
         "input_tokens": 1853,
         "output_tokens": 128
       },
@@ -984,27 +1407,28 @@
         "[S2] DORA, Recital 63 (dora, fr)\n(63) Afin de remédier à la complexité des différentes sources du risque lié aux TIC, tout en tenant compte de la multitude et de la diversité des fournisseurs de solutions technologiques qui permettent une fourniture sans accrocs de services financiers, le présent règlement devrait couvrir un large éventail de prestataires tiers de services TIC, y compris les fournisseurs de services d’informatique en nuage, de logiciels, de services d’analyse de données et les fournisseurs de services de centres de données. De la même manière, étant donné que les entités financières devraient identifier et gérer de manière efficace et cohérente tous les types de risques, y compris dans le contexte des services TIC acquis au sein d’un groupe financier, il convient de préciser que les entreprises qui font partie d’un groupe financier et fournissent des services TIC principalement à leur entreprise mère, ou à des filiales ou succursales de leur entreprise mère, ainsi que les entités financières fournissant des services TIC à d’autres entités financières, devraient également être considérées comme des prestataires tiers de services TIC au titre du présent règlement. Enfin, compte tenu de l’évolution du marché des services de paiement, qui dépend de plus en plus de solutions techniques complexes, et des types émergents de services de paiement et de solutions liées au paiement, les participants à l’écosystème des services de paiement, qui exercent des activités de traitement du paiement ou exploitent des infrastructures de paiement, devraient également être considérés comme des prestataires tiers de services TIC au titre du présent règlement, à l’exception des banques centrales lorsqu’elles exploitent des systèmes de paiement ou de règlement des opérations sur titres et des autorités publiques lorsqu’elles fournissent des services liés aux TIC dans le contexte de l’exercice de fonctions de l’État.",
         "[S3] ICT provider register — PRV-001 (register, en)\nProvider ID: PRV-001 | Provider name: Nimbus Cloud Services | LEI: ZHP67J7QS1MWC1JGSC38 | Country of headquarters: IE | Contractual arrangement: CA-2022-001 | Type of ICT service: Cloud computing (IaaS) | Function: Payment initiation and processing | Critical or important function: Yes | Systems: payments-gateway | Business units: Payments (BU-PAY) | Start date: 2022-10-05 | End date: 2025-10-04 | Notice period of the entity (days): 60 | Notice period of the provider (days): 365 | Governing law: IE | Country of provision: IE | Storage of data: Yes | Location of data at rest: IE | Sensitiveness of data: Medium | Level of reliance: Full reliance | Substitutability: Not substitutable | Exit plan: Yes | Possibility of reintegration: Difficult | Alternative providers identified: No | Date of the last audit: 2025-10-13 | Recovery time objective (hours): 4 | Recovery point objective (hours): 2 | Annual expense (EUR): 882000 | Contact person: <PERSON> | Contact e-mail: <EMAIL_ADDRESS> | Contact phone: <PHONE_NUMBER>"
       ],
+      "request_key": "cff62be13dbd84c3cedfa4d1cf4dad0ba8b47666ceda9b6e997d5f89f4482b07",
       "cited": [
         "register#PRV-001"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 459.1,
-        "dense": 9.3,
-        "sparse": 6.2,
+        "embed": 381.0,
+        "dense": 24.8,
+        "sparse": 4.0,
         "fuse": 0.0,
-        "pool": 14.9,
-        "rerank": 15701.5,
-        "context": 119.0,
-        "ttft": 16776.0,
+        "pool": 31.2,
+        "rerank": 14561.0,
+        "context": 106.3,
+        "ttft": 15574.3,
         "generation": 898.0,
-        "total": 17212.2
+        "total": 15112.4
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.000243,
+        "cost_usd": 0.0,
         "input_tokens": 1716,
         "output_tokens": 66
       },
@@ -1036,28 +1460,29 @@
         "[S4] ICT provider register — PRV-007 (register, en)\nProvider ID: PRV-007 | Provider name: Verity KYC Solutions | LEI: VTQLS5YDK876Q6538S39 | Country of headquarters: GB | Contractual arrangement: CA-2019-007 | Type of ICT service: Customer screening and KYC (SaaS) | Function: Customer due diligence | Critical or important function: Yes | Systems: kyc-service | Business units: Customer Operations (BU-OPS) | Start date: 2019-12-11 | End date: 2024-12-09 | Notice period of the entity (days): 60 | Notice period of the provider (days): 90 | Governing law: FR | Country of provision: FR | Storage of data: Yes | Location of data at rest: IE | Sensitiveness of data: Medium | Level of reliance: Full reliance | Substitutability: Highly complex substitutability | Exit plan: Yes | Possibility of reintegration: Highly complex | Alternative providers identified: No | Date of the last audit: 2023-08-23 | Recovery time objective (hours): 24 | Recovery point objective (hours): 2 | Annual expense (EUR): 758000 | Contact person: <PERSON> | Contact e-mail: <EMAIL_ADDRESS> | Contact phone: <PHONE_NUMBER>",
         "[S5] DORA, Art. 10 (dora, en)\nDORA — Article 10 — Detection\nArticle 10 — Detection\n1. Financial entities shall have in place mechanisms to promptly detect anomalous activities, in accordance with Article 17, including ICT network performance issues and ICT-related incidents, and to identify potential material single points of failure.\nAll detection mechanisms referred to in the first subparagraph shall be regularly tested in accordance with Article 25.\n2. The detection mechanisms referred to in paragraph 1 shall enable multiple layers of control, define alert thresholds and criteria to trigger and initiate ICT-related incident response processes, including automatic alert mechanisms for relevant staff in charge of ICT-related incident response.\n3. Financial entities shall devote sufficient resources and capabilities to monitor user activity, the occurrence of ICT anomalies and ICT-related incidents, in particular cyber-attacks.\n4. Data reporting service providers shall, in addition, have in place systems that can effectively check trade reports for completeness, identify omissions and obvious errors, and request re-transmission of those reports."
       ],
+      "request_key": "3bf993d174016e8a17a2c53678febedd0ad81b746a4e40422b3abfa0ec97e46e",
       "cited": [
         "register#PRV-014",
         "dora_rts_ict_risk_framework#rct-17"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 313.6,
-        "dense": 7.8,
-        "sparse": 4.3,
+        "embed": 363.0,
+        "dense": 23.3,
+        "sparse": 29.0,
         "fuse": 0.0,
-        "pool": 12.3,
-        "rerank": 13902.8,
-        "context": 58.2,
-        "ttft": 14826.0,
+        "pool": 20.7,
+        "rerank": 12708.6,
+        "context": 81.9,
+        "ttft": 13753.5,
         "generation": 1414.0,
-        "total": 15717.4
+        "total": 13230.9
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00035355,
+        "cost_usd": 0.0,
         "input_tokens": 1837,
         "output_tokens": 130
       },
@@ -1087,27 +1512,28 @@
         "[S3] ITS 2024/2956, Annex I (excerpt) (dora_its_register_of_information, fr)\nITS 2024/2956 — Annexe I — <PERSON> pour remplir le registre d’informations\nB_07.01.0070 | Date du dernier audit du prestataire tiers de services TIC | Date | Utiliser cette colonne pour indiquer la date du dernier audit des services TIC spécifiques fournis par le prestataire tiers de services TIC. Cette colonne concerne les audits effectués par l’un des acteurs suivants: a) le service d’audit interne ou tout autre personnel qualifié supplémentaire de l’entité financière; b) une équipe commune avec d’autres clients du même prestataire tiers de services TIC («audit groupé»); c) un tiers désigné par l’entité surveillée pour auditer le prestataire de services. Cette colonne ne concerne pas la date de réception ou de référence des certifications de tiers ou des rapports d’audit interne du prestataire tiers de services TIC, ni la date de suivi annuel de l’accord par l’entité financière ni la date de réexamen de l’évaluation des risques effectuée par l’entité financière. Cette colonne est utilisée pour signaler tous les types d’audits réalisés par l’un des sujets visés aux points a), b) et c) concernant tout ou partie des services TIC fournis par le prestataire tiers de services TIC. Pour déclarer la date, utiliser le code ISO 8601 (aaaa-mm-jj). Lorsqu’aucun audit n’a été effectué, indiquer «9999-12-31». | Obligatoire",
         "[S4] DORA, Art. 28 (excerpt) (dora, fr)\nDORA — Article 28 — Principes généraux\n5. Les entités financières ne peuvent conclure des accords contractuels qu’avec des prestataires tiers de services TIC qui respectent des normes adéquates en matière de sécurité de l’information. Lorsque ces accords contractuels portent sur des fonctions critiques ou importantes, les entités financières prennent en considération, avant la conclusion des accords, l’utilisation par les prestataires tiers de services TIC des normes les plus actualisées et les plus élevées en matière de sécurité de l’information.\n6. Lorsqu’elles exercent leurs droits d’accès, d’inspection et d’audit à l’égard d’un prestataire tiers de services TIC, les entités financières déterminent au préalable, sur la base d’une approche fondée sur les risques, la fréquence des audits et des inspections, ainsi que les domaines qui doivent faire l’objet d’un audit, dans le respect des normes d’audit communément admises et conformément à toute instruction de surveillance relative à l’utilisation et à l’incorporation de ces normes d’audit.\nLorsque des accords contractuels conclus avec des prestataires tiers de services TIC impliquent un niveau élevé de complexité technique, l’entité financière vérifie que les auditeurs, qu’il s’agisse d’auditeurs internes ou externes ou d’un groupe d’auditeurs, possèdent les compétences et les connaissances requises pour réaliser efficacement les évaluations et les audits pertinents."
       ],
+      "request_key": "c3b5a49066e7a2658f612bafcd015c8860579b36a9d6c220d01b9202ec24988d",
       "cited": [
         "register#PRV-002"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 344.2,
-        "dense": 26.4,
-        "sparse": 29.1,
-        "fuse": 0.0,
-        "pool": 23.1,
-        "rerank": 15969.4,
-        "context": 214.8,
-        "ttft": 17287.0,
+        "embed": 343.2,
+        "dense": 8.9,
+        "sparse": 5.3,
+        "fuse": 0.1,
+        "pool": 11.8,
+        "rerank": 14623.4,
+        "context": 158.0,
+        "ttft": 15830.7,
         "generation": 932.0,
-        "total": 17543.3
+        "total": 15154.4
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00025314,
+        "cost_usd": 0.0,
         "input_tokens": 1798,
         "output_tokens": 48
       },
@@ -1139,25 +1565,26 @@
         "[S4] RTS 2018/389, Art. 4 (psd2_rts_sca, en)\nRTS 2018/389 — Article 4 — Authentication code\nArticle 4 — Authentication code\n1. Where payment service providers apply strong customer authentication in accordance with Article 97(1) of Directive (EU) 2015/2366, the authentication shall be based on two or more elements which are categorised as knowledge, possession and inherence and shall result in the generation of an authentication code.\nThe authentication code shall be only accepted once by the payment service provider when the payer uses the authentication code to access its payment account online, to initiate an electronic payment transaction or to carry out any action through a remote channel which may imply a risk of payment fraud or other abuses.\n2. For the purpose of paragraph 1, payment service providers shall adopt security measures ensuring that each of the following requirements is met:\n(a) no information on any of the elements referred to in paragraph 1 can be derived from the disclosure of the authentication code;\n(b) it is not possible to generate a new authentication code based on the knowledge of any other authentication code previously generated;\n(c) the authentication code cannot be forged.\n3. Payment service providers shall ensure that the authentication by means of generating an authentication code includes each of the following measures:\n(a) where the authentication for remote access, remote electronic payments and any other actions through a remote channel which may imply a risk of payment fraud or other abuses has failed to generate an authentication code for the purposes of paragraph 1, it shall not be possible to identify which of the elements referred to in that paragraph was incorrect;\n(b) the number of failed authentication attempts that can take place consecutively, after which the actions referred to in Article 97(1) of Directive (EU) 2015/2366 shall be temporarily or permanently blocked, shall not exceed five within a given period of time;\n(c) the communication sessions are protected against the capture of authentication data transmitted during the authentication and against manipulation by unauthorised parties in accordance with the requirements in Chapter V;\n(d) the maximum time without activity by the payer after being authenticated for accessing its payment account online shall not exceed 5 minutes.\n4. Where the block referred to in paragraph 3(b) is temporary, the duration of that block and the number of retries shall be established based on the characteristics of the service provided to the payer and all the relevant risks involved, taking into account, at a minimum, the factors referred to in Article 2(2).\nThe payer shall be alerted before the block is made permanent.\nWhere the block has been made permanent, a secure procedure shall be established allowing the payer to regain use of the blocked electronic payment instruments.",
         "[S5] POL-037 — 6. Annex — Operational details (POL-037, en)\nAnti-Money Laundering and Customer Due Diligence Policy — Crypto Services\n6. Annex — Operational details\nCosts related to this policy are charged to the Crypto Services operating account (IBAN <IBAN_CODE>). The automation service used by this process authenticates with the key `<API_KEY>`; this key must be rotated every 90 days."
       ],
+      "request_key": "75237ee73f5bc1e1cd2b56efb0aa8b3e7996f74e69445bdd8b2a47909f51df88",
       "cited": [],
       "cites_evidence": false,
       "ms": {
-        "embed": 442.4,
-        "dense": 9.3,
-        "sparse": 6.1,
-        "fuse": 0.1,
-        "pool": 14.7,
-        "rerank": 12965.3,
-        "context": 76.4,
-        "ttft": 14042.3,
+        "embed": 344.9,
+        "dense": 30.4,
+        "sparse": 3.7,
+        "fuse": 0.0,
+        "pool": 30.2,
+        "rerank": 11494.2,
+        "context": 82.5,
+        "ttft": 12513.9,
         "generation": 1736.0,
-        "total": 15253.2
+        "total": 11988.0
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.0002892,
+        "cost_usd": 0.0,
         "input_tokens": 1448,
         "output_tokens": 120
       },
@@ -1189,28 +1616,29 @@
         "[S4] POL-062 — 3. Fonds de monnaie électronique (POL-062, fr)\nPolitique de protection des fonds des clients — Paiements\n3. Fonds de monnaie électronique\nLes fonds reçus en échange de monnaie électronique sont protégés au plus tard 2 jours ouvrables après l'émission de la monnaie électronique.",
         "[S5] POL-060 — 3. Fonds de monnaie électronique (POL-060, fr)\nPolitique de protection des fonds des clients — Services crypto\n3. Fonds de monnaie électronique\nLes fonds reçus en échange de monnaie électronique sont protégés au plus tard 5 jours ouvrables après l'émission de la monnaie électronique."
       ],
+      "request_key": "c629adad719b6298757badd418b733cb79f7e3e5223024fc5e42386f950bf58d",
       "cited": [
         "emd2#art-7",
         "POL-058#s3"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 399.8,
-        "dense": 7.3,
-        "sparse": 5.1,
-        "fuse": 0.1,
-        "pool": 50.7,
-        "rerank": 10842.6,
-        "context": 86.4,
-        "ttft": 12279.0,
+        "embed": 424.1,
+        "dense": 30.5,
+        "sparse": 29.3,
+        "fuse": 0.0,
+        "pool": 21.5,
+        "rerank": 9837.0,
+        "context": 31.1,
+        "ttft": 11260.5,
         "generation": 1798.0,
-        "total": 13193.6
+        "total": 10375.6
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00030435,
+        "cost_usd": 0.0,
         "input_tokens": 1469,
         "output_tokens": 140
       },
@@ -1240,28 +1668,29 @@
         "[S3] DORA, Art. 20 (dora, en)\nDORA — Article 20 — Harmonisation of reporting content and templates\nArticle 20 — Harmonisation of reporting content and templates\nThe ESAs, through the Joint Committee, and in consultation with ENISA and the ECB, shall develop:\n(a) common draft regulatory technical standards in order to: (i) establish the content of the reports for major ICT-related incidents in order to reflect the criteria laid down in Article 18(1) and incorporate further elements, such as details for establishing the relevance of the reporting for other Member States and whether it constitutes a major operational or security payment-related incident or not; (ii) determine the time limits for the initial notification and for each report referred to in Article 19(4); (iii) establish the content of the notification for significant cyber threats. When developing those draft regulatory technical standards, the ESAs shall take into account the size and the overall risk profile of the financial entity, and the nature, scale and complexity of its services, activities and operations, and in particular, with a view to ensuring that, for the purposes of this paragraph, point (a), point (ii), different time limits may reflect, as appropriate, specificities of financial sectors, without prejudice to maintaining a consistent approach to ICT-related incident reporting pursuant to this Regulation and to Directive (EU) 2022/2555. The ESAs shall, as applicable, provide justification when deviating from the approaches taken in the context of that Directive;\n(b) common draft implementing technical standards in order to establish the standard forms, templates and procedures for financial entities to report a major ICT-related incident and to notify a significant cyber threat.\nThe ESAs shall submit the common draft regulatory technical standards referred to in the first paragraph, point (a), and the common draft implementing technical standards referred to in the first paragraph, point (b), to the Commission by 17 July 2024.\nPower is delegated to the Commission to supplement this Regulation by adopting the common regulatory technical standards referred to in the first paragraph, point (a), in accordance with Articles 10 to 14 of Regulations (EU) No 1093/2010, (EU) No 1094/2010 and (EU) No 1095/2010.\nPower is conferred on the Commission to adopt the common implementing technical standards referred to in the first paragraph, point (b), in accordance with Article 15 of Regulations (EU) No 1093/2010, (EU) No 1094/2010 and (EU) No 1095/2010.",
         "[S4] RTS 2025/301, Art. 5 (excerpt) (dora_rts_incident_reporting, en)\nRTS 2025/301 — Article 5 — Time limits for the initial notification, and for the intermediate and final reports\nArticle 5 — Time limits for the initial notification, and for the intermediate and final reports\n1. Financial entities shall submit the initial notification and the intermediate and final reports as referred to in Article 19(4), points (a), (b) and (c), of Regulation (EU) 2022/2554 within the following time limits:\n(a) for the initial report: as early as possible, but in any case, within four hours from the classification of the ICT-related incident as a major ICT-related incident and no later than 24 hours from the moment the financial entity has become aware of the ICT-related incident;\n(b) for the intermediate report: at the latest within 72 hours from the submission of the initial notification, even where the status or the handling of the incident have not changed as referred to in Article 19(4), point (b), of Regulation (EU) 2022/2554. Financial entities shall submit an updated intermediate report without undue delay, and in any case when the regular activities have been recovered;\n(c) for the final report: no later than one month after either the submission of the intermediate report, or, where applicable, after the latest updated intermediate report.\n2. Where the financial entity has not classified an ICT-related incident as major within 24 hours from the moment the financial entity has become aware of the ITC-related incident but classifies that ICT-related incident as major at a later stage, the financial entity shall submit the initial notification within four hours from the classification of the ICT-related incident as a major incident.\n3. Financial entities that are unable to submit the initial notification, intermediate report, or final report within the time limits set out in paragraph 1, shall inform the competent authority thereof without undue delay, but no later than the respective time limits for the submission of the notification or report, and shall explain the reasons for the delay.\n4. Where the time limit for the submission of an initial notification, intermediate report, or a final report falls on a weekend day or a bank holiday in the Member State of the reporting financial entity, the financial entity may submit the initial notification, intermediate or final reports by noon of the next working day."
       ],
+      "request_key": "64e73ac515419928d6d944c169d06e7442920460006268c34e9736ee5b07f2b7",
       "cited": [
         "dora_rts_incident_reporting#art-5",
         "POL-005#s3"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 361.8,
-        "dense": 16.9,
-        "sparse": 30.6,
+        "embed": 352.9,
+        "dense": 23.4,
+        "sparse": 25.7,
         "fuse": 0.0,
-        "pool": 39.4,
-        "rerank": 15278.4,
-        "context": 55.4,
-        "ttft": 16637.5,
+        "pool": 61.5,
+        "rerank": 14744.3,
+        "context": 48.2,
+        "ttft": 16111.0,
         "generation": 1545.0,
-        "total": 17332.0
+        "total": 15258.2
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00032109,
+        "cost_usd": 0.0,
         "input_tokens": 1931,
         "output_tokens": 128
       },
@@ -1293,28 +1722,29 @@
         "[S4] POL-054 — 1. Objet et périmètre (POL-054, fr)\nPolitique de sécurité des paiements et d'authentification forte du client — Paiements\n1. Objet et périmètre\nLa présente politique décrit comment <PERSON> (Paiements) applique l'authentification forte du client à l'accès aux comptes en ligne, aux paiements électroniques et aux actions à distance susceptibles de comporter un risque de fraude, conformément à la directive (UE) 2015/2366 (DSP2) et au règlement délégué (UE) 2018/389 de la Commission.",
         "[S5] RTS 2018/389, Art. 11 (psd2_rts_sca, fr)\nRTS 2018/389 — Article 11 — Paiement sans contact au point de vente\nArticle 11 — Paiement sans contact au point de vente\nLes prestataires de services de paiement sont autorisés à ne pas appliquer l'authentification forte du client, sous réserve du respect des exigences définies à l'article 2, lorsque le payeur initie une opération de paiement électronique sans contact, pour autant que les conditions suivantes soient remplies:\na) le montant individuel de l'opération de paiement électronique sans contact ne dépasse pas 50 EUR; et\nb) le montant cumulé des précédentes opérations de paiement électronique sans contact initiées par l'intermédiaire d'un instrument de paiement disposant d'une fonctionnalité sans contact, depuis la date de la dernière authentification forte du client, ne dépasse pas 150 EUR; ou\nc) le nombre d'opérations de paiement électronique sans contact consécutives initiées par l'intermédiaire de l'instrument de paiement disposant d'une fonctionnalité sans contact, depuis la dernière authentification forte du client, ne dépasse pas cinq."
       ],
+      "request_key": "84fd3825ba314c714bf9795ae5ace5e4a7fd4a26263effc16f126cb0fa5d5846",
       "cited": [
         "psd2_rts_sca#art-11",
         "POL-054#s4"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 493.3,
-        "dense": 8.3,
-        "sparse": 5.7,
-        "fuse": 0.1,
-        "pool": 14.3,
-        "rerank": 13098.2,
-        "context": 76.6,
-        "ttft": 14835.5,
+        "embed": 454.1,
+        "dense": 26.0,
+        "sparse": 30.0,
+        "fuse": 0.0,
+        "pool": 32.7,
+        "rerank": 11623.1,
+        "context": 49.5,
+        "ttft": 13354.4,
         "generation": 2062.0,
-        "total": 15762.5
+        "total": 12219.7
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00024549,
+        "cost_usd": 0.0,
         "input_tokens": 1239,
         "output_tokens": 175
       },
@@ -1344,6 +1774,7 @@
         "[S3] RTS 2025/301, Art. 5 (dora_rts_incident_reporting, en)\nRTS 2025/301 — Article 5 — Time limits for the initial notification, and for the intermediate and final reports\nArticle 5 — Time limits for the initial notification, and for the intermediate and final reports\n1. Financial entities shall submit the initial notification and the intermediate and final reports as referred to in Article 19(4), points (a), (b) and (c), of Regulation (EU) 2022/2554 within the following time limits:\n(a) for the initial report: as early as possible, but in any case, within four hours from the classification of the ICT-related incident as a major ICT-related incident and no later than 24 hours from the moment the financial entity has become aware of the ICT-related incident;\n(b) for the intermediate report: at the latest within 72 hours from the submission of the initial notification, even where the status or the handling of the incident have not changed as referred to in Article 19(4), point (b), of Regulation (EU) 2022/2554. Financial entities shall submit an updated intermediate report without undue delay, and in any case when the regular activities have been recovered;\n(c) for the final report: no later than one month after either the submission of the intermediate report, or, where applicable, after the latest updated intermediate report.\n2. Where the financial entity has not classified an ICT-related incident as major within 24 hours from the moment the financial entity has become aware of the ITC-related incident but classifies that ICT-related incident as major at a later stage, the financial entity shall submit the initial notification within four hours from the classification of the ICT-related incident as a major incident.\n3. Financial entities that are unable to submit the initial notification, intermediate report, or final report within the time limits set out in paragraph 1, shall inform the competent authority thereof without undue delay, but no later than the respective time limits for the submission of the notification or report, and shall explain the reasons for the delay.\n4. Where the time limit for the submission of an initial notification, intermediate report, or a final report falls on a weekend day or a bank holiday in the Member State of the reporting financial entity, the financial entity may submit the initial notification, intermediate or final reports by noon of the next working day.\n5. Paragraph 4 shall not apply for the submission of an initial notification or an intermediate report by credit institutions, central counterparties, operators of trading venues, and other financial entities identified as essential or important entities pursuant to Article 3 of Directive (EU) 2022/2555.\n6. Competent authorities may decide that paragraph 4 shall not apply for the submission of an initial notification or an intermediate report by financial entities, other than those referred to in paragraph 5, which are significant or have a systemic character for the financial sector at national or Union level. Competent authorities shall notify their decision to the identified financial entities. The decision of the competent authority shall only apply in respect of incidents reported after the date of notification of the decision by the competent authority to the identified financial entities.",
         "[S4] POL-005 — 3. Reporting of major incidents (POL-005, en)\nICT Incident Management and Reporting Policy — Customer Operations\n3. Reporting of major incidents\nWhen an incident is classified as major, the Head of ICT Risk submits the initial notification to the competent authority within 2 hours of the classification, and no later than 12 hours after the incident was detected. An intermediate report follows within 72 hours of the initial notification, and a final report within one month of the latest intermediate report."
       ],
+      "request_key": "ed9e05e752454f56316b9e31638378ae06844350f7bda435bb310558634e643d",
       "cited": [
         "incident_log#INC-0010",
         "dora_rts_incident_reporting#art-5",
@@ -1351,22 +1782,22 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 422.7,
-        "dense": 8.4,
-        "sparse": 5.7,
-        "fuse": 0.1,
-        "pool": 20.8,
-        "rerank": 15474.7,
-        "context": 99.4,
-        "ttft": 16620.8,
+        "embed": 303.3,
+        "dense": 17.7,
+        "sparse": 14.7,
+        "fuse": 0.0,
+        "pool": 60.1,
+        "rerank": 14045.2,
+        "context": 120.4,
+        "ttft": 15150.4,
         "generation": 1910.0,
-        "total": 17945.7
+        "total": 14565.8
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00039795,
+        "cost_usd": 0.0,
         "input_tokens": 1981,
         "output_tokens": 258
       },
@@ -1396,28 +1827,29 @@
         "[S3] RTS 2025/301, Art. 5 (dora_rts_incident_reporting, fr)\nRTS 2025/301 — Article 5 — Délais pour la notification initiale et pour les rapports intermédiaire et final\nArticle 5 — Délais pour la notification initiale et pour les rapports intermédiaire et final\n1. Les entités financières soumettent la notification initiale et les rapports intermédiaire et final visés à l’article 19, paragraphe 4, points a), b) et c), du règlement (UE) 2022/2554 dans les délais suivants:\na) pour le rapport initial: le plus tôt possible, mais en tout état de cause, dans un délai de quatre heures à compter de la classification de l’incident lié aux TIC comme majeur et au plus tard 24 heures à compter du moment où l’entité financière en a eu connaissance;\nb) pour le rapport intermédiaire: au plus tard dans un délai de 72 heures à compter de la soumission de la notification initiale, même si la situation ou le traitement de l’incident n’ont pas changé conformément à l’article 19, paragraphe 4, point b), du règlement (UE) 2022/2554. Les entités financières soumettent sans retard injustifié un rapport intermédiaire actualisé et, en tout état de cause, lorsque les activités régulières ont repris;\nc) pour le rapport final: au plus tard un mois après la soumission du rapport intermédiaire ou, le cas échéant, après la dernière mise à jour du rapport intermédiaire.\n2. Lorsque l’entité financière n’a pas classé un incident lié aux TIC comme majeur dans un délai de 24 heures à compter du moment où elle en a eu connaissance, mais qu’elle classe cet incident comme majeur à un stade ultérieur, elle soumet la notification initiale dans un délai de quatre heures à compter de la classification de l’incident lié aux TIC comme majeur.\n3. Les entités financières qui ne sont pas en mesure de soumettre la notification initiale, le rapport intermédiaire ou le rapport final dans les délais fixés au paragraphe 1 en informent l’autorité compétente dans les meilleurs délais, mais au plus tard dans les délais respectifs pour la soumission de la notification ou du rapport, et en expliquent les raisons.\n4. Lorsque le délai de soumission d’une notification initiale, d’un rapport intermédiaire ou d’un rapport final expire un jour de week-end ou un jour férié dans l’État membre de l’entité financière déclarante, l’entité financière peut soumettre la notification initiale, le rapport intermédiaire ou le rapport final au plus tard à midi le jour ouvrable suivant.\n5. Le paragraphe 4 ne s’applique pas à la soumission d’une notification initiale ou d’un rapport intermédiaire par les établissements de crédit, les contreparties centrales, les opérateurs de plates-formes de négociation et d’autres entités financières considérées comme des entités essentielles ou importantes conformément à l’article 3 de la directive (UE) 2022/2555.\n6. Les autorités compétentes peuvent décider que le paragraphe 4 ne s’applique pas à la soumission d’une notification initiale ou d’un rapport intermédiaire par les entités financières, autres que celles visées au paragraphe 5, qui sont classées comme importantes ou présentent un caractère systémique pour le secteur financier au niveau national ou de l’Union. Les autorités compétentes notifient leur décision aux entités financières concernées. La décision de l’autorité compétente ne s’applique qu’en ce qui concerne les incidents déclarés après la date de la notification de la décision par l’autorité compétente aux entités financières concernées.",
         "[S4] POL-001 — 3. Reporting of major incidents (POL-001, en)\nICT Incident Management and Reporting Policy — Payments\n3. Reporting of major incidents\nWhen an incident is classified as major, the Head of ICT Risk submits the initial notification to the competent authority within 48 hours of the classification, and no later than 72 hours after the incident was detected. An intermediate report follows within 72 hours of the initial notification, and a final report within one month of the latest intermediate report."
       ],
+      "request_key": "9e9d1206796b66bee33d28a4e6be165564636e5540bf8ed987cf6e56170691f9",
       "cited": [
         "dora_rts_incident_reporting#art-5",
         "incident_log#INC-0185"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 427.1,
-        "dense": 8.1,
-        "sparse": 5.4,
-        "fuse": 0.0,
-        "pool": 20.0,
-        "rerank": 15556.0,
-        "context": 131.7,
-        "ttft": 17167.3,
+        "embed": 342.9,
+        "dense": 28.8,
+        "sparse": 6.3,
+        "fuse": 0.1,
+        "pool": 29.6,
+        "rerank": 13703.7,
+        "context": 87.4,
+        "ttft": 15217.8,
         "generation": 2323.0,
-        "total": 18474.1
+        "total": 14202.5
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00044685,
+        "cost_usd": 0.0,
         "input_tokens": 2023,
         "output_tokens": 239
       },
@@ -1449,28 +1881,29 @@
         "[S4] DORA, Art. 19 (excerpt) (dora, en)\nDORA — Article 19 — Reporting of major ICT-related incidents and voluntary notification of significant cyber threats\nArticle 19 — Reporting of major ICT-related incidents and voluntary notification of significant cyber threats\n1. Financial entities shall report major ICT-related incidents to the relevant competent authority as referred to in Article 46 in accordance with paragraph 4 of this Article.\nWhere a financial entity is subject to supervision by more than one national competent authority referred to in Article 46, Member States shall designate a single competent authority as the relevant competent authority responsible for carrying out the functions and duties provided for in this Article.\nCredit institutions classified as significant, in accordance with Article 6(4) of Regulation (EU) No 1024/2013, shall report major ICT-related incidents to the relevant national competent authority designated in accordance with Article 4 of Directive 2013/36/EU, which shall immediately transmit that report to the ECB.\nFor the purpose of the first subparagraph, financial entities shall produce, after collecting and analysing all relevant information, the initial notification and reports referred to in paragraph 4 of this Article using the templates referred to in Article 20 and submit them to the competent authority. In the event that a technical impossibility prevents the submission of the initial notification using the template, financial entities shall notify the competent authority about it via alternative means.\nThe initial notification and reports referred to in paragraph 4 shall include all information necessary for the competent authority to determine the significance of the major ICT-related incident and assess possible cross-border impacts.\nWithout prejudice to the reporting pursuant to the first subparagraph by the financial entity to the relevant competent authority, Member States may additionally determine that some or all financial entities shall also provide the initial notification and each report referred to in paragraph 4 of this Article using the templates referred to in Article 20 to the competent authorities or the computer security incident response teams (CSIRTs) designated or established in accordance with Directive (EU) 2022/2555.",
         "[S5] POL-001 — 3. Reporting of major incidents (POL-001, en)\nICT Incident Management and Reporting Policy — Payments\n3. Reporting of major incidents\nWhen an incident is classified as major, the Head of ICT Risk submits the initial notification to the competent authority within 48 hours of the classification, and no later than 72 hours after the incident was detected. An intermediate report follows within 72 hours of the initial notification, and a final report within one month of the latest intermediate report."
       ],
+      "request_key": "b27fe1d605383539da65e77d5c35b8f971ccd9e9e1e1a6a9612b65ff756c05f1",
       "cited": [
         "incident_log#INC-0001",
         "POL-001#s3"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 332.0,
-        "dense": 6.8,
-        "sparse": 25.6,
+        "embed": 302.6,
+        "dense": 20.6,
+        "sparse": 3.6,
         "fuse": 0.0,
-        "pool": 48.9,
-        "rerank": 11581.7,
-        "context": 170.1,
-        "ttft": 13370.1,
+        "pool": 36.9,
+        "rerank": 11372.0,
+        "context": 176.9,
+        "ttft": 13117.6,
         "generation": 1972.0,
-        "total": 14141.9
+        "total": 11915.1
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00033114,
+        "cost_usd": 0.0,
         "input_tokens": 1970,
         "output_tokens": 135
       },
@@ -1500,27 +1933,28 @@
         "[S3] RTS 2025/301, Art. 5 (dora_rts_incident_reporting, fr)\nRTS 2025/301 — Article 5 — Délais pour la notification initiale et pour les rapports intermédiaire et final\nArticle 5 — Délais pour la notification initiale et pour les rapports intermédiaire et final\n1. Les entités financières soumettent la notification initiale et les rapports intermédiaire et final visés à l’article 19, paragraphe 4, points a), b) et c), du règlement (UE) 2022/2554 dans les délais suivants:\na) pour le rapport initial: le plus tôt possible, mais en tout état de cause, dans un délai de quatre heures à compter de la classification de l’incident lié aux TIC comme majeur et au plus tard 24 heures à compter du moment où l’entité financière en a eu connaissance;\nb) pour le rapport intermédiaire: au plus tard dans un délai de 72 heures à compter de la soumission de la notification initiale, même si la situation ou le traitement de l’incident n’ont pas changé conformément à l’article 19, paragraphe 4, point b), du règlement (UE) 2022/2554. Les entités financières soumettent sans retard injustifié un rapport intermédiaire actualisé et, en tout état de cause, lorsque les activités régulières ont repris;\nc) pour le rapport final: au plus tard un mois après la soumission du rapport intermédiaire ou, le cas échéant, après la dernière mise à jour du rapport intermédiaire.\n2. Lorsque l’entité financière n’a pas classé un incident lié aux TIC comme majeur dans un délai de 24 heures à compter du moment où elle en a eu connaissance, mais qu’elle classe cet incident comme majeur à un stade ultérieur, elle soumet la notification initiale dans un délai de quatre heures à compter de la classification de l’incident lié aux TIC comme majeur.\n3. Les entités financières qui ne sont pas en mesure de soumettre la notification initiale, le rapport intermédiaire ou le rapport final dans les délais fixés au paragraphe 1 en informent l’autorité compétente dans les meilleurs délais, mais au plus tard dans les délais respectifs pour la soumission de la notification ou du rapport, et en expliquent les raisons.\n4. Lorsque le délai de soumission d’une notification initiale, d’un rapport intermédiaire ou d’un rapport final expire un jour de week-end ou un jour férié dans l’État membre de l’entité financière déclarante, l’entité financière peut soumettre la notification initiale, le rapport intermédiaire ou le rapport final au plus tard à midi le jour ouvrable suivant.\n5. Le paragraphe 4 ne s’applique pas à la soumission d’une notification initiale ou d’un rapport intermédiaire par les établissements de crédit, les contreparties centrales, les opérateurs de plates-formes de négociation et d’autres entités financières considérées comme des entités essentielles ou importantes conformément à l’article 3 de la directive (UE) 2022/2555.\n6. Les autorités compétentes peuvent décider que le paragraphe 4 ne s’applique pas à la soumission d’une notification initiale ou d’un rapport intermédiaire par les entités financières, autres que celles visées au paragraphe 5, qui sont classées comme importantes ou présentent un caractère systémique pour le secteur financier au niveau national ou de l’Union. Les autorités compétentes notifient leur décision aux entités financières concernées. La décision de l’autorité compétente ne s’applique qu’en ce qui concerne les incidents déclarés après la date de la notification de la décision par l’autorité compétente aux entités financières concernées.",
         "[S4] POL-005 — 3. Reporting of major incidents (POL-005, en)\nICT Incident Management and Reporting Policy — Customer Operations\n3. Reporting of major incidents\nWhen an incident is classified as major, the Head of ICT Risk submits the initial notification to the competent authority within 2 hours of the classification, and no later than 12 hours after the incident was detected. An intermediate report follows within 72 hours of the initial notification, and a final report within one month of the latest intermediate report."
       ],
+      "request_key": "2c069f3906dea6127ade87515c609b19a19156a9491719d1b47da1e831697f1c",
       "cited": [
         "incident_log#INC-0158"
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 367.8,
-        "dense": 25.8,
-        "sparse": 29.6,
+        "embed": 300.4,
+        "dense": 18.3,
+        "sparse": 30.6,
         "fuse": 0.0,
-        "pool": 76.9,
-        "rerank": 11254.2,
-        "context": 94.7,
-        "ttft": 12452.0,
+        "pool": 45.0,
+        "rerank": 9758.5,
+        "context": 77.0,
+        "ttft": 10832.8,
         "generation": 1214.0,
-        "total": 13068.3
+        "total": 10230.9
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00030654,
+        "cost_usd": 0.0,
         "input_tokens": 1958,
         "output_tokens": 115
       },
@@ -1540,16 +1974,17 @@
       "candidates": 20,
       "sources": [],
       "contexts": [],
+      "request_key": null,
       "cited": [],
       "cites_evidence": null,
       "ms": {
-        "embed": 422.6,
+        "embed": 349.8,
         "dense": 8.1,
-        "sparse": 4.7,
+        "sparse": 25.2,
         "fuse": 0.0,
-        "pool": 15.4,
-        "rerank": 12457.0,
-        "total": 12908.0
+        "pool": 46.2,
+        "rerank": 11245.6,
+        "total": 11675.1
       },
       "cached": null,
       "generator": null
@@ -1562,21 +1997,22 @@
       "answer": "Le corpus ne permet pas de conclure sur cette question.",
       "refused": true,
       "refused_by": "threshold",
-      "top_score": 0.0938,
+      "top_score": 0.1167,
       "pinned": 0,
       "candidates": 20,
       "sources": [],
       "contexts": [],
+      "request_key": null,
       "cited": [],
       "cites_evidence": null,
       "ms": {
-        "embed": 322.9,
-        "dense": 20.5,
-        "sparse": 4.1,
+        "embed": 275.1,
+        "dense": 25.4,
+        "sparse": 29.6,
         "fuse": 0.0,
-        "pool": 33.1,
-        "rerank": 12865.7,
-        "total": 13246.5
+        "pool": 47.6,
+        "rerank": 11812.8,
+        "total": 12190.8
       },
       "cached": null,
       "generator": null
@@ -1594,16 +2030,17 @@
       "candidates": 20,
       "sources": [],
       "contexts": [],
+      "request_key": null,
       "cited": [],
       "cites_evidence": null,
       "ms": {
-        "embed": 305.3,
-        "dense": 24.3,
-        "sparse": 28.6,
+        "embed": 273.3,
+        "dense": 7.3,
+        "sparse": 15.5,
         "fuse": 0.0,
-        "pool": 32.0,
-        "rerank": 14446.2,
-        "total": 14836.8
+        "pool": 31.7,
+        "rerank": 12690.1,
+        "total": 13018.1
       },
       "cached": null,
       "generator": null
@@ -1633,25 +2070,26 @@
         "[S4] RTS 2024/1772, Recital 1 (dora_rts_incident_classification, fr)\n(1) Le règlement (UE) 2022/2554 vise à harmoniser et à rationaliser les obligations de déclaration des incidents liés aux TIC et des incidents opérationnels ou de sécurité liés au paiement concernant les établissements de crédit, les établissements de paiement, les prestataires de services d’information sur les comptes et les établissements de monnaie électronique (ci-après les «incidents»). Étant donné que ces obligations de déclaration concernent 20 types différents d’entités financières, les critères de classification et les seuils d’importance significative servant à identifier les incidents majeurs et les cybermenaces importantes devraient être précisés d’une manière simple, harmonisée et cohérente qui tienne compte des spécificités des services et activités de toutes les entités financières concernées.",
         "[S5] RTS 2025/301, Recital 2 (dora_rts_incident_reporting, fr)\n(2) Afin d’éviter d’imposer une charge de déclaration excessive aux entités financières lorsqu’elles traitent l’incident lié aux TIC, le contenu de la notification initiale devrait être limité aux informations les plus importantes. Pour pouvoir prendre des mesures de surveillance appropriées, les autorités compétentes doivent recevoir des informations sur les incidents majeurs liés aux TIC le plus rapidement possible après que l’entité financière a classé un incident lié aux TIC comme majeur. Par conséquent, le délai de soumission d’une notification initiale visée à l’article 19, paragraphe 4, point a), du règlement (UE) 2022/2554 devrait être aussi court que possible après qu’un incident lié aux TIC a été classé comme majeur, tout en permettant une certaine souplesse, en particulier pour les modèles commerciaux de services qui ne sont pas particulièrement limités dans le temps, si les entités financières ont besoin de plus de temps pour traiter l’incident lié aux TIC après en avoir pris connaissance."
       ],
+      "request_key": "47d40acff1b99407af5bf76cf4ac2c59dd446a2e4a42c421d203d62f0c2639bc",
       "cited": [],
       "cites_evidence": null,
       "ms": {
-        "embed": 382.9,
-        "dense": 7.3,
-        "sparse": 4.4,
+        "embed": 304.6,
+        "dense": 14.8,
+        "sparse": 4.9,
         "fuse": 0.0,
-        "pool": 39.5,
-        "rerank": 16753.8,
-        "context": 73.8,
-        "ttft": 18782.7,
+        "pool": 13.0,
+        "rerank": 14767.6,
+        "context": 89.2,
+        "ttft": 16715.1,
         "generation": 1541.0,
-        "total": 18805.9
+        "total": 15198.1
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00025455,
+        "cost_usd": 0.0,
         "input_tokens": 1645,
         "output_tokens": 13
       }
