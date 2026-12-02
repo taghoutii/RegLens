@@ -1,8 +1,9 @@
 # Experiments
  
 The measurements behind every number reported for the current corpus and pipeline, by
-stage. Each run writes `results/<date>_<name>.json` (configuration, metrics, timing). A
-target counts as met only when a file here shows it. All answer and retrieval figures are
+stage. Each run writes `results/<date>_<name>.json` (configuration, metrics, timing);
+alternative configurations (baselines, variants tested and rejected) are in
+`results/ablations/`. A target counts as met only when a file here shows it. All answer and retrieval figures are
 on the 32 dev questions (the test set is not written yet). Not yet measured: multi-hop
 questions, PII leaks in answers, cache.
  
@@ -53,7 +54,7 @@ factual questions have fixed reference points, one fact each.
 ## Retrieval
  
 **Files:** `2026-12-01_retrieval_dev.json` (structure + semantic),
-`2026-12-02_retrieval_dev_recursive.json` (recursive baseline, collection
+`ablations/2026-12-02_retrieval_dev_recursive.json` (recursive baseline, collection
 `reglens_recursive`, 4,075 points). 28 questions with evidence; a chunk is relevant when
 its parent unit label is an expected evidence item, in either language.
  
@@ -79,7 +80,7 @@ compliance 0.875 / 0.875 (4), register 0.750 / 0.800 (4), logs 0.417 / 0.661 (4)
 Out-of-corpus questions, best reranker score: 0.009, 0.041, 0.094, 0.695 (NIS2, cited by
 name in the corpus); lowest best score of a question with evidence: 0.327.
 
-Pool of 10 tested (`2026-12-02_retrieval_dev_pool10.json`): it meets the Recall@5 rule but
+Pool of 10 tested (`ablations/2026-12-02_retrieval_dev_pool10.json`): it meets the Recall@5 rule but
 loses evidence for 2 questions (source recall 0.982 → 0.929; dev-fac-06's evidence is
 ranked 11-20 before reranking), for about 4-5 s less reranking. Pool kept at 20.
  
@@ -118,11 +119,15 @@ How each measure is computed:
   header of a source cited in that sentence. Comparisons and conclusions derived from
   cited sentences need no marker.
 
+Fair packing tested (`ablations/2026-12-02_*_dev_packing.json`): verdicts 9/9 (dev-log-02 fixed),
+but points covered 0.906 → 0.890 and Faithfulness 0.911 → 0.890; current packing kept.
+
 Known limitations:
 - **dev-log-02** (ON_TIME, expected LATE): the generator misreads the French wording of
   RTS 2025/301 Art. 5 ("le plus tôt possible, mais… dans un délai de quatre heures"); a
-  one-off probe with the English text gave the correct verdict. Single case; to be checked
-  on the test set.
+  one-off probe with the English text gave the correct verdict; also correct when the
+  French rule is sent as an excerpt (packing test). Single case; to be checked on the
+  test set.
 - **Faithfulness and conclusions:** Ragas marks required compliance conclusions as
   unsupported (dev-pc-02: facts and comparison supported, conclusions not). Conclusions
   are measured by verdict accuracy.

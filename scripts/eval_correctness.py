@@ -23,7 +23,9 @@ called. Per answer:
 Faithfulness and Answer Relevance are copied from the answers file; NaN scores are counted
 and reported, not averaged.
 Every score is reported per category with its n, plus a macro average (each category
-weighted equally). Writes results/<date>_correctness_dev.json and .md (not with --check).
+weighted equally). Writes results/<date>_correctness_dev.json and .md (not with --check);
+tagged answers (generation_dev_<tag>, see eval_generation.py --tag) give
+results/ablations/<date>_correctness_dev_<tag>.json only.
 """
 
 import argparse
@@ -31,6 +33,7 @@ import asyncio
 import csv
 import json
 import logging
+import re
 import statistics
 import sys
 from datetime import date
@@ -67,8 +70,9 @@ logger = logging.getLogger("eval_correctness")
 
 
 def latest_generation(results_dir: Path) -> Path:
-    """The latest full answers file (pilot files are partial runs: excluded)."""
-    files = sorted(p for p in results_dir.glob("*_generation_dev*.json") if "pilot" not in p.name)
+    """The latest full answers file of the main configuration."""
+    # only the main runs: pilots and tagged variants are passed with --answers
+    files = sorted(results_dir.glob("*_generation_dev.json"))
     if not files:
         raise FileNotFoundError("no results/*_generation_dev.json: run eval_generation.py first")
     return files[-1]
@@ -281,6 +285,9 @@ async def run(args: argparse.Namespace) -> int:
     settings = get_settings()
     answers_file = Path(args.answers) if args.answers else latest_generation(settings.results_dir)
     generation = json.loads(answers_file.read_text(encoding="utf-8"))["per_question"]
+    # a tagged variant of the answers (generation_dev_<tag>) gives its tag to the result file
+    match = re.search(r"_generation_dev(_\w+)$", answers_file.stem)
+    variant = match.group(1) if match and match.group(1) != "_pilot" else ""
     missing = [g["id"] for g in generation if not g["refused"] and "contexts" not in g]
     if missing:
         raise SystemExit(f"{answers_file.name}: no source blocks for {missing}; "
@@ -314,7 +321,7 @@ async def run(args: argparse.Namespace) -> int:
             "cached_calls": client.usage.cached}  # fmt: skip
     result = {
         "date": date.today().isoformat(),
-        "name": "correctness_dev" + ("_pilot" if args.only else ""),
+        "name": "correctness_dev" + variant + ("_pilot" if args.only else ""),
         "config": {"answers_file": answers_file.name, "judge_model": settings.judge_model,
                    "temperature": settings.llm_temperature,
                    "reasoning_effort": settings.llm_reasoning_effort,
@@ -328,7 +335,9 @@ async def run(args: argparse.Namespace) -> int:
     }  # fmt: skip
     print(markdown(result))
     print(f"cost ${cost['total_usd']} ({cost['calls']} calls, {cost['cached_calls']} cached)")
-    if not args.check:
+    if not args.check and variant:  # a tagged variant: JSON only, in results/ablations/
+        logger.info("result written to %s", write_result(settings.ablations_dir, result))
+    elif not args.check:
         path = write_result(settings.results_dir, result)
         path.with_suffix(".md").write_text(markdown(result), encoding="utf-8")
         logger.info("result written to %s", path)

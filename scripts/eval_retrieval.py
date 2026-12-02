@@ -15,10 +15,10 @@ between the two). Hybrid = dense top-20 + sparse top-20 fused with RRF; the rera
 reorders a pool of at most 20 (pinned ids, general and regulation-only hybrid hits; see
 reglens/retrieval/retriever.py). Latency per stage is recorded. Source recall: share of
 the evidence among the sources the generator would receive (same selection, no LLM call).
-Writes results/<date>_retrieval_<split>.json (main strategy) or
-results/<date>_retrieval_<split>_<strategy>.json (another strategy), with the suffix
-_pool10 for a pool of 10. The golden set is
-checked against the main strategy's chunks. Every strategy is scored by chunk label
+Writes results/<date>_retrieval_<split>.json (main strategy, pool of 20); an alternative
+configuration writes to results/ablations/: <date>_retrieval_<split>_<strategy>.json
+(another strategy), with the suffix _pool10 for a pool of 10. The golden set is checked
+against the main strategy's chunks. Every strategy is scored by chunk label
 (parent_id), which also drives citations and parent expansion; evidence with no chunk
 labelled with it in a baseline counts as not found and is listed in the result file.
 """
@@ -90,6 +90,9 @@ def main() -> int:
     if args.pool == 10:
         settings = settings.model_copy(update=POOL_10)
     name = result_name(args.split, args.strategy) + ("" if args.pool == 20 else "_pool10")
+    # a baseline strategy or another pool is an alternative configuration: results/ablations/
+    ablation = args.strategy != MAIN_STRATEGY or args.pool != 20
+    out_dir = settings.ablations_dir if ablation else settings.results_dir
     logging.basicConfig(level=settings.log_level, format="%(levelname)-7s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
 
@@ -188,7 +191,7 @@ def main() -> int:
           f"median {out_of_corpus['in_corpus_median']}")  # fmt: skip
     print("latency (median ms): " + ", ".join(f"{s} {v['median']}" for s, v in lat.items()))
 
-    path_out = write_result(settings.results_dir, {
+    path_out = write_result(out_dir, {
         "date": date.today().isoformat(), "name": name,
         "config": {"strategy": args.strategy, "embedding_model": settings.embedding_model,
                    "reranker_model": settings.reranker_model,

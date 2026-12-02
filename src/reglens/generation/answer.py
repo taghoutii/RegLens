@@ -10,7 +10,10 @@
    its classification (major: notification time limits; non-major: which incidents must
    be reported) and the reporting section of its unit's policy, both found by metadata
    (IncidentLinks), not by search; these forced sources are budgeted first, and other
-   records of a type named by id in the question are left out;
+   records of a type named by id in the question are left out. There is no per-source
+   score floor: reranker scores are not comparable across document types (a correct
+   provider record can score 0.119), so only the best score is compared with a
+   threshold (step 2);
 4. parent expansion: each source becomes its whole parent unit (article, policy
    section, incident, provider) in the hit's language, its chunks joined without the
    text they repeat from each other (the overlap at semantic cuts), while the context

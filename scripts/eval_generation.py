@@ -11,6 +11,8 @@ Usage (repository root, virtual environment active, `docker compose up -d`):
     python scripts/eval_generation.py --verify results/2026-12-01_generation_dev.json
                                                     # no LLM call: does this answers file
                                                     # match the current pipeline?
+    python scripts/eval_generation.py --tag packing  # a pipeline variant under test: writes
+                                    # results/ablations/<date>_generation_dev_packing.json
 
 Per question: hybrid search, 20 candidates reranked -> refusal if the best reranker score
 is below REFUSAL_THRESHOLD (no LLM call) -> 5 sources, parent expansion (<=
@@ -23,7 +25,8 @@ Each answer is appended to data/cache/eval/generation_<split>.jsonl with the has
 generator request (prompt, source blocks, model settings); a rerun reuses a stored answer
 only when the rebuilt request has the same hash, so any change to retrieval, sources or
 prompt produces a new answer. LLM responses are also cached by request. Writes
-results/<date>_generation_<split>[_pilot].json and .md (not with --check or --verify).
+results/<date>_generation_<split>[_pilot].json and .md (not with --check or --verify);
+with --tag, results/ablations/<date>_generation_<split>_<tag>.json only.
 """
 
 import argparse
@@ -231,6 +234,7 @@ def markdown(result: dict[str, Any]) -> str:
 async def run(args: argparse.Namespace) -> int:
     settings = get_settings()
     split = "dev"
+    variant = f"_{args.tag}" if args.tag else ""  # suffix of the result and resume files
     questions = [q for q in load(settings.data_dir / "golden_set" / "questions.yaml")
                  if q.split == split]  # fmt: skip
     if args.pilot:
@@ -243,10 +247,16 @@ async def run(args: argparse.Namespace) -> int:
         return verify(Path(args.verify), questions, retriever, settings)
     # Resume file: one record per question; a record is reused only when its generator
     # request (prompt, source blocks, model settings) is identical to the one rebuilt now.
-    out = settings.data_dir / "cache" / "eval" / f"generation_{split}.jsonl"
-    done = {json.loads(x)["id"]: json.loads(x) for x in out.read_text(encoding="utf-8")
-            .splitlines()} if out.exists() and not args.latency else {}  # fmt: skip
-    run_name = f"{'latency' if args.latency else 'generation'}_{split}"
+    # A variant has its own resume file, read after the main one: its new answers never
+    # replace the main ones, and unchanged requests still reuse the main answers.
+    main_out = settings.data_dir / "cache" / "eval" / f"generation_{split}.jsonl"
+    out = main_out.with_name(f"generation_{split}{variant}.jsonl")
+    done: dict[str, Any] = {}
+    for f in dict.fromkeys([main_out, out]):
+        if f.exists() and not args.latency:
+            done |= {json.loads(x)["id"]: json.loads(x)
+                     for x in f.read_text(encoding="utf-8").splitlines()}  # fmt: skip
+    run_name = f"{'latency' if args.latency else 'generation'}_{split}{variant}"
     client = client_from_settings(run=run_name, cache=not args.latency)
     faith: Faithfulness | None = None
     relevancy: AnswerRelevancy | None = None
@@ -314,7 +324,9 @@ async def run(args: argparse.Namespace) -> int:
         "summary": summarize(records) if records else {}, "per_question": records,
     }  # fmt: skip
     print(markdown(result))
-    if not args.check:
+    if not args.check and args.tag:  # a variant: JSON only, in results/ablations/
+        logger.info("result written to %s", write_result(settings.ablations_dir, result))
+    elif not args.check:
         path = write_result(settings.results_dir, result)
         md = path.with_suffix(".md")
         md.write_text(markdown(result), encoding="utf-8")
@@ -379,7 +391,14 @@ def main() -> int:
         metavar="ANSWERS_JSON",
         help="no LLM call: check that this answers file matches the current pipeline",
     )
+    parser.add_argument(
+        "--tag",
+        help="a variant of the pipeline under test: writes generation_dev_<TAG> result (in "
+        "results/ablations/, JSON only) and resume files, so the main ones are kept",
+    )
     args = parser.parse_args()
+    if args.tag and not args.tag.isidentifier():
+        parser.error(f"--tag must be letters, digits or underscores: {args.tag}")
     logging.basicConfig(level=get_settings().log_level, format="%(levelname)-7s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
     return asyncio.run(run(args))

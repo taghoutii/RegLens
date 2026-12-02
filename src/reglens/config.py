@@ -45,6 +45,12 @@ class Settings(BaseSettings):
         """Committed experiment results (the evidence for every reported number)."""
         return Path("results")
 
+    @property
+    def ablations_dir(self) -> Path:
+        """Results of alternative configurations (baselines, variants tested and
+        rejected), kept apart from the results of the pipeline in use."""
+        return self.results_dir / "ablations"
+
     # PII masking (Presidio). spaCy model per language: md. lg was measured on planted names
     # and missed more of them than md, at a larger size.
     pii_spacy_models: dict[str, str] = {"en": "en_core_web_md", "fr": "fr_core_news_md"}
@@ -136,15 +142,16 @@ class Settings(BaseSettings):
     generator_max_tokens: int = 600
     # 0.2: between the best out-of-corpus score (0.094, NIS2 excluded at 0.695: it is named
     # in the corpus) and the lowest in-corpus score (0.327) of the dev set, int8 reranker
-    # (results/2026-12-01_retrieval_dev.json). Hypothesis (4 OOC questions).
+    # (results/2026-12-01_retrieval_dev.json). Hypothesis (4 OOC questions). It applies to
+    # the best score of the list only: scores are not comparable across document types
+    # (a correct provider record can score 0.119), so no per-source floor is used.
     refusal_threshold: float = 0.2
 
     # Queue, job status + semantic cache (127.0.0.1 for the same reason as Qdrant)
     redis_url: str = "redis://127.0.0.1:6379/0"
 
-    # LLMs, through OpenRouter ("fake" = no API calls; used in tests).
+    # LLMs, through OpenRouter (tests mock the client and never call it).
     # SecretStr hides the value when the settings object is printed or logged.
-    llm_provider: str = "fake"
     openrouter_api_key: SecretStr = SecretStr("")
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
     # The judge scores answers and writes evaluation questions. It is a different model

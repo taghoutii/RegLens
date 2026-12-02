@@ -74,7 +74,9 @@ def unsupported_statements(replies: list[str]) -> list[dict[str, str]]:
 
 
 def latest(results_dir: Path, pattern: str) -> Path:
-    files = sorted(p for p in results_dir.glob(pattern) if "pilot" not in p.name)
+    """The latest result file of the main configuration (pilots and tagged variants do
+    not match the pattern)."""
+    files = sorted(results_dir.glob(pattern))
     if not files:
         raise SystemExit(f"no results/{pattern}")
     return files[-1]
@@ -106,8 +108,8 @@ async def run() -> int:
              or (r["verdict_scopes"] and not r["verdict"].strip())]  # fmt: skip
     if empty:
         raise SystemExit(f"{LABELS_FILE}: labels missing for {empty}")
-    gen_file = latest(settings.results_dir, "*_generation_dev*.json")
-    cor_file = latest(settings.results_dir, "*_correctness_dev*.json")
+    gen_file = latest(settings.results_dir, "*_generation_dev.json")
+    cor_file = latest(settings.results_dir, "*_correctness_dev.json")
     generation = {
         g["id"]: g for g in json.loads(gen_file.read_text(encoding="utf-8"))["per_question"]
     }

@@ -86,6 +86,8 @@ python scripts/eval_generation.py --pilot 5   # 5 answers, then a cost estimate 
 python scripts/eval_generation.py             # answers and Ragas scores on the dev golden set
 python scripts/eval_generation.py --verify results/<date>_generation_dev.json   # no LLM call:
                                               # does an answers file match the current pipeline?
+python scripts/eval_generation.py --tag packing  # a pipeline variant: results/ablations/
+                                              # <date>_generation_dev_packing.json
 python scripts/eval_generation.py --latency 10   # latency, response cache off
 python scripts/eval_correctness.py            # verdicts, key facts, correctness, citations,
                                               # source recall (judge calls, paid)
@@ -104,7 +106,7 @@ Personal data is masked before anything derived is written. Sentence and chunk v
 data/          sources.yaml, golden_set/; raw/, processed/ and ground_truth/ are kept empty
                (contents not committed); cache/ and logs/ are created at run time
 docs/          project scoping and backlog
-results/       evaluation results
+results/       evaluation results; ablations/ for baselines and alternative configurations
 scripts/       build_corpus.py and one script per stage; measure/ for measurements
 src/reglens/   corpus, ingestion, evaluation, retrieval, generation; api and observability
                are empty (planned)
