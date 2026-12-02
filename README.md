@@ -81,6 +81,7 @@ python scripts/index_corpus.py --strategy recursive   # a baseline, in reglens_r
 
 python scripts/eval_retrieval.py              # Recall@k and MRR on the dev golden set
 python scripts/eval_retrieval.py --strategy recursive   # the same on the recursive baseline
+python scripts/eval_retrieval.py --pool 10    # rerank pool of 10 instead of 20
 python scripts/eval_generation.py --pilot 5   # 5 answers, then a cost estimate (paid calls)
 python scripts/eval_generation.py             # answers and Ragas scores on the dev golden set
 python scripts/eval_generation.py --verify results/<date>_generation_dev.json   # no LLM call:

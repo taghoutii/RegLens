@@ -5,6 +5,7 @@ Usage (repository root, virtual environment active, `docker compose up -d`):
     python scripts/eval_retrieval.py --split test
     python scripts/eval_retrieval.py --strategy recursive   # a baseline, in its own
                                                             # collection reglens_recursive
+    python scripts/eval_retrieval.py --pool 10    # rerank pool of 10 instead of 20
 
 For every question with evidence: Recall@5, @10, @20 and MRR@10 for each configuration,
 per category and overall (see reglens/evaluation/retrieval_metrics.py). Out-of-corpus
@@ -12,9 +13,11 @@ questions are left out of those means; their best reranker score is reported apa
 next to the best score of the questions with evidence (the refusal threshold is chosen
 between the two). Hybrid = dense top-20 + sparse top-20 fused with RRF; the reranker
 reorders a pool of at most 20 (pinned ids, general and regulation-only hybrid hits; see
-reglens/retrieval/retriever.py). Latency per stage is recorded.
+reglens/retrieval/retriever.py). Latency per stage is recorded. Source recall: share of
+the evidence among the sources the generator would receive (same selection, no LLM call).
 Writes results/<date>_retrieval_<split>.json (main strategy) or
-results/<date>_retrieval_<split>_<strategy>.json (another strategy). The golden set is
+results/<date>_retrieval_<split>_<strategy>.json (another strategy), with the suffix
+_pool10 for a pool of 10. The golden set is
 checked against the main strategy's chunks. Every strategy is scored by chunk label
 (parent_id), which also drives citations and parent expansion; evidence with no chunk
 labelled with it in a baseline counts as not found and is listed in the result file.
@@ -40,6 +43,7 @@ from reglens.evaluation.retrieval_metrics import (
     result_name,
     summarize,
 )
+from reglens.generation.answer import IncidentLinks, choose_sources
 from reglens.ingestion.chunking import MAIN_STRATEGY, STRATEGIES, Chunk
 from reglens.retrieval.retriever import Retriever
 from reglens.retrieval.search import Hit
@@ -47,6 +51,10 @@ from reglens.retrieval.search import Hit
 logger = logging.getLogger("eval_retrieval")
 CONFIGS = ("dense", "hybrid", "hybrid_rerank")
 K = 20
+# Rerank pool sizes compared by --pool (measurement only). 20 = the configured pool
+# (12 general hits, pinned ids included, at most 4 pinned; 8 regulation-only hits).
+# 10 = the same structure halved: 6 general, at most 2 pinned, 4 regulation-only.
+POOL_10 = {"rerank_general": 6, "rerank_regulation": 4, "rerank_max_pinned": 2}
 
 
 def labels(processed: Path, strategy: str) -> set[Evidence]:
@@ -77,7 +85,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--split", choices=["dev", "test"], default="dev")
     parser.add_argument("--strategy", choices=STRATEGIES, default=MAIN_STRATEGY)
+    parser.add_argument("--pool", type=int, choices=[10, 20], default=20)
     args = parser.parse_args()
+    if args.pool == 10:
+        settings = settings.model_copy(update=POOL_10)
+    name = result_name(args.split, args.strategy) + ("" if args.pool == 20 else "_pool10")
     logging.basicConfig(level=settings.log_level, format="%(levelname)-7s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
 
@@ -102,6 +114,13 @@ def main() -> int:
     rows: dict[str, dict[str, list[dict[str, float]]]] = {c: defaultdict(list) for c in CONFIGS}
     per_question: list[dict[str, Any]] = []
     latency: dict[str, list[float]] = defaultdict(list)
+    source_rows: dict[str, list[float]] = defaultdict(list)
+    links = IncidentLinks(
+        settings.incident_rule_major,
+        settings.incident_rule_non_major,
+        settings.incident_policy_topic,
+        settings.incident_policy_section,
+    )
     for i, q in enumerate(questions, 1):
         dense = retriever.search(q.question, mode="dense", k=K)
         hybrid = retriever.search(q.question, mode="hybrid", k=K, rerank=True)
@@ -126,12 +145,27 @@ def main() -> int:
                 rows[config][q.category].append(m)
                 rows[config]["all"].append(m)
                 record[config] = {k: round(v, 3) for k, v in m.items()}
+            # the 5 sources the generator would receive (same selection, no LLM call);
+            # a refusal below the threshold receives none
+            sources = [] if hybrid.hits[0].score < settings.refusal_threshold else \
+                choose_sources(q.question, q.language, hybrid.hits, qdrant=retriever.client,
+                               collection=retriever.collection,
+                               budget=settings.context_budget_tokens,
+                               count=lambda text: retriever.encoder.count([text])[0],
+                               n_sources=settings.answer_top_k,
+                               per_doc=settings.answer_max_per_doc, links=links)  # fmt: skip
+            received = {(s.doc_id, s.parent_id) for s in sources}
+            record["source_recall"] = round(len(evidence & received) / len(evidence), 3)
+            source_rows[q.category].append(record["source_recall"])
+            source_rows["all"].append(record["source_recall"])
         per_question.append(record)
         logger.info("%2d/%d %s top rerank %.3f", i, len(questions), q.id,
                     record["top_rerank_score"])  # fmt: skip
 
     results = {c: {cat: summarize(r) | {"n": len(r)} for cat, r in sorted(rows[c].items())}
                for c in CONFIGS}  # fmt: skip
+    source_recall = {cat: {"score": round(statistics.mean(v), 4), "n": len(v)}
+                     for cat, v in sorted(source_rows.items())}  # fmt: skip
     ooc = [r["top_rerank_score"] for r in per_question if r["category"] == "out_of_corpus"]
     inc = [r["top_rerank_score"] for r in per_question if r["category"] != "out_of_corpus"]
     out_of_corpus = {"top_rerank_scores": sorted(ooc), "in_corpus_min": min(inc, default=None),
@@ -147,13 +181,15 @@ def main() -> int:
         for cat, m in results[c].items():
             print(f"{c:<14} {cat:<18} {m['n']:>3} {m['recall@5']:>6.3f} {m['recall@10']:>6.3f} "
                   f"{m['recall@20']:>6.3f} {m['mrr@10']:>7.3f}")  # fmt: skip
+    print("\nsource recall: " + ", ".join(f"{c} {m['score']:.3f}"
+                                          for c, m in source_recall.items()))  # fmt: skip
     print(f"\nout-of-corpus top rerank scores: {out_of_corpus['top_rerank_scores']}; "
           f"in-corpus min {out_of_corpus['in_corpus_min']}, "
           f"median {out_of_corpus['in_corpus_median']}")  # fmt: skip
     print("latency (median ms): " + ", ".join(f"{s} {v['median']}" for s, v in lat.items()))
 
     path_out = write_result(settings.results_dir, {
-        "date": date.today().isoformat(), "name": result_name(args.split, args.strategy),
+        "date": date.today().isoformat(), "name": name,
         "config": {"strategy": args.strategy, "embedding_model": settings.embedding_model,
                    "reranker_model": settings.reranker_model,
                    "reranker_int8": settings.reranker_int8,
@@ -163,7 +199,8 @@ def main() -> int:
                                    "max_pinned": settings.rerank_max_pinned},
                    "rrf_k": settings.rrf_k, "reranker_max_length": settings.reranker_max_length,
                    "questions": len(questions), "golden_set": str(path)},
-        "metrics": results, "out_of_corpus": out_of_corpus, "latency_ms": lat,
+        "metrics": results, "source_recall": source_recall, "out_of_corpus": out_of_corpus,
+        "latency_ms": lat,
         "unlabelled_evidence": unlabelled,
         "per_question": per_question,
     })  # fmt: skip

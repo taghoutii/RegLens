@@ -78,6 +78,10 @@ Structure + semantic, hybrid + rerank, per category (Recall@5 / MRR@10): factual
 compliance 0.875 / 0.875 (4), register 0.750 / 0.800 (4), logs 0.417 / 0.661 (4).
 Out-of-corpus questions, best reranker score: 0.009, 0.041, 0.094, 0.695 (NIS2, cited by
 name in the corpus); lowest best score of a question with evidence: 0.327.
+
+Pool of 10 tested (`2026-12-02_retrieval_dev_pool10.json`): it meets the Recall@5 rule but
+loses evidence for 2 questions (source recall 0.982 → 0.929; dev-fac-06's evidence is
+ranked 11-20 before reranking), for about 4-5 s less reranking. Pool kept at 20.
  
 ## Answers
  
