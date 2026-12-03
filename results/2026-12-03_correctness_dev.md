@@ -1,6 +1,6 @@
-# Answer correctness (dev, 2026-12-02)
+# Answer correctness (dev, 2026-12-03)
 
-Answers from `2026-12-02_generation_dev_2.json`; judge `google/gemini-3.1-flash-lite`. Macro = categories weighted equally.
+Answers from `2026-12-03_generation_dev.json`; judge `google/gemini-3.1-flash-lite`. Macro = categories weighted equally.
 
 ## Verdict accuracy (macro 0.889)
 
@@ -26,36 +26,33 @@ Answers from `2026-12-02_generation_dev_2.json`; judge `google/gemini-3.1-flash-
 | factual | 16 | 13/16 | 0.921 |
 | multi_hop | 8 | 1/8 | 0.629 |
 
-## Faithfulness (macro 0.79)
+## Faithfulness (macro 0.882)
 
 | Category | n | Result | Score |
 | :--- | ---: | ---: | ---: |
 | factual | 16 |  | 0.947 |
 | logs | 4 |  | 0.9 |
 | multi_hop | 8 |  | 0.818 |
-| out_of_corpus | 3 |  | 0.333 |
 | policy_compliance | 4 |  | 0.85 |
 | register | 4 |  | 0.894 |
 
-## Answer relevancy (macro 0.793)
+## Answer relevancy (macro 0.82)
 
 | Category | n | Result | Score |
 | :--- | ---: | ---: | ---: |
 | factual | 16 |  | 0.837 |
 | logs | 4 |  | 0.836 |
 | multi_hop | 8 |  | 0.748 |
-| out_of_corpus | 3 |  | 0.661 |
 | policy_compliance | 4 |  | 0.802 |
 | register | 4 |  | 0.876 |
 
-## Citation accuracy (macro 0.578)
+## Citation accuracy (macro 0.556)
 
 | Category | n | Result | Score |
 | :--- | ---: | ---: | ---: |
 | factual | 15 | 13/15 | 0.867 |
 | logs | 4 | 0/4 | 0.0 |
 | multi_hop | 14 | 12/14 | 0.857 |
-| out_of_corpus | 3 | 2/3 | 0.667 |
 | policy_compliance | 4 | 2/4 | 0.5 |
 
 ## Source recall (evidence parent units among the sources the generator received) (macro 0.925)
@@ -82,4 +79,3 @@ Answers from `2026-12-02_generation_dev_2.json`; judge `google/gemini-3.1-flash-
 | dev-log-03 | dora | 19 |  | no_citation |
 | dev-log-03 | dora | 19 |  | no_citation |
 | dev-log-03 | dora | 19 |  | no_citation |
-| dev-ooc-07 | dora | 72 |  | no_citation |

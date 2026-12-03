@@ -100,11 +100,11 @@ ranked 11-20 before reranking), for about 4-5 s less reranking. Pool kept at 20.
  
 ## Answers
  
-**Files:** `2026-12-02_generation_dev_2.json` (answers, Faithfulness, Answer Relevance,
-refusals), `2026-12-02_correctness_dev_2.json` (verdicts, key facts, correctness,
+**Files:** `2026-12-03_generation_dev.json` (answers, Faithfulness, Answer Relevance,
+refusals), `2026-12-03_correctness_dev.json` (verdicts, key facts, correctness,
 citations). Generator `mistralai/mistral-small-2603` (provider Mistral), judge
 `google/gemini-3.1-flash-lite`, temperature 0, reranker int8, prompt hash `855e22af4a79`,
-citation following on, no refusal threshold.
+citation following on, no refusal threshold, grounding check on.
  
 | Measure | Per category (n) | Overall | Macro | Target |
 | :--- | :--- | ---: | ---: | :--- |
@@ -115,13 +115,16 @@ citation following on, no refusal threshold.
 | Faithfulness (36 answered with evidence, 0 NaN) | factual 0.947, logs 0.900, register 0.894, policy compliance 0.850, multi-hop 0.818 | 0.897 | 0.882 | >= 0.85: met on dev |
 | Answer Relevance (36 answered with evidence, 0 NaN) | register 0.876, factual 0.837, logs 0.836, policy compliance 0.802, multi-hop 0.748 | 0.818 | 0.820 | >= 0.80: met on dev |
 | Citation accuracy (37 mentions, questions with evidence) | factual 13/15, multi-hop 12/14, policy compliance 2/4, logs 0/4 | 27/37 | | |
-| Refusals (exact refusal sentence) | correct 11/14; false 0/36 | | | >= 90 %: not met on dev |
+| Refusals | correct 14/14 (11 model, 3 guard); false 0/36 | | | >= 90 %: met on dev |
 
-Out-of-corpus answers (3 of 14): dev-ooc-05 and dev-ooc-11 invent content that is not in
-their sources (a deadline "29 September 2024, Art. 3(1)" for the Instant Payments
-Regulation; a "0.2%" interchange cap for Regulation 2015/751; Faithfulness 0.0 each);
-dev-ooc-07 (DORA "Art. 72") answers from DORA Art. 43 (Faithfulness 1.0) and says Art. 72
-is not in the sources, without the exact refusal sentence.
+Grounding check (code, after generation): an answer that states an act + article, a date,
+a percentage or a number with a unit that none of its sources contains is replaced by the
+refusal sentence. On dev it replaced 3 answers, all out of corpus: dev-ooc-05 (an invented
+date "29 September 2024" for the Instant Payments Regulation), dev-ooc-11 (an invented
+"0.2%" interchange cap) and dev-ooc-07 (DORA "Art. 72", not in the sources); no answer to a
+question with evidence was replaced. Limits: only articles, dates, percentages and numbers
+with units are checked (a rule stated in words is not); days, months and years are not in
+the unit list; acts outside the corpus are not recognised; checked on dev only.
 
 Multi-hop (8): both articles reach the sources for 4 questions (dev-mh-01, -02, -06, -08);
 the second article is not retrieved for dev-mh-03, -04, -07, or is cited only in the
@@ -169,9 +172,9 @@ Known limitations:
   and policy-compliance answers, dev-fac-04, dev-fac-09, dev-mh-03); 1 cites a source
   that does not hold the article it names (dev-mh-01: the cited article's text refers
   to it).
-- **Refusal relies on the generator:** with no score threshold, 3 of 14 out-of-corpus
-  questions are answered, 2 with invented content (dev-ooc-05, dev-ooc-11); the refusal
-  target (>= 90 %) is not met on dev.
+- **Refusal relies on the generator and the grounding check:** without the check, 3 of
+  14 out-of-corpus questions were answered, 2 with invented content; the check catches
+  only invented articles, dates, percentages and numbers with units (see above).
 - **Citation following is one-way and single:** only the top source's references are
   followed, one article at most; an article that cites the top source is not found
   (dev-mh-05). A cited article already among the sources is exempt from the
@@ -179,6 +182,9 @@ Known limitations:
   received DORA Art. 11 and left out two points).
 - **Reranker score variation:** int8 reranker scores vary slightly between runs
   (dev-ooc-02: 0.094 → 0.117).
+- **Near-tied sources can swap order across runs** (int8 reranker), which changes the
+  generator request and misses the response cache (dev-ooc-01 on 2026-12-03: two policy
+  sections at 0.0412 swapped; the new answer is again a refusal).
 - **dev-fac-14** (0.176 of points covered): the source is an excerpt of RTS 2024/1774
   Art. 27 that starts mid-article, so the answer covers only the review-history items.
 - **dev-reg-02** (source recall 0.5): one of the two providers of the system is not among

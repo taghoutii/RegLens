@@ -48,7 +48,6 @@ from reglens.evaluation.correctness import (
     FAITHFUL_THRESHOLD,
     LABELS_FILE,
     VERDICT_PROMPT_HASH,
-    act_aliases,
     check_citations,
     correctness_messages,
     correctness_schema,
@@ -66,6 +65,7 @@ from reglens.generation.openrouter import (
     OpenRouterClient,
     client_from_settings,
 )
+from reglens.text_facts import act_aliases
 
 logger = logging.getLogger("eval_correctness")
 

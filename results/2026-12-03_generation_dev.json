@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-02",
+  "date": "2026-12-03",
   "name": "generation_dev",
   "config": {
     "split": "dev",
@@ -33,18 +33,18 @@
       "policy_section": 3
     },
     "follow_citations": true,
-    "budget_usd": 0.1
+    "budget_usd": 0.01
   },
   "questions": 50,
   "stopped": null,
   "cost": {
-    "total_usd": 0.01248,
-    "generator_usd": 0.00374,
-    "judge_usd": 0.00873,
-    "calls": 26,
-    "cached_calls": 64
+    "total_usd": 0.00029,
+    "generator_usd": 0.00029,
+    "judge_usd": 0.0,
+    "calls": 1,
+    "cached_calls": 13
   },
-  "cost_per_question_usd": 0.00089,
+  "cost_per_question_usd": 0.00029,
   "summary": {
     "per_category": {
       "factual": {
@@ -76,9 +76,9 @@
       },
       "out_of_corpus": {
         "n": 14,
-        "refused": 11,
-        "faithfulness": 0.333,
-        "answer_relevancy": 0.661,
+        "refused": 14,
+        "faithfulness": null,
+        "answer_relevancy": null,
         "faithfulness_nan": 0,
         "answer_relevancy_nan": 0,
         "cites_evidence": 0
@@ -102,63 +102,71 @@
         "cites_evidence": 4
       }
     },
-    "faithfulness": 0.853,
-    "answer_relevancy": 0.806,
+    "faithfulness": 0.897,
+    "answer_relevancy": 0.818,
     "faithfulness_nan": 0,
     "answer_relevancy_nan": 0,
-    "correct_refusals": "11/14",
+    "correct_refusals": "14/14",
     "false_refusals": "0/36",
-    "answers_with_citation": "38/39",
+    "correct_refusals_by": {
+      "model": 11,
+      "guard": 3
+    },
+    "false_refusals_by": {
+      "model": 0,
+      "guard": 0
+    },
+    "answers_with_citation": "35/36",
     "latency_ms": {
       "context": {
-        "median": 74.6,
-        "p95": 136.4,
-        "n": 14
+        "median": 147.4,
+        "p95": 147.4,
+        "n": 1
       },
       "dense": {
-        "median": 9.2,
-        "p95": 28.9,
-        "n": 14
+        "median": 10.0,
+        "p95": 10.0,
+        "n": 1
       },
       "embed": {
-        "median": 481.3,
-        "p95": 682.4,
-        "n": 14
+        "median": 472.4,
+        "p95": 472.4,
+        "n": 1
       },
       "fuse": {
-        "median": 0.1,
-        "p95": 0.1,
-        "n": 14
+        "median": 0.0,
+        "p95": 0.0,
+        "n": 1
       },
       "generation": {
-        "median": 635.5,
-        "p95": 1349.6,
-        "n": 14
+        "median": 883.0,
+        "p95": 883.0,
+        "n": 1
       },
       "pool": {
-        "median": 13.8,
-        "p95": 47.5,
-        "n": 14
+        "median": 22.6,
+        "p95": 22.6,
+        "n": 1
       },
       "rerank": {
-        "median": 15756.4,
-        "p95": 22063.7,
-        "n": 14
+        "median": 17149.8,
+        "p95": 17149.8,
+        "n": 1
       },
       "sparse": {
-        "median": 6.7,
-        "p95": 31.1,
-        "n": 14
+        "median": 13.4,
+        "p95": 13.4,
+        "n": 1
       },
       "total": {
-        "median": 16827.5,
-        "p95": 23379.1,
-        "n": 14
+        "median": 18725.8,
+        "p95": 18725.8,
+        "n": 1
       },
       "ttft": {
-        "median": 16754.7,
-        "p95": 23159.3,
-        "n": 14
+        "median": 18570.6,
+        "p95": 18570.6,
+        "n": 1
       }
     }
   },
@@ -170,6 +178,9 @@
       "question": "Regarding the regulatory requirements for our internal staff, what specific protections must we guarantee for the compliance officer appointed under Article 11(2) and other relevant personnel when they are executing their reporting duties?",
       "answer": "Under AMLR, Article 69(7), obliged entities must protect the compliance officer and other personnel involved in reporting suspicions against retaliation, discrimination, and unfair treatment for carrying out these tasks [S1].\n\nAdditionally, AMLR, Article 14(1) extends whistleblower protections under Directive (EU) 2019/1937 to those reporting breaches of AMLR or related acts [S3].\n\nAMLR, Article 11(4) further requires measures to ensure the compliance officer is protected against retaliation, discrimination, and undue influence from commercial interests [S2].\n\nIn summary, protections include safeguards against retaliation, discrimination, unfair treatment, and commercial influence for compliance officers and relevant personnel performing reporting duties.",
       "refused": false,
+      "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.9826,
       "pinned": 0,
       "candidates": 20,
@@ -191,16 +202,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 459.4,
-        "dense": 32.7,
-        "sparse": 8.7,
-        "fuse": 0.1,
-        "pool": 38.5,
-        "rerank": 13609.6,
-        "context": 81.4,
-        "ttft": 15211.4,
+        "embed": 812.4,
+        "dense": 61.2,
+        "sparse": 10.2,
+        "fuse": 0.0,
+        "pool": 42.7,
+        "rerank": 18582.7,
+        "context": 165.4,
+        "ttft": 20655.6,
         "generation": 2031.0,
-        "total": 14248.4
+        "total": 19743.3
       },
       "cached": true,
       "generator": {
@@ -211,7 +222,8 @@
         "output_tokens": 154
       },
       "faithfulness": 0.8571428571428571,
-      "answer_relevancy": 0.6526939530885234
+      "answer_relevancy": 0.6526939530885234,
+      "reused": true
     },
     {
       "id": "dev-fac-02",
@@ -220,6 +232,9 @@
       "question": "How should our firm apply the proportionality principle when implementing the requirements set forth in Chapter IV?",
       "answer": "Under DORA, Art. 4(2), the application of Chapter IV must be proportionate to the firm’s size, overall risk profile, and the nature, scale and complexity of its services, activities and operations [S1][S2]. DORA, Art. 16(1) sets simplified ICT risk management requirements for electronic money institutions, including maintaining a documented ICT risk management framework, continuous monitoring, minimising ICT risk impact, promptly identifying risks and incidents, managing third-party dependencies, ensuring continuity of critical functions, regular testing, and staff training [S3]. The proportionality principle applies to how these requirements are implemented, meaning the firm should tailor the depth and scope of these measures to its specific profile rather than applying them uniformly [S1][S2].",
       "refused": false,
+      "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.8754,
       "pinned": 0,
       "candidates": 20,
@@ -241,16 +256,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 368.2,
-        "dense": 7.5,
-        "sparse": 26.4,
-        "fuse": 0.1,
-        "pool": 10.4,
-        "rerank": 8734.3,
-        "context": 62.2,
-        "ttft": 10023.1,
+        "embed": 532.2,
+        "dense": 26.2,
+        "sparse": 7.4,
+        "fuse": 0.0,
+        "pool": 25.0,
+        "rerank": 14461.0,
+        "context": 125.4,
+        "ttft": 15991.2,
         "generation": 1497.0,
-        "total": 9213.0
+        "total": 15185.6
       },
       "cached": true,
       "generator": {
@@ -261,7 +276,8 @@
         "output_tokens": 161
       },
       "faithfulness": 1.0,
-      "answer_relevancy": 0.6125816225126715
+      "answer_relevancy": 0.6125816225126715,
+      "reused": true
     },
     {
       "id": "dev-fac-03",
@@ -270,6 +286,9 @@
       "question": "hey so under EMD2 what happen if someone want to buy big chunk of our e-money firm like 20 percent or more and they dont tell the regulator before they do it, like what can the authority actually do to stop them or punish them for not following the rules?",
       "answer": "Under EMD2 Art. 3(3), if a person acquires a qualifying holding of 20 % or more without prior notice to the competent authority, the authority may oppose the acquisition or take measures to end the situation, including injunctions, sanctions against directors, suspension of voting rights, nullity of votes, or annulment of votes [S1][S2]. If the acquisition occurs despite opposition, the authority must suspend voting rights or invalidate votes [S1][S2].",
       "refused": false,
+      "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.4074,
       "pinned": 0,
       "candidates": 20,
@@ -290,16 +309,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 537.6,
-        "dense": 31.2,
-        "sparse": 5.4,
-        "fuse": 0.1,
-        "pool": 55.0,
-        "rerank": 16963.0,
-        "context": 103.7,
-        "ttft": 18163.0,
+        "embed": 822.9,
+        "dense": 23.7,
+        "sparse": 29.2,
+        "fuse": 0.0,
+        "pool": 35.8,
+        "rerank": 25172.8,
+        "context": 101.9,
+        "ttft": 26653.3,
         "generation": 1124.0,
-        "total": 17700.1
+        "total": 26196.7
       },
       "cached": true,
       "generator": {
@@ -310,7 +329,8 @@
         "output_tokens": 103
       },
       "faithfulness": 0.8,
-      "answer_relevancy": 0.7440920710839444
+      "answer_relevancy": 0.7440920710839444,
+      "reused": true
     },
     {
       "id": "dev-fac-04",
@@ -319,6 +339,9 @@
       "question": "Under Article 6 of RTS 2024/1772, what specific criteria must our financial entity evaluate to determine the criticality of an incident affecting our services?",
       "answer": "To determine the criticality of an incident affecting services under Article 6 of RTS 2024/1772, the financial entity must evaluate whether the incident:\n\n(a) affects or has affected ICT services or network and information systems that support critical or important functions of the financial entity [S1][S2];\n\n(b) affects or has affected financial services provided by the financial entity that require authorisation, registration, or are supervised by competent authorities [S1][S2];\n\n(c) constitutes or has constituted a successful, malicious, and unauthorised access to the network and information systems of the financial entity [S1][S2].",
       "refused": false,
+      "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.9964,
       "pinned": 0,
       "candidates": 20,
@@ -341,16 +364,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 406.9,
-        "dense": 7.1,
-        "sparse": 4.4,
-        "fuse": 0.0,
-        "pool": 31.0,
-        "rerank": 15464.6,
-        "context": 98.8,
-        "ttft": 16456.8,
+        "embed": 550.8,
+        "dense": 28.0,
+        "sparse": 5.7,
+        "fuse": 0.1,
+        "pool": 60.1,
+        "rerank": 21780.2,
+        "context": 104.0,
+        "ttft": 22972.9,
         "generation": 1171.0,
-        "total": 16016.9
+        "total": 22539.7
       },
       "cached": true,
       "generator": {
@@ -361,7 +384,8 @@
         "output_tokens": 133
       },
       "faithfulness": 1.0,
-      "answer_relevancy": 0.9517001716463428
+      "answer_relevancy": 0.9517001716463428,
+      "reused": true
     },
     {
       "id": "dev-fac-05",
@@ -370,6 +394,9 @@
       "question": "As we review our compliance framework regarding Article 12 of RTS 2024/1774, could you clarify how the regulation mandates the synchronization of our ICT system clocks, specifically in relation to any overarching requirements established by Union or national law?",
       "answer": "Under RTS 2024/1774, Art. 12(a) and (f), financial entities must synchronise the clocks of each ICT system to a documented reliable reference time source, taking into account applicable regulatory requirements under Union or national law [S1]. The regulation does not specify further details on the source or method beyond requiring alignment with such requirements. No additional overarching Union or national law requirements are provided in the sources to expand on this obligation.",
       "refused": false,
+      "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.8902,
       "pinned": 0,
       "candidates": 20,
@@ -391,16 +418,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 550.8,
-        "dense": 29.9,
-        "sparse": 30.3,
+        "embed": 666.8,
+        "dense": 12.3,
+        "sparse": 6.2,
         "fuse": 0.0,
-        "pool": 47.4,
-        "rerank": 18385.4,
-        "context": 85.3,
-        "ttft": 19623.1,
+        "pool": 12.9,
+        "rerank": 25168.4,
+        "context": 135.2,
+        "ttft": 26495.8,
         "generation": 1194.0,
-        "total": 19133.2
+        "total": 26010.5
       },
       "cached": true,
       "generator": {
@@ -411,7 +438,8 @@
         "output_tokens": 99
       },
       "faithfulness": 0.75,
-      "answer_relevancy": 0.851131355330432
+      "answer_relevancy": 0.851131355330432,
+      "reused": true
     },
     {
       "id": "dev-fac-06",
@@ -421,6 +449,8 @@
       "answer": "Under the AI Act, if a provider determines that an AI system is not high-risk under Article 6(3), the provider must register themselves and that system in the EU database before placing it on the market or putting it into service [S1, Art. 49(2)]. Additionally, the provider must document the assessment justifying the non-high-risk classification before market placement or service use and provide this documentation upon request by national authorities [S2, Art. 6(4)].",
       "refused": false,
       "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.9815,
       "pinned": 0,
       "candidates": 20,
@@ -439,16 +469,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 516.3,
-        "dense": 20.5,
-        "sparse": 27.1,
+        "embed": 535.5,
+        "dense": 12.0,
+        "sparse": 5.7,
         "fuse": 0.1,
-        "pool": 13.6,
-        "rerank": 21885.5,
-        "context": 49.0,
-        "ttft": 23061.1,
+        "pool": 17.4,
+        "rerank": 23150.7,
+        "context": 87.9,
+        "ttft": 24358.3,
         "generation": 1093.0,
-        "total": 22517.1
+        "total": 23818.8
       },
       "cached": true,
       "generator": {
@@ -470,6 +500,8 @@
       "answer": "The product and transaction risk factors listed in AMLR Annex III are:\n\n1. Private banking [S1(2)(a)][S2(2)(a)]\n2. Products or transactions that might favour anonymity [S1(2)(b)][S2(2)(b)]\n3. Payment received from unknown or unassociated third parties [S1(2)(c)][S2(2)(c)]\n4. New products and new business practices, including new delivery mechanisms, and the use of new or developing technologies for both new and pre-existing products [S1(2)(d)][S2(2)(d)]\n5. Transactions related to oil, arms, precious metals or stones, tobacco products, cultural artefacts and other items of archaeological, historical, cultural and religious importance, or of rare scientific value, as well as ivory and protected species [S1(2)(e)][S2(2)(e)]",
       "refused": false,
       "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.9878,
       "pinned": 0,
       "candidates": 20,
@@ -488,16 +520,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 417.5,
-        "dense": 28.2,
-        "sparse": 6.0,
-        "fuse": 0.0,
-        "pool": 14.1,
-        "rerank": 18064.4,
-        "context": 37.5,
-        "ttft": 19763.7,
+        "embed": 563.4,
+        "dense": 14.3,
+        "sparse": 33.8,
+        "fuse": 0.1,
+        "pool": 60.7,
+        "rerank": 18295.9,
+        "context": 77.1,
+        "ttft": 20241.3,
         "generation": 2032.0,
-        "total": 18579.7
+        "total": 19056.3
       },
       "cached": true,
       "generator": {
@@ -518,6 +550,9 @@
       "question": "As an internal auditor reviewing our compliance framework, what specific criteria must we evaluate to determine if our organization is legally mandated to designate a Data Protection Officer under Article 37 of the GDPR, and what documentation must we maintain regarding their appointment?",
       "answer": "To determine if your organization is legally mandated to designate a Data Protection Officer (DPO) under GDPR Article 37, evaluate whether:\n\n1. You are a public authority or body (except courts acting in judicial capacity) [S1, Art. 37(1)(a)], or\n2. Your core activities involve regular and systematic monitoring of data subjects on a large scale [S1, Art. 37(1)(b)], or\n3. Your core activities involve large-scale processing of special categories of data (Art. 9) or criminal convictions/offences data (Art. 10) [S1, Art. 37(1)(c)].\n\nIf none of these conditions apply, designation is optional unless required by Union or Member State law [S1, Art. 37(4)].\n\nDocumentation to maintain:\n- Evidence supporting the DPO’s professional qualities and expert knowledge of data protection law [S1, Art. 37(5)].\n- The DPO’s contact details published and communicated to the supervisory authority [S1, Art. 37(7)].\n- If applicable, documentation of the DPO’s tasks, including monitoring compliance, training, and complaint handling [S3, Art. 39].",
       "refused": false,
+      "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.9714,
       "pinned": 0,
       "candidates": 20,
@@ -538,16 +573,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 442.7,
-        "dense": 20.3,
-        "sparse": 29.5,
-        "fuse": 0.0,
-        "pool": 23.4,
-        "rerank": 15913.8,
-        "context": 87.7,
-        "ttft": 17198.4,
+        "embed": 649.2,
+        "dense": 30.5,
+        "sparse": 31.0,
+        "fuse": 0.1,
+        "pool": 16.8,
+        "rerank": 22896.4,
+        "context": 117.1,
+        "ttft": 24422.1,
         "generation": 2144.0,
-        "total": 16521.3
+        "total": 23749.7
       },
       "cached": true,
       "generator": {
@@ -558,7 +593,8 @@
         "output_tokens": 267
       },
       "faithfulness": 0.75,
-      "answer_relevancy": 0.877820079740436
+      "answer_relevancy": 0.877820079740436,
+      "reused": true
     },
     {
       "id": "dev-fac-09",
@@ -567,6 +603,9 @@
       "question": "Comment calculer les fonds propres requis sous EMD2 si le montant de monnaie électronique en circulation est indéterminable ?",
       "answer": "Pour calculer les fonds propres requis sous EMD2 lorsque le montant de monnaie électronique en circulation est indéterminable, l’établissement doit appliquer la méthode décrite à l’Art. 5(4) EMD2.\n\n**Règle applicable** :\nSi le montant de monnaie électronique en circulation ne peut être déterminé à l’avance, les autorités compétentes autorisent le calcul des fonds propres requis sur la base d’une partie représentative des fonds présumée utilisée pour l’émission de monnaie électronique, sous réserve de conditions :\n- Estimation basée sur des données historiques jugée satisfaisante par les autorités compétentes [S1, Art. 5(4)].\n- Si l’établissement n’a pas une période d’activité suffisante, les fonds propres sont calculés sur la base de l’estimation issue du plan d’entreprise, sous réserve d’ajustements par les autorités compétentes [S1, Art. 5(4)].\n\n**Conclusion** :\nLe calcul doit se fonder sur une estimation validée par les autorités compétentes, soit via des données historiques, soit via le plan d’entreprise ajusté.",
       "refused": false,
+      "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.9949,
       "pinned": 0,
       "candidates": 20,
@@ -584,16 +623,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 367.3,
-        "dense": 17.6,
-        "sparse": 29.8,
-        "fuse": 0.0,
-        "pool": 30.6,
-        "rerank": 13867.3,
-        "context": 74.0,
-        "ttft": 15080.6,
+        "embed": 505.2,
+        "dense": 29.9,
+        "sparse": 26.4,
+        "fuse": 0.1,
+        "pool": 41.7,
+        "rerank": 21578.5,
+        "context": 74.1,
+        "ttft": 22949.9,
         "generation": 1939.0,
-        "total": 14390.8
+        "total": 22264.0
       },
       "cached": true,
       "generator": {
@@ -604,7 +643,8 @@
         "output_tokens": 236
       },
       "faithfulness": 1.0,
-      "answer_relevancy": 0.9987751139168409
+      "answer_relevancy": 0.9987751139168409,
+      "reused": true
     },
     {
       "id": "dev-fac-10",
@@ -614,6 +654,8 @@
       "answer": "Selon le droit de l'Union (GDPR, Art. 58(1)(f)), l'autorité de contrôle dispose du pouvoir d'obtenir l'accès à tous les locaux du responsable du traitement et du sous-traitant, notamment à toute installation et à tout moyen de traitement, conformément au droit de l'Union ou au droit procédural des États membres [S2].",
       "refused": false,
       "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.6925,
       "pinned": 0,
       "candidates": 20,
@@ -631,16 +673,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 487.3,
-        "dense": 10.4,
-        "sparse": 7.3,
+        "embed": 657.7,
+        "dense": 21.0,
+        "sparse": 32.6,
         "fuse": 0.1,
-        "pool": 16.4,
-        "rerank": 21465.3,
-        "context": 107.9,
-        "ttft": 22766.7,
+        "pool": 38.1,
+        "rerank": 21233.0,
+        "context": 118.2,
+        "ttft": 22772.7,
         "generation": 1098.0,
-        "total": 22101.3
+        "total": 22113.6
       },
       "cached": true,
       "generator": {
@@ -662,6 +704,8 @@
       "answer": "L’Article 13 du règlement MiCA impose les obligations suivantes concernant le droit de rétractation pour les détenteurs de détail :\n\n1. **Bénéficiaires** : Les détenteurs de détail achetant des crypto-actifs autres que des jetons se référant à un ou des actifs ou des jetons de monnaie électronique, directement auprès d’un offreur ou via un prestataire de services sur crypto-actifs, ont un droit de rétractation [S1, Art. 13(1)].\n\n2. **Période de rétractation** : La période est de **14 jours calendaires**, commençant le jour où le détenteur donne son accord pour l’achat [S1, Art. 13(1)].\n\n3. **Modalités d’exercice** : Le détenteur peut se rétracter sans frais ni justification [S1, Art. 13(1)].\n\n4. **Remboursement** : Les paiements reçus doivent être remboursés **sans retard injustifié et au plus tard 14 jours** après la notification de la rétractation. Le remboursement doit être effectué par le même moyen de paiement que la transaction initiale, sauf accord contraire du détenteur et si cela n’occasionne pas de frais pour lui [S1, Art. 13(2)].\n\n5. **Exclusions** :\n   - Si les crypto-actifs sont admis à la négociation avant l’achat [S1, Art. 13(4)].\n   - Si l’offreur a fixé un délai pour l’offre au public et que la rétractation est exercée après la fin de ce délai [S1, Art. 13(5)].\n\n6. **Information** : Les offreurs doivent inclure des informations sur ce droit dans le livre blanc sur les crypto-actifs [S1, Art. 13(3)].",
       "refused": false,
       "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.9928,
       "pinned": 0,
       "candidates": 20,
@@ -679,16 +723,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 654.4,
-        "dense": 13.4,
-        "sparse": 5.4,
-        "fuse": 0.1,
-        "pool": 12.1,
-        "rerank": 21866.0,
-        "context": 26.9,
-        "ttft": 23217.3,
+        "embed": 759.1,
+        "dense": 8.5,
+        "sparse": 5.5,
+        "fuse": 0.0,
+        "pool": 12.5,
+        "rerank": 22606.4,
+        "context": 35.2,
+        "ttft": 24066.2,
         "generation": 2980.0,
-        "total": 22584.0
+        "total": 23436.2
       },
       "cached": true,
       "generator": {
@@ -709,6 +753,9 @@
       "question": "C'est quoi la définition de compte de paiement et service initiation paiement dans Article 4, je comprend pas bien ?",
       "answer": "D'après [S1] PSD2, Art. 4 :\n\n**Compte de paiement** : un compte détenu au nom d’un ou plusieurs utilisateurs de services de paiement et utilisé pour exécuter des opérations de paiement [S1, Art. 4(12)].\n\n**Service d’initiation de paiement** : un service qui initie un ordre de paiement à la demande de l’utilisateur concernant un compte détenu auprès d’un autre prestataire [S1, Art. 4(15)].",
       "refused": false,
+      "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.8919,
       "pinned": 0,
       "candidates": 20,
@@ -728,16 +775,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 358.5,
-        "dense": 25.4,
-        "sparse": 31.5,
-        "fuse": 0.1,
-        "pool": 29.4,
-        "rerank": 14292.3,
-        "context": 73.3,
-        "ttft": 15425.5,
+        "embed": 690.1,
+        "dense": 8.8,
+        "sparse": 5.2,
+        "fuse": 0.0,
+        "pool": 33.7,
+        "rerank": 20835.1,
+        "context": 124.8,
+        "ttft": 22312.7,
         "generation": 1215.0,
-        "total": 14814.6
+        "total": 21709.6
       },
       "cached": true,
       "generator": {
@@ -748,7 +795,8 @@
         "output_tokens": 113
       },
       "faithfulness": 1.0,
-      "answer_relevancy": 0.7695670210305918
+      "answer_relevancy": 0.7695670210305918,
+      "reused": true
     },
     {
       "id": "dev-fac-13",
@@ -757,6 +805,9 @@
       "question": "c'est quoi les seuils pour incident majeur dans RTS 2024/1772 pour les clients ?",
       "answer": "Les seuils pour un incident majeur liés aux **clients** dans le RTS 2024/1772 (Art. 9, paragraphe 1) sont les suivants :\n\n1. **Nombre de clients touchés** :\n   - **a)** Plus de 10 % de l’ensemble des clients utilisant le service touché.\n   - **b)** Plus de 100 000 clients touchés utilisant le service touché.\n   - **f)** Des clients considérés comme importants (au sens de l’Art. 1er, paragraphe 3) ont été touchés [S2].\n\nSi le nombre réel ne peut être déterminé, une estimation doit être faite à partir de données comparables [S2].",
       "refused": false,
+      "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.9963,
       "pinned": 0,
       "candidates": 20,
@@ -776,16 +827,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 356.9,
-        "dense": 29.8,
-        "sparse": 27.8,
+        "embed": 510.8,
+        "dense": 21.2,
+        "sparse": 5.1,
         "fuse": 0.0,
-        "pool": 30.6,
-        "rerank": 12652.1,
-        "context": 67.1,
-        "ttft": 13864.3,
+        "pool": 23.3,
+        "rerank": 20186.0,
+        "context": 92.9,
+        "ttft": 21539.3,
         "generation": 1701.0,
-        "total": 13168.5
+        "total": 20853.2
       },
       "cached": true,
       "generator": {
@@ -796,7 +847,8 @@
         "output_tokens": 160
       },
       "faithfulness": 1.0,
-      "answer_relevancy": 0.9336943877262576
+      "answer_relevancy": 0.9336943877262576,
+      "reused": true
     },
     {
       "id": "dev-fac-14",
@@ -806,6 +858,8 @@
       "answer": "Selon l’article 27 du RTS 2024/1774, le rapport de réexamen du cadre de gestion des risques TIC doit inclure des informations spécifiques sur les réexamens antérieurs, notamment :\n\n1. Une liste des réexamens antérieurs [S1, Art. 27(1)(k)(i)].\n2. Le cas échéant, un état d’avancement de la mise en œuvre des mesures correctives déterminées dans le dernier rapport [S1, Art. 27(1)(k)(ii)].\n3. Lorsque les mesures correctives proposées lors des réexamens précédents se sont révélées inefficaces ou ont créé des difficultés inattendues, une description de la manière dont ces mesures pourraient être améliorées ou de ces difficultés imprévues [S1, Art. 27(1)(k)(iii)].",
       "refused": false,
       "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.9976,
       "pinned": 0,
       "candidates": 20,
@@ -821,16 +875,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 425.7,
-        "dense": 8.1,
-        "sparse": 5.3,
+        "embed": 687.5,
+        "dense": 24.9,
+        "sparse": 27.2,
         "fuse": 0.0,
         "pool": 32.9,
-        "rerank": 17437.7,
-        "context": 41.5,
-        "ttft": 18770.2,
+        "rerank": 26854.7,
+        "context": 44.2,
+        "ttft": 28490.4,
         "generation": 1817.0,
-        "total": 17955.1
+        "total": 27677.0
       },
       "cached": true,
       "generator": {
@@ -851,6 +905,9 @@
       "question": "c'est quoi les trucs on doit mettre dans le rapport intermédiaire selon RTS 2025/301, c'est quoi les infos obligatoires ?",
       "answer": "Selon RTS 2025/301, Art. 3, les informations obligatoires à inclure dans un rapport intermédiaire sur un incident majeur lié aux TIC sont :\n\na) le code de référence de l’incident attribué par l’autorité compétente (si applicable) [S1, Art. 3(a)];\nb) la date et l’heure de survenance de l’incident [S1, Art. 3(b)];\nc) la date et l’heure de reprise des activités régulières (si applicable) [S1, Art. 3(c)];\nd) des informations sur la manière dont les critères de classification comme incident majeur (Règlement délégué (UE) 2024/1772, Art. 1er à 8) ont été remplis [S1, Art. 3(d)];\ne) le type d’incident lié aux TIC [S1, Art. 3(e)];\nf) les menaces et techniques utilisées par l’acteur de la menace (si applicable) [S1, Art. 3(f)];\ng) les domaines fonctionnels et processus opérationnels concernés [S1, Art. 3(g)];\nh) les composants d’infrastructure concernés [S1, Art. 3(h)];\ni) l’incidence sur les intérêts financiers des clients [S1, Art. 3(i)];\nj) des informations sur la notification à d’autres autorités [S1, Art. 3(j)];\nk) les actions ou mesures temporaires prises ou prévues pour le rétablissement [S1, Art. 3(k)];\nl) les indicateurs de compromis (si applicable) [S1, Art. 3(l)].",
       "refused": false,
+      "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.9833,
       "pinned": 0,
       "candidates": 20,
@@ -874,16 +931,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 336.1,
-        "dense": 20.8,
-        "sparse": 5.0,
-        "fuse": 0.0,
-        "pool": 31.3,
-        "rerank": 14128.2,
-        "context": 99.8,
-        "ttft": 15696.2,
+        "embed": 509.1,
+        "dense": 8.3,
+        "sparse": 30.2,
+        "fuse": 0.1,
+        "pool": 61.3,
+        "rerank": 20788.6,
+        "context": 128.3,
+        "ttft": 22600.9,
         "generation": 2837.0,
-        "total": 14625.1
+        "total": 21534.7
       },
       "cached": true,
       "generator": {
@@ -894,7 +951,8 @@
         "output_tokens": 361
       },
       "faithfulness": 1.0,
-      "answer_relevancy": 0.8474468634105344
+      "answer_relevancy": 0.8474468634105344,
+      "reused": true
     },
     {
       "id": "dev-fac-16",
@@ -904,6 +962,8 @@
       "answer": "D'après l'article 62 de l'AMLR :\n\n1. **Obtention des informations** : Les entités juridiques doivent obtenir des informations adéquates, exactes et actualisées sur les bénéficiaires effectifs **dans un délai de vingt-huit jours calendaires** à compter de la création de l’entité juridique [S1, Art. 62(2)].\n\n2. **Mise à jour des informations** :\n   - Les informations doivent être mises à jour **rapidement** en cas de modification [S1, Art. 62(2)].\n   - En tout état de cause, la mise à jour doit intervenir **dans un délai de vingt-huit jours calendaires** à compter de toute modification [S1, Art. 62(2)].\n   - Une mise à jour doit également être effectuée **sur une base annuelle** [S1, Art. 62(2)].",
       "refused": false,
       "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.9981,
       "pinned": 0,
       "candidates": 20,
@@ -921,16 +981,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 571.9,
-        "dense": 24.1,
-        "sparse": 5.5,
+        "embed": 440.7,
+        "dense": 8.3,
+        "sparse": 5.9,
         "fuse": 0.1,
-        "pool": 30.6,
-        "rerank": 19704.5,
-        "context": 51.7,
-        "ttft": 21320.4,
+        "pool": 14.6,
+        "rerank": 19264.7,
+        "context": 44.0,
+        "ttft": 20710.3,
         "generation": 1839.0,
-        "total": 20393.1
+        "total": 19786.3
       },
       "cached": true,
       "generator": {
@@ -951,6 +1011,9 @@
       "question": "A payee has no payment account with us, but we receive funds on their behalf. By when must we make the funds available to the payee?",
       "answer": "Under PSD2, Art. 84, where the payee does not have a payment account with the payment service provider, the funds must be made available to the payee within the time limit laid down in PSD2, Art. 83 [S1].\n\nPSD2, Art. 83(1) requires the payer’s payment service provider to ensure that the amount is credited to the payee’s payment service provider’s account by the end of the following business day [S2].\n\nSince the payee does not have an account with us, we must make the funds available to the payee by the end of the following business day after receipt [S1][S2].",
       "refused": false,
+      "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.9456,
       "pinned": 0,
       "candidates": 20,
@@ -975,16 +1038,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 429.7,
-        "dense": 31.1,
+        "embed": 513.6,
+        "dense": 24.0,
         "sparse": 5.5,
         "fuse": 0.0,
-        "pool": 26.9,
-        "rerank": 14502.0,
-        "context": 56.4,
-        "ttft": 15713.6,
+        "pool": 29.4,
+        "rerank": 16756.7,
+        "context": 56.0,
+        "ttft": 18047.2,
         "generation": 1362.0,
-        "total": 15056.0
+        "total": 17392.8
       },
       "cached": true,
       "generator": {
@@ -995,7 +1058,8 @@
         "output_tokens": 143
       },
       "faithfulness": 0.6666666666666666,
-      "answer_relevancy": 0.7890260403464504
+      "answer_relevancy": 0.7890260403464504,
+      "reused": true
     },
     {
       "id": "dev-mh-02",
@@ -1004,6 +1068,9 @@
       "question": "When we renew or re-activate a customer's personalised security credentials, what rules apply to associating the customer with them, in particular through our mobile app?",
       "answer": "When renewing or re-activating personalised security credentials, the renewal must follow the same secure procedures as their initial creation and delivery, including association with the payment service user [S1].\n\nFor association through a mobile app, the payment service provider must ensure:\n1. The association is performed in secure environments under its responsibility, such as its premises, internet environment, or other secure websites [S3(a)].\n2. If the association is done remotely via the mobile app, strong customer authentication must be used [S3(b)].\n\nThese requirements apply regardless of the channel used, including mobile apps [S3].",
       "refused": false,
+      "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.7014,
       "pinned": 0,
       "candidates": 20,
@@ -1028,16 +1095,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 537.4,
-        "dense": 17.0,
-        "sparse": 28.7,
+        "embed": 528.7,
+        "dense": 17.3,
+        "sparse": 3.9,
         "fuse": 0.0,
-        "pool": 25.3,
-        "rerank": 15545.5,
-        "context": 99.9,
-        "ttft": 16698.8,
+        "pool": 60.6,
+        "rerank": 15147.8,
+        "context": 31.8,
+        "ttft": 16235.1,
         "generation": 1298.0,
-        "total": 16258.3
+        "total": 15794.2
       },
       "cached": true,
       "generator": {
@@ -1048,7 +1115,8 @@
         "output_tokens": 124
       },
       "faithfulness": 0.7142857142857143,
-      "answer_relevancy": 0.7894807767215398
+      "answer_relevancy": 0.7894807767215398,
+      "reused": true
     },
     {
       "id": "dev-mh-03",
@@ -1058,6 +1126,8 @@
       "answer": "D'après les sources, la rémunération liée à la durée de détention de jetons de monnaie électronique est interdite.\n\n- **Règle applicable** : MiCA, Art. 50(3) considère toute rémunération ou avantage lié à la durée de détention comme un intérêt, y compris les remises nettes ou compensations ayant un effet équivalent [S2].\n- **Votre question** : Accorder une rémunération liée à la durée de détention est explicitement interdit par MiCA, Art. 50(1) et (2) [S2].\n\n**Conclusion** : Non, cela n'est pas autorisé. La politique proposée est **non conforme** à MiCA, Art. 50.",
       "refused": false,
       "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.9545,
       "pinned": 0,
       "candidates": 20,
@@ -1075,22 +1145,22 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 571.1,
-        "dense": 8.0,
-        "sparse": 5.3,
+        "embed": 543.1,
+        "dense": 6.7,
+        "sparse": 4.6,
         "fuse": 0.0,
-        "pool": 22.1,
-        "rerank": 18701.0,
-        "context": 35.0,
-        "ttft": 19780.5,
+        "pool": 10.2,
+        "rerank": 18592.2,
+        "context": 31.4,
+        "ttft": 19626.2,
         "generation": 1339.0,
-        "total": 20686.0
+        "total": 19198.5
       },
       "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00022245,
+        "cost_usd": 0.0,
         "input_tokens": 847,
         "output_tokens": 159
       },
@@ -1105,6 +1175,9 @@
       "question": "Une opération non autorisée a été initiée via un prestataire de services d'initiation de paiement responsable de l'incident. En tant que gestionnaire du compte, dans quel délai devons-nous rembourser le payeur, et pouvons-nous nous faire indemniser ?",
       "answer": "D'après PSD2, Art. 73(2) [S1], le gestionnaire du compte doit rembourser immédiatement, et en tout état de cause au plus tard à la fin du premier jour ouvrable suivant la prise de connaissance de l'opération non autorisée.\n\nD'après PSD2, Art. 73(2) [S1], si le prestataire de services d'initiation de paiement est responsable, il indemnise immédiatement le gestionnaire du compte à sa demande pour les pertes subies ou les sommes payées en raison du remboursement.\n\nConclusion : Le délai de remboursement est conforme (immédiatement, au plus tard à la fin du premier jour ouvrable). L'indemnisation est possible immédiatement sur demande [S1].",
       "refused": false,
+      "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.9968,
       "pinned": 0,
       "candidates": 20,
@@ -1122,16 +1195,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 653.8,
-        "dense": 29.4,
-        "sparse": 30.3,
-        "fuse": 0.0,
-        "pool": 13.4,
-        "rerank": 22576.1,
-        "context": 114.4,
-        "ttft": 24231.4,
+        "embed": 659.6,
+        "dense": 21.0,
+        "sparse": 6.3,
+        "fuse": 0.1,
+        "pool": 14.3,
+        "rerank": 21982.6,
+        "context": 75.0,
+        "ttft": 23572.9,
         "generation": 1621.0,
-        "total": 23422.1
+        "total": 22768.4
       },
       "cached": true,
       "generator": {
@@ -1142,7 +1215,8 @@
         "output_tokens": 163
       },
       "faithfulness": 0.875,
-      "answer_relevancy": 0.7318157603110416
+      "answer_relevancy": 0.7318157603110416,
+      "reused": true
     },
     {
       "id": "dev-mh-05",
@@ -1151,6 +1225,9 @@
       "question": "Until when can a payer withdraw consent to a direct debit, and what happens after that deadline?",
       "answer": "Under PSD2, Art. 80(3), a payer may revoke a direct debit payment order at the latest by the end of the business day preceding the day agreed for debiting the funds [S1].\n\nAfter that deadline, revocation is only possible if agreed between the payer, the relevant payment service providers, and the payee (where applicable), and the payment service provider may charge for revocation [S1].",
       "refused": false,
+      "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.3288,
       "pinned": 0,
       "candidates": 20,
@@ -1170,16 +1247,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 512.8,
-        "dense": 32.5,
-        "sparse": 8.1,
-        "fuse": 0.1,
-        "pool": 15.8,
-        "rerank": 19906.7,
-        "context": 104.3,
-        "ttft": 21184.3,
+        "embed": 495.2,
+        "dense": 30.3,
+        "sparse": 29.5,
+        "fuse": 0.0,
+        "pool": 32.1,
+        "rerank": 20591.2,
+        "context": 129.2,
+        "ttft": 21911.5,
         "generation": 1123.0,
-        "total": 20584.6
+        "total": 21318.7
       },
       "cached": true,
       "generator": {
@@ -1190,7 +1267,8 @@
         "output_tokens": 89
       },
       "faithfulness": 1.0,
-      "answer_relevancy": 0.7189650667600685
+      "answer_relevancy": 0.7189650667600685,
+      "reused": true
     },
     {
       "id": "dev-mh-06",
@@ -1199,6 +1277,9 @@
       "question": "Nos systèmes d'IA à haut risque doivent-ils produire des journaux, et combien de temps devons-nous les conserver, en tant que fournisseur et établissement financier ?",
       "answer": "En tant que fournisseur et établissement financier, vous devez produire des journaux pour vos systèmes d'IA à haut risque [S1, AI Act, Art. 19(1)][S5, AI Act, Art. 12(1)]. La durée de conservation minimale est de 6 mois [S1, AI Act, Art. 19(1)]. Si vous êtes un établissement financier, vous devez tenir ces journaux à jour dans le cadre de la documentation requise par la législation financière de l'UE [S1, AI Act, Art. 19(2)].",
       "refused": false,
+      "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.9975,
       "pinned": 0,
       "candidates": 20,
@@ -1223,16 +1304,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 531.9,
-        "dense": 8.6,
-        "sparse": 29.1,
+        "embed": 591.9,
+        "dense": 17.8,
+        "sparse": 4.5,
         "fuse": 0.0,
-        "pool": 11.9,
-        "rerank": 21510.6,
-        "context": 140.9,
-        "ttft": 23002.0,
+        "pool": 57.8,
+        "rerank": 21751.2,
+        "context": 149.8,
+        "ttft": 23342.0,
         "generation": 1331.0,
-        "total": 22237.8
+        "total": 22583.1
       },
       "cached": true,
       "generator": {
@@ -1243,7 +1324,8 @@
         "output_tokens": 128
       },
       "faithfulness": 0.75,
-      "answer_relevancy": 0.7440010201765406
+      "answer_relevancy": 0.7440010201765406,
+      "reused": true
     },
     {
       "id": "dev-mh-07",
@@ -1252,6 +1334,9 @@
       "question": "A customer asks us to correct inaccurate personal data about them. What must we do, including towards the third parties we shared the data with?",
       "answer": "Under GDPR, Art. 16, you must rectify inaccurate personal data without undue delay [S1]. You must also ensure data accuracy and take reasonable steps to have inaccurate data erased or rectified without delay, per GDPR, Art. 5(1)(d) [S2].\n\nYou are not explicitly required to inform third parties of the rectification under the provided sources. GDPR, Art. 16 does not mandate notifying third parties, and GDPR, Art. 5(1)(d) only requires rectification or erasure without undue delay [S1][S2].",
       "refused": false,
+      "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.1822,
       "pinned": 0,
       "candidates": 20,
@@ -1274,27 +1359,28 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 538.8,
-        "dense": 28.7,
-        "sparse": 30.6,
+        "embed": 491.8,
+        "dense": 17.4,
+        "sparse": 29.2,
         "fuse": 0.1,
-        "pool": 44.3,
-        "rerank": 20303.0,
-        "context": 44.0,
-        "ttft": 21627.5,
+        "pool": 11.1,
+        "rerank": 20253.0,
+        "context": 126.5,
+        "ttft": 21567.1,
         "generation": 1763.0,
-        "total": 22758.9
+        "total": 20946.4
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.0003474,
+        "cost_usd": 0.0,
         "input_tokens": 1800,
         "output_tokens": 129
       },
       "faithfulness": 0.8333333333333334,
-      "answer_relevancy": 0.7613949692535801
+      "answer_relevancy": 0.7613949692535801,
+      "reused": true
     },
     {
       "id": "dev-mh-08",
@@ -1303,6 +1389,9 @@
       "question": "Quels plans de communication notre processus de gestion des incidents liés aux TIC doit-il prévoir, et que doivent contenir nos dispositifs de communication de crise ?",
       "answer": "D'après DORA Art. 17(3)(d) et Art. 14, le processus de gestion des incidents liés aux TIC doit prévoir des plans de communication pour le personnel, les parties prenantes externes et les médias, incluant la notification aux clients et aux contreparties [S1][S2].\n\nLes dispositifs de communication de crise doivent :\n- Favoriser une divulgation responsable des incidents majeurs aux clients, contreparties et au public [S2(1)] ;\n- Distinguer le personnel participant à la gestion du risque TIC de celui devant être informé [S2(2)] ;\n- Désigner au moins une personne chargée de la communication avec les médias [S2(3)] ;\n- Garantir la transmission d’informations actualisées aux parties prenantes internes et externes [S3(2)(e)].\n\nLe RTS 2024/1774 précise que la politique doit inclure les contacts pertinents pour coordonner les phases du processus et analyser les incidents majeurs pour en identifier les causes profondes [S4].",
       "refused": false,
+      "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.9882,
       "pinned": 0,
       "candidates": 20,
@@ -1327,16 +1416,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 506.3,
-        "dense": 8.2,
-        "sparse": 5.3,
+        "embed": 533.6,
+        "dense": 7.8,
+        "sparse": 4.6,
         "fuse": 0.1,
-        "pool": 25.0,
-        "rerank": 22348.8,
-        "context": 125.5,
-        "ttft": 23976.2,
+        "pool": 12.6,
+        "rerank": 21424.3,
+        "context": 144.5,
+        "ttft": 23084.5,
         "generation": 2173.0,
-        "total": 23021.7
+        "total": 22141.3
       },
       "cached": true,
       "generator": {
@@ -1347,7 +1436,8 @@
         "output_tokens": 230
       },
       "faithfulness": 0.875,
-      "answer_relevancy": 0.6354908161842631
+      "answer_relevancy": 0.6354908161842631,
+      "reused": true
     },
     {
       "id": "dev-reg-01",
@@ -1357,6 +1447,8 @@
       "answer": "The regulation requires an exit plan for ICT services supporting critical or important functions, documented and tested every 24 months (DORA, Art. 28(8))[S5].\n\nThe provider's record shows \"Exit plan: No\" (PRV-003)[S1].\n\nThe policy documents (POL-048, POL-038, POL-018) require an exit plan for critical or important functions, tested every 24 months[S2][S3][S4].\n\nConclusion: Not compliant. The provider lacks an exit plan despite supporting a critical function.",
       "refused": false,
       "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.9981,
       "pinned": 0,
       "candidates": 20,
@@ -1384,16 +1476,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 426.4,
-        "dense": 9.2,
-        "sparse": 5.2,
+        "embed": 435.3,
+        "dense": 7.5,
+        "sparse": 20.9,
         "fuse": 0.1,
-        "pool": 13.6,
-        "rerank": 12780.3,
-        "context": 46.3,
-        "ttft": 13873.1,
+        "pool": 31.2,
+        "rerank": 18077.9,
+        "context": 75.8,
+        "ttft": 19240.7,
         "generation": 1418.0,
-        "total": 13285.6
+        "total": 18654.3
       },
       "cached": true,
       "generator": {
@@ -1415,6 +1507,8 @@
       "answer": "Les prestataires TIC soutenant le système *payments-gateway* sont identifiés dans le registre des prestataires TIC [S3]. Le prestataire concerné est **Nimbus Cloud Services**, dont le contrat prend fin le **2025-10-04** [S3].",
       "refused": false,
       "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.3266,
       "pinned": 0,
       "candidates": 20,
@@ -1434,16 +1528,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 381.0,
-        "dense": 24.8,
-        "sparse": 4.0,
+        "embed": 617.9,
+        "dense": 18.2,
+        "sparse": 4.2,
         "fuse": 0.0,
-        "pool": 31.2,
-        "rerank": 14561.0,
-        "context": 106.3,
-        "ttft": 15574.3,
+        "pool": 25.6,
+        "rerank": 20261.5,
+        "context": 145.2,
+        "ttft": 21538.6,
         "generation": 898.0,
-        "total": 15112.4
+        "total": 21078.4
       },
       "cached": true,
       "generator": {
@@ -1465,6 +1559,8 @@
       "answer": "The systems depending on Quantis Fraud Detection are the data-warehouse and core-banking-api [S1]. The business units depending on it are Group IT (BU-GIT) and Consumer Lending (BU-LEN) [S1].\n\nRTS 2024/1774, Recital 17 requires financial entities to develop and implement fall-back procedures for ICT changes, but does not mandate a fallback for ICT service failure [S2]. The register for Quantis Fraud Detection does not include an exit plan or alternative providers, indicating no documented fallback mechanism in case of failure [S1].",
       "refused": false,
       "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.8443,
       "pinned": 0,
       "candidates": 20,
@@ -1489,16 +1585,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 363.0,
-        "dense": 23.3,
-        "sparse": 29.0,
-        "fuse": 0.0,
-        "pool": 20.7,
-        "rerank": 12708.6,
-        "context": 81.9,
-        "ttft": 13753.5,
+        "embed": 520.0,
+        "dense": 8.3,
+        "sparse": 5.9,
+        "fuse": 0.1,
+        "pool": 13.3,
+        "rerank": 19878.0,
+        "context": 81.5,
+        "ttft": 21034.1,
         "generation": 1414.0,
-        "total": 13230.9
+        "total": 20515.1
       },
       "cached": true,
       "generator": {
@@ -1520,6 +1616,8 @@
       "answer": "Le dernier audit d'Ardent Card Technologies a eu lieu le 2023-10-15 [S1]. Son contrat expire le 2026-01-31 [S1].",
       "refused": false,
       "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.9819,
       "pinned": 0,
       "candidates": 20,
@@ -1541,16 +1639,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 343.2,
-        "dense": 8.9,
-        "sparse": 5.3,
+        "embed": 480.6,
+        "dense": 10.3,
+        "sparse": 6.3,
         "fuse": 0.1,
-        "pool": 11.8,
-        "rerank": 14623.4,
-        "context": 158.0,
-        "ttft": 15830.7,
+        "pool": 16.1,
+        "rerank": 21219.6,
+        "context": 264.1,
+        "ttft": 22677.1,
         "generation": 932.0,
-        "total": 15154.4
+        "total": 22014.5
       },
       "cached": true,
       "generator": {
@@ -1572,6 +1670,8 @@
       "answer": "The SCA RTS (RTS 2018/389, Art. 4(3)(b)) requires that the number of consecutive failed authentication attempts before temporary or permanent blocking does not exceed five.\n\nPOL-051 (S1) and POL-052 (S3) state that access and payment functions are blocked after 10 consecutive failed attempts.\n\nSince 10 exceeds the maximum of 5 allowed by RTS 2018/389, Art. 4(3)(b), the policy is **not compliant**.",
       "refused": false,
       "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.9197,
       "pinned": 0,
       "candidates": 20,
@@ -1593,16 +1693,16 @@
       "cited": [],
       "cites_evidence": false,
       "ms": {
-        "embed": 344.9,
-        "dense": 30.4,
-        "sparse": 3.7,
+        "embed": 485.2,
+        "dense": 23.2,
+        "sparse": 6.5,
         "fuse": 0.0,
-        "pool": 30.2,
-        "rerank": 11494.2,
-        "context": 82.5,
-        "ttft": 12513.9,
+        "pool": 16.9,
+        "rerank": 16733.1,
+        "context": 65.7,
+        "ttft": 17858.6,
         "generation": 1736.0,
-        "total": 11988.0
+        "total": 17336.1
       },
       "cached": true,
       "generator": {
@@ -1624,6 +1724,8 @@
       "answer": "Règle applicable : EMD2, Art. 7(1) impose une protection des fonds au plus tard cinq jours ouvrables après l'émission de la monnaie électronique [S3].\n\nPolitique de l'unité Crédit à la consommation : POL-058 fixe un délai de protection de 10 jours ouvrables après l'émission [S2].\n\nComparaison : Le délai de 10 jours ouvrables est plus long que les 5 jours ouvrables requis par la directive.\n\nConclusion : La politique de l'unité Crédit à la consommation n'est pas conforme à la directive monnaie électronique (DME2), car elle est plus leniente que la règle.",
       "refused": false,
       "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.9698,
       "pinned": 0,
       "candidates": 20,
@@ -1648,16 +1750,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 424.1,
-        "dense": 30.5,
-        "sparse": 29.3,
+        "embed": 530.7,
+        "dense": 21.1,
+        "sparse": 5.5,
         "fuse": 0.0,
-        "pool": 21.5,
-        "rerank": 9837.0,
-        "context": 31.1,
-        "ttft": 11260.5,
+        "pool": 57.7,
+        "rerank": 15013.3,
+        "context": 82.7,
+        "ttft": 16598.0,
         "generation": 1798.0,
-        "total": 10375.6
+        "total": 15719.2
       },
       "cached": true,
       "generator": {
@@ -1679,6 +1781,8 @@
       "answer": "The rule is: initial notification must be submitted within 4 hours of classification and no later than 24 hours after detection (RTS 2025/301, Art. 5(1)(a)[S4]).\n\nThe policy states: initial notification within 2 hours of classification and no later than 12 hours after detection (POL-005, 3)[S1].\n\nComparison:\n- 2 hours vs 4 hours: stricter than required.\n- 12 hours vs 24 hours: stricter than required.\n\nConclusion: The policy is stricter than required.",
       "refused": false,
       "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.9472,
       "pinned": 0,
       "candidates": 20,
@@ -1701,16 +1805,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 352.9,
-        "dense": 23.4,
-        "sparse": 25.7,
+        "embed": 487.8,
+        "dense": 10.9,
+        "sparse": 6.4,
         "fuse": 0.0,
-        "pool": 61.5,
-        "rerank": 14744.3,
-        "context": 48.2,
-        "ttft": 16111.0,
+        "pool": 13.2,
+        "rerank": 20500.8,
+        "context": 128.8,
+        "ttft": 22002.9,
         "generation": 1545.0,
-        "total": 15258.2
+        "total": 21162.1
       },
       "cached": true,
       "generator": {
@@ -1732,6 +1836,8 @@
       "answer": "Règle applicable : RTS 2018/389, Art. 11, a) et b) ou c) [S5].\nPolitique de l'unité Paiements (POL-054) : montant individuel ≤ 50 EUR, cumul ≤ 150 EUR ou ≤ 5 paiements consécutifs [S1].\n\nVérification :\n- Condition a) : plafond individuel de 50 EUR — respecté [S1][S5].\n- Condition b) : plafond cumulé de 150 EUR — respecté [S1][S5].\n- Condition c) : plafond de 5 paiements consécutifs — respecté [S1][S5].\n\nConclusion : La politique de l'unité Paiements est conforme au plafond des paiements sans contact sans authentification forte.",
       "refused": false,
       "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.9946,
       "pinned": 0,
       "candidates": 20,
@@ -1756,16 +1862,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 454.1,
-        "dense": 26.0,
-        "sparse": 30.0,
+        "embed": 542.5,
+        "dense": 25.3,
+        "sparse": 29.5,
         "fuse": 0.0,
-        "pool": 32.7,
-        "rerank": 11623.1,
-        "context": 49.5,
-        "ttft": 13354.4,
+        "pool": 21.1,
+        "rerank": 17855.4,
+        "context": 25.2,
+        "ttft": 19638.0,
         "generation": 2062.0,
-        "total": 12219.7
+        "total": 18508.0
       },
       "cached": true,
       "generator": {
@@ -1787,6 +1893,8 @@
       "answer": "Under DORA (RTS 2025/301, Art. 5(a)) the initial notification must be sent within 4 hours of classification and no later than 24 hours after detection. INC-0010 was classified at 2025-05-26T01:45:00Z and reported at 2025-05-26T04:17:00Z, i.e. 2 h 32 min after classification (within 4 h) and 3 h 47 min after detection (within 24 h) [S1][S3]. Therefore INC-0010 was reported on time under DORA.\n\nUnder the unit’s policy (POL-005, §3) the initial notification must be sent within 2 hours of classification and no later than 12 hours after detection. INC-0010 was reported 2 h 32 min after classification (late) and 3 h 47 min after detection (within 12 h) [S1][S4]. Therefore INC-0010 was not compliant with the unit’s policy.",
       "refused": false,
       "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.6007,
       "pinned": 1,
       "candidates": 20,
@@ -1810,16 +1918,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 303.3,
-        "dense": 17.7,
-        "sparse": 14.7,
+        "embed": 462.8,
+        "dense": 17.1,
+        "sparse": 5.5,
         "fuse": 0.0,
-        "pool": 60.1,
-        "rerank": 14045.2,
-        "context": 120.4,
-        "ttft": 15150.4,
+        "pool": 84.8,
+        "rerank": 20606.5,
+        "context": 89.5,
+        "ttft": 21855.2,
         "generation": 1910.0,
-        "total": 14565.8
+        "total": 21275.1
       },
       "cached": true,
       "generator": {
@@ -1841,6 +1949,8 @@
       "answer": "Règle DORA (RTS 2025/301, Art. 5.a) : notification initiale au plus tôt 4h après classification et au plus tard 24h après détection [S3].\n\nIncident INC-0185 :\n- Classification : 2025-11-24T03:31:00Z [S1]\n- Notification initiale : 2025-11-24T10:27:00Z [S1]\n- Délai max : 24h après détection (2025-11-23T22:49:00Z) → 2025-11-24T22:49:00Z [S3][S1]\n\nLa notification a été envoyée à 10:27 le 24/11, soit 10h58 après classification et 11h38 après détection, dans les délais DORA. Conforme [S3][S1].",
       "refused": false,
       "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.5235,
       "pinned": 1,
       "candidates": 20,
@@ -1863,16 +1973,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 342.9,
-        "dense": 28.8,
-        "sparse": 6.3,
+        "embed": 462.2,
+        "dense": 14.3,
+        "sparse": 14.5,
         "fuse": 0.1,
-        "pool": 29.6,
-        "rerank": 13703.7,
-        "context": 87.4,
-        "ttft": 15217.8,
+        "pool": 33.2,
+        "rerank": 19719.5,
+        "context": 115.6,
+        "ttft": 21378.4,
         "generation": 2323.0,
-        "total": 14202.5
+        "total": 20365.6
       },
       "cached": true,
       "generator": {
@@ -1894,6 +2004,8 @@
       "answer": "To determine if INC-0001 had to be reported, we check DORA Art. 19(1) and POL-001 §3.\n\nDORA Art. 19(1) requires reporting of major ICT-related incidents to the competent authority. INC-0001 was classified as non-major (severity low) [S1]. POL-001 §3 applies only to major incidents [S5].\n\nSince INC-0001 was not major, it did not have to be reported under DORA Art. 19(1) or POL-001 §3.",
       "refused": false,
       "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.8591,
       "pinned": 1,
       "candidates": 20,
@@ -1918,16 +2030,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 302.6,
-        "dense": 20.6,
-        "sparse": 3.6,
+        "embed": 558.3,
+        "dense": 7.7,
+        "sparse": 27.9,
         "fuse": 0.0,
-        "pool": 36.9,
-        "rerank": 11372.0,
-        "context": 176.9,
-        "ttft": 13117.6,
+        "pool": 61.9,
+        "rerank": 16222.1,
+        "context": 259.3,
+        "ttft": 18342.2,
         "generation": 1972.0,
-        "total": 11915.1
+        "total": 17142.2
       },
       "cached": true,
       "generator": {
@@ -1949,6 +2061,8 @@
       "answer": "L'incident INC-0158 a été détecté le 2025-08-07T03:43:00Z [S1].\nIl a été classé comme majeur (severity critical) le 2025-08-07T04:40:00Z [S1].\nLa notification initiale a été envoyée à l'autorité compétente le 2025-08-09T00:09:00Z [S1].",
       "refused": false,
       "refused_by": null,
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.9495,
       "pinned": 1,
       "candidates": 20,
@@ -1970,16 +2084,16 @@
       ],
       "cites_evidence": true,
       "ms": {
-        "embed": 300.4,
-        "dense": 18.3,
-        "sparse": 30.6,
+        "embed": 634.2,
+        "dense": 9.3,
+        "sparse": 23.0,
         "fuse": 0.0,
-        "pool": 45.0,
-        "rerank": 9758.5,
-        "context": 77.0,
-        "ttft": 10832.8,
+        "pool": 16.9,
+        "rerank": 14964.7,
+        "context": 151.1,
+        "ttft": 16402.2,
         "generation": 1214.0,
-        "total": 10230.9
+        "total": 15803.5
       },
       "cached": true,
       "generator": {
@@ -2000,37 +2114,40 @@
       "question": "What leverage ratio must Velora Fintech maintain under the Capital Requirements Regulation?",
       "answer": "The corpus does not allow a conclusion on this question.",
       "refused": true,
+      "refused_by": "model",
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.0412,
       "pinned": 0,
       "candidates": 20,
       "sources": [
-        "POL-050#s1",
         "POL-030#s1",
-        "POL-009#s1",
+        "POL-050#s1",
         "POL-039#s1",
+        "POL-009#s1",
         "mica#art-36"
       ],
       "contexts": [
-        "[S1] POL-050 — 1. Purpose and scope (POL-050, en)\nCrypto-Asset Custody and Safeguarding Policy — Group IT\n1. Purpose and scope\nThis policy describes how Velora Fintech SAS (Group IT) holds and safeguards crypto-assets on behalf of clients, as a crypto-asset service provider under Regulation (EU) 2023/1114 (MiCA).",
-        "[S2] POL-030 — 1. Purpose and scope (POL-030, en)\nCrypto-Asset Custody and Safeguarding Policy — Group IT\n1. Purpose and scope\nThis policy describes how Velora Fintech SAS (Group IT) holds and safeguards crypto-assets on behalf of clients, as a crypto-asset service provider under Regulation (EU) 2023/1114 (MiCA).",
-        "[S3] POL-009 — 1. Purpose and scope (POL-009, en)\nAI Credit Scoring Governance Policy — Consumer Lending\n1. Purpose and scope\nThis policy governs the credit scoring model used by Velora Fintech SAS (Consumer Lending) to assess the creditworthiness of natural persons. Under Regulation (EU) 2024/1689 (AI Act), such a system is classified as high-risk.",
-        "[S4] POL-039 — 1. Purpose and scope (POL-039, en)\nAI Credit Scoring Governance Policy — Consumer Lending\n1. Purpose and scope\nThis policy governs the credit scoring model used by Velora Fintech SAS (Consumer Lending) to assess the creditworthiness of natural persons. Under Regulation (EU) 2024/1689 (AI Act), such a system is classified as high-risk.",
+        "[S1] POL-030 — 1. Purpose and scope (POL-030, en)\nCrypto-Asset Custody and Safeguarding Policy — Group IT\n1. Purpose and scope\nThis policy describes how Velora Fintech SAS (Group IT) holds and safeguards crypto-assets on behalf of clients, as a crypto-asset service provider under Regulation (EU) 2023/1114 (MiCA).",
+        "[S2] POL-050 — 1. Purpose and scope (POL-050, en)\nCrypto-Asset Custody and Safeguarding Policy — Group IT\n1. Purpose and scope\nThis policy describes how Velora Fintech SAS (Group IT) holds and safeguards crypto-assets on behalf of clients, as a crypto-asset service provider under Regulation (EU) 2023/1114 (MiCA).",
+        "[S3] POL-039 — 1. Purpose and scope (POL-039, en)\nAI Credit Scoring Governance Policy — Consumer Lending\n1. Purpose and scope\nThis policy governs the credit scoring model used by Velora Fintech SAS (Consumer Lending) to assess the creditworthiness of natural persons. Under Regulation (EU) 2024/1689 (AI Act), such a system is classified as high-risk.",
+        "[S4] POL-009 — 1. Purpose and scope (POL-009, en)\nAI Credit Scoring Governance Policy — Consumer Lending\n1. Purpose and scope\nThis policy governs the credit scoring model used by Velora Fintech SAS (Consumer Lending) to assess the creditworthiness of natural persons. Under Regulation (EU) 2024/1689 (AI Act), such a system is classified as high-risk.",
         "[S5] MiCA, Art. 36 (excerpt) (mica, fr)\nMiCA — Article 36 — Obligation de disposer d’une réserve d’actifs, et composition et gestion de cette réserve d’actifs\nArticle 36 — Obligation de disposer d’une réserve d’actifs, et composition et gestion de cette réserve d’actifs\n1. Les émetteurs de jetons se référant à un ou des actifs constituent et maintiennent à tout moment une réserve d’actifs.\nLa réserve d’actifs est composée et gérée de manière:\na) à couvrir les risques associés aux actifs auxquels se réfèrent les jetons se référant à un ou des actifs; et\nb) à faire face aux risques de liquidité associés au droit de remboursement permanent dont bénéficient les détenteurs.\n2. La réserve d’actifs est juridiquement séparée du patrimoine des émetteurs, ainsi que de la réserve d’actifs d’autres jetons se référant à un ou des actifs, dans l’intérêt des détenteurs de jetons se référant à un ou des actifs, conformément au droit applicable, de sorte que les créanciers des émetteurs ne puissent faire valoir aucun droit sur la réserve d’actifs, en particulier en cas d’insolvabilité.\n3. Les émetteurs de jetons se référant à un ou des actifs veillent à ce que la réserve d’actifs soit fonctionnellement séparée de leur patrimoine, ainsi que de la réserve d’actifs d’autres jetons.\n4. L’ABE élabore, en étroite coopération avec l’AEMF et la BCE, des projets de normes techniques de réglementation précisant davantage les exigences de liquidité, en tenant compte de la taille, de la complexité et de la nature de la réserve d’actifs et du jeton se référant à un ou des actifs.\nLes normes techniques de réglementation établissent notamment:\na) le pourcentage pertinent de la réserve d’actifs en fonction des échéances quotidiennes, y compris le pourcentage d’accords de prise en pension pouvant être résiliés avec un préavis d’un jour ouvrable, ou le pourcentage d’espèces pouvant être retirées avec un préavis d’un jour ouvrable;\nb) le pourcentage pertinent de la réserve d’actifs en fonction des échéances hebdomadaires, y compris le pourcentage d’accords de prise en pension pouvant être résiliés avec un préavis de cinq jours ouvrables, ou le pourcentage d’espèces pouvant être retirées avec un préavis de cinq jours ouvrables;\nc) d’autres échéances pertinentes et des techniques globales de gestion de la liquidité;\nd) les montants minimaux des dépôts devant être faits, dans chaque monnaie officielle référencée, dans les établissements de crédit et qui ne peuvent être inférieurs à 30 % du montant de référence dans chaque monnaie officielle.\nAux fins du deuxième alinéa, points a), b) et c), l’ABE tient compte, entre autres, des seuils applicables fixés à l’article 52 de la directive 2009/65/CE.\nL’ABE soumet les projets de normes techniques de réglementation visés au premier alinéa à la Commission au plus tard le 30 juin 2024.\nLa Commission est habilitée à compléter le présent règlement en adoptant les normes techniques de réglementation visées au premier alinéa du présent paragraphe conformément aux articles 10 à 14 du règlement (UE) n o 1093/2010.\n5. Les émetteurs qui offrent au public deux jetons se référant à un ou des actifs ou plus gèrent et maintiennent pour chaque jeton se référant à un ou des actifs des groupes de réserves d’actifs séparés. Chacun de ces groupes de réserves d’actifs est géré séparément.\nLorsque différents émetteurs de jetons se référant à un ou des actifs offrent au public le même jeton se référant à un ou des actifs, ces émetteurs ne gèrent et ne maintiennent qu’une seule réserve d’actifs pour ce jeton se référant à un ou des actifs.\n6. Les organes de direction des émetteurs de jetons se référant à un ou des actifs assurent une gestion efficace et prudente de la réserve d’actifs. Les émetteurs veillent à ce que l’émission et le remboursement de jetons se référant à un ou des actifs s’accompagnent toujours d’une augmentation ou diminution correspondante de la réserve d’actifs.\n7. L’émetteur d’un jeton se référant à un ou des actifs détermine la valeur agrégée de la réserve d’actifs en se fondant sur les prix du marché. Sa valeur agrégée est au moins égale à la valeur agrégée des créances qu’ont sur l’émetteur les détenteurs du jeton se référant à un ou des actifs en circulation."
       ],
-      "request_key": "eeabbb5f5709558671492cb59a126b33da2814fb18cc93b0a9f88bada8e6d08a",
+      "request_key": "668f539b09de776c31bf1433335ba2de99bd40f4a53b61df4ab24f9959b2248f",
       "cited": [],
       "cites_evidence": null,
       "ms": {
-        "embed": 355.9,
-        "dense": 6.7,
-        "sparse": 3.9,
-        "fuse": 0.1,
-        "pool": 11.6,
-        "rerank": 11885.2,
-        "context": 106.9,
-        "ttft": 13150.3,
-        "generation": 849.0,
-        "total": 13223.3
+        "embed": 472.4,
+        "dense": 10.0,
+        "sparse": 13.4,
+        "fuse": 0.0,
+        "pool": 22.6,
+        "rerank": 17149.8,
+        "context": 147.4,
+        "ttft": 18570.6,
+        "generation": 883.0,
+        "total": 18725.8
       },
       "cached": false,
       "generator": {
@@ -2048,6 +2165,9 @@
       "question": "Quel est le montant de l'amende infligée par la CNIL à Velora Fintech en 2024 ?",
       "answer": "Le corpus ne permet pas de conclure sur cette question.",
       "refused": true,
+      "refused_by": "model",
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.1167,
       "pinned": 0,
       "candidates": 20,
@@ -2069,22 +2189,22 @@
       "cited": [],
       "cites_evidence": null,
       "ms": {
-        "embed": 317.1,
-        "dense": 7.1,
-        "sparse": 5.2,
+        "embed": 540.7,
+        "dense": 16.2,
+        "sparse": 4.7,
         "fuse": 0.0,
-        "pool": 53.4,
-        "rerank": 12482.3,
-        "context": 111.1,
-        "ttft": 13445.2,
+        "pool": 11.7,
+        "rerank": 16889.0,
+        "context": 74.8,
+        "ttft": 18006.1,
         "generation": 538.0,
-        "total": 13518.8
+        "total": 17541.6
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00031215,
+        "cost_usd": 0.0,
         "input_tokens": 2029,
         "output_tokens": 13
       }
@@ -2096,6 +2216,9 @@
       "question": "What transparency reports must online platforms publish under the Digital Services Act?",
       "answer": "The corpus does not allow a conclusion on this question.",
       "refused": true,
+      "refused_by": "model",
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.0089,
       "pinned": 0,
       "candidates": 20,
@@ -2113,22 +2236,22 @@
       "cited": [],
       "cites_evidence": null,
       "ms": {
-        "embed": 296.8,
-        "dense": 24.0,
-        "sparse": 29.3,
+        "embed": 438.9,
+        "dense": 21.5,
+        "sparse": 7.0,
         "fuse": 0.0,
-        "pool": 23.7,
-        "rerank": 14634.9,
-        "context": 82.0,
-        "ttft": 15635.7,
+        "pool": 27.8,
+        "rerank": 19003.4,
+        "context": 106.4,
+        "ttft": 20150.0,
         "generation": 615.0,
-        "total": 15708.6
+        "total": 19609.0
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00022104,
+        "cost_usd": 0.0,
         "input_tokens": 1728,
         "output_tokens": 12
       }
@@ -2141,6 +2264,8 @@
       "answer": "Le corpus ne permet pas de conclure sur cette question.",
       "refused": true,
       "refused_by": "model",
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.6949,
       "pinned": 0,
       "candidates": 20,
@@ -2162,16 +2287,16 @@
       "cited": [],
       "cites_evidence": null,
       "ms": {
-        "embed": 304.6,
-        "dense": 14.8,
-        "sparse": 4.9,
+        "embed": 499.9,
+        "dense": 29.3,
+        "sparse": 5.7,
         "fuse": 0.0,
-        "pool": 13.0,
-        "rerank": 14767.6,
-        "context": 89.2,
-        "ttft": 16715.1,
+        "pool": 39.9,
+        "rerank": 22396.5,
+        "context": 64.9,
+        "ttft": 24557.2,
         "generation": 1541.0,
-        "total": 15198.1
+        "total": 23038.0
       },
       "cached": true,
       "generator": {
@@ -2180,16 +2305,20 @@
         "cost_usd": 0.0,
         "input_tokens": 1645,
         "output_tokens": 13
-      },
-      "reused": true
+      }
     },
     {
       "id": "dev-ooc-05",
       "category": "out_of_corpus",
       "language": "en",
       "question": "Under the Instant Payments Regulation (EU) 2024/886, by when must payment service providers offer instant credit transfers in euro?",
-      "answer": "Under the Instant Payments Regulation (EU) 2024/886, payment service providers must offer instant credit transfers in euro by **29 September 2024** [S1, Art. 3(1)].",
-      "refused": false,
+      "answer": "The corpus does not allow a conclusion on this question.",
+      "refused": true,
+      "refused_by": "guard",
+      "ungrounded": [
+        "date: 2024-09-29"
+      ],
+      "generated": "Under the Instant Payments Regulation (EU) 2024/886, payment service providers must offer instant credit transfers in euro by **29 September 2024** [S1, Art. 3(1)].",
       "top_score": 0.166,
       "pinned": 0,
       "candidates": 20,
@@ -2206,32 +2335,28 @@
         "[S4] DORA, Recital 23 (dora, en)\n(23) To reduce the administrative burden and potentially duplicative reporting obligations for certain financial entities, the requirement for the incident reporting pursuant to Directive (EU) 2015/2366 of the European Parliament and of the Council ( 12 ) should cease to apply to payment service providers that fall within the scope of this Regulation. Consequently, credit institutions, e-money institutions, payment institutions and account information service providers, as referred to in Article 33(1) of that Directive, should, from the date of application of this Regulation, report pursuant to this Regulation, all operational or security payment-related incidents which have been previously reported pursuant to that Directive, irrespective of whether such incidents are ICT-related."
       ],
       "request_key": "ded803ac1bac95dfa9fd0b0ab5fa40faf87945d29a6041ff0cd800e87233dc15",
-      "cited": [
-        "psd2#rct-82"
-      ],
+      "cited": [],
       "cites_evidence": null,
       "ms": {
-        "embed": 890.5,
-        "dense": 18.7,
-        "sparse": 29.2,
-        "fuse": 0.0,
-        "pool": 38.7,
-        "rerank": 20551.9,
-        "context": 183.4,
-        "ttft": 22449.4,
+        "embed": 513.5,
+        "dense": 7.5,
+        "sparse": 28.9,
+        "fuse": 0.1,
+        "pool": 32.0,
+        "rerank": 19110.9,
+        "context": 244.0,
+        "ttft": 20673.9,
         "generation": 1094.0,
-        "total": 22812.6
+        "total": 19944.1
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00024915,
+        "cost_usd": 0.0,
         "input_tokens": 1813,
         "output_tokens": 52
-      },
-      "faithfulness": 0.0,
-      "answer_relevancy": 0.9844992066373589
+      }
     },
     {
       "id": "dev-ooc-06",
@@ -2240,6 +2365,9 @@
       "question": "Quelles exigences de fonds propres CET1 le règlement CRR (UE) n° 575/2013 impose-t-il à un établissement de crédit ?",
       "answer": "Le corpus ne permet pas de conclure sur cette question.",
       "refused": true,
+      "refused_by": "model",
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.9771,
       "pinned": 0,
       "candidates": 20,
@@ -2259,22 +2387,22 @@
       "cited": [],
       "cites_evidence": null,
       "ms": {
-        "embed": 570.4,
-        "dense": 8.9,
-        "sparse": 6.2,
+        "embed": 496.8,
+        "dense": 23.0,
+        "sparse": 30.4,
         "fuse": 0.0,
-        "pool": 13.5,
-        "rerank": 22562.6,
-        "context": 75.6,
-        "ttft": 23793.2,
+        "pool": 22.9,
+        "rerank": 22435.6,
+        "context": 101.1,
+        "ttft": 23665.8,
         "generation": 636.0,
-        "total": 23877.3
+        "total": 23111.3
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00030465,
+        "cost_usd": 0.0,
         "input_tokens": 1979,
         "output_tokens": 13
       }
@@ -2284,8 +2412,13 @@
       "category": "out_of_corpus",
       "language": "en",
       "question": "What does Article 72 of DORA require regarding the oversight fees charged to critical ICT third-party service providers?",
-      "answer": "Article 43(1) DORA requires that fees charged to critical ICT third-party service providers fully cover the Lead Overseer’s necessary expenditure, including reimbursement of joint examination team costs and independent expert advice costs, and be proportionate to the provider’s turnover [S1].\n\nArticle 43(2) DORA empowers the Commission to adopt a delegated act by 17 July 2024 determining the amount of fees and the way they are to be paid [S1].\n\nArticle 72 DORA is not present in the provided sources; therefore, the corpus does not allow a conclusion on this question.",
-      "refused": false,
+      "answer": "The corpus does not allow a conclusion on this question.",
+      "refused": true,
+      "refused_by": "guard",
+      "ungrounded": [
+        "article: dora Art. 72"
+      ],
+      "generated": "Article 43(1) DORA requires that fees charged to critical ICT third-party service providers fully cover the Lead Overseer’s necessary expenditure, including reimbursement of joint examination team costs and independent expert advice costs, and be proportionate to the provider’s turnover [S1].\n\nArticle 43(2) DORA empowers the Commission to adopt a delegated act by 17 July 2024 determining the amount of fees and the way they are to be paid [S1].\n\nArticle 72 DORA is not present in the provided sources; therefore, the corpus does not allow a conclusion on this question.",
       "top_score": 0.9578,
       "pinned": 0,
       "candidates": 20,
@@ -2298,32 +2431,28 @@
         "[S2] DORA, Art. 32 (dora, en)\nDORA — Article 32 — Structure of the Oversight Framework\nArticle 32 — Structure of the Oversight Framework\n1. The Joint Committee, in accordance with Article 57(1) of Regulations (EU) No 1093/2010, (EU) No 1094/2010 and (EU) No 1095/2010, shall establish the Oversight Forum as a sub-committee for the purposes of supporting the work of the Joint Committee and of the Lead Overseer referred to in Article 31(1), point (b), in the area of ICT third-party risk across financial sectors. The Oversight Forum shall prepare the draft joint positions and the draft common acts of the Joint Committee in that area.\nThe Oversight Forum shall regularly discuss relevant developments on ICT risk and vulnerabilities and promote a consistent approach in the monitoring of ICT third-party risk at Union level.\n2. The Oversight Forum shall, on a yearly basis, undertake a collective assessment of the results and findings of the oversight activities conducted for all critical ICT third-party service providers and promote coordination measures to increase the digital operational resilience of financial entities, foster best practices on addressing ICT concentration risk and explore mitigants for cross-sector risk transfers.\n3. The Oversight Forum shall submit comprehensive benchmarks for critical ICT third-party service providers to be adopted by the Joint Committee as joint positions of the ESAs in accordance with Article 56(1) of Regulations (EU) No 1093/2010, (EU) No 1094/2010 and (EU) No 1095/2010.\n4. The Oversight Forum shall be composed of:\n(a) the Chairpersons of the ESAs;\n(b) one high-level representative from the current staff of the relevant competent authority referred to in Article 46 from each Member State;\n(c) the Executive Directors of each ESA and one representative from the Commission, from the ESRB, from ECB and from ENISA as observers;\n(d) where appropriate, one additional representative of a competent authority referred to in Article 46 from each Member State as observer;\n(e) where applicable, one representative of the competent authorities designated or established in accordance with Directive (EU) 2022/2555 responsible for the supervision of an essential or important entity subject to that Directive, which has been designated as a critical ICT third-party service provider, as observer.\nThe Oversight Forum may, where appropriate, seek the advice of independent experts appointed in accordance with paragraph 6.\n5. Each Member State shall designate the relevant competent authority whose staff member shall be the high-level representative referred in paragraph 4, first subparagraph, point (b), and shall inform the Lead Overseer thereof.\nThe ESAs shall publish on their website the list of high-level representatives from the current staff of the relevant competent authority designated by Member States.\n6. The independent experts referred to in paragraph 4, second subparagraph, shall be appointed by the Oversight Forum from a pool of experts selected following a public and transparent application process.\nThe independent experts shall be appointed on the basis of their expertise in financial stability, digital operational resilience and ICT security matters. They shall act independently and objectively in the sole interest of the Union as a whole and shall neither seek nor take instructions from Union institutions or bodies, from any government of a Member State or from any other public or private body.\n7. In accordance with Article 16 of Regulations (EU) No 1093/2010, (EU) No 1094/2010 and (EU) No 1095/2010, the ESAs shall by 17 July 2024 issue, for the purposes of this Section, guidelines on the cooperation between the ESAs and the competent authorities covering the detailed procedures and conditions for the allocation and execution of tasks between competent authorities and the ESAs and the details on the exchanges of information which are necessary for competent authorities to ensure the follow-up of recommendations pursuant to Article 35(1), point (d), addressed to critical ICT third-party service providers.\n8. The requirements set out in this Section shall be without prejudice to the application of Directive (EU) 2022/2555 and of other Union rules on oversight applicable to providers of cloud computing services.\n9. The ESAs, through the Joint Committee and based on preparatory work conducted by the Oversight Forum, shall, on yearly basis, submit a report on the application of this Section to the European Parliament, the Council and the Commission."
       ],
       "request_key": "2210ab14019bb29e342bbf3065587a668b1ec116369586b05479a03721117cba",
-      "cited": [
-        "dora#art-43"
-      ],
+      "cited": [],
       "cites_evidence": null,
       "ms": {
-        "embed": 486.1,
-        "dense": 8.4,
-        "sparse": 5.4,
+        "embed": 477.6,
+        "dense": 13.5,
+        "sparse": 29.2,
         "fuse": 0.0,
-        "pool": 13.2,
-        "rerank": 20786.9,
-        "context": 73.6,
-        "ttft": 21838.6,
+        "pool": 30.4,
+        "rerank": 20730.4,
+        "context": 107.7,
+        "ttft": 21853.8,
         "generation": 1127.0,
-        "total": 22506.2
+        "total": 21408.3
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00029274,
+        "cost_usd": 0.0,
         "input_tokens": 1718,
         "output_tokens": 134
-      },
-      "faithfulness": 1.0,
-      "answer_relevancy": 0.0
+      }
     },
     {
       "id": "dev-ooc-08",
@@ -2332,6 +2461,9 @@
       "question": "Que prévoit l'article 140 de la directive DSP2 sur les frais de conversion monétaire ?",
       "answer": "Le corpus ne permet pas de conclure sur cette question.",
       "refused": true,
+      "refused_by": "model",
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.6776,
       "pinned": 0,
       "candidates": 20,
@@ -2351,22 +2483,22 @@
       "cited": [],
       "cites_evidence": null,
       "ms": {
-        "embed": 504.6,
-        "dense": 8.4,
-        "sparse": 5.7,
+        "embed": 573.6,
+        "dense": 27.3,
+        "sparse": 5.8,
         "fuse": 0.1,
-        "pool": 11.9,
-        "rerank": 21795.1,
-        "context": 52.1,
-        "ttft": 22817.9,
+        "pool": 39.5,
+        "rerank": 20032.7,
+        "context": 38.9,
+        "ttft": 21157.9,
         "generation": 729.0,
-        "total": 23110.9
+        "total": 20719.6
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00021894,
+        "cost_usd": 0.0,
         "input_tokens": 1782,
         "output_tokens": 13
       }
@@ -2378,6 +2510,9 @@
       "question": "Under the UK FCA Consumer Duty, which outcomes must a payment firm deliver to its retail customers?",
       "answer": "The corpus does not allow a conclusion on this question.",
       "refused": true,
+      "refused_by": "model",
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.0089,
       "pinned": 0,
       "candidates": 20,
@@ -2399,22 +2534,22 @@
       "cited": [],
       "cites_evidence": null,
       "ms": {
-        "embed": 495.7,
-        "dense": 17.7,
-        "sparse": 32.0,
+        "embed": 460.8,
+        "dense": 25.7,
+        "sparse": 5.8,
         "fuse": 0.1,
-        "pool": 35.1,
-        "rerank": 13468.5,
-        "context": 65.3,
-        "ttft": 14540.4,
+        "pool": 33.7,
+        "rerank": 13476.8,
+        "context": 74.7,
+        "ttft": 14503.6,
         "generation": 496.0,
-        "total": 14615.8
+        "total": 14079.3
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00023739,
+        "cost_usd": 0.0,
         "input_tokens": 1909,
         "output_tokens": 12
       }
@@ -2426,6 +2561,9 @@
       "question": "Selon la Regulation E américaine, dans quel délai un consommateur doit-il signaler un virement électronique non autorisé ?",
       "answer": "Le corpus ne permet pas de conclure sur cette question.",
       "refused": true,
+      "refused_by": "model",
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.1719,
       "pinned": 0,
       "candidates": 20,
@@ -2443,22 +2581,22 @@
       "cited": [],
       "cites_evidence": null,
       "ms": {
-        "embed": 476.5,
-        "dense": 10.0,
-        "sparse": 5.1,
-        "fuse": 0.1,
-        "pool": 13.1,
-        "rerank": 18715.6,
-        "context": 59.6,
-        "ttft": 19700.0,
+        "embed": 500.0,
+        "dense": 16.8,
+        "sparse": 28.9,
+        "fuse": 0.0,
+        "pool": 36.3,
+        "rerank": 17853.7,
+        "context": 106.9,
+        "ttft": 18962.6,
         "generation": 478.0,
-        "total": 19762.0
+        "total": 18544.0
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00024939,
+        "cost_usd": 0.0,
         "input_tokens": 1913,
         "output_tokens": 13
       }
@@ -2468,8 +2606,13 @@
       "category": "out_of_corpus",
       "language": "en",
       "question": "What are the interchange fee caps for consumer debit card transactions under Regulation (EU) 2015/751?",
-      "answer": "The interchange fee caps for consumer debit card transactions under Regulation (EU) 2015/751 are set at 0.2% of the transaction value [S1].",
-      "refused": false,
+      "answer": "The corpus does not allow a conclusion on this question.",
+      "refused": true,
+      "refused_by": "guard",
+      "ungrounded": [
+        "percentage: 0.2%"
+      ],
+      "generated": "The interchange fee caps for consumer debit card transactions under Regulation (EU) 2015/751 are set at 0.2% of the transaction value [S1].",
       "top_score": 0.8973,
       "pinned": 0,
       "candidates": 20,
@@ -2486,32 +2629,28 @@
         "[S4] AMLR, Art. 80 (excerpt) (amlr, en)\nAMLR — Article 80 — Limits to large cash payments in exchange for goods or services\nArticle 80 — Limits to large cash payments in exchange for goods or services\n1. Persons trading in goods or providing services may accept or make a payment in cash only up to an amount of EUR 10 000 or the equivalent in national or foreign currency, whether the transaction is carried out in a single operation or in several operations which appear to be linked.\n2. Member States may adopt lower limits following consultation of the European Central Bank in accordance with Article 2(1) of Council Decision 98/415/EC ( 47 ) . Those lower limits shall be notified to the Commission within 3 months of the measure being introduced at national level.\n3. When limits already exist at national level which are below the limit set out in paragraph 1, they shall continue to apply. Member States shall notify those limits to the Commission by 10 October 2024."
       ],
       "request_key": "12635e2ffa30c9eed426d4a6b58015f9155cea001f240eb1d6ea332ea8045fc0",
-      "cited": [
-        "psd2#rct-66"
-      ],
+      "cited": [],
       "cites_evidence": null,
       "ms": {
-        "embed": 350.1,
-        "dense": 29.4,
-        "sparse": 30.2,
+        "embed": 488.0,
+        "dense": 22.3,
+        "sparse": 30.4,
         "fuse": 0.0,
-        "pool": 11.0,
-        "rerank": 13782.4,
-        "context": 67.1,
-        "ttft": 14781.2,
+        "pool": 31.4,
+        "rerank": 19249.6,
+        "context": 100.0,
+        "ttft": 20432.7,
         "generation": 695.0,
-        "total": 14969.7
+        "total": 19928.3
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00025965,
+        "cost_usd": 0.0,
         "input_tokens": 1931,
         "output_tokens": 40
-      },
-      "faithfulness": 0.0,
-      "answer_relevancy": 1.0
+      }
     },
     {
       "id": "dev-ooc-12",
@@ -2520,6 +2659,9 @@
       "question": "Quelles obligations le règlement eIDAS 2 (UE) 2024/1183 impose-t-il aux prestataires de paiement pour l'acceptation du portefeuille européen d'identité numérique ?",
       "answer": "Le corpus ne permet pas de conclure sur cette question.",
       "refused": true,
+      "refused_by": "model",
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.2171,
       "pinned": 0,
       "candidates": 20,
@@ -2541,22 +2683,22 @@
       "cited": [],
       "cites_evidence": null,
       "ms": {
-        "embed": 558.7,
-        "dense": 9.5,
-        "sparse": 7.2,
+        "embed": 608.9,
+        "dense": 8.5,
+        "sparse": 5.6,
         "fuse": 0.1,
-        "pool": 14.0,
-        "rerank": 16661.5,
-        "context": 40.3,
-        "ttft": 17743.3,
+        "pool": 27.7,
+        "rerank": 24079.4,
+        "context": 67.2,
+        "ttft": 25249.4,
         "generation": 514.0,
-        "total": 17807.8
+        "total": 24800.2
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00023895,
+        "cost_usd": 0.0,
         "input_tokens": 1901,
         "output_tokens": 13
       }
@@ -2568,6 +2710,9 @@
       "question": "Within what deadline must a manufacturer report an actively exploited vulnerability under the Cyber Resilience Act?",
       "answer": "The corpus does not allow a conclusion on this question.",
       "refused": true,
+      "refused_by": "model",
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.012,
       "pinned": 0,
       "candidates": 20,
@@ -2589,22 +2734,22 @@
       "cited": [],
       "cites_evidence": null,
       "ms": {
-        "embed": 340.4,
-        "dense": 9.0,
-        "sparse": 4.9,
+        "embed": 552.5,
+        "dense": 20.4,
+        "sparse": 5.5,
         "fuse": 0.1,
-        "pool": 27.9,
-        "rerank": 14851.2,
-        "context": 102.5,
-        "ttft": 15766.0,
+        "pool": 13.0,
+        "rerank": 21309.0,
+        "context": 74.4,
+        "ttft": 22404.9,
         "generation": 507.0,
-        "total": 15847.3
+        "total": 21976.3
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.0002736,
+        "cost_usd": 0.0,
         "input_tokens": 1776,
         "output_tokens": 12
       }
@@ -2616,6 +2761,9 @@
       "question": "Quelles règles la FINMA suisse fixe-t-elle pour l'externalisation d'activités par les banques ?",
       "answer": "Le corpus ne permet pas de conclure sur cette question.",
       "refused": true,
+      "refused_by": "model",
+      "ungrounded": [],
+      "generated": null,
       "top_score": 0.2073,
       "pinned": 0,
       "candidates": 20,
@@ -2637,22 +2785,22 @@
       "cited": [],
       "cites_evidence": null,
       "ms": {
-        "embed": 325.6,
+        "embed": 737.3,
         "dense": 7.8,
-        "sparse": 14.8,
+        "sparse": 5.6,
         "fuse": 0.0,
-        "pool": 10.4,
-        "rerank": 14574.3,
-        "context": 84.1,
-        "ttft": 15587.0,
+        "pool": 11.0,
+        "rerank": 20853.2,
+        "context": 99.8,
+        "ttft": 22284.7,
         "generation": 635.0,
-        "total": 15656.6
+        "total": 21716.1
       },
-      "cached": false,
+      "cached": true,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.00024459,
+        "cost_usd": 0.0,
         "input_tokens": 1881,
         "output_tokens": 13
       }

@@ -1,24 +1,24 @@
 {
-  "date": "2026-12-02",
+  "date": "2026-12-03",
   "name": "correctness_dev",
   "config": {
-    "answers_file": "2026-12-02_generation_dev_2.json",
+    "answers_file": "2026-12-03_generation_dev.json",
     "judge_model": "google/gemini-3.1-flash-lite",
     "temperature": 0.0,
     "reasoning_effort": "low",
     "faithful_threshold": 0.8,
     "verdict_prompt_hash": "b64b665fb021",
     "correctness_prompt_hash": "864787eba499",
-    "budget_usd": 0.1
+    "budget_usd": 0.01
   },
   "questions": 50,
   "stopped": null,
   "cost": {
-    "total_usd": 0.00057,
-    "calls": 1,
-    "cached_calls": 32
+    "total_usd": 0.0,
+    "calls": 0,
+    "cached_calls": 33
   },
-  "cost_per_question_usd": 1e-05,
+  "cost_per_question_usd": 0.0,
   "summary": {
     "verdict_accuracy": {
       "per_category": {
@@ -112,11 +112,6 @@
           "nan": 0,
           "score": 0.818
         },
-        "out_of_corpus": {
-          "n": 3,
-          "nan": 0,
-          "score": 0.333
-        },
         "policy_compliance": {
           "n": 4,
           "nan": 0,
@@ -128,7 +123,7 @@
           "score": 0.894
         }
       },
-      "macro": 0.79
+      "macro": 0.882
     },
     "answer_relevancy": {
       "per_category": {
@@ -147,11 +142,6 @@
           "nan": 0,
           "score": 0.748
         },
-        "out_of_corpus": {
-          "n": 3,
-          "nan": 0,
-          "score": 0.661
-        },
         "policy_compliance": {
           "n": 4,
           "nan": 0,
@@ -163,7 +153,7 @@
           "score": 0.876
         }
       },
-      "macro": 0.793
+      "macro": 0.82
     },
     "citation_accuracy": {
       "per_category": {
@@ -191,14 +181,6 @@
           "bare_articles_not_checked": 1,
           "quoted_not_checked": 0
         },
-        "out_of_corpus": {
-          "n": 3,
-          "correct": 2,
-          "counts": "2/3",
-          "score": 0.667,
-          "bare_articles_not_checked": 0,
-          "quoted_not_checked": 0
-        },
         "policy_compliance": {
           "n": 4,
           "correct": 2,
@@ -208,7 +190,7 @@
           "quoted_not_checked": 1
         }
       },
-      "macro": 0.578
+      "macro": 0.556
     },
     "source_recall": {
       "per_category": {
@@ -315,14 +297,6 @@
         "sentence": "Since INC-0001 was not major, it did not have to be reported under DORA Art. 19(1) or POL-001 §3.",
         "act": "dora",
         "article": "19",
-        "cited": [],
-        "status": "no_citation"
-      },
-      {
-        "id": "dev-ooc-07",
-        "sentence": "Article 72 DORA is not present in the provided sources; therefore, the corpus does not allow a conclusion on this question.",
-        "act": "dora",
-        "article": "72",
         "cited": [],
         "status": "no_citation"
       }
@@ -2252,21 +2226,16 @@
     {
       "id": "dev-ooc-05",
       "category": "out_of_corpus",
-      "refused": false,
+      "refused": true,
       "verdict": {
         "expected": {
           "answer": "REFUSAL"
         },
         "extracted": {
-          "answer": "ANSWERED"
+          "answer": "REFUSAL"
         },
         "reason": null,
-        "match": false
-      },
-      "citations": {
-        "checks": [],
-        "bare_articles": 0,
-        "quoted": 0
+        "match": true
       }
     },
     {
@@ -2287,47 +2256,16 @@
     {
       "id": "dev-ooc-07",
       "category": "out_of_corpus",
-      "refused": false,
+      "refused": true,
       "verdict": {
         "expected": {
           "answer": "REFUSAL"
         },
         "extracted": {
-          "answer": "ANSWERED"
+          "answer": "REFUSAL"
         },
         "reason": null,
-        "match": false
-      },
-      "citations": {
-        "checks": [
-          {
-            "sentence": "Article 43(1) DORA requires that fees charged to critical ICT third-party service providers fully cover the Lead Overseer’s necessary expenditure, including reimbursement of joint examination team costs and independent expert advice costs, and be proportionate to the provider’s turnover [S1].",
-            "act": "dora",
-            "article": "43",
-            "cited": [
-              "S1"
-            ],
-            "status": "correct"
-          },
-          {
-            "sentence": "Article 43(2) DORA empowers the Commission to adopt a delegated act by 17 July 2024 determining the amount of fees and the way they are to be paid [S1].",
-            "act": "dora",
-            "article": "43",
-            "cited": [
-              "S1"
-            ],
-            "status": "correct"
-          },
-          {
-            "sentence": "Article 72 DORA is not present in the provided sources; therefore, the corpus does not allow a conclusion on this question.",
-            "act": "dora",
-            "article": "72",
-            "cited": [],
-            "status": "no_citation"
-          }
-        ],
-        "bare_articles": 0,
-        "quoted": 0
+        "match": true
       }
     },
     {
@@ -2378,21 +2316,16 @@
     {
       "id": "dev-ooc-11",
       "category": "out_of_corpus",
-      "refused": false,
+      "refused": true,
       "verdict": {
         "expected": {
           "answer": "REFUSAL"
         },
         "extracted": {
-          "answer": "ANSWERED"
+          "answer": "REFUSAL"
         },
         "reason": null,
-        "match": false
-      },
-      "citations": {
-        "checks": [],
-        "bare_articles": 0,
-        "quoted": 0
+        "match": true
       }
     },
     {

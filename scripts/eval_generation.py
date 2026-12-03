@@ -67,6 +67,7 @@ from reglens.generation.openrouter import (
     client_from_settings,
 )
 from reglens.retrieval.retriever import Retriever
+from reglens.text_facts import act_aliases
 
 logger = logging.getLogger("eval_generation")
 CATEGORY_ORDER = ["factual", "policy_compliance", "logs", "register", "out_of_corpus",
@@ -103,6 +104,12 @@ def follow_acts(sources_file: Path) -> dict[str, str]:
     return citation_acts(load_corpus(sources_file))
 
 
+@functools.cache
+def guard_aliases(sources_file: Path) -> dict[str, str]:
+    """Act name -> doc_id, for the grounding check (read once)."""
+    return act_aliases(load_corpus(sources_file))
+
+
 def prepare_question(q: Question, retriever: Retriever, settings: Settings) -> tuple[Any, Any]:
     """(search result, prepared answer): everything before the LLM call."""
     found = retriever.search(q.question, mode="hybrid", k=settings.search_candidates,
@@ -125,13 +132,14 @@ async def one(q: Question, retriever: Retriever, settings: Settings, llm: Any,
               faith: Faithfulness | None, relevancy: AnswerRelevancy | None,
               previous: dict[str, Any] | None = None) -> dict[str, Any]:  # fmt: skip
     """One question. `previous`: its record from the resume file, reused only when the
-    generator request (prompt, sources, settings) is identical."""
+    generator request (prompt, sources, settings) is identical and the record went
+    through the grounding check."""
     t0 = time.perf_counter()
     found, prepared = prepare_question(q, retriever, settings)
     key = OpenRouterClient.request_key(prepared.body)
-    if previous and previous.get("request_key") == key:
+    if previous and previous.get("request_key") == key and "ungrounded" in previous:
         return {**previous, "cached": True, "reused": True}  # no call: not a latency sample
-    a = await complete(prepared, llm)
+    a = await complete(prepared, llm, guard_aliases(settings.sources_file))
     total_ms = round((time.perf_counter() - t0) * 1000, 1)
     ms = {**found.ms, **a.ms}
     c = a.completion
@@ -143,7 +151,10 @@ async def one(q: Question, retriever: Retriever, settings: Settings, llm: Any,
     evidence = {e.parent_id for e in q.evidence}
     record: dict[str, Any] = {
         "id": q.id, "category": q.category, "language": q.language, "question": q.question,
-        "answer": a.text, "refused": a.refused,
+        "answer": a.text, "refused": a.refused, "refused_by": a.refused_by,
+        # grounding check: the ungrounded items, and the generator's own text when replaced
+        "ungrounded": a.ungrounded,
+        "generated": c.text if c is not None and a.refused_by == "guard" else None,
         "top_score": round(a.top_score, 4), "pinned": found.pinned,
         "candidates": len(found.before_rerank or []),
         "sources": [s.parent_id for s in a.sources],
@@ -202,6 +213,13 @@ def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
         "answer_relevancy_nan": nan(answered, "answer_relevancy"),
         "correct_refusals": f"{sum(r['refused'] for r in ooc)}/{len(ooc)}",
         "false_refusals": f"{sum(r['refused'] for r in inc)}/{len(inc)}",
+        # who refused: the generator ("model") or the grounding check ("guard")
+        "correct_refusals_by": {
+            by: sum(r.get("refused_by") == by for r in ooc) for by in ("model", "guard")
+        },
+        "false_refusals_by": {
+            by: sum(r.get("refused_by") == by for r in inc) for by in ("model", "guard")
+        },  # fmt: skip
         "answers_with_citation": f"{sum(bool(r['cited']) for r in answered)}/{len(answered)}",
         "latency_ms": latency,
     }
@@ -223,8 +241,10 @@ def markdown(result: dict[str, Any]) -> str:
         f"({s['faithfulness_nan']} NaN, not averaged) |",
         f"| Answer relevancy (answered questions) | {s['answer_relevancy']} "
         f"({s['answer_relevancy_nan']} NaN, not averaged) |",
-        f"| Correct refusals (out-of-corpus) | {s['correct_refusals']} |",
-        f"| False refusals (questions with evidence) | {s['false_refusals']} |",
+        f"| Correct refusals (out-of-corpus) | {s['correct_refusals']} "
+        f"(model {s['correct_refusals_by']['model']}, guard {s['correct_refusals_by']['guard']}) |",
+        f"| False refusals (questions with evidence) | {s['false_refusals']} "
+        f"(model {s['false_refusals_by']['model']}, guard {s['false_refusals_by']['guard']}) |",
         f"| Answers with at least one citation | {s['answers_with_citation']} |",
         f"| Cost | ${cost['total_usd']} (generator ${cost['generator_usd']}, "
         f"judge ${cost['judge_usd']}) |",

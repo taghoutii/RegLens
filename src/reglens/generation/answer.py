@@ -24,11 +24,15 @@
    "(excerpt)" in its header;
 4. the generator answers from the numbered sources only, with a citation after every
    claim, or refuses with the exact refusal sentence when no source is relevant (rule 6
-   of the system prompt below; its hash is recorded with every result). Refusal is the
-   generator's alone.
+   of the system prompt below; its hash is recorded with every result);
+5. grounding check (code, reglens/generation/grounding.py): an answer that states an
+   article, a date, a percentage or a number with a unit that none of its sources
+   contains is replaced by the refusal sentence (refused_by "guard"; a refusal of the
+   generator itself is refused_by "model"). No reranker score decides a refusal.
 """
 
 import hashlib
+import logging
 import re
 import time
 from collections import Counter
@@ -39,9 +43,12 @@ from typing import Any
 from qdrant_client import QdrantClient, models
 
 from reglens.corpus.sources import Corpus
+from reglens.generation.grounding import grounding_check
 from reglens.generation.openrouter import Completion, OpenRouterClient
 from reglens.ingestion.references import ref_key
 from reglens.retrieval.search import Hit, fetch_pinned, pinned_ids
+
+logger = logging.getLogger(__name__)
 
 REFUSAL = {
     "en": "The corpus does not allow a conclusion on this question.",
@@ -91,12 +98,16 @@ class Source:
 @dataclass
 class Answer:
     text: str
-    refused: bool  # the generator replied with the refusal sentence alone
+    refused: bool
     top_score: float
     sources: list[Source] = field(default_factory=list)
     cited: list[str] = field(default_factory=list)  # parent_ids actually cited
     completion: Completion | None = None
     ms: dict[str, float] = field(default_factory=dict)
+    # "model": the generator replied with the refusal sentence alone; "guard": its answer
+    # stated something its sources do not contain (`ungrounded`) and was replaced
+    refused_by: str | None = None
+    ungrounded: list[str] = field(default_factory=list)
 
 
 def is_regulation(hit: Hit) -> bool:
@@ -487,11 +498,23 @@ def prepare(question: str, langue: str, hits: list[Hit], *, model: str,
     return Prepared(langue, top, sources, body, ms)
 
 
-async def complete(p: Prepared, llm: OpenRouterClient) -> Answer:
-    """The answer for a prepared question (one LLM call); a refusal is the generator's."""
+async def complete(p: Prepared, llm: OpenRouterClient,
+                   aliases: dict[str, str] | None = None) -> Answer:  # fmt: skip
+    """The answer for a prepared question (one LLM call). With `aliases` (act name ->
+    doc_id), the grounding check runs on it: an answer that states an article, a date,
+    a percentage or a number with a unit absent from its sources becomes the refusal."""
     completion = await llm.chat(p.body)
-    return Answer(completion.text, is_refusal(completion.text), p.top_score, p.sources,
-                  cited_parents(completion.text, p.sources), completion, p.ms)  # fmt: skip
+    text = completion.text
+    if is_refusal(text):
+        return Answer(text, True, p.top_score, p.sources, [], completion, p.ms, "model")
+    items = grounding_check(text, [source_block(s) for s in p.sources], aliases) \
+        if aliases is not None else []  # fmt: skip
+    if items:
+        logger.info("ungrounded answer replaced by the refusal: %s", "; ".join(items))
+        return Answer(REFUSAL[p.langue], True, p.top_score, p.sources, [], completion, p.ms,
+                      "guard", items)  # fmt: skip
+    return Answer(text, False, p.top_score, p.sources, cited_parents(text, p.sources),
+                  completion, p.ms)  # fmt: skip
 
 
 async def answer(question: str, langue: str, hits: list[Hit], *,
@@ -499,11 +522,11 @@ async def answer(question: str, langue: str, hits: list[Hit], *,
                  temperature: float, max_tokens: int, qdrant: QdrantClient, collection: str,
                  budget: int, count: Callable[[str], int], n_sources: int = 5,
                  per_doc: int = 2, links: IncidentLinks | None = None,
-                 acts: dict[str, str] | None = None,
-                 vector: list[float] | None = None) -> Answer:  # fmt: skip
+                 acts: dict[str, str] | None = None, vector: list[float] | None = None,
+                 aliases: dict[str, str] | None = None) -> Answer:  # fmt: skip
     """`hits`: the reranked top 20, best first."""
     p = prepare(question, langue, hits, model=model, providers=providers,
                 temperature=temperature, max_tokens=max_tokens, qdrant=qdrant,
                 collection=collection, budget=budget, count=count, n_sources=n_sources,
                 per_doc=per_doc, links=links, acts=acts, vector=vector)  # fmt: skip
-    return await complete(p, llm)
+    return await complete(p, llm, aliases)

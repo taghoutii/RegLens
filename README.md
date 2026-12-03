@@ -20,6 +20,7 @@ Ingestion   sources ─► parse (EUR-Lex HTML, Markdown, JSONL, CSV) ─► mas
 
 Question    hybrid search in Qdrant (dense + sparse, RRF) ─► cross-encoder reranking
             ─► sources (with cited articles) ─► LLM answer with citations, or refusal
+            ─► grounding check
 
 Planned     FastAPI API with SSE streaming ─► output PII check ─► Next.js interface;
             Redis (ingestion queue, semantic cache); Langfuse tracing
@@ -31,6 +32,7 @@ How a question is answered:
 - **Parent expansion:** each source becomes its whole article or section when it fits the 1,500-token budget, otherwise an excerpt.
 - **Prompt:** answer only from the numbered sources, cite every factual sentence, check each condition of a rule separately, and answer in the question's language.
 - **Refusal:** when no source is relevant, the model replies with a fixed refusal sentence; no reranker score threshold is used.
+- **Grounding check:** an answer that states an article, a date, a percentage or a number with a unit that none of its sources contains is replaced by the refusal sentence.
 
 ## Corpus
 Listed in [`data/sources.yaml`](data/sources.yaml); raw files are not committed.
