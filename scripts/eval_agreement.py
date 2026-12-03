@@ -10,7 +10,8 @@ kappa:
   - faithful: the label against Faithfulness >= FAITHFUL_THRESHOLD (0.8, fixed in
     reglens/evaluation/correctness.py before any label existed), on every answered question;
   - correct: the label against the judge's answer correctness (every reference point
-    covered, none contradicted), on the factual questions (the only ones it scores);
+    covered, none contradicted), on every question with reference points (factual and
+    multi-hop) that has a label;
   - verdict: the label against the judge's extracted verdict, one item per scope.
 Every disagreement is listed with the answer and the judge's reason. For Faithfulness the
 reasons are the statements Ragas judged unsupported, recovered by scoring those answers
