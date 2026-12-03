@@ -124,8 +124,9 @@ class Settings(BaseSettings):
     # CPU, 8 threads made reranking about 3x slower than 4.
     torch_threads: int = 4
 
-    # Answers. The refusal threshold applies to the best reranker score; it is chosen
-    # from the dev out-of-corpus questions (see results/EXPERIMENTS.md).
+    # Answers. Refusal is the generator's (prompt rule 6): reranker scores measure topical
+    # relevance, not answerability, so no score threshold is used (near-miss out-of-corpus
+    # questions score up to 0.977 on dev).
     answer_top_k: int = 5  # sources, chosen from the reranked search_candidates
     answer_max_per_doc: int = 2  # at most this many sources per document
     # Link following for an incident id written in the question: the rule for its
@@ -139,13 +140,12 @@ class Settings(BaseSettings):
     # context line + text. The header line of each source ("[S1] DORA, Art. 19 (dora, en)",
     # about 20 tokens) and the system prompt are not counted.
     context_budget_tokens: int = 1500
+    # Citation following: the article cited by the top-ranked source (its `references`)
+    # that is most similar to the question joins the forced sources, outside the limit of
+    # answer_max_per_doc. Adopted on dev 2026-12-02 (multi-hop source recall 0.563 ->
+    # 0.688, no other category lower; results/ablations/2026-12-02_*_dev_citations.json).
+    follow_citations: bool = True
     generator_max_tokens: int = 600
-    # 0.2: between the best out-of-corpus score (0.094, NIS2 excluded at 0.695: it is named
-    # in the corpus) and the lowest in-corpus score (0.327) of the dev set, int8 reranker
-    # (results/2026-12-01_retrieval_dev.json). Hypothesis (4 OOC questions). It applies to
-    # the best score of the list only: scores are not comparable across document types
-    # (a correct provider record can score 0.119), so no per-source floor is used.
-    refusal_threshold: float = 0.2
 
     # Queue, job status + semantic cache (127.0.0.1 for the same reason as Qdrant)
     redis_url: str = "redis://127.0.0.1:6379/0"

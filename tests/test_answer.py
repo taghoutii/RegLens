@@ -2,8 +2,9 @@
 
 import asyncio
 from typing import Any
-from unittest.mock import MagicMock
+from unittest.mock import AsyncMock, MagicMock
 
+from reglens.corpus.sources import Corpus
 from reglens.generation import answer as ans
 from reglens.generation.openrouter import OpenRouterClient
 from reglens.retrieval.search import Hit
@@ -22,16 +23,28 @@ def policy(parent: str, score: float = 0.9) -> Hit:
     return hit(parent, score, type_doc="policies", reglement=None)
 
 
-def test_below_the_threshold_the_answer_is_refused_without_calling_the_llm() -> None:
+def test_a_low_reranker_score_still_goes_to_the_generator_which_decides_the_refusal(
+        monkeypatch: Any) -> None:  # fmt: skip
+    monkeypatch.setattr(ans, "parent_chunks",
+                        lambda client, coll, pid, lang: (None, [(0, pid)]))  # fmt: skip
     llm: Any = MagicMock()
+    llm.chat = AsyncMock(return_value=MagicMock(text=ans.REFUSAL["fr"]))
     result = asyncio.run(ans.answer(
-        "q", "fr", [hit("dora#art-19", 0.1)], threshold=0.3, llm=llm, model="m",
+        "q", "fr", [hit("dora#art-19", 0.001)], llm=llm, model="m",
         providers=["mistral"], temperature=0.0, max_tokens=10, qdrant=MagicMock(),
         collection="c", budget=1500, count=len,
     ))  # fmt: skip
-    assert result.refused and result.refused_by == "threshold"
-    assert result.text == ans.REFUSAL["fr"]
-    llm.chat.assert_not_called()
+    llm.chat.assert_called_once()
+    assert result.refused and result.text == ans.REFUSAL["fr"]
+    assert [s.parent_id for s in result.sources] == ["dora#art-19"]
+    # an answer is not a refusal, whatever the score
+    llm.chat = AsyncMock(return_value=MagicMock(text="DORA requires it [S1]."))
+    answered = asyncio.run(ans.answer(
+        "q", "fr", [hit("dora#art-19", 0.001)], llm=llm, model="m",
+        providers=["mistral"], temperature=0.0, max_tokens=10, qdrant=MagicMock(),
+        collection="c", budget=1500, count=len,
+    ))  # fmt: skip
+    assert not answered.refused and answered.cited == ["dora#art-19"]
 
 
 def test_selection_keeps_at_most_two_sources_per_document() -> None:
@@ -231,26 +244,15 @@ SETTINGS: dict[str, Any] = {"model": "m", "providers": ["mistral"], "temperature
 def test_a_request_rebuilt_from_stored_source_blocks_has_the_same_key(monkeypatch: Any) -> None:
     monkeypatch.setattr(ans, "parent_chunks",
                         lambda client, coll, pid, lang: (None, [(0, f"about {pid}")]))  # fmt: skip
-    p = ans.prepare("q?", "en", [hit("dora#art-19"), policy("POL-005#s3")], threshold=0.3,
+    p = ans.prepare("q?", "en", [hit("dora#art-19"), policy("POL-005#s3")],
                     qdrant=MagicMock(), collection="c", budget=1000, count=len,
                     **SETTINGS)  # fmt: skip
-    assert p.body is not None
     rebuilt = ans.generator_body("q?", "en", [ans.source_block(s) for s in p.sources], **SETTINGS)
     assert OpenRouterClient.request_key(rebuilt) == OpenRouterClient.request_key(p.body)
     # any change to a source block changes the key
     changed = ans.generator_body("q?", "en", [ans.source_block(s) + " " for s in p.sources],
                                  **SETTINGS)  # fmt: skip
     assert OpenRouterClient.request_key(changed) != OpenRouterClient.request_key(p.body)
-
-
-def test_below_the_threshold_nothing_is_prepared_for_the_llm() -> None:
-    p = ans.prepare("q?", "fr", [hit("dora#art-19", 0.1)], threshold=0.3, qdrant=MagicMock(),
-                    collection="c", budget=1000, count=len, **SETTINGS)  # fmt: skip
-    assert p.body is None and p.sources == []
-    llm: Any = MagicMock()
-    a = asyncio.run(ans.complete(p, llm))
-    assert a.refused and a.refused_by == "threshold" and a.text == ans.REFUSAL["fr"]
-    llm.chat.assert_not_called()
 
 
 class FakeQdrant:
@@ -354,3 +356,62 @@ def test_linked_sources_are_forced_into_the_answer_sources(monkeypatch: Any) -> 
     plain = ans.choose_sources("Was INC-0010 reported on time?", "en", hits, qdrant=corpus(),
                                collection="c", budget=1000, count=len)  # fmt: skip
     assert "POL-005#s3" not in [s.parent_id for s in plain]
+
+
+ACTS = {"PSD2": "psd2", "RTS2018/389": "psd2_rts_sca"}
+
+
+def test_references_become_parent_ids_of_articles_in_the_corpus() -> None:
+    top = hit("psd2_rts_sca#art-26")
+    top.payload["references"] = ["RTS2018/389:24", "RTS2018/389:26", "PSD2:97", "2015/849:3",
+                                 "RTS2018/389:24"]  # fmt: skip
+    # own article left out, act outside the corpus left out, duplicates removed
+    assert ans.referenced_parents(top, ACTS) == ["psd2_rts_sca#art-24", "psd2#art-97"]
+    assert ans.referenced_parents(hit("dora#art-19"), ACTS) == []  # no references
+
+
+def test_reference_keys_come_from_the_regulation_short_names() -> None:
+    corpus = Corpus.model_validate({"regulations": [
+        {"id": "psd2_rts_sca", "short_name": "RTS 2018/389", "what": "x", "format": "html",
+         "mode": "generated"},
+        {"id": "nameless", "what": "x", "format": "html", "mode": "generated"},
+    ]})  # fmt: skip
+    assert ans.citation_acts(corpus) == {"RTS2018/389": "psd2_rts_sca"}
+
+
+def test_the_cited_article_is_forced_outside_the_per_document_limit(monkeypatch: Any) -> None:
+    monkeypatch.setattr(ans, "parent_chunks",
+                        lambda client, coll, pid, lang: (None, [(0, pid)]))  # fmt: skip
+    top = hit("psd2_rts_sca#art-26")
+    top.payload["references"] = ["RTS2018/389:24"]
+    hits = [top, hit("psd2_rts_sca#rct-18"), hit("psd2#rct-96"), hit("psd2_rts_sca#art-35")]
+    cited = hit("psd2_rts_sca#art-24", 0.0)
+    calls: list[Any] = []
+
+    def fake_fetch(client: Any, coll: str, vector: list[float], parents: list[str],
+                   docs: list[str], limit: int,
+                   langue: str | None = None) -> list[Hit]:  # fmt: skip
+        calls.append((parents, limit, langue))
+        return [cited]
+
+    monkeypatch.setattr(ans, "fetch_pinned", fake_fetch)
+    sources = ans.choose_sources("q", "en", hits, qdrant=MagicMock(), collection="c",
+                                 budget=1000, count=len, acts=ACTS, vector=[0.1])  # fmt: skip
+    parents = [s.parent_id for s in sources]
+    # Art. 24 joins although the document already has 2 ranked sources (Art. 26, Rec. 18)
+    assert parents == ["psd2_rts_sca#art-26", "psd2_rts_sca#rct-18", "psd2#rct-96",
+                       "psd2_rts_sca#art-24"]  # fmt: skip
+    assert calls == [(["psd2_rts_sca#art-24"], 1, "en")]
+    # off (no acts or no vector): the selection is unchanged
+    plain = ans.choose_sources("q", "en", hits, qdrant=MagicMock(), collection="c",
+                               budget=1000, count=len)  # fmt: skip
+    assert "psd2_rts_sca#art-24" not in [s.parent_id for s in plain]
+
+
+def test_an_uncapped_hit_does_not_use_a_place_of_its_document() -> None:
+    cited = hit("dora#art-14")
+    hits = [hit("dora#art-17"), hit("dora#art-11"), hit("dora#art-12"), policy("POL-001#s3")]
+    chosen = [h.parent_id for h in ans.select_hits(hits, 5, 2, [cited], uncapped=[cited])]
+    assert chosen == ["dora#art-17", "dora#art-11", "POL-001#s3", "dora#art-14"]
+    capped = [h.parent_id for h in ans.select_hits(hits, 5, 2, [cited])]
+    assert capped == ["dora#art-17", "POL-001#s3", "dora#art-14"]

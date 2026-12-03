@@ -4,7 +4,7 @@ The measurements behind every number reported for the current corpus and pipelin
 stage. Each run writes `results/<date>_<name>.json` (configuration, metrics, timing);
 alternative configurations (baselines, variants tested and rejected) are in
 `results/ablations/`. A target counts as met only when a file here shows it. All answer
-and retrieval figures are on the 40 dev questions (the test set is not written yet). Not
+and retrieval figures are on the 50 dev questions (the test set is not written yet). Not
 yet measured: PII leaks in answers, cache.
  
 ## Masking
@@ -46,16 +46,17 @@ payload indexes (`unit`, `topic`, `classification`); the point count is unchange
  
 ## Golden dev set
  
-40 questions, 20 EN and 20 FR: 16 factual (chosen from 32 Ragas single-hop candidates,
+50 questions, 25 EN and 25 FR: 16 factual (chosen from 32 Ragas single-hop candidates,
 $0.049), 8 multi-hop (an article and the article it cites, both needed; written by hand
 from the two articles), 4 register, 4 policy compliance, 4 incident log (from the
-synthetic ground truth), 4 out of corpus (by hand). Reference answers contain only what
-the question asks; factual and multi-hop questions have fixed reference points, one fact
-each.
+synthetic ground truth), 14 out of corpus (by hand; 10 of them near misses: other EU acts,
+two of them cited by number in the corpus, articles that do not exist, other
+jurisdictions). Reference answers contain only what the question asks; factual and
+multi-hop questions have fixed reference points, one fact each.
  
 ## Retrieval
  
-**Files:** `2026-12-02_retrieval_dev.json` (structure + semantic, 36 questions with
+**Files:** `2026-12-02_retrieval_dev_3.json` (structure + semantic, 36 questions with
 evidence), `ablations/2026-12-02_retrieval_dev_recursive.json` (recursive baseline,
 collection `reglens_recursive`, 4,075 points; measured before the multi-hop questions were
 added, so it is compared on the same 28 questions). A chunk is relevant when its parent
@@ -83,9 +84,14 @@ such cases under `unlabelled_evidence`.
  
 Structure + semantic, hybrid + rerank, per category (Recall@5 / MRR@10): factual 1.000 /
 0.938 (16), multi-hop 0.750 / 0.938 (8), policy compliance 0.875 / 0.875 (4), register
-0.750 / 0.800 (4), logs 0.417 / 0.661 (4). Out-of-corpus questions, best reranker score:
-0.009, 0.041, 0.117, 0.695 (NIS2, cited by name in the corpus); lowest best score of a
-question with evidence: 0.182 (dev-mh-07), then 0.327.
+0.750 / 0.800 (4), logs 0.417 / 0.661 (4).
+
+Best reranker score, out-of-corpus questions (14): 0.009, 0.009, 0.012, 0.041, 0.117,
+0.166, 0.172, 0.207, 0.217, 0.678 (PSD2 "Art. 140"), 0.695 (NIS2), 0.897 (Regulation
+2015/751), 0.958 (DORA "Art. 72"), 0.977 (CRR); questions with evidence: lowest 0.182
+(dev-mh-07), median 0.962. Reranker scores measure topical relevance, not answerability;
+near-miss questions scored up to 0.977, so a score threshold cannot guarantee refusal and
+was removed (refusal is the generator's alone).
 
 Pool of 10 tested on the 28 earlier questions
 (`ablations/2026-12-02_retrieval_dev_pool10.json`): it meets the Recall@5 rule but
@@ -94,29 +100,40 @@ ranked 11-20 before reranking), for about 4-5 s less reranking. Pool kept at 20.
  
 ## Answers
  
-**Files:** `2026-12-02_generation_dev.json` (answers, Faithfulness, Answer Relevance,
-refusals), `2026-12-02_correctness_dev.json` (verdicts, key facts, correctness,
+**Files:** `2026-12-02_generation_dev_2.json` (answers, Faithfulness, Answer Relevance,
+refusals), `2026-12-02_correctness_dev_2.json` (verdicts, key facts, correctness,
 citations). Generator `mistralai/mistral-small-2603` (provider Mistral), judge
-`google/gemini-3.1-flash-lite`, temperature 0, reranker int8, prompt hash `855e22af4a79`.
-The answers to the 32 earlier questions are identical to those of 2026-12-01.
+`google/gemini-3.1-flash-lite`, temperature 0, reranker int8, prompt hash `855e22af4a79`,
+citation following on, no refusal threshold.
  
 | Measure | Per category (n) | Overall | Macro | Target |
 | :--- | :--- | ---: | ---: | :--- |
 | Verdict accuracy | policy compliance 4/4, register 2/2, logs 2/3 | 8/9 | 0.889 | |
 | Key-fact accuracy | policy compliance 11/11, logs 10/10, multi-hop 1/1, register 8/10 | 30/32 | 0.950 | |
-| Source recall (36) | factual 1.000, logs 1.000, policy compliance 1.000, register 0.875, multi-hop 0.562 | 0.889 | 0.887 | |
-| Answer correctness (reference points covered; all points covered) | factual 0.906, 12/16; multi-hop 0.555, 2/7 | 0.799, 14/23 | 0.731 | |
-| Faithfulness (35, 0 NaN) | factual 0.933, logs 0.900, register 0.894, policy compliance 0.850, multi-hop 0.769 | 0.882 | 0.869 | >= 0.85: met on dev |
-| Answer Relevance (35, 0 NaN) | register 0.876, logs 0.836, factual 0.830, policy compliance 0.802, multi-hop 0.762 | 0.819 | 0.821 | >= 0.80: met on dev |
-| Citation accuracy (32 mentions) | factual 11/11, multi-hop 10/13, policy compliance 2/4, logs 0/4 | 23/32 | | |
-| Refusals | correct 4/4 (3 by score threshold, 1 by the model); false 1/36 (dev-mh-07, by score threshold) | | | >= 90 % |
+| Source recall (36) | factual 1.000, logs 1.000, policy compliance 1.000, register 0.875, multi-hop 0.750 | 0.931 | 0.925 | |
+| Answer correctness (reference points covered; all points covered) | factual 0.921, 13/16; multi-hop 0.629, 1/8 | 0.824, 14/24 | 0.775 | |
+| Faithfulness (36 answered with evidence, 0 NaN) | factual 0.947, logs 0.900, register 0.894, policy compliance 0.850, multi-hop 0.818 | 0.897 | 0.882 | >= 0.85: met on dev |
+| Answer Relevance (36 answered with evidence, 0 NaN) | register 0.876, factual 0.837, logs 0.836, policy compliance 0.802, multi-hop 0.748 | 0.818 | 0.820 | >= 0.80: met on dev |
+| Citation accuracy (37 mentions, questions with evidence) | factual 13/15, multi-hop 12/14, policy compliance 2/4, logs 0/4 | 27/37 | | |
+| Refusals (exact refusal sentence) | correct 11/14; false 0/36 | | | >= 90 %: not met on dev |
 
-Multi-hop (7 answered): both articles reach the sources for 2 of 8 questions (dev-mh-01,
-dev-mh-08). In the others the second article is left out by the limit of 2 sources per
-document (dev-mh-02, -05, -06) or is not retrieved (dev-mh-03, -04); those answers cover
-only the article they received (points covered 0.2 to 0.6), except dev-mh-03, whose
-received article states all points. With both articles, dev-mh-01 still covers 1 of 3
-points (the paper-based extension is left out).
+Out-of-corpus answers (3 of 14): dev-ooc-05 and dev-ooc-11 invent content that is not in
+their sources (a deadline "29 September 2024, Art. 3(1)" for the Instant Payments
+Regulation; a "0.2%" interchange cap for Regulation 2015/751; Faithfulness 0.0 each);
+dev-ooc-07 (DORA "Art. 72") answers from DORA Art. 43 (Faithfulness 1.0) and says Art. 72
+is not in the sources, without the exact refusal sentence.
+
+Multi-hop (8): both articles reach the sources for 4 questions (dev-mh-01, -02, -06, -08);
+the second article is not retrieved for dev-mh-03, -04, -07, or is cited only in the
+other direction (dev-mh-05: the top source is the cited article). dev-mh-07, no longer
+refused, receives GDPR Art. 16 without Art. 19 and states that third parties need not be
+informed (a contradicted point).
+
+Citation following (`ablations/2026-12-02_*_dev_citations.json` against
+`ablations/2026-12-02_*_dev.json`, the earlier 40-question run with the threshold):
+multi-hop source recall 0.563 → 0.688, other categories unchanged; points covered 0.799
+→ 0.849, strict 14/23 → 14/23, Faithfulness 0.882 → 0.899, verdicts and key facts
+unchanged. Adopted.
  
 How each measure is computed:
 - **Verdict accuracy:** the judge extracts the answer's conclusion per scope (e.g. DORA,
@@ -148,15 +165,20 @@ Known limitations:
 - **Faithfulness and conclusions:** Ragas marks required compliance conclusions as
   unsupported (dev-pc-02: facts and comparison supported, conclusions not). Conclusions
   are measured by verdict accuracy.
-- **Citation breaches:** 7 sentences name an article without an [S] marker (incident-log
-  and policy-compliance answers, dev-mh-03); 2 cite a source that does not hold the
-  article they name (dev-mh-01, dev-mh-02: the cited article's text refers to it).
-- **Cross-references are not followed yet:** an article's references to other articles
-  do not bring those articles into the sources (multi-hop source recall 0.562).
-- **Refusal threshold:** 0.2 was set from 4 out-of-corpus questions; dev-mh-07 (best
-  score 0.182) is a false refusal. To be recalibrated on the test set.
+- **Citation breaches:** 9 sentences name an article without an [S] marker (incident-log
+  and policy-compliance answers, dev-fac-04, dev-fac-09, dev-mh-03); 1 cites a source
+  that does not hold the article it names (dev-mh-01: the cited article's text refers
+  to it).
+- **Refusal relies on the generator:** with no score threshold, 3 of 14 out-of-corpus
+  questions are answered, 2 with invented content (dev-ooc-05, dev-ooc-11); the refusal
+  target (>= 90 %) is not met on dev.
+- **Citation following is one-way and single:** only the top source's references are
+  followed, one article at most; an article that cites the top source is not found
+  (dev-mh-05). A cited article already among the sources is exempt from the
+  per-document limit, which can let one more article of the same act in (dev-mh-08
+  received DORA Art. 11 and left out two points).
 - **Reranker score variation:** int8 reranker scores vary slightly between runs
-  (dev-ooc-02: 0.094 → 0.117), which matters near the threshold.
+  (dev-ooc-02: 0.094 → 0.117).
 - **dev-fac-14** (0.176 of points covered): the source is an excerpt of RTS 2024/1774
   Art. 27 that starts mid-article, so the answer covers only the review-history items.
 - **dev-reg-02** (source recall 0.5): one of the two providers of the system is not among
@@ -168,7 +190,8 @@ Known limitations:
  
 **File:** `2026-12-01_latency_dev.json`. 10 dev questions, cache off, live calls, mains
 power; Intel Core i7-11370H (4 cores), CPU only, reranker int8; current prompt and source
-rules (incident links included).
+rules (incident links included), measured before citation following (one more filtered
+dense query per question) and with the former refusal threshold.
  
 | Stage | Median | P95 | Target |
 | :--- | ---: | ---: | :--- |

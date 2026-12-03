@@ -35,6 +35,7 @@ class Retrieval:
     hybrid: list[Hit] | None = None  # plain hybrid list (no pool), for comparisons
     pinned: int = 0  # chunks added because their id is written in the question
     ms: dict[str, float] = field(default_factory=dict)  # milliseconds per stage
+    vector: list[float] = field(default_factory=list)  # the question's dense vector
 
 
 class Retriever:
@@ -88,7 +89,7 @@ class Retriever:
         else:
             hits = lists[0]
         if not rerank:
-            return Retrieval(hits[:k], ms=ms)
+            return Retrieval(hits[:k], ms=ms, vector=dense_vec)
         if self.reranker is None:
             raise ValueError("Retriever built without a reranker")
         candidates, pinned = hits, 0
@@ -101,7 +102,7 @@ class Retriever:
         reranked = self.reranker.rerank(question, candidates)
         lap("rerank", t)
         return Retrieval(reranked[:k], before_rerank=candidates, hybrid=hits, pinned=pinned,
-                         ms=ms)  # fmt: skip
+                         ms=ms, vector=dense_vec)  # fmt: skip
 
     def pool(
         self,

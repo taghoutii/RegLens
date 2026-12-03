@@ -14,9 +14,9 @@ Usage (repository root, virtual environment active, `docker compose up -d`):
     python scripts/eval_generation.py --tag packing  # a pipeline variant under test: writes
                                     # results/ablations/<date>_generation_dev_packing.json
 
-Per question: hybrid search, 20 candidates reranked -> refusal if the best reranker score
-is below REFUSAL_THRESHOLD (no LLM call) -> 5 sources, parent expansion (<=
-CONTEXT_BUDGET_TOKENS) -> the generator answers, streamed -> the judge scores Faithfulness
+Per question: hybrid search, 20 candidates reranked -> 5 sources, parent expansion (<=
+CONTEXT_BUDGET_TOKENS) -> the generator answers or refuses (the refusal sentence alone),
+streamed -> the judge scores Faithfulness
 and Answer Relevance (Ragas; Answer Relevance with the local bge-m3 and one generated
 question, since temperature 0 makes further ones identical). Refused answers are not
 scored; refusals are reported per category; NaN scores are counted, not averaged. Latency
@@ -31,6 +31,7 @@ with --tag, results/ablations/<date>_generation_<split>_<tag>.json only.
 
 import argparse
 import asyncio
+import functools
 import json
 import logging
 import os
@@ -46,12 +47,14 @@ from ragas.dataset_schema import SingleTurnSample
 from ragas.metrics import AnswerRelevancy, Faithfulness
 
 from reglens.config import Settings, get_settings
+from reglens.corpus.sources import load_corpus
 from reglens.evaluation.golden_set import Question, load
 from reglens.evaluation.ragas_bridge import RagasEmbeddings, RagasLLM
 from reglens.evaluation.results import write_result
 from reglens.generation.answer import (
     PROMPT_HASH,
     IncidentLinks,
+    citation_acts,
     complete,
     generator_body,
     prepare,
@@ -94,19 +97,26 @@ def incident_links(settings: Settings) -> IncidentLinks:
                          s.incident_policy_topic, s.incident_policy_section)  # fmt: skip
 
 
+@functools.cache
+def follow_acts(sources_file: Path) -> dict[str, str]:
+    """Reference key -> doc_id, for citation following (read once)."""
+    return citation_acts(load_corpus(sources_file))
+
+
 def prepare_question(q: Question, retriever: Retriever, settings: Settings) -> tuple[Any, Any]:
     """(search result, prepared answer): everything before the LLM call."""
     found = retriever.search(q.question, mode="hybrid", k=settings.search_candidates,
                              rerank=True)  # fmt: skip
+    acts = follow_acts(settings.sources_file) if settings.follow_citations else None
     prepared = prepare(
-        q.question, q.language, found.hits, threshold=settings.refusal_threshold,
+        q.question, q.language, found.hits,
         model=settings.generator_model, providers=settings.generator_providers,
         temperature=settings.llm_temperature, max_tokens=settings.generator_max_tokens,
         qdrant=retriever.client, collection=retriever.collection,
         budget=settings.context_budget_tokens,
         count=lambda text: retriever.encoder.count([text])[0],
         n_sources=settings.answer_top_k, per_doc=settings.answer_max_per_doc,
-        links=incident_links(settings),
+        links=incident_links(settings), acts=acts, vector=found.vector,
     )  # fmt: skip
     return found, prepared
 
@@ -118,8 +128,8 @@ async def one(q: Question, retriever: Retriever, settings: Settings, llm: Any,
     generator request (prompt, sources, settings) is identical."""
     t0 = time.perf_counter()
     found, prepared = prepare_question(q, retriever, settings)
-    key = OpenRouterClient.request_key(prepared.body) if prepared.body else None
-    if key and previous and previous.get("request_key") == key:
+    key = OpenRouterClient.request_key(prepared.body)
+    if previous and previous.get("request_key") == key:
         return {**previous, "cached": True, "reused": True}  # no call: not a latency sample
     a = await complete(prepared, llm)
     total_ms = round((time.perf_counter() - t0) * 1000, 1)
@@ -133,13 +143,13 @@ async def one(q: Question, retriever: Retriever, settings: Settings, llm: Any,
     evidence = {e.parent_id for e in q.evidence}
     record: dict[str, Any] = {
         "id": q.id, "category": q.category, "language": q.language, "question": q.question,
-        "answer": a.text, "refused": a.refused, "refused_by": a.refused_by,
+        "answer": a.text, "refused": a.refused,
         "top_score": round(a.top_score, 4), "pinned": found.pinned,
         "candidates": len(found.before_rerank or []),
         "sources": [s.parent_id for s in a.sources],
         # the sources exactly as the generator read them (header, then the text)
         "contexts": [source_block(s) for s in a.sources],
-        "request_key": key,  # hash of the generator request; None when refused before it
+        "request_key": key,  # hash of the generator request
         "cited": a.cited, "cites_evidence": bool(evidence & set(a.cited)) if evidence else None,
         "ms": ms, "cached": c.cached if c else None,
         "generator": {"model": c.model, "provider": c.provider, "cost_usd": c.cost_usd,
@@ -203,8 +213,8 @@ def markdown(result: dict[str, Any]) -> str:
         f"# Generation evaluation ({cfg['split']}, {result['date']})",
         "",
         f"Generator `{cfg['generator_model']}` (providers {cfg['generator_providers']}), "
-        f"judge `{cfg['judge_model']}`, reranker int8 = {cfg['reranker_int8']}, refusal "
-        f"threshold {cfg['refusal_threshold']}, prompt `{cfg['prompt_hash']}`. "
+        f"judge `{cfg['judge_model']}`, reranker int8 = {cfg['reranker_int8']}, "
+        f"prompt `{cfg['prompt_hash']}`. "
         f"Questions: {result['questions']}.",
         "",
         "| Measure | Result |",
@@ -308,7 +318,6 @@ async def run(args: argparse.Namespace) -> int:
                    "torch_threads": settings.torch_threads,
                    "logical_cpus": os.cpu_count(),
                    "response_cache": not args.latency,
-                   "refusal_threshold": settings.refusal_threshold,
                    "prompt_hash": PROMPT_HASH,
                    "sources": settings.answer_top_k,
                    "max_sources_per_document": settings.answer_max_per_doc,
@@ -318,6 +327,7 @@ async def run(args: argparse.Namespace) -> int:
                                    "max_pinned": settings.rerank_max_pinned},
                    "context_budget_tokens": settings.context_budget_tokens,
                    "incident_links": vars(incident_links(settings)),
+                   "follow_citations": settings.follow_citations,
                    "budget_usd": settings.llm_budget_usd},
         "questions": len(records), "stopped": stopped, "cost": cost,
         "cost_per_question_usd": per_question,
@@ -350,9 +360,8 @@ def verify(answers_file: Path, questions: list[Question], retriever: Retriever,
         _, prepared = prepare_question(q, retriever, settings)
         if r is None:
             differences.append(f"{q.id}: not in {answers_file.name}")
-        elif prepared.body is None or r["refused_by"] == "threshold":
-            if (prepared.body is None) != (r["refused_by"] == "threshold"):
-                differences.append(f"{q.id}: threshold refusal differs")
+        elif r.get("request_key") is None:  # an answer refused before any LLM call
+            differences.append(f"{q.id}: no generator request in {answers_file.name}")
         else:
             old = generator_body(q.question, q.language, r["contexts"],
                                  model=settings.generator_model,

@@ -3,8 +3,8 @@
 A bi-encoder (bge-m3) embeds the question and each chunk separately; a cross-encoder
 reads the question and one chunk together, which is slower but judges relevance
 better. It is applied only to the ~20 candidates of the hybrid search. Scores are
-passed through a sigmoid (0 to 1), so a threshold on the best score can decide a
-refusal.
+passed through a sigmoid (0 to 1). They measure topical relevance, not whether the
+sources answer the question, so they order candidates and decide no refusal.
 """
 
 import os

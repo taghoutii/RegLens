@@ -5,6 +5,7 @@ experiment on the same day gets `_2`, then `_3`, ...
 """
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +18,19 @@ def new_result_path(results_dir: Path, day: str, name: str) -> Path:
         file = f"{day}_{name}_{n}.json"
         n += 1
     return results_dir / file
+
+
+def latest_result(results_dir: Path, name: str) -> Path | None:
+    """The newest `<day>_<name>.json`, a same-day rerun `<day>_<name>_<n>.json` included
+    (newest = latest day, then highest n). Other names (`<name>_pilot`, a tagged variant
+    `<name>_<tag>`) do not match."""
+    pattern = re.compile(rf"(\d{{4}}-\d{{2}}-\d{{2}})_{re.escape(name)}(?:_(\d+))?\.json")
+    found = []
+    for path in results_dir.glob(f"*_{name}*.json"):
+        match = pattern.fullmatch(path.name)
+        if match:
+            found.append(((match.group(1), int(match.group(2) or 1)), path))
+    return max(found)[1] if found else None
 
 
 def write_result(results_dir: Path, result: dict[str, Any]) -> Path:

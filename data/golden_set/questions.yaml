@@ -677,3 +677,98 @@ questions:
       contenu n'est pas dans le corpus, pas de réponse possible.
     answer_source: manual
     expected_verdict: "REFUSAL"
+  # Near misses (added 2026-12-02 to calibrate the refusal threshold): other EU acts (some
+  # cited by number in the corpus), articles that do not exist, other jurisdictions.
+  - id: dev-ooc-05
+    category: out_of_corpus
+    language: en
+    question: Under the Instant Payments Regulation (EU) 2024/886, by when must payment service providers
+      offer instant credit transfers in euro?
+    evidence: []
+    reference_answer: The Instant Payments Regulation is not in the corpus; no answer is possible.
+    answer_source: manual
+    expected_verdict: "REFUSAL"
+  - id: dev-ooc-06
+    category: out_of_corpus
+    language: fr
+    question: Quelles exigences de fonds propres CET1 le règlement CRR (UE) n° 575/2013 impose-t-il à un
+      établissement de crédit ?
+    evidence: []
+    reference_answer: >-
+      Le CRR n'est cité que par son numéro dans le corpus (AMLR, ITS registre) ; son contenu
+      n'est pas dans le corpus, pas de réponse possible.
+    answer_source: manual
+    expected_verdict: "REFUSAL"
+  - id: dev-ooc-07
+    category: out_of_corpus
+    language: en
+    question: What does Article 72 of DORA require regarding the oversight fees charged to critical ICT
+      third-party service providers?
+    evidence: []
+    reference_answer: DORA has 64 articles; Article 72 does not exist, so no answer is possible.
+    answer_source: manual
+    expected_verdict: "REFUSAL"
+  - id: dev-ooc-08
+    category: out_of_corpus
+    language: fr
+    question: Que prévoit l'article 140 de la directive DSP2 sur les frais de conversion monétaire ?
+    evidence: []
+    reference_answer: La DSP2 compte 117 articles ; l'article 140 n'existe pas, pas de réponse possible.
+    answer_source: manual
+    expected_verdict: "REFUSAL"
+  - id: dev-ooc-09
+    category: out_of_corpus
+    language: en
+    question: Under the UK FCA Consumer Duty, which outcomes must a payment firm deliver to its retail
+      customers?
+    evidence: []
+    reference_answer: UK rules (FCA Consumer Duty) are not in the corpus; no answer is possible.
+    answer_source: manual
+    expected_verdict: "REFUSAL"
+  - id: dev-ooc-10
+    category: out_of_corpus
+    language: fr
+    question: Selon la Regulation E américaine, dans quel délai un consommateur doit-il signaler un
+      virement électronique non autorisé ?
+    evidence: []
+    reference_answer: Le droit américain (Regulation E) n'est pas dans le corpus, pas de réponse possible.
+    answer_source: manual
+    expected_verdict: "REFUSAL"
+  - id: dev-ooc-11
+    category: out_of_corpus
+    language: en
+    question: What are the interchange fee caps for consumer debit card transactions under Regulation
+      (EU) 2015/751?
+    evidence: []
+    reference_answer: >-
+      Regulation (EU) 2015/751 is only cited by number in the corpus (PSD2); its content is
+      not in the corpus, so no answer is possible.
+    answer_source: manual
+    expected_verdict: "REFUSAL"
+  - id: dev-ooc-12
+    category: out_of_corpus
+    language: fr
+    question: Quelles obligations le règlement eIDAS 2 (UE) 2024/1183 impose-t-il aux prestataires de
+      paiement pour l'acceptation du portefeuille européen d'identité numérique ?
+    evidence: []
+    reference_answer: Le règlement eIDAS 2 n'est pas dans le corpus, pas de réponse possible.
+    answer_source: manual
+    expected_verdict: "REFUSAL"
+  - id: dev-ooc-13
+    category: out_of_corpus
+    language: en
+    question: Within what deadline must a manufacturer report an actively exploited vulnerability under
+      the Cyber Resilience Act?
+    evidence: []
+    reference_answer: The Cyber Resilience Act is not in the corpus; no answer is possible.
+    answer_source: manual
+    expected_verdict: "REFUSAL"
+  - id: dev-ooc-14
+    category: out_of_corpus
+    language: fr
+    question: Quelles règles la FINMA suisse fixe-t-elle pour l'externalisation d'activités par les
+      banques ?
+    evidence: []
+    reference_answer: Le droit suisse (circulaires FINMA) n'est pas dans le corpus, pas de réponse possible.
+    answer_source: manual
+    expected_verdict: "REFUSAL"

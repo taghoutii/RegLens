@@ -59,7 +59,7 @@ from reglens.evaluation.correctness import (
     verdict_schema,
 )
 from reglens.evaluation.golden_set import Question, load
-from reglens.evaluation.results import write_result
+from reglens.evaluation.results import latest_result, write_result
 from reglens.generation.openrouter import (
     BudgetExceededError,
     LLMError,
@@ -71,12 +71,12 @@ logger = logging.getLogger("eval_correctness")
 
 
 def latest_generation(results_dir: Path) -> Path:
-    """The latest full answers file of the main configuration."""
-    # only the main runs: pilots and tagged variants are passed with --answers
-    files = sorted(results_dir.glob("*_generation_dev.json"))
-    if not files:
+    """The latest full answers file of the main configuration (same-day reruns included;
+    pilots and tagged variants are passed with --answers)."""
+    path = latest_result(results_dir, "generation_dev")
+    if path is None:
         raise FileNotFoundError("no results/*_generation_dev.json: run eval_generation.py first")
-    return files[-1]
+    return path
 
 
 async def judge_json(client: OpenRouterClient, settings: Settings, messages: list[dict[str, str]],
@@ -286,9 +286,10 @@ async def run(args: argparse.Namespace) -> int:
     settings = get_settings()
     answers_file = Path(args.answers) if args.answers else latest_generation(settings.results_dir)
     generation = json.loads(answers_file.read_text(encoding="utf-8"))["per_question"]
-    # a tagged variant of the answers (generation_dev_<tag>) gives its tag to the result file
-    match = re.search(r"_generation_dev(_\w+)$", answers_file.stem)
-    variant = match.group(1) if match and match.group(1) != "_pilot" else ""
+    # a tagged variant of the answers (generation_dev_<tag>, maybe with a same-day _<n>)
+    # gives its tag to the result file; a same-day rerun (_<n>) or a pilot is no variant
+    match = re.search(r"_generation_dev_([A-Za-z]\w*?)(?:_\d+)?$", answers_file.stem)
+    variant = f"_{match.group(1)}" if match and match.group(1) != "pilot" else ""
     missing = [g["id"] for g in generation if not g["refused"] and "contexts" not in g]
     if missing:
         raise SystemExit(f"{answers_file.name}: no source blocks for {missing}; "

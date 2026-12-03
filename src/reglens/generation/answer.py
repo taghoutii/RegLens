@@ -1,20 +1,20 @@
-"""Cited answers: retrieve, refuse below a threshold, select and expand sources, generate.
+"""Cited answers: retrieve, select and expand sources, generate (or refuse).
 
 1. hybrid search + rerank (top 20);
-2. if the best reranker score is below the refusal threshold, refuse without any LLM call;
-3. source selection: 5 sources from the reranked top 20, at most 2 per document, and at
+2. source selection: 5 sources from the reranked top 20, at most 2 per document, and at
    least 1 regulation when the top 20 contains one (otherwise policy sections, written
    like the questions, can fill the context and leave out the rule they must be checked
    against); a record or policy whose id is written in the question (INC-, PRV-, POL-)
    always gets a place, in its best-ranked chunk; for an incident, so do the rule for
    its classification (major: notification time limits; non-major: which incidents must
    be reported) and the reporting section of its unit's policy, both found by metadata
-   (IncidentLinks), not by search; these forced sources are budgeted first, and other
-   records of a type named by id in the question are left out. There is no per-source
-   score floor: reranker scores are not comparable across document types (a correct
-   provider record can score 0.119), so only the best score is compared with a
-   threshold (step 2);
-4. parent expansion: each source becomes its whole parent unit (article, policy
+   (IncidentLinks), not by search; so does, when citation following is on, the article
+   cited by the top-ranked source (its `references`) that is most similar to the question,
+   outside the per-document limit; these forced sources are budgeted first, and other
+   records of a type named by id in the question are left out. No reranker score decides
+   anything here or in step 4: scores measure topical relevance, not answerability, and
+   are not comparable across document types (a correct provider record can score 0.119);
+3. parent expansion: each source becomes its whole parent unit (article, policy
    section, incident, provider) in the hit's language, its chunks joined without the
    text they repeat from each other (the overlap at semantic cuts), while the context
    stays within the token budget: in rank order, a source takes its whole parent if it
@@ -22,8 +22,10 @@
    pinned records and the required regulation always keep a place; the tokens left
    then grow each excerpt one neighbouring chunk at a time; an excerpt says
    "(excerpt)" in its header;
-5. the generator answers from the numbered sources only, with a citation after every
-   claim (system prompt below; its hash is recorded with every result).
+4. the generator answers from the numbered sources only, with a citation after every
+   claim, or refuses with the exact refusal sentence when no source is relevant (rule 6
+   of the system prompt below; its hash is recorded with every result). Refusal is the
+   generator's alone.
 """
 
 import hashlib
@@ -36,8 +38,10 @@ from typing import Any
 
 from qdrant_client import QdrantClient, models
 
+from reglens.corpus.sources import Corpus
 from reglens.generation.openrouter import Completion, OpenRouterClient
-from reglens.retrieval.search import Hit, pinned_ids
+from reglens.ingestion.references import ref_key
+from reglens.retrieval.search import Hit, fetch_pinned, pinned_ids
 
 REFUSAL = {
     "en": "The corpus does not allow a conclusion on this question.",
@@ -87,8 +91,7 @@ class Source:
 @dataclass
 class Answer:
     text: str
-    refused: bool
-    refused_by: str | None  # "threshold" (no LLM call) or "model"
+    refused: bool  # the generator replied with the refusal sentence alone
     top_score: float
     sources: list[Source] = field(default_factory=list)
     cited: list[str] = field(default_factory=list)  # parent_ids actually cited
@@ -112,13 +115,15 @@ def pinned_hits(hits: list[Hit], question: str) -> list[Hit]:
     return out
 
 
-def select_hits(hits: list[Hit], n: int, per_doc: int,
-                forced: list[Hit] | None = None) -> list[Hit]:  # fmt: skip
+def select_hits(hits: list[Hit], n: int, per_doc: int, forced: list[Hit] | None = None,
+                uncapped: list[Hit] | None = None) -> list[Hit]:  # fmt: skip
     """`n` distinct parent units, at most `per_doc` per document: the `forced` hits first
     (at most n - 1, so a regulation still fits), then the others in rank order, and at
     least one regulation when `hits` contains one (it replaces the last pick that is not
-    forced). Returned in rank order."""
+    forced). The `uncapped` forced hits (an article cited by the top source) do not count
+    towards the per-document limit. Returned in rank order."""
     kept = (forced or [])[: n - 1]
+    free = {h.chunk_id for h in uncapped or []}
     chosen: list[Hit] = []
     seen: set[tuple[str, str]] = set()
     per: Counter[str] = Counter()
@@ -126,11 +131,12 @@ def select_hits(hits: list[Hit], n: int, per_doc: int,
         if len(chosen) == n:
             break
         key, doc = (h.parent_id, str(h.payload["langue"])), str(h.payload["doc_id"])
-        if key in seen or per[doc] >= per_doc:
+        exempt = h.chunk_id in free and h in kept
+        if key in seen or (per[doc] >= per_doc and not exempt):
             continue
         chosen.append(h)
         seen.add(key)
-        per[doc] += 1
+        per[doc] += 0 if exempt else 1
     if chosen and not any(is_regulation(h) for h in chosen):
         regulation = next((h for h in hits if is_regulation(h)), None)
         if regulation is not None:
@@ -375,12 +381,46 @@ def linked_hits(client: QdrantClient, collection: str, incident: Hit, langue: st
     return out
 
 
+def citation_acts(corpus: Corpus) -> dict[str, str]:
+    """Reference key -> doc_id for the regulations in the corpus ("RTS2018/389" ->
+    "psd2_rts_sca"), as `references` name them."""
+    return {ref_key(s.short_name): s.id for s in corpus.regulations if s.short_name}
+
+
+def referenced_parents(hit: Hit, acts: dict[str, str]) -> list[str]:
+    """Parent ids of the articles a chunk cites ("DORA:19" -> "dora#art-19"), only for acts
+    in the corpus (`acts`: reference key -> doc_id), its own parent excluded."""
+    out: list[str] = []
+    for ref in hit.payload.get("references") or []:
+        key, _, number = str(ref).rpartition(":")
+        doc = acts.get(key)
+        parent = f"{doc}#art-{number}"
+        if doc and parent != hit.parent_id and parent not in out:
+            out.append(parent)
+    return out
+
+
+def cited_article(client: QdrantClient, collection: str, top: Hit, acts: dict[str, str],
+                  vector: list[float], langue: str) -> Hit | None:  # fmt: skip
+    """Citation following: of the articles the top-ranked source cites, the chunk most
+    similar to the question (dense score), in the question's language if it exists."""
+    parents = referenced_parents(top, acts)
+    if not parents or not vector:
+        return None
+    found = fetch_pinned(client, collection, vector, parents, [], 1, langue) or \
+        fetch_pinned(client, collection, vector, parents, [], 1)  # fmt: skip
+    return found[0] if found else None
+
+
 def choose_sources(question: str, langue: str, hits: list[Hit], *, qdrant: QdrantClient,
                    collection: str, budget: int, count: Callable[[str], int],
                    n_sources: int = 5, per_doc: int = 2,
-                   links: IncidentLinks | None = None) -> list[Source]:  # fmt: skip
+                   links: IncidentLinks | None = None, acts: dict[str, str] | None = None,
+                   vector: list[float] | None = None) -> list[Source]:  # fmt: skip
     """Steps 3 and 4: select the sources (with the pinned records and, for an incident,
     its linked rule and policy section, all forced and budgeted first), then expand them.
+    With `acts` and the question's dense `vector`, the article cited by the top source
+    that is most similar to the question is also forced, outside the per-document limit.
     Records of a type the question names by id (INC-, PRV-) are kept only if named."""
     hits = named_records_only(hits, question)
     pinned = pinned_hits(hits, question)
@@ -389,8 +429,12 @@ def choose_sources(question: str, langue: str, hits: list[Hit], *, qdrant: Qdran
         if links is not None and h.payload.get("type_doc") == "logs":
             linked += [x for x in linked_hits(qdrant, collection, h, langue, links)
                        if x.chunk_id not in {y.chunk_id for y in linked}]  # fmt: skip
-    forced = pinned + linked
-    chosen = select_hits(hits, n_sources, per_doc, forced)
+    cited: list[Hit] = []
+    if acts and vector and hits:
+        article = cited_article(qdrant, collection, hits[0], acts, vector, langue)
+        cited = [article] if article is not None else []
+    forced = pinned + linked + cited
+    chosen = select_hits(hits, n_sources, per_doc, forced, uncapped=cited)
     return build_sources(chosen, qdrant, collection, budget, count,
                          forced=forced_hits(chosen, forced),
                          first=[h for h in chosen if h in forced])  # fmt: skip
@@ -411,7 +455,7 @@ class Prepared:
     langue: str
     top_score: float
     sources: list[Source]
-    body: dict[str, Any] | None  # the generator request; None = refused below the threshold
+    body: dict[str, Any]  # the generator request
     ms: dict[str, float]
 
 
@@ -423,18 +467,19 @@ def generator_body(question: str, langue: str, blocks: list[str], *, model: str,
                                  providers=providers, stream=True)  # fmt: skip
 
 
-def prepare(question: str, langue: str, hits: list[Hit], *, threshold: float, model: str,
+def prepare(question: str, langue: str, hits: list[Hit], *, model: str,
             providers: list[str], temperature: float, max_tokens: int, qdrant: QdrantClient,
             collection: str, budget: int, count: Callable[[str], int], n_sources: int = 5,
-            per_doc: int = 2, links: IncidentLinks | None = None) -> Prepared:  # fmt: skip
-    """Refusal check, sources and the generator request (no LLM call)."""
+            per_doc: int = 2, links: IncidentLinks | None = None,
+            acts: dict[str, str] | None = None,
+            vector: list[float] | None = None) -> Prepared:  # fmt: skip
+    """Sources and the generator request (no LLM call)."""
     top = hits[0].score if hits else 0.0
-    if top < threshold:
-        return Prepared(langue, top, [], None, {})
     t0 = time.perf_counter()
     sources = choose_sources(question, langue, hits, qdrant=qdrant, collection=collection,
                              budget=budget, count=count, n_sources=n_sources,
-                             per_doc=per_doc, links=links)  # fmt: skip
+                             per_doc=per_doc, links=links, acts=acts,
+                             vector=vector)  # fmt: skip
     ms = {"context": round((time.perf_counter() - t0) * 1000, 1)}
     body = generator_body(question, langue, [source_block(s) for s in sources], model=model,
                           providers=providers, temperature=temperature,
@@ -443,24 +488,22 @@ def prepare(question: str, langue: str, hits: list[Hit], *, threshold: float, mo
 
 
 async def complete(p: Prepared, llm: OpenRouterClient) -> Answer:
-    """The answer for a prepared question (the LLM call, unless refused below the threshold)."""
-    if p.body is None:
-        return Answer(REFUSAL[p.langue], True, "threshold", p.top_score)
+    """The answer for a prepared question (one LLM call); a refusal is the generator's."""
     completion = await llm.chat(p.body)
-    refused = is_refusal(completion.text)
-    return Answer(completion.text, refused, "model" if refused else None, p.top_score,
-                  p.sources, cited_parents(completion.text, p.sources), completion,
-                  p.ms)  # fmt: skip
+    return Answer(completion.text, is_refusal(completion.text), p.top_score, p.sources,
+                  cited_parents(completion.text, p.sources), completion, p.ms)  # fmt: skip
 
 
-async def answer(question: str, langue: str, hits: list[Hit], *, threshold: float,
+async def answer(question: str, langue: str, hits: list[Hit], *,
                  llm: OpenRouterClient, model: str, providers: list[str],
                  temperature: float, max_tokens: int, qdrant: QdrantClient, collection: str,
                  budget: int, count: Callable[[str], int], n_sources: int = 5,
-                 per_doc: int = 2, links: IncidentLinks | None = None) -> Answer:  # fmt: skip
+                 per_doc: int = 2, links: IncidentLinks | None = None,
+                 acts: dict[str, str] | None = None,
+                 vector: list[float] | None = None) -> Answer:  # fmt: skip
     """`hits`: the reranked top 20, best first."""
-    p = prepare(question, langue, hits, threshold=threshold, model=model, providers=providers,
+    p = prepare(question, langue, hits, model=model, providers=providers,
                 temperature=temperature, max_tokens=max_tokens, qdrant=qdrant,
                 collection=collection, budget=budget, count=count, n_sources=n_sources,
-                per_doc=per_doc, links=links)  # fmt: skip
+                per_doc=per_doc, links=links, acts=acts, vector=vector)  # fmt: skip
     return await complete(p, llm)

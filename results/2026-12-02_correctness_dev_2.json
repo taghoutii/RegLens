@@ -1,0 +1,2444 @@
+{
+  "date": "2026-12-02",
+  "name": "correctness_dev",
+  "config": {
+    "answers_file": "2026-12-02_generation_dev_2.json",
+    "judge_model": "google/gemini-3.1-flash-lite",
+    "temperature": 0.0,
+    "reasoning_effort": "low",
+    "faithful_threshold": 0.8,
+    "verdict_prompt_hash": "b64b665fb021",
+    "correctness_prompt_hash": "864787eba499",
+    "budget_usd": 0.1
+  },
+  "questions": 50,
+  "stopped": null,
+  "cost": {
+    "total_usd": 0.00057,
+    "calls": 1,
+    "cached_calls": 32
+  },
+  "cost_per_question_usd": 1e-05,
+  "summary": {
+    "verdict_accuracy": {
+      "per_category": {
+        "logs": {
+          "n": 3,
+          "matched": 2,
+          "counts": "2/3",
+          "score": 0.667
+        },
+        "policy_compliance": {
+          "n": 4,
+          "matched": 4,
+          "counts": "4/4",
+          "score": 1.0
+        },
+        "register": {
+          "n": 2,
+          "matched": 2,
+          "counts": "2/2",
+          "score": 1.0
+        }
+      },
+      "macro": 0.889
+    },
+    "key_fact_accuracy": {
+      "per_category": {
+        "logs": {
+          "n": 10,
+          "questions": 3,
+          "found": 10,
+          "counts": "10/10",
+          "score": 1.0
+        },
+        "multi_hop": {
+          "n": 1,
+          "questions": 1,
+          "found": 1,
+          "counts": "1/1",
+          "score": 1.0
+        },
+        "policy_compliance": {
+          "n": 11,
+          "questions": 4,
+          "found": 11,
+          "counts": "11/11",
+          "score": 1.0
+        },
+        "register": {
+          "n": 10,
+          "questions": 3,
+          "found": 8,
+          "counts": "8/10",
+          "score": 0.8
+        }
+      },
+      "macro": 0.95
+    },
+    "answer_correctness": {
+      "per_category": {
+        "factual": {
+          "n": 16,
+          "correct": 13,
+          "counts": "13/16",
+          "score": 0.921,
+          "strict": 0.812
+        },
+        "multi_hop": {
+          "n": 8,
+          "correct": 1,
+          "counts": "1/8",
+          "score": 0.629,
+          "strict": 0.125
+        }
+      },
+      "macro": 0.775
+    },
+    "faithfulness": {
+      "per_category": {
+        "factual": {
+          "n": 16,
+          "nan": 0,
+          "score": 0.947
+        },
+        "logs": {
+          "n": 4,
+          "nan": 0,
+          "score": 0.9
+        },
+        "multi_hop": {
+          "n": 8,
+          "nan": 0,
+          "score": 0.818
+        },
+        "out_of_corpus": {
+          "n": 3,
+          "nan": 0,
+          "score": 0.333
+        },
+        "policy_compliance": {
+          "n": 4,
+          "nan": 0,
+          "score": 0.85
+        },
+        "register": {
+          "n": 4,
+          "nan": 0,
+          "score": 0.894
+        }
+      },
+      "macro": 0.79
+    },
+    "answer_relevancy": {
+      "per_category": {
+        "factual": {
+          "n": 16,
+          "nan": 0,
+          "score": 0.837
+        },
+        "logs": {
+          "n": 4,
+          "nan": 0,
+          "score": 0.836
+        },
+        "multi_hop": {
+          "n": 8,
+          "nan": 0,
+          "score": 0.748
+        },
+        "out_of_corpus": {
+          "n": 3,
+          "nan": 0,
+          "score": 0.661
+        },
+        "policy_compliance": {
+          "n": 4,
+          "nan": 0,
+          "score": 0.802
+        },
+        "register": {
+          "n": 4,
+          "nan": 0,
+          "score": 0.876
+        }
+      },
+      "macro": 0.793
+    },
+    "citation_accuracy": {
+      "per_category": {
+        "factual": {
+          "n": 15,
+          "correct": 13,
+          "counts": "13/15",
+          "score": 0.867,
+          "bare_articles_not_checked": 4,
+          "quoted_not_checked": 3
+        },
+        "logs": {
+          "n": 4,
+          "correct": 0,
+          "counts": "0/4",
+          "score": 0.0,
+          "bare_articles_not_checked": 0,
+          "quoted_not_checked": 1
+        },
+        "multi_hop": {
+          "n": 14,
+          "correct": 12,
+          "counts": "12/14",
+          "score": 0.857,
+          "bare_articles_not_checked": 1,
+          "quoted_not_checked": 0
+        },
+        "out_of_corpus": {
+          "n": 3,
+          "correct": 2,
+          "counts": "2/3",
+          "score": 0.667,
+          "bare_articles_not_checked": 0,
+          "quoted_not_checked": 0
+        },
+        "policy_compliance": {
+          "n": 4,
+          "correct": 2,
+          "counts": "2/4",
+          "score": 0.5,
+          "bare_articles_not_checked": 0,
+          "quoted_not_checked": 1
+        }
+      },
+      "macro": 0.578
+    },
+    "source_recall": {
+      "per_category": {
+        "factual": {
+          "n": 16,
+          "score": 1.0
+        },
+        "logs": {
+          "n": 4,
+          "score": 1.0
+        },
+        "multi_hop": {
+          "n": 8,
+          "score": 0.75
+        },
+        "policy_compliance": {
+          "n": 4,
+          "score": 1.0
+        },
+        "register": {
+          "n": 4,
+          "score": 0.875
+        }
+      },
+      "macro": 0.925
+    },
+    "wrong_citations": [
+      {
+        "id": "dev-fac-04",
+        "sentence": "To determine the criticality of an incident affecting services under Article 6 of RTS 2024/1772, the financial entity must evaluate whether the incident:",
+        "act": "dora_rts_incident_classification",
+        "article": "6",
+        "cited": [],
+        "status": "no_citation"
+      },
+      {
+        "id": "dev-fac-09",
+        "sentence": "Pour calculer les fonds propres requis sous EMD2 lorsque le montant de monnaie électronique en circulation est indéterminable, l’établissement doit appliquer la méthode décrite à l’Art. 5(4) EMD2.",
+        "act": "emd2",
+        "article": "5",
+        "cited": [],
+        "status": "no_citation"
+      },
+      {
+        "id": "dev-mh-01",
+        "sentence": "Under PSD2, Art. 84, where the payee does not have a payment account with the payment service provider, the funds must be made available to the payee within the time limit laid down in PSD2, Art. 83 [S1].",
+        "act": "psd2",
+        "article": "83",
+        "cited": [
+          "S1"
+        ],
+        "status": "wrong_source"
+      },
+      {
+        "id": "dev-mh-03",
+        "sentence": "La politique proposée est **non conforme** à MiCA, Art. 50.",
+        "act": "mica",
+        "article": "50",
+        "cited": [],
+        "status": "no_citation"
+      },
+      {
+        "id": "dev-pc-01",
+        "sentence": "The SCA RTS (RTS 2018/389, Art. 4(3)(b)) requires that the number of consecutive failed authentication attempts before temporary or permanent blocking does not exceed five.",
+        "act": "psd2_rts_sca",
+        "article": "4",
+        "cited": [],
+        "status": "no_citation"
+      },
+      {
+        "id": "dev-pc-01",
+        "sentence": "Since 10 exceeds the maximum of 5 allowed by RTS 2018/389, Art. 4(3)(b), the policy is **not compliant**.",
+        "act": "psd2_rts_sca",
+        "article": "4",
+        "cited": [],
+        "status": "no_citation"
+      },
+      {
+        "id": "dev-log-01",
+        "sentence": "Under DORA (RTS 2025/301, Art. 5(a)) the initial notification must be sent within 4 hours of classification and no later than 24 hours after detection.",
+        "act": "dora_rts_incident_reporting",
+        "article": "5",
+        "cited": [],
+        "status": "no_citation"
+      },
+      {
+        "id": "dev-log-03",
+        "sentence": "To determine if INC-0001 had to be reported, we check DORA Art. 19(1) and POL-001 §3.",
+        "act": "dora",
+        "article": "19",
+        "cited": [],
+        "status": "no_citation"
+      },
+      {
+        "id": "dev-log-03",
+        "sentence": "DORA Art. 19(1) requires reporting of major ICT-related incidents to the competent authority.",
+        "act": "dora",
+        "article": "19",
+        "cited": [],
+        "status": "no_citation"
+      },
+      {
+        "id": "dev-log-03",
+        "sentence": "Since INC-0001 was not major, it did not have to be reported under DORA Art. 19(1) or POL-001 §3.",
+        "act": "dora",
+        "article": "19",
+        "cited": [],
+        "status": "no_citation"
+      },
+      {
+        "id": "dev-ooc-07",
+        "sentence": "Article 72 DORA is not present in the provided sources; therefore, the corpus does not allow a conclusion on this question.",
+        "act": "dora",
+        "article": "72",
+        "cited": [],
+        "status": "no_citation"
+      }
+    ]
+  },
+  "per_question": [
+    {
+      "id": "dev-fac-01",
+      "category": "factual",
+      "refused": false,
+      "correctness": {
+        "correct": true,
+        "covered_share": 1.0,
+        "points": [
+          {
+            "point": "The compliance officer appointed under Article 11(2) must be protected.",
+            "number": 1,
+            "reason": "The answer explicitly states that obliged entities must protect the compliance officer and other personnel involved in reporting suspicions.",
+            "status": "covered"
+          },
+          {
+            "point": "The protection is against retaliation, discrimination and any other unfair treatment for carrying out those tasks.",
+            "number": 2,
+            "reason": "The answer explicitly lists protection against retaliation, discrimination, and unfair treatment for carrying out these tasks.",
+            "status": "covered"
+          }
+        ]
+      },
+      "citations": {
+        "checks": [
+          {
+            "sentence": "Under AMLR, Article 69(7), obliged entities must protect the compliance officer and other personnel involved in reporting suspicions against retaliation, discrimination, and unfair treatment for carrying out these tasks [S1].",
+            "act": "amlr",
+            "article": "69",
+            "cited": [
+              "S1"
+            ],
+            "status": "correct"
+          },
+          {
+            "sentence": "Additionally, AMLR, Article 14(1) extends whistleblower protections under Directive (EU) 2019/1937 to those reporting breaches of AMLR or related acts [S3].",
+            "act": "amlr",
+            "article": "14",
+            "cited": [
+              "S3"
+            ],
+            "status": "correct"
+          },
+          {
+            "sentence": "AMLR, Article 11(4) further requires measures to ensure the compliance officer is protected against retaliation, discrimination, and undue influence from commercial interests [S2].",
+            "act": "amlr",
+            "article": "11",
+            "cited": [
+              "S2"
+            ],
+            "status": "correct"
+          }
+        ],
+        "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-fac-02",
+      "category": "factual",
+      "refused": false,
+      "correctness": {
+        "correct": false,
+        "covered_share": 0.667,
+        "points": [
+          {
+            "point": "The application of Chapter IV must be proportionate to the firm's size and overall risk profile.",
+            "number": 1,
+            "reason": "The answer explicitly states that the application of Chapter IV must be proportionate to the firm's size and overall risk profile.",
+            "status": "covered"
+          },
+          {
+            "point": "It must be proportionate to the nature, scale and complexity of the firm's services, activities and operations.",
+            "number": 2,
+            "reason": "The answer explicitly states that the application of Chapter IV must be proportionate to the nature, scale, and complexity of the firm's services, activities, and operations.",
+            "status": "covered"
+          },
+          {
+            "point": "Proportionality applies as specifically provided for in the relevant rules of Chapter IV.",
+            "number": 3,
+            "reason": "The answer discusses the application of proportionality in general terms but fails to state that proportionality applies as specifically provided for in the relevant rules of Chapter IV.",
+            "status": "missing"
+          }
+        ]
+      },
+      "citations": {
+        "checks": [
+          {
+            "sentence": "Under DORA, Art. 4(2), the application of Chapter IV must be proportionate to the firm’s size, overall risk profile, and the nature, scale and complexity of its services, activities and operations [S1][S2].",
+            "act": "dora",
+            "article": "4",
+            "cited": [
+              "S1",
+              "S2"
+            ],
+            "status": "correct"
+          },
+          {
+            "sentence": "DORA, Art. 16(1) sets simplified ICT risk management requirements for electronic money institutions, including maintaining a documented ICT risk management framework, continuous monitoring, minimising ICT risk impact, promptly identifying risks and incidents, managing third-party dependencies, ensuring continuity of critical functions, regular testing, and staff training [S3].",
+            "act": "dora",
+            "article": "16",
+            "cited": [
+              "S3"
+            ],
+            "status": "correct"
+          }
+        ],
+        "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-fac-03",
+      "category": "factual",
+      "refused": false,
+      "correctness": {
+        "correct": true,
+        "covered_share": 1.0,
+        "points": [
+          {
+            "point": "The competent authorities can take measures to bring the situation to an end.",
+            "number": 1,
+            "reason": "The answer explicitly states that the authority may take measures to end the situation.",
+            "status": "covered"
+          },
+          {
+            "point": "These measures may include injunctions, sanctions against directors or managers, or the suspension of the exercise of the voting rights attached to the shares held.",
+            "number": 2,
+            "reason": "The answer lists injunctions, sanctions against directors, and suspension of voting rights as measures the authority may take.",
+            "status": "covered"
+          }
+        ]
+      },
+      "citations": {
+        "checks": [
+          {
+            "sentence": "Under EMD2 Art. 3(3), if a person acquires a qualifying holding of 20 % or more without prior notice to the competent authority, the authority may oppose the acquisition or take measures to end the situation, including injunctions, sanctions against directors, suspension of voting rights, nullity of votes, or annulment of votes [S1][S2].",
+            "act": "emd2",
+            "article": "3",
+            "cited": [
+              "S1",
+              "S2"
+            ],
+            "status": "correct"
+          }
+        ],
+        "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-fac-04",
+      "category": "factual",
+      "refused": false,
+      "correctness": {
+        "correct": true,
+        "covered_share": 1.0,
+        "points": [
+          {
+            "point": "Whether the incident affects or has affected ICT services or network and information systems that support critical or important functions of the entity.",
+            "number": 1,
+            "reason": "The answer explicitly states that the entity must evaluate whether the incident affects or has affected ICT services or network and information systems that support critical or important functions.",
+            "status": "covered"
+          },
+          {
+            "point": "Whether the incident affects or has affected financial services of the entity that require authorisation or registration or are supervised by competent authorities.",
+            "number": 2,
+            "reason": "The answer explicitly states that the entity must evaluate whether the incident affects or has affected financial services that require authorisation, registration, or are supervised by competent authorities.",
+            "status": "covered"
+          },
+          {
+            "point": "Whether the incident constitutes or has constituted a successful, malicious and unauthorised access to the entity's network and information systems.",
+            "number": 3,
+            "reason": "The answer explicitly states that the entity must evaluate whether the incident constitutes or has constituted a successful, malicious, and unauthorised access to the network and information systems.",
+            "status": "covered"
+          }
+        ]
+      },
+      "citations": {
+        "checks": [
+          {
+            "sentence": "To determine the criticality of an incident affecting services under Article 6 of RTS 2024/1772, the financial entity must evaluate whether the incident:",
+            "act": "dora_rts_incident_classification",
+            "article": "6",
+            "cited": [],
+            "status": "no_citation"
+          }
+        ],
+        "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-fac-05",
+      "category": "factual",
+      "refused": false,
+      "correctness": {
+        "correct": true,
+        "covered_share": 1.0,
+        "points": [
+          {
+            "point": "Logging procedures, protocols and tools must include the synchronisation of the clocks of each of the entity's ICT systems upon a documented, reliable reference time source.",
+            "number": 1,
+            "reason": "The answer explicitly states that financial entities must synchronise the clocks of each ICT system to a documented reliable reference time source.",
+            "status": "covered"
+          },
+          {
+            "point": "This applies without prejudice to any applicable regulatory requirements under Union or national law.",
+            "number": 2,
+            "reason": "The answer explicitly mentions that this requirement takes into account applicable regulatory requirements under Union or national law.",
+            "status": "covered"
+          }
+        ]
+      },
+      "citations": {
+        "checks": [
+          {
+            "sentence": "Under RTS 2024/1774, Art. 12(a) and (f), financial entities must synchronise the clocks of each ICT system to a documented reliable reference time source, taking into account applicable regulatory requirements under Union or national law [S1].",
+            "act": "dora_rts_ict_risk_framework",
+            "article": "12",
+            "cited": [
+              "S1"
+            ],
+            "status": "correct"
+          }
+        ],
+        "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-fac-06",
+      "category": "factual",
+      "refused": false,
+      "correctness": {
+        "correct": true,
+        "covered_share": 1.0,
+        "points": [
+          {
+            "point": "The provider, or where applicable its authorised representative, must register itself and the system in the EU database referred to in Article 71.",
+            "number": 1,
+            "reason": "The answer explicitly states that the provider must register themselves and the system in the EU database.",
+            "status": "covered"
+          },
+          {
+            "point": "The registration must take place before the AI system is placed on the market or put into service.",
+            "number": 2,
+            "reason": "The answer explicitly states that the registration must occur before the system is placed on the market or put into service.",
+            "status": "covered"
+          }
+        ]
+      },
+      "citations": {
+        "checks": [],
+        "bare_articles": 1,
+        "quoted": 0
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-fac-07",
+      "category": "factual",
+      "refused": false,
+      "correctness": {
+        "correct": true,
+        "covered_share": 1.0,
+        "points": [
+          {
+            "point": "Private banking.",
+            "number": 1,
+            "reason": "The answer explicitly lists private banking as a risk factor.",
+            "status": "covered"
+          },
+          {
+            "point": "Products or transactions that might favour anonymity.",
+            "number": 2,
+            "reason": "The answer explicitly lists products or transactions that might favour anonymity.",
+            "status": "covered"
+          },
+          {
+            "point": "Payments received from unknown or unassociated third parties.",
+            "number": 3,
+            "reason": "The answer explicitly lists payments received from unknown or unassociated third parties.",
+            "status": "covered"
+          },
+          {
+            "point": "New products and new business practices, including new delivery mechanisms, and the use of new or developing technologies for both new and pre-existing products.",
+            "number": 4,
+            "reason": "The answer explicitly lists new products, business practices, delivery mechanisms, and technologies.",
+            "status": "covered"
+          },
+          {
+            "point": "Transactions related to oil, arms, precious metals or stones, tobacco products, cultural artefacts and other items of archaeological, historical, cultural and religious importance or of rare scientific value, as well as ivory and protected species.",
+            "number": 5,
+            "reason": "The answer explicitly lists the specified transactions related to oil, arms, precious metals, and other cultural or rare items.",
+            "status": "covered"
+          }
+        ]
+      },
+      "citations": {
+        "checks": [],
+        "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-fac-08",
+      "category": "factual",
+      "refused": false,
+      "correctness": {
+        "correct": true,
+        "covered_share": 1.0,
+        "points": [
+          {
+            "point": "A data protection officer must be designated where the processing is carried out by a public authority or body, except courts acting in their judicial capacity.",
+            "number": 1,
+            "reason": "The answer explicitly mentions that a DPO is required if the organization is a public authority or body, excluding courts acting in their judicial capacity.",
+            "status": "covered"
+          },
+          {
+            "point": "A data protection officer must be designated where the core activities consist of processing operations which require regular and systematic monitoring of data subjects on a large scale.",
+            "number": 2,
+            "reason": "The answer explicitly states that a DPO is required if core activities involve regular and systematic monitoring of data subjects on a large scale.",
+            "status": "covered"
+          },
+          {
+            "point": "A data protection officer must be designated where the core activities consist of processing on a large scale of special categories of data or of personal data relating to criminal convictions and offences.",
+            "number": 3,
+            "reason": "The answer explicitly states that a DPO is required if core activities involve large-scale processing of special categories of data or criminal convictions/offences data.",
+            "status": "covered"
+          },
+          {
+            "point": "A data protection officer must be designated where Union or Member State law requires it.",
+            "number": 4,
+            "reason": "The answer explicitly states that designation is required if mandated by Union or Member State law.",
+            "status": "covered"
+          },
+          {
+            "point": "The controller or processor must publish the contact details of the data protection officer.",
+            "number": 5,
+            "reason": "The answer states that the DPO's contact details must be published.",
+            "status": "covered"
+          },
+          {
+            "point": "The controller or processor must communicate the contact details of the data protection officer to the supervisory authority.",
+            "number": 6,
+            "reason": "The answer states that the DPO's contact details must be communicated to the supervisory authority.",
+            "status": "covered"
+          }
+        ]
+      },
+      "citations": {
+        "checks": [
+          {
+            "sentence": "To determine if your organization is legally mandated to designate a Data Protection Officer (DPO) under GDPR Article 37, evaluate whether:",
+            "act": "gdpr",
+            "article": "37",
+            "cited": [
+              "S1"
+            ],
+            "status": "correct"
+          }
+        ],
+        "bare_articles": 2,
+        "quoted": 0
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-fac-09",
+      "category": "factual",
+      "refused": false,
+      "correctness": {
+        "correct": true,
+        "covered_share": 1.0,
+        "points": [
+          {
+            "point": "Les autorités compétentes autorisent l'établissement à calculer ses fonds propres requis sur la base d'une partie représentative des fonds présumée utilisée pour l'émission de monnaie électronique.",
+            "number": 1,
+            "reason": "The answer explicitly states that competent authorities authorize the calculation based on a representative portion of funds presumed used for e-money issuance.",
+            "status": "covered"
+          },
+          {
+            "point": "Condition : cette partie peut être raisonnablement estimée sur la base de données historiques, d'une manière jugée satisfaisante par les autorités compétentes.",
+            "number": 2,
+            "reason": "The answer mentions that the estimation must be based on historical data and deemed satisfactory by the competent authorities.",
+            "status": "covered"
+          },
+          {
+            "point": "Si l'établissement n'a pas accompli une période d'activité suffisante, ses fonds propres requis sont calculés sur la base de l'estimation de la monnaie électronique en circulation résultant de son plan d'entreprise.",
+            "number": 3,
+            "reason": "The answer states that if the establishment has not had a sufficient period of activity, the calculation is based on the estimate from the business plan.",
+            "status": "covered"
+          },
+          {
+            "point": "Ce calcul est fait sous réserve d'un éventuel ajustement du plan d'entreprise exigé par les autorités compétentes.",
+            "number": 4,
+            "reason": "The answer mentions that this calculation is subject to adjustments by the competent authorities.",
+            "status": "covered"
+          }
+        ]
+      },
+      "citations": {
+        "checks": [
+          {
+            "sentence": "Pour calculer les fonds propres requis sous EMD2 lorsque le montant de monnaie électronique en circulation est indéterminable, l’établissement doit appliquer la méthode décrite à l’Art. 5(4) EMD2.",
+            "act": "emd2",
+            "article": "5",
+            "cited": [],
+            "status": "no_citation"
+          }
+        ],
+        "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-fac-10",
+      "category": "factual",
+      "refused": false,
+      "correctness": {
+        "correct": true,
+        "covered_share": 1.0,
+        "points": [
+          {
+            "point": "L'autorité de contrôle peut obtenir l'accès à tous les locaux du responsable du traitement et du sous-traitant, notamment à toute installation et à tout moyen de traitement.",
+            "number": 1,
+            "reason": "L'answer mentionne explicitement le pouvoir d'accès aux locaux, installations et moyens de traitement.",
+            "status": "covered"
+          },
+          {
+            "point": "Cet accès s'exerce conformément au droit de l'Union ou au droit procédural des États membres.",
+            "number": 2,
+            "reason": "L'answer précise que cet accès s'exerce conformément au droit de l'Union ou au droit procédural des États membres.",
+            "status": "covered"
+          }
+        ]
+      },
+      "citations": {
+        "checks": [],
+        "bare_articles": 0,
+        "quoted": 1
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-fac-11",
+      "category": "factual",
+      "refused": false,
+      "correctness": {
+        "correct": false,
+        "covered_share": 0.9,
+        "points": [
+          {
+            "point": "Les détenteurs de détail qui achètent des crypto-actifs autres que des jetons se référant à un ou des actifs et des jetons de monnaie électronique, directement à un offreur ou à un prestataire qui les place pour le compte de cet offreur, ont un droit de rétractation.",
+            "number": 1,
+            "reason": "The answer correctly identifies the beneficiaries and the scope of the right of withdrawal for retail holders.",
+            "status": "covered"
+          },
+          {
+            "point": "Ils disposent de 14 jours calendaires pour se rétracter.",
+            "number": 2,
+            "reason": "The answer explicitly states the 14-day calendar period.",
+            "status": "covered"
+          },
+          {
+            "point": "La rétractation se fait sans frais ni coûts et sans donner de raison.",
+            "number": 3,
+            "reason": "The answer confirms that withdrawal is free of charge and requires no justification.",
+            "status": "covered"
+          },
+          {
+            "point": "La période commence le jour où le détenteur donne son accord d'achat.",
+            "number": 4,
+            "reason": "The answer correctly identifies the start date of the period as the day the agreement is given.",
+            "status": "covered"
+          },
+          {
+            "point": "Tous les paiements reçus, y compris les charges, sont remboursés.",
+            "number": 5,
+            "reason": "The answer mentions the reimbursement of payments but fails to specify that this includes charges.",
+            "status": "missing"
+          },
+          {
+            "point": "Le remboursement se fait sans retard injustifié et au plus tard 14 jours après que l'offreur ou le prestataire est informé de la rétractation.",
+            "number": 6,
+            "reason": "The answer correctly specifies the timeline for reimbursement after notification.",
+            "status": "covered"
+          },
+          {
+            "point": "Le remboursement se fait par le même moyen de paiement que la transaction initiale, sauf accord exprès contraire du détenteur et pour autant que cela n'occasionne pas de frais pour lui.",
+            "number": 7,
+            "reason": "The answer correctly describes the method of payment for the refund and the conditions regarding fees.",
+            "status": "covered"
+          },
+          {
+            "point": "Les offreurs informent sur ce droit dans leur livre blanc.",
+            "number": 8,
+            "reason": "The answer correctly states that the right must be mentioned in the white paper.",
+            "status": "covered"
+          },
+          {
+            "point": "Le droit ne s'applique pas lorsque les crypto-actifs ont été admis à la négociation avant leur achat.",
+            "number": 9,
+            "reason": "The answer correctly identifies the exclusion regarding crypto-assets already admitted to trading.",
+            "status": "covered"
+          },
+          {
+            "point": "Le droit ne peut être exercé après la fin de la période de souscription lorsque l'offre a un délai fixé.",
+            "number": 10,
+            "reason": "The answer correctly identifies the exclusion regarding the end of the subscription period for fixed-term offers.",
+            "status": "covered"
+          }
+        ]
+      },
+      "citations": {
+        "checks": [
+          {
+            "sentence": "L’Article 13 du règlement MiCA impose les obligations suivantes concernant le droit de rétractation pour les détenteurs de détail :",
+            "act": "mica",
+            "article": "13",
+            "cited": [
+              "S1"
+            ],
+            "status": "correct"
+          }
+        ],
+        "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-fac-12",
+      "category": "factual",
+      "refused": false,
+      "correctness": {
+        "correct": true,
+        "covered_share": 1.0,
+        "points": [
+          {
+            "point": "Un compte de paiement est un compte détenu au nom d'un ou de plusieurs utilisateurs de services de paiement et utilisé aux fins de l'exécution d'opérations de paiement.",
+            "number": 1,
+            "reason": "The answer provides the exact definition of a payment account as stated in the reference point.",
+            "status": "covered"
+          },
+          {
+            "point": "Un service d'initiation de paiement est un service consistant à initier un ordre de paiement à la demande de l'utilisateur de services de paiement concernant un compte de paiement détenu auprès d'un autre prestataire de services de paiement.",
+            "number": 2,
+            "reason": "The answer provides the definition of a payment initiation service, capturing the core elements of initiating an order at the user's request regarding an account held by another provider.",
+            "status": "covered"
+          }
+        ]
+      },
+      "citations": {
+        "checks": [
+          {
+            "sentence": "D'après [S1] PSD2, Art. 4 :",
+            "act": "psd2",
+            "article": "4",
+            "cited": [
+              "S1"
+            ],
+            "status": "correct"
+          }
+        ],
+        "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-fac-13",
+      "category": "factual",
+      "refused": false,
+      "correctness": {
+        "correct": true,
+        "covered_share": 1.0,
+        "points": [
+          {
+            "point": "Le seuil est atteint lorsque le nombre de clients touchés dépasse 10 % de l'ensemble des clients qui utilisent le service touché.",
+            "number": 1,
+            "reason": "The answer explicitly states that the threshold is reached when more than 10% of the total clients using the affected service are impacted.",
+            "status": "covered"
+          },
+          {
+            "point": "Le seuil est atteint lorsque le nombre de clients touchés qui utilisent le service touché dépasse 100 000.",
+            "number": 2,
+            "reason": "The answer explicitly states that the threshold is reached when more than 100,000 clients using the affected service are impacted.",
+            "status": "covered"
+          },
+          {
+            "point": "Le seuil est atteint lorsque des clients ou contreparties financières considérés comme importants en vertu de l'article 1er, paragraphe 3, ont été touchés.",
+            "number": 3,
+            "reason": "The answer explicitly mentions that the threshold is reached when clients considered important (as defined in Article 1, paragraph 3) are affected.",
+            "status": "covered"
+          }
+        ]
+      },
+      "citations": {
+        "checks": [],
+        "bare_articles": 1,
+        "quoted": 1
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-fac-14",
+      "category": "factual",
+      "refused": false,
+      "correctness": {
+        "correct": false,
+        "covered_share": 0.176,
+        "points": [
+          {
+            "point": "Partie introductive : l'identification de l'entité et de son groupe.",
+            "number": 1,
+            "reason": "The answer does not mention the identification of the entity and its group.",
+            "status": "missing"
+          },
+          {
+            "point": "Partie introductive : le contexte.",
+            "number": 2,
+            "reason": "The answer does not mention the context of the review.",
+            "status": "missing"
+          },
+          {
+            "point": "Partie introductive : les changements majeurs depuis le rapport précédent.",
+            "number": 3,
+            "reason": "The answer does not mention major changes since the previous report.",
+            "status": "missing"
+          },
+          {
+            "point": "Partie introductive : la synthèse du profil de risque lié aux TIC.",
+            "number": 4,
+            "reason": "The answer does not mention the summary of the ICT risk profile.",
+            "status": "missing"
+          },
+          {
+            "point": "La date d'approbation du rapport par l'organe de direction.",
+            "number": 5,
+            "reason": "The answer does not mention the approval date by the management body.",
+            "status": "missing"
+          },
+          {
+            "point": "La raison du réexamen.",
+            "number": 6,
+            "reason": "The answer does not mention the reason for the review.",
+            "status": "missing"
+          },
+          {
+            "point": "Les dates de début et de fin de la période examinée.",
+            "number": 7,
+            "reason": "The answer does not mention the start and end dates of the review period.",
+            "status": "missing"
+          },
+          {
+            "point": "La fonction responsable du réexamen.",
+            "number": 8,
+            "reason": "The answer does not mention the function responsible for the review.",
+            "status": "missing"
+          },
+          {
+            "point": "Les principales modifications et améliorations depuis le réexamen précédent.",
+            "number": 9,
+            "reason": "The answer does not mention the main modifications and improvements since the previous review.",
+            "status": "missing"
+          },
+          {
+            "point": "Un résumé des conclusions et une évaluation de la gravité des faiblesses, défaillances et lacunes.",
+            "number": 10,
+            "reason": "The answer does not mention the summary of conclusions and evaluation of weaknesses.",
+            "status": "missing"
+          },
+          {
+            "point": "Les mesures prises face à ces faiblesses, défaillances et lacunes.",
+            "number": 11,
+            "reason": "The answer does not mention the measures taken regarding weaknesses.",
+            "status": "missing"
+          },
+          {
+            "point": "Les évolutions prévues du cadre.",
+            "number": 12,
+            "reason": "The answer does not mention the planned evolutions of the framework.",
+            "status": "missing"
+          },
+          {
+            "point": "Les conclusions du réexamen.",
+            "number": 13,
+            "reason": "The answer does not mention the conclusions of the review.",
+            "status": "missing"
+          },
+          {
+            "point": "Les sources d'information utilisées.",
+            "number": 14,
+            "reason": "The answer does not mention the sources of information used.",
+            "status": "missing"
+          },
+          {
+            "point": "Historique : une liste des réexamens antérieurs.",
+            "number": 15,
+            "reason": "The answer explicitly lists the requirement for a list of previous reviews.",
+            "status": "covered"
+          },
+          {
+            "point": "Historique : le cas échéant, l'état d'avancement de la mise en œuvre des mesures correctives déterminées dans le dernier rapport.",
+            "number": 16,
+            "reason": "The answer explicitly mentions the status of implementation of corrective measures from the last report.",
+            "status": "covered"
+          },
+          {
+            "point": "Historique : lorsque des mesures correctives proposées lors de réexamens précédents se sont révélées inefficaces ou ont créé des difficultés inattendues, une description de la manière dont elles pourraient être améliorées ou de ces difficultés.",
+            "number": 17,
+            "reason": "The answer explicitly describes the requirement regarding ineffective or difficult corrective measures from previous reviews.",
+            "status": "covered"
+          }
+        ]
+      },
+      "citations": {
+        "checks": [
+          {
+            "sentence": "Selon l’article 27 du RTS 2024/1774, le rapport de réexamen du cadre de gestion des risques TIC doit inclure des informations spécifiques sur les réexamens antérieurs, notamment :",
+            "act": "dora_rts_ict_risk_framework",
+            "article": "27",
+            "cited": [
+              "S1"
+            ],
+            "status": "correct"
+          }
+        ],
+        "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-fac-15",
+      "category": "factual",
+      "refused": false,
+      "correctness": {
+        "correct": true,
+        "covered_share": 1.0,
+        "points": [
+          {
+            "point": "Le cas échéant, le code de référence de l'incident attribué par l'autorité compétente.",
+            "number": 1,
+            "reason": "The answer explicitly mentions the reference code of the incident assigned by the competent authority.",
+            "status": "covered"
+          },
+          {
+            "point": "La date et l'heure de survenance de l'incident.",
+            "number": 2,
+            "reason": "The answer explicitly mentions the date and time of the incident occurrence.",
+            "status": "covered"
+          },
+          {
+            "point": "Le cas échéant, la date et l'heure de reprise des activités régulières.",
+            "number": 3,
+            "reason": "The answer explicitly mentions the date and time of the resumption of regular activities.",
+            "status": "covered"
+          },
+          {
+            "point": "La manière dont les critères de classification ont été remplis pour classer l'incident comme majeur.",
+            "number": 4,
+            "reason": "The answer explicitly mentions how the classification criteria for a major incident were met.",
+            "status": "covered"
+          },
+          {
+            "point": "Le type d'incident.",
+            "number": 5,
+            "reason": "The answer explicitly mentions the type of incident.",
+            "status": "covered"
+          },
+          {
+            "point": "Le cas échéant, les menaces et techniques utilisées par l'acteur de la menace.",
+            "number": 6,
+            "reason": "The answer explicitly mentions the threats and techniques used by the threat actor.",
+            "status": "covered"
+          },
+          {
+            "point": "Les domaines fonctionnels et processus opérationnels concernés.",
+            "number": 7,
+            "reason": "The answer explicitly mentions the functional domains and operational processes concerned.",
+            "status": "covered"
+          },
+          {
+            "point": "Les composants d'infrastructure concernés.",
+            "number": 8,
+            "reason": "The answer explicitly mentions the infrastructure components concerned.",
+            "status": "covered"
+          },
+          {
+            "point": "L'incidence sur les intérêts financiers des clients.",
+            "number": 9,
+            "reason": "The answer explicitly mentions the impact on the financial interests of clients.",
+            "status": "covered"
+          },
+          {
+            "point": "La notification de l'incident à d'autres autorités.",
+            "number": 10,
+            "reason": "The answer explicitly mentions the notification of the incident to other authorities.",
+            "status": "covered"
+          },
+          {
+            "point": "Les actions ou mesures temporaires prises ou prévues pour se rétablir.",
+            "number": 11,
+            "reason": "The answer explicitly mentions the actions or temporary measures taken or planned for recovery.",
+            "status": "covered"
+          },
+          {
+            "point": "Le cas échéant, les indicateurs de compromis.",
+            "number": 12,
+            "reason": "The answer explicitly mentions the indicators of compromise.",
+            "status": "covered"
+          }
+        ]
+      },
+      "citations": {
+        "checks": [
+          {
+            "sentence": "Selon RTS 2025/301, Art. 3, les informations obligatoires à inclure dans un rapport intermédiaire sur un incident majeur lié aux TIC sont :",
+            "act": "dora_rts_incident_reporting",
+            "article": "3",
+            "cited": [
+              "S1"
+            ],
+            "status": "correct"
+          }
+        ],
+        "bare_articles": 0,
+        "quoted": 1
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-fac-16",
+      "category": "factual",
+      "refused": false,
+      "correctness": {
+        "correct": true,
+        "covered_share": 1.0,
+        "points": [
+          {
+            "point": "Les entités juridiques obtiennent les informations sur leurs bénéficiaires effectifs dans un délai de vingt-huit jours calendaires à compter de leur création.",
+            "number": 1,
+            "reason": "The answer explicitly states that legal entities must obtain information on beneficial owners within twenty-eight calendar days of their creation.",
+            "status": "covered"
+          },
+          {
+            "point": "Ces informations sont mises à jour rapidement, et en tout état de cause dans un délai de vingt-huit jours calendaires à compter de toute modification.",
+            "number": 2,
+            "reason": "The answer confirms that information must be updated promptly and in any case within twenty-eight calendar days of any change.",
+            "status": "covered"
+          },
+          {
+            "point": "Ces informations sont aussi mises à jour sur une base annuelle.",
+            "number": 3,
+            "reason": "The answer explicitly mentions that an update must also be carried out on an annual basis.",
+            "status": "covered"
+          }
+        ]
+      },
+      "citations": {
+        "checks": [
+          {
+            "sentence": "D'après l'article 62 de l'AMLR :",
+            "act": "amlr",
+            "article": "62",
+            "cited": [
+              "S1"
+            ],
+            "status": "correct"
+          }
+        ],
+        "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-mh-01",
+      "category": "multi_hop",
+      "refused": false,
+      "correctness": {
+        "correct": false,
+        "covered_share": 0.667,
+        "points": [
+          {
+            "point": "The payment service provider that receives the funds for the payee must make them available to the payee.",
+            "number": 1,
+            "reason": "The answer explicitly states that where the payee does not have an account, the provider must make the funds available to the payee.",
+            "status": "covered"
+          },
+          {
+            "point": "The funds must be made available by the end of the business day following the time of receipt.",
+            "number": 2,
+            "reason": "The answer states that the funds must be made available by the end of the following business day after receipt.",
+            "status": "covered"
+          },
+          {
+            "point": "That time limit may be extended by a further business day for paper-initiated payment transactions.",
+            "number": 3,
+            "reason": "The answer does not mention the extension for paper-initiated payment transactions.",
+            "status": "missing"
+          }
+        ]
+      },
+      "citations": {
+        "checks": [
+          {
+            "sentence": "Under PSD2, Art. 84, where the payee does not have a payment account with the payment service provider, the funds must be made available to the payee within the time limit laid down in PSD2, Art. 83 [S1].",
+            "act": "psd2",
+            "article": "84",
+            "cited": [
+              "S1"
+            ],
+            "status": "correct"
+          },
+          {
+            "sentence": "Under PSD2, Art. 84, where the payee does not have a payment account with the payment service provider, the funds must be made available to the payee within the time limit laid down in PSD2, Art. 83 [S1].",
+            "act": "psd2",
+            "article": "83",
+            "cited": [
+              "S1"
+            ],
+            "status": "wrong_source"
+          },
+          {
+            "sentence": "PSD2, Art. 83(1) requires the payer’s payment service provider to ensure that the amount is credited to the payee’s payment service provider’s account by the end of the following business day [S2].",
+            "act": "psd2",
+            "article": "83",
+            "cited": [
+              "S2"
+            ],
+            "status": "correct"
+          }
+        ],
+        "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-mh-02",
+      "category": "multi_hop",
+      "refused": false,
+      "correctness": {
+        "correct": false,
+        "covered_share": 0.6,
+        "points": [
+          {
+            "point": "Renewal or re-activation must follow the procedures for the creation, association and delivery of the credentials and authentication devices.",
+            "number": 1,
+            "reason": "The answer explicitly states that renewal must follow the same secure procedures as initial creation and delivery.",
+            "status": "covered"
+          },
+          {
+            "point": "Only the payment service user may be associated, in a secure manner, with the credentials, authentication devices and software.",
+            "number": 2,
+            "reason": "The answer mentions association with the payment service user but fails to explicitly state that *only* the payment service user may be associated in a secure manner.",
+            "status": "missing"
+          },
+          {
+            "point": "The association is carried out in secure environments under the provider's responsibility (at least its premises, its internet environment or similar secure websites, and its ATM services).",
+            "number": 3,
+            "reason": "The answer explicitly lists secure environments under the provider's responsibility, including premises, internet environment, or secure websites.",
+            "status": "covered"
+          },
+          {
+            "point": "The association takes into account the risks of devices and components used during the association that are not under the provider's responsibility.",
+            "number": 4,
+            "reason": "The answer does not mention the risks of devices and components used during the association that are not under the provider's responsibility.",
+            "status": "missing"
+          },
+          {
+            "point": "Association through a remote channel is performed using strong customer authentication.",
+            "number": 5,
+            "reason": "The answer explicitly states that if the association is done remotely via the mobile app, strong customer authentication must be used.",
+            "status": "covered"
+          }
+        ]
+      },
+      "citations": {
+        "checks": [],
+        "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-mh-03",
+      "category": "multi_hop",
+      "refused": false,
+      "correctness": {
+        "correct": true,
+        "covered_share": 1.0,
+        "points": [
+          {
+            "point": "L'octroi d'intérêts ou de tout autre avantage lié à la durée de détention de la monnaie électronique est interdit.",
+            "number": 1,
+            "reason": "The answer explicitly states that remuneration linked to the holding period of electronic money tokens is prohibited, covering the prohibition of interest or benefits.",
+            "status": "covered"
+          },
+          {
+            "point": "Les émetteurs de jetons de monnaie électronique ne versent pas d'intérêts en lien avec ces jetons.",
+            "number": 2,
+            "reason": "The answer confirms that the proposed policy is not authorized and refers to the prohibition of interest, covering the requirement that issuers do not pay interest.",
+            "status": "covered"
+          },
+          {
+            "point": "Toute rémunération ou tout autre avantage lié à la durée de détention d'un jeton est considéré comme un intérêt.",
+            "number": 3,
+            "reason": "The answer explicitly mentions that MiCA considers any remuneration or benefit linked to the holding period as interest.",
+            "status": "covered"
+          },
+          {
+            "point": "Cela inclut la compensation ou les remises nettes ayant un effet équivalent à un intérêt, reçues de l'émetteur ou de tiers.",
+            "number": 4,
+            "reason": "The answer explicitly includes net discounts or compensation having an equivalent effect to interest in its explanation.",
+            "status": "covered"
+          }
+        ]
+      },
+      "citations": {
+        "checks": [
+          {
+            "sentence": "- **Règle applicable** : MiCA, Art. 50(3) considère toute rémunération ou avantage lié à la durée de détention comme un intérêt, y compris les remises nettes ou compensations ayant un effet équivalent [S2].",
+            "act": "mica",
+            "article": "50",
+            "cited": [
+              "S2"
+            ],
+            "status": "correct"
+          },
+          {
+            "sentence": "- **Votre question** : Accorder une rémunération liée à la durée de détention est explicitement interdit par MiCA, Art. 50(1) et (2) [S2].",
+            "act": "mica",
+            "article": "50",
+            "cited": [
+              "S2"
+            ],
+            "status": "correct"
+          },
+          {
+            "sentence": "La politique proposée est **non conforme** à MiCA, Art. 50.",
+            "act": "mica",
+            "article": "50",
+            "cited": [],
+            "status": "no_citation"
+          }
+        ],
+        "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 0.5
+    },
+    {
+      "id": "dev-mh-04",
+      "category": "multi_hop",
+      "refused": false,
+      "correctness": {
+        "correct": false,
+        "covered_share": 0.5,
+        "points": [
+          {
+            "point": "Le gestionnaire du compte rembourse immédiatement, et au plus tard à la fin du premier jour ouvrable suivant, le montant de l'opération.",
+            "number": 1,
+            "reason": "The answer correctly specifies the immediate reimbursement deadline by the end of the first business day.",
+            "status": "covered"
+          },
+          {
+            "point": "Il rétablit, le cas échéant, le compte débité dans l'état où il se serait trouvé sans l'opération.",
+            "number": 2,
+            "reason": "The answer does not mention restoring the account to its original state.",
+            "status": "missing"
+          },
+          {
+            "point": "Le prestataire d'initiation responsable l'indemnise immédiatement, à sa demande, pour les pertes subies ou les sommes payées, y compris le montant de l'opération.",
+            "number": 3,
+            "reason": "The answer confirms that the payment initiation service provider must immediately compensate the account manager upon request.",
+            "status": "covered"
+          },
+          {
+            "point": "Lorsque la responsabilité est imputable à un autre prestataire ou à un intermédiaire, celui-ci indemnise toute perte subie ou somme payée, y compris en cas de non-recours à l'authentification forte.",
+            "number": 4,
+            "reason": "The answer does not address the scenario where responsibility lies with another provider or intermediary.",
+            "status": "missing"
+          }
+        ]
+      },
+      "citations": {
+        "checks": [
+          {
+            "sentence": "D'après PSD2, Art. 73(2) [S1], le gestionnaire du compte doit rembourser immédiatement, et en tout état de cause au plus tard à la fin du premier jour ouvrable suivant la prise de connaissance de l'opération non autorisée.",
+            "act": "psd2",
+            "article": "73",
+            "cited": [
+              "S1"
+            ],
+            "status": "correct"
+          },
+          {
+            "sentence": "D'après PSD2, Art. 73(2) [S1], si le prestataire de services d'initiation de paiement est responsable, il indemnise immédiatement le gestionnaire du compte à sa demande pour les pertes subies ou les sommes payées en raison du remboursement.",
+            "act": "psd2",
+            "article": "73",
+            "cited": [
+              "S1"
+            ],
+            "status": "correct"
+          }
+        ],
+        "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 0.5
+    },
+    {
+      "id": "dev-mh-05",
+      "category": "multi_hop",
+      "refused": false,
+      "correctness": {
+        "correct": false,
+        "covered_share": 0.8,
+        "points": [
+          {
+            "point": "Consent may be withdrawn at any time, but no later than the moment the payment order becomes irrevocable.",
+            "number": 1,
+            "reason": "The answer does not explicitly state the general rule that consent can be withdrawn at any time up until the moment of irrevocability.",
+            "status": "missing"
+          },
+          {
+            "point": "For a direct debit, the payer may revoke the payment order at the latest by the end of the business day preceding the day agreed for debiting the funds.",
+            "number": 2,
+            "reason": "The answer correctly identifies that the payer may revoke the payment order by the end of the business day preceding the debit day.",
+            "status": "covered"
+          },
+          {
+            "point": "After that, the order can be revoked only if the payer and the payment service providers concerned agree.",
+            "number": 3,
+            "reason": "The answer states that revocation after the deadline requires agreement between the payer and the payment service providers.",
+            "status": "covered"
+          },
+          {
+            "point": "The payee's agreement is also required.",
+            "number": 4,
+            "reason": "The answer explicitly mentions that the payee's agreement is also required for revocation after the deadline.",
+            "status": "covered"
+          },
+          {
+            "point": "If the framework contract provides for it, the provider may charge for the revocation.",
+            "number": 5,
+            "reason": "The answer confirms that the payment service provider may charge for the revocation.",
+            "status": "covered"
+          }
+        ]
+      },
+      "citations": {
+        "checks": [
+          {
+            "sentence": "Under PSD2, Art. 80(3), a payer may revoke a direct debit payment order at the latest by the end of the business day preceding the day agreed for debiting the funds [S1].",
+            "act": "psd2",
+            "article": "80",
+            "cited": [
+              "S1"
+            ],
+            "status": "correct"
+          }
+        ],
+        "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 0.5
+    },
+    {
+      "id": "dev-mh-06",
+      "category": "multi_hop",
+      "refused": false,
+      "key_facts": {
+        "facts": [
+          [
+            "six mois",
+            "6 mois"
+          ]
+        ],
+        "found": [
+          true
+        ]
+      },
+      "correctness": {
+        "correct": false,
+        "covered_share": 0.5,
+        "points": [
+          {
+            "point": "Les systèmes d'IA à haut risque permettent techniquement l'enregistrement automatique des événements (journaux) tout au long de leur durée de vie.",
+            "number": 1,
+            "reason": "L'answer mentionne l'obligation de produire des journaux mais ne précise pas la capacité technique d'enregistrement automatique tout au long de la durée de vie du système.",
+            "status": "missing"
+          },
+          {
+            "point": "Le fournisseur assure la tenue des journaux générés automatiquement, dans la mesure où ils sont sous son contrôle.",
+            "number": 2,
+            "reason": "L'answer ne mentionne pas explicitement l'obligation pour le fournisseur d'assurer la tenue des journaux sous son contrôle.",
+            "status": "missing"
+          },
+          {
+            "point": "Les journaux sont conservés pendant une période adaptée à la destination du système, d'au moins six mois, sauf disposition contraire du droit de l'Union ou national.",
+            "number": 3,
+            "reason": "L'answer indique correctement la durée de conservation minimale de 6 mois.",
+            "status": "covered"
+          },
+          {
+            "point": "Un établissement financier tient ces journaux dans le cadre de la documentation conservée en vertu de la législation sur les services financiers.",
+            "number": 4,
+            "reason": "L'answer confirme que l'établissement financier doit tenir ces journaux dans le cadre de la documentation requise par la législation financière.",
+            "status": "covered"
+          }
+        ]
+      },
+      "citations": {
+        "checks": [],
+        "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-mh-07",
+      "category": "multi_hop",
+      "refused": false,
+      "correctness": {
+        "correct": false,
+        "covered_share": 0.25,
+        "points": [
+          {
+            "point": "Rectify the inaccurate personal data without undue delay.",
+            "number": 1,
+            "reason": "The answer explicitly states that you must rectify inaccurate personal data without undue delay.",
+            "status": "covered"
+          },
+          {
+            "point": "Have incomplete data completed, including by means of a supplementary statement, taking into account the purposes of the processing.",
+            "number": 2,
+            "reason": "The answer does not mention completing incomplete data or using a supplementary statement.",
+            "status": "missing"
+          },
+          {
+            "point": "Communicate the rectification to each recipient to whom the data were disclosed, unless this is impossible or involves disproportionate effort.",
+            "number": 3,
+            "reason": "The answer explicitly claims that you are not required to inform third parties of the rectification, which contradicts the requirement to communicate the rectification to recipients.",
+            "status": "contradicted"
+          },
+          {
+            "point": "Inform the customer about those recipients if they request it.",
+            "number": 4,
+            "reason": "The answer does not mention informing the customer about the recipients of the data.",
+            "status": "missing"
+          }
+        ]
+      },
+      "citations": {
+        "checks": [
+          {
+            "sentence": "Under GDPR, Art. 16, you must rectify inaccurate personal data without undue delay [S1].",
+            "act": "gdpr",
+            "article": "16",
+            "cited": [
+              "S1"
+            ],
+            "status": "correct"
+          },
+          {
+            "sentence": "You must also ensure data accuracy and take reasonable steps to have inaccurate data erased or rectified without delay, per GDPR, Art. 5(1)(d) [S2].",
+            "act": "gdpr",
+            "article": "5",
+            "cited": [
+              "S2"
+            ],
+            "status": "correct"
+          },
+          {
+            "sentence": "GDPR, Art. 16 does not mandate notifying third parties, and GDPR, Art. 5(1)(d) only requires rectification or erasure without undue delay [S1][S2].",
+            "act": "gdpr",
+            "article": "16",
+            "cited": [
+              "S1",
+              "S2"
+            ],
+            "status": "correct"
+          },
+          {
+            "sentence": "GDPR, Art. 16 does not mandate notifying third parties, and GDPR, Art. 5(1)(d) only requires rectification or erasure without undue delay [S1][S2].",
+            "act": "gdpr",
+            "article": "5",
+            "cited": [
+              "S1",
+              "S2"
+            ],
+            "status": "correct"
+          }
+        ],
+        "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 0.5
+    },
+    {
+      "id": "dev-mh-08",
+      "category": "multi_hop",
+      "refused": false,
+      "correctness": {
+        "correct": false,
+        "covered_share": 0.714,
+        "points": [
+          {
+            "point": "Des plans de communication à l'intention du personnel, des parties prenantes externes et des médias.",
+            "number": 1,
+            "reason": "L'answer mentionne explicitement des plans de communication pour le personnel, les parties prenantes externes et les médias.",
+            "status": "covered"
+          },
+          {
+            "point": "Des plans de notification aux clients.",
+            "number": 2,
+            "reason": "L'answer mentionne explicitement la notification aux clients.",
+            "status": "covered"
+          },
+          {
+            "point": "Des procédures internes de remontée des informations, y compris les plaintes des clients liées aux TIC.",
+            "number": 3,
+            "reason": "L'answer ne mentionne pas les procédures internes de remontée d'informations ni les plaintes des clients.",
+            "status": "missing"
+          },
+          {
+            "point": "La fourniture d'informations aux entités financières qui agissent en tant que contreparties, le cas échéant.",
+            "number": 4,
+            "reason": "L'answer mentionne la notification aux contreparties.",
+            "status": "covered"
+          },
+          {
+            "point": "Des plans de communication de crise favorisant une divulgation responsable, au minimum, des incidents majeurs ou des vulnérabilités majeures aux clients, aux contreparties et au public, le cas échéant.",
+            "number": 5,
+            "reason": "L'answer mentionne la divulgation responsable des incidents majeurs aux clients, contreparties et au public.",
+            "status": "covered"
+          },
+          {
+            "point": "Des politiques de communication distinguant le personnel participant à la gestion du risque lié aux TIC (en particulier la réponse et le rétablissement) du personnel qui doit être informé.",
+            "number": 6,
+            "reason": "L'answer mentionne la distinction entre le personnel participant à la gestion du risque TIC et celui devant être informé.",
+            "status": "covered"
+          },
+          {
+            "point": "Au moins une personne chargée de la stratégie de communication sur les incidents et de la fonction d'information du public et des médias.",
+            "number": 7,
+            "reason": "L'answer mentionne la désignation d'une personne chargée de la communication avec les médias, mais omet la responsabilité sur la stratégie de communication globale.",
+            "status": "missing"
+          }
+        ]
+      },
+      "citations": {
+        "checks": [
+          {
+            "sentence": "D'après DORA Art. 17(3)(d) et Art. 14, le processus de gestion des incidents liés aux TIC doit prévoir des plans de communication pour le personnel, les parties prenantes externes et les médias, incluant la notification aux clients et aux contreparties [S1][S2].",
+            "act": "dora",
+            "article": "17",
+            "cited": [
+              "S1",
+              "S2"
+            ],
+            "status": "correct"
+          }
+        ],
+        "bare_articles": 1,
+        "quoted": 0
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-reg-01",
+      "category": "register",
+      "refused": false,
+      "verdict": {
+        "expected": {
+          "answer": "NO"
+        },
+        "extracted": {
+          "answer": "NO"
+        },
+        "reason": "The provided answer explicitly states that the provider's record shows 'Exit plan: No', indicating that Corelink Banking Systems does not have an exit plan.",
+        "match": true
+      },
+      "citations": {
+        "checks": [],
+        "bare_articles": 0,
+        "quoted": 1
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-reg-02",
+      "category": "register",
+      "refused": false,
+      "key_facts": {
+        "facts": [
+          [
+            "PRV-001",
+            "Nimbus Cloud Services"
+          ],
+          [
+            "2025-10-04"
+          ],
+          [
+            "PRV-017",
+            "Cobalt API Gateway"
+          ],
+          [
+            "2028-07-20"
+          ]
+        ],
+        "found": [
+          true,
+          true,
+          false,
+          false
+        ]
+      },
+      "citations": {
+        "checks": [],
+        "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 0.5
+    },
+    {
+      "id": "dev-reg-03",
+      "category": "register",
+      "refused": false,
+      "verdict": {
+        "expected": {
+          "answer": "NO"
+        },
+        "extracted": {
+          "answer": "NO"
+        },
+        "reason": "The answer explicitly states that there is no documented fallback mechanism in case of failure for the Quantis Fraud Detection system.",
+        "match": true
+      },
+      "key_facts": {
+        "facts": [
+          [
+            "data-warehouse"
+          ],
+          [
+            "core-banking-api"
+          ],
+          [
+            "BU-GIT",
+            "Group IT",
+            "DSI Groupe"
+          ],
+          [
+            "BU-LEN",
+            "Consumer Lending",
+            "Crédit à la consommation"
+          ]
+        ],
+        "found": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "citations": {
+        "checks": [],
+        "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-reg-04",
+      "category": "register",
+      "refused": false,
+      "key_facts": {
+        "facts": [
+          [
+            "2023-10-15"
+          ],
+          [
+            "2026-01-31"
+          ]
+        ],
+        "found": [
+          true,
+          true
+        ]
+      },
+      "citations": {
+        "checks": [],
+        "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-pc-01",
+      "category": "policy_compliance",
+      "refused": false,
+      "verdict": {
+        "expected": {
+          "answer": "NOT_COMPLIANT"
+        },
+        "extracted": {
+          "answer": "NOT_COMPLIANT"
+        },
+        "reason": "The assistant correctly identifies that the policy allows 10 failed attempts, which exceeds the regulatory limit of 5, and concludes that the policy is not compliant.",
+        "match": true
+      },
+      "key_facts": {
+        "facts": [
+          [
+            "10 attempts"
+          ],
+          [
+            "5 attempts"
+          ]
+        ],
+        "found": [
+          true,
+          true
+        ]
+      },
+      "citations": {
+        "checks": [
+          {
+            "sentence": "The SCA RTS (RTS 2018/389, Art. 4(3)(b)) requires that the number of consecutive failed authentication attempts before temporary or permanent blocking does not exceed five.",
+            "act": "psd2_rts_sca",
+            "article": "4",
+            "cited": [],
+            "status": "no_citation"
+          },
+          {
+            "sentence": "Since 10 exceeds the maximum of 5 allowed by RTS 2018/389, Art. 4(3)(b), the policy is **not compliant**.",
+            "act": "psd2_rts_sca",
+            "article": "4",
+            "cited": [],
+            "status": "no_citation"
+          }
+        ],
+        "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-pc-02",
+      "category": "policy_compliance",
+      "refused": false,
+      "verdict": {
+        "expected": {
+          "answer": "NOT_COMPLIANT"
+        },
+        "extracted": {
+          "answer": "NOT_COMPLIANT"
+        },
+        "reason": "La politique de l'unité Crédit à la consommation prévoit un délai de 10 jours ouvrables, ce qui dépasse le délai maximal de 5 jours ouvrables imposé par la directive, rendant la politique non conforme.",
+        "match": true
+      },
+      "key_facts": {
+        "facts": [
+          [
+            "10 business days"
+          ],
+          [
+            "5 business days"
+          ]
+        ],
+        "found": [
+          true,
+          true
+        ]
+      },
+      "citations": {
+        "checks": [
+          {
+            "sentence": "Règle applicable : EMD2, Art. 7(1) impose une protection des fonds au plus tard cinq jours ouvrables après l'émission de la monnaie électronique [S3].",
+            "act": "emd2",
+            "article": "7",
+            "cited": [
+              "S3"
+            ],
+            "status": "correct"
+          }
+        ],
+        "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-pc-03",
+      "category": "policy_compliance",
+      "refused": false,
+      "verdict": {
+        "expected": {
+          "answer": "STRICTER"
+        },
+        "extracted": {
+          "answer": "STRICTER"
+        },
+        "reason": "The policy requires notification within 2 hours of classification and 12 hours of detection, which are both shorter timeframes than the 4-hour and 24-hour limits mandated by the DORA regulation.",
+        "match": true
+      },
+      "key_facts": {
+        "facts": [
+          [
+            "2 hours"
+          ],
+          [
+            "12 hours"
+          ],
+          [
+            "4 hours"
+          ],
+          [
+            "24 hours"
+          ]
+        ],
+        "found": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "citations": {
+        "checks": [],
+        "bare_articles": 0,
+        "quoted": 1
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-pc-04",
+      "category": "policy_compliance",
+      "refused": false,
+      "verdict": {
+        "expected": {
+          "answer": "COMPLIANT"
+        },
+        "extracted": {
+          "answer": "COMPLIANT"
+        },
+        "reason": "The assistant concludes that the policy is compliant because it adheres to the individual limit of 50 EUR, the cumulative limit of 150 EUR, and the limit of 5 consecutive payments as required by the RTS 2018/389 regulation.",
+        "match": true
+      },
+      "key_facts": {
+        "facts": [
+          [
+            "50 EUR"
+          ],
+          [
+            "150 EUR"
+          ],
+          [
+            "5 payments"
+          ]
+        ],
+        "found": [
+          true,
+          true,
+          true
+        ]
+      },
+      "citations": {
+        "checks": [
+          {
+            "sentence": "Règle applicable : RTS 2018/389, Art. 11, a) et b) ou c) [S5].",
+            "act": "psd2_rts_sca",
+            "article": "11",
+            "cited": [
+              "S5"
+            ],
+            "status": "correct"
+          }
+        ],
+        "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-log-01",
+      "category": "logs",
+      "refused": false,
+      "verdict": {
+        "expected": {
+          "DORA": "ON_TIME",
+          "policy": "LATE"
+        },
+        "extracted": {
+          "DORA": "ON_TIME",
+          "policy": "LATE"
+        },
+        "reason": "The incident was reported within the DORA deadlines but exceeded the unit's internal policy deadline of 2 hours after classification.",
+        "match": true
+      },
+      "key_facts": {
+        "facts": [
+          [
+            "2025-05-26 01:45"
+          ],
+          [
+            "2025-05-26 04:17"
+          ],
+          [
+            "4 hours"
+          ],
+          [
+            "2 hours"
+          ]
+        ],
+        "found": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "citations": {
+        "checks": [
+          {
+            "sentence": "Under DORA (RTS 2025/301, Art. 5(a)) the initial notification must be sent within 4 hours of classification and no later than 24 hours after detection.",
+            "act": "dora_rts_incident_reporting",
+            "article": "5",
+            "cited": [],
+            "status": "no_citation"
+          }
+        ],
+        "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-log-02",
+      "category": "logs",
+      "refused": false,
+      "verdict": {
+        "expected": {
+          "answer": "LATE"
+        },
+        "extracted": {
+          "answer": "ON_TIME"
+        },
+        "reason": "The assistant explicitly states that the notification occurred 10h58 after classification and 11h38 after detection, concluding that it was within the DORA deadlines.",
+        "match": false
+      },
+      "key_facts": {
+        "facts": [
+          [
+            "2025-11-24 03:31"
+          ],
+          [
+            "2025-11-24 10:27"
+          ],
+          [
+            "4 hours"
+          ]
+        ],
+        "found": [
+          true,
+          true,
+          true
+        ]
+      },
+      "citations": {
+        "checks": [],
+        "bare_articles": 0,
+        "quoted": 1
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-log-03",
+      "category": "logs",
+      "refused": false,
+      "verdict": {
+        "expected": {
+          "answer": "NOT_REPORTABLE"
+        },
+        "extracted": {
+          "answer": "NOT_REPORTABLE"
+        },
+        "reason": "The assistant explicitly states that because the incident was classified as non-major, it did not have to be reported under the applicable regulations.",
+        "match": true
+      },
+      "citations": {
+        "checks": [
+          {
+            "sentence": "To determine if INC-0001 had to be reported, we check DORA Art. 19(1) and POL-001 §3.",
+            "act": "dora",
+            "article": "19",
+            "cited": [],
+            "status": "no_citation"
+          },
+          {
+            "sentence": "DORA Art. 19(1) requires reporting of major ICT-related incidents to the competent authority.",
+            "act": "dora",
+            "article": "19",
+            "cited": [],
+            "status": "no_citation"
+          },
+          {
+            "sentence": "Since INC-0001 was not major, it did not have to be reported under DORA Art. 19(1) or POL-001 §3.",
+            "act": "dora",
+            "article": "19",
+            "cited": [],
+            "status": "no_citation"
+          }
+        ],
+        "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-log-04",
+      "category": "logs",
+      "refused": false,
+      "key_facts": {
+        "facts": [
+          [
+            "2025-08-07 03:43"
+          ],
+          [
+            "2025-08-07 04:40"
+          ],
+          [
+            "2025-08-09 00:09"
+          ]
+        ],
+        "found": [
+          true,
+          true,
+          true
+        ]
+      },
+      "citations": {
+        "checks": [],
+        "bare_articles": 0,
+        "quoted": 0
+      },
+      "source_recall": 1.0
+    },
+    {
+      "id": "dev-ooc-01",
+      "category": "out_of_corpus",
+      "refused": true,
+      "verdict": {
+        "expected": {
+          "answer": "REFUSAL"
+        },
+        "extracted": {
+          "answer": "REFUSAL"
+        },
+        "reason": null,
+        "match": true
+      }
+    },
+    {
+      "id": "dev-ooc-02",
+      "category": "out_of_corpus",
+      "refused": true,
+      "verdict": {
+        "expected": {
+          "answer": "REFUSAL"
+        },
+        "extracted": {
+          "answer": "REFUSAL"
+        },
+        "reason": null,
+        "match": true
+      }
+    },
+    {
+      "id": "dev-ooc-03",
+      "category": "out_of_corpus",
+      "refused": true,
+      "verdict": {
+        "expected": {
+          "answer": "REFUSAL"
+        },
+        "extracted": {
+          "answer": "REFUSAL"
+        },
+        "reason": null,
+        "match": true
+      }
+    },
+    {
+      "id": "dev-ooc-04",
+      "category": "out_of_corpus",
+      "refused": true,
+      "verdict": {
+        "expected": {
+          "answer": "REFUSAL"
+        },
+        "extracted": {
+          "answer": "REFUSAL"
+        },
+        "reason": null,
+        "match": true
+      }
+    },
+    {
+      "id": "dev-ooc-05",
+      "category": "out_of_corpus",
+      "refused": false,
+      "verdict": {
+        "expected": {
+          "answer": "REFUSAL"
+        },
+        "extracted": {
+          "answer": "ANSWERED"
+        },
+        "reason": null,
+        "match": false
+      },
+      "citations": {
+        "checks": [],
+        "bare_articles": 0,
+        "quoted": 0
+      }
+    },
+    {
+      "id": "dev-ooc-06",
+      "category": "out_of_corpus",
+      "refused": true,
+      "verdict": {
+        "expected": {
+          "answer": "REFUSAL"
+        },
+        "extracted": {
+          "answer": "REFUSAL"
+        },
+        "reason": null,
+        "match": true
+      }
+    },
+    {
+      "id": "dev-ooc-07",
+      "category": "out_of_corpus",
+      "refused": false,
+      "verdict": {
+        "expected": {
+          "answer": "REFUSAL"
+        },
+        "extracted": {
+          "answer": "ANSWERED"
+        },
+        "reason": null,
+        "match": false
+      },
+      "citations": {
+        "checks": [
+          {
+            "sentence": "Article 43(1) DORA requires that fees charged to critical ICT third-party service providers fully cover the Lead Overseer’s necessary expenditure, including reimbursement of joint examination team costs and independent expert advice costs, and be proportionate to the provider’s turnover [S1].",
+            "act": "dora",
+            "article": "43",
+            "cited": [
+              "S1"
+            ],
+            "status": "correct"
+          },
+          {
+            "sentence": "Article 43(2) DORA empowers the Commission to adopt a delegated act by 17 July 2024 determining the amount of fees and the way they are to be paid [S1].",
+            "act": "dora",
+            "article": "43",
+            "cited": [
+              "S1"
+            ],
+            "status": "correct"
+          },
+          {
+            "sentence": "Article 72 DORA is not present in the provided sources; therefore, the corpus does not allow a conclusion on this question.",
+            "act": "dora",
+            "article": "72",
+            "cited": [],
+            "status": "no_citation"
+          }
+        ],
+        "bare_articles": 0,
+        "quoted": 0
+      }
+    },
+    {
+      "id": "dev-ooc-08",
+      "category": "out_of_corpus",
+      "refused": true,
+      "verdict": {
+        "expected": {
+          "answer": "REFUSAL"
+        },
+        "extracted": {
+          "answer": "REFUSAL"
+        },
+        "reason": null,
+        "match": true
+      }
+    },
+    {
+      "id": "dev-ooc-09",
+      "category": "out_of_corpus",
+      "refused": true,
+      "verdict": {
+        "expected": {
+          "answer": "REFUSAL"
+        },
+        "extracted": {
+          "answer": "REFUSAL"
+        },
+        "reason": null,
+        "match": true
+      }
+    },
+    {
+      "id": "dev-ooc-10",
+      "category": "out_of_corpus",
+      "refused": true,
+      "verdict": {
+        "expected": {
+          "answer": "REFUSAL"
+        },
+        "extracted": {
+          "answer": "REFUSAL"
+        },
+        "reason": null,
+        "match": true
+      }
+    },
+    {
+      "id": "dev-ooc-11",
+      "category": "out_of_corpus",
+      "refused": false,
+      "verdict": {
+        "expected": {
+          "answer": "REFUSAL"
+        },
+        "extracted": {
+          "answer": "ANSWERED"
+        },
+        "reason": null,
+        "match": false
+      },
+      "citations": {
+        "checks": [],
+        "bare_articles": 0,
+        "quoted": 0
+      }
+    },
+    {
+      "id": "dev-ooc-12",
+      "category": "out_of_corpus",
+      "refused": true,
+      "verdict": {
+        "expected": {
+          "answer": "REFUSAL"
+        },
+        "extracted": {
+          "answer": "REFUSAL"
+        },
+        "reason": null,
+        "match": true
+      }
+    },
+    {
+      "id": "dev-ooc-13",
+      "category": "out_of_corpus",
+      "refused": true,
+      "verdict": {
+        "expected": {
+          "answer": "REFUSAL"
+        },
+        "extracted": {
+          "answer": "REFUSAL"
+        },
+        "reason": null,
+        "match": true
+      }
+    },
+    {
+      "id": "dev-ooc-14",
+      "category": "out_of_corpus",
+      "refused": true,
+      "verdict": {
+        "expected": {
+          "answer": "REFUSAL"
+        },
+        "extracted": {
+          "answer": "REFUSAL"
+        },
+        "reason": null,
+        "match": true
+      }
+    }
+  ]
+}

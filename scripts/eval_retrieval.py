@@ -10,8 +10,8 @@ Usage (repository root, virtual environment active, `docker compose up -d`):
 For every question with evidence: Recall@5, @10, @20 and MRR@10 for each configuration,
 per category and overall (see reglens/evaluation/retrieval_metrics.py). Out-of-corpus
 questions are left out of those means; their best reranker score is reported apart,
-next to the best score of the questions with evidence (the refusal threshold is chosen
-between the two). Hybrid = dense top-20 + sparse top-20 fused with RRF; the reranker
+next to the best score of the questions with evidence (information only: no score
+threshold decides a refusal). Hybrid = dense top-20 + sparse top-20 fused with RRF; the reranker
 reorders a pool of at most 20 (pinned ids, general and regulation-only hybrid hits; see
 reglens/retrieval/retriever.py). Latency per stage is recorded. Source recall: share of
 the evidence among the sources the generator would receive (same selection, no LLM call).
@@ -34,6 +34,7 @@ from pathlib import Path
 from typing import Any
 
 from reglens.config import get_settings
+from reglens.corpus.sources import load_corpus
 from reglens.evaluation.golden_set import load, validate
 from reglens.evaluation.results import write_result
 from reglens.evaluation.retrieval_metrics import (
@@ -43,7 +44,7 @@ from reglens.evaluation.retrieval_metrics import (
     result_name,
     summarize,
 )
-from reglens.generation.answer import IncidentLinks, choose_sources
+from reglens.generation.answer import IncidentLinks, choose_sources, citation_acts
 from reglens.ingestion.chunking import MAIN_STRATEGY, STRATEGIES, Chunk
 from reglens.retrieval.retriever import Retriever
 from reglens.retrieval.search import Hit
@@ -124,6 +125,8 @@ def main() -> int:
         settings.incident_policy_topic,
         settings.incident_policy_section,
     )
+    acts = (citation_acts(load_corpus(settings.sources_file))
+            if settings.follow_citations else None)  # fmt: skip
     for i, q in enumerate(questions, 1):
         dense = retriever.search(q.question, mode="dense", k=K)
         hybrid = retriever.search(q.question, mode="hybrid", k=K, rerank=True)
@@ -148,15 +151,14 @@ def main() -> int:
                 rows[config][q.category].append(m)
                 rows[config]["all"].append(m)
                 record[config] = {k: round(v, 3) for k, v in m.items()}
-            # the 5 sources the generator would receive (same selection, no LLM call);
-            # a refusal below the threshold receives none
-            sources = [] if hybrid.hits[0].score < settings.refusal_threshold else \
-                choose_sources(q.question, q.language, hybrid.hits, qdrant=retriever.client,
-                               collection=retriever.collection,
-                               budget=settings.context_budget_tokens,
-                               count=lambda text: retriever.encoder.count([text])[0],
-                               n_sources=settings.answer_top_k,
-                               per_doc=settings.answer_max_per_doc, links=links)  # fmt: skip
+            # the 5 sources the generator would receive (same selection, no LLM call)
+            sources = choose_sources(q.question, q.language, hybrid.hits,
+                                     qdrant=retriever.client, collection=retriever.collection,
+                                     budget=settings.context_budget_tokens,
+                                     count=lambda text: retriever.encoder.count([text])[0],
+                                     n_sources=settings.answer_top_k,
+                                     per_doc=settings.answer_max_per_doc, links=links,
+                                     acts=acts, vector=hybrid.vector)  # fmt: skip
             received = {(s.doc_id, s.parent_id) for s in sources}
             record["source_recall"] = round(len(evidence & received) / len(evidence), 3)
             source_rows[q.category].append(record["source_recall"])

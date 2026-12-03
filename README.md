@@ -19,7 +19,7 @@ Ingestion   sources ─► parse (EUR-Lex HTML, Markdown, JSONL, CSV) ─► mas
             ─► chunk (structure + semantic) ─► embed (bge-m3, dense + sparse) ─► Qdrant
 
 Question    hybrid search in Qdrant (dense + sparse, RRF) ─► cross-encoder reranking
-            ─► refusal if evidence is too weak ─► LLM answer with citations
+            ─► sources (with cited articles) ─► LLM answer with citations, or refusal
 
 Planned     FastAPI API with SSE streaming ─► output PII check ─► Next.js interface;
             Redis (ingestion queue, semantic cache); Langfuse tracing
@@ -27,10 +27,10 @@ Planned     FastAPI API with SSE streaming ─► output PII check ─► Next.j
 
 How a question is answered:
 - **Search:** dense and sparse hits fused with RRF; a pool of 20 (general hits, regulation-only hits, records whose id is in the question) reranked by the cross-encoder.
-- **Refusal:** if the best reranker score is below the threshold, the answer is a refusal, with no LLM call.
-- **Sources:** 5 parent units, at most 2 per document, at least 1 regulation; an incident named in the question also brings the rule for its classification and its unit's reporting policy section.
+- **Sources:** 5 parent units, at most 2 per document, at least 1 regulation; an incident named in the question also brings the rule for its classification and its unit's reporting policy section; the article cited by the top source that is most similar to the question is added as well.
 - **Parent expansion:** each source becomes its whole article or section when it fits the 1,500-token budget, otherwise an excerpt.
 - **Prompt:** answer only from the numbered sources, cite every factual sentence, check each condition of a rule separately, and answer in the question's language.
+- **Refusal:** when no source is relevant, the model replies with a fixed refusal sentence; no reranker score threshold is used.
 
 ## Corpus
 Listed in [`data/sources.yaml`](data/sources.yaml); raw files are not committed.

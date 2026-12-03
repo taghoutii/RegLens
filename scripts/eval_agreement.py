@@ -40,7 +40,7 @@ from reglens.evaluation.correctness import (
     parse_human_verdict,
 )
 from reglens.evaluation.ragas_bridge import RagasLLM
-from reglens.evaluation.results import write_result
+from reglens.evaluation.results import latest_result, write_result
 from reglens.generation.openrouter import client_from_settings
 
 logger = logging.getLogger("eval_agreement")
@@ -73,13 +73,13 @@ def unsupported_statements(replies: list[str]) -> list[dict[str, str]]:
     return out
 
 
-def latest(results_dir: Path, pattern: str) -> Path:
-    """The latest result file of the main configuration (pilots and tagged variants do
-    not match the pattern)."""
-    files = sorted(results_dir.glob(pattern))
-    if not files:
-        raise SystemExit(f"no results/{pattern}")
-    return files[-1]
+def latest(results_dir: Path, name: str) -> Path:
+    """The latest result file of the main configuration (same-day reruns included;
+    pilots and tagged variants do not match)."""
+    path = latest_result(results_dir, name)
+    if path is None:
+        raise SystemExit(f"no results/<date>_{name}.json")
+    return path
 
 
 def markdown(result: dict[str, Any]) -> str:
@@ -108,8 +108,8 @@ async def run() -> int:
              or (r["verdict_scopes"] and not r["verdict"].strip())]  # fmt: skip
     if empty:
         raise SystemExit(f"{LABELS_FILE}: labels missing for {empty}")
-    gen_file = latest(settings.results_dir, "*_generation_dev.json")
-    cor_file = latest(settings.results_dir, "*_correctness_dev.json")
+    gen_file = latest(settings.results_dir, "generation_dev")
+    cor_file = latest(settings.results_dir, "correctness_dev")
     generation = {
         g["id"]: g for g in json.loads(gen_file.read_text(encoding="utf-8"))["per_question"]
     }
