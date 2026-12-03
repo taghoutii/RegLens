@@ -65,7 +65,7 @@ pytest -m "not integration"
 python scripts/build_corpus.py            # download -> generate -> parse + mask -> chunk
 python scripts/build_corpus.py --dry-run  # show which stages would run
 python scripts/build_corpus.py --from parse
-python scripts/chunk_corpus.py --baselines   # also the two comparison strategies (slow on CPU)
+python scripts/chunk_corpus.py --strategies recursive   # the recursive comparison baseline
 ```
 
 | Stage | Output |
@@ -73,7 +73,7 @@ python scripts/chunk_corpus.py --baselines   # also the two comparison strategie
 | download | `data/raw/regulations/` |
 | generate | synthetic records in `data/raw/`, answer key in `data/ground_truth/` (never indexed) |
 | parse + mask | `data/processed/parsed/` |
-| chunk | `data/processed/chunks/structure_semantic/`; baselines in `recursive/` and `semantic/` |
+| chunk | `data/processed/chunks/structure_semantic/`; the recursive baseline in `recursive/` |
 
 ## Indexing, evaluation and search
 ```powershell

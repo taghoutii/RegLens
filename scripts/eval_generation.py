@@ -148,20 +148,19 @@ async def one(q: Question, retriever: Retriever, settings: Settings, llm: Any,
         ms["ttft"] = round(before_llm + (c.first_token_seconds or c.latency_seconds) * 1000, 1)
         ms["generation"] = round(c.latency_seconds * 1000, 1)
     ms["total"] = total_ms
-    evidence = {e.parent_id for e in q.evidence}
     record: dict[str, Any] = {
         "id": q.id, "category": q.category, "language": q.language, "question": q.question,
         "answer": a.text, "refused": a.refused, "refused_by": a.refused_by,
         # grounding check: the ungrounded items, and the generator's own text when replaced
         "ungrounded": a.ungrounded,
         "generated": c.text if c is not None and a.refused_by == "guard" else None,
-        "top_score": round(a.top_score, 4), "pinned": found.pinned,
+        "pinned": found.pinned,
         "candidates": len(found.before_rerank or []),
         "sources": [s.parent_id for s in a.sources],
         # the sources exactly as the generator read them (header, then the text)
         "contexts": [source_block(s) for s in a.sources],
         "request_key": key,  # hash of the generator request
-        "cited": a.cited, "cites_evidence": bool(evidence & set(a.cited)) if evidence else None,
+        "cited": a.cited,
         "ms": ms, "cached": c.cached if c else None,
         "generator": {"model": c.model, "provider": c.provider, "cost_usd": c.cost_usd,
                       "input_tokens": c.input_tokens, "output_tokens": c.output_tokens}
@@ -196,7 +195,6 @@ def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
         "answer_relevancy": scores(rows, "answer_relevancy"),
         "faithfulness_nan": nan(rows, "faithfulness"),
         "answer_relevancy_nan": nan(rows, "answer_relevancy"),
-        "cites_evidence": sum(bool(r["cites_evidence"]) for r in rows if not r["refused"]),
     } for cat, rows in sorted(by_cat.items())}  # fmt: skip
     answered = [r for r in records if not r["refused"]]
     ooc = by_cat.get("out_of_corpus", [])
@@ -220,7 +218,6 @@ def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
         "false_refusals_by": {
             by: sum(r.get("refused_by") == by for r in inc) for by in ("model", "guard")
         },  # fmt: skip
-        "answers_with_citation": f"{sum(bool(r['cited']) for r in answered)}/{len(answered)}",
         "latency_ms": latency,
     }
 
@@ -245,16 +242,15 @@ def markdown(result: dict[str, Any]) -> str:
         f"(model {s['correct_refusals_by']['model']}, guard {s['correct_refusals_by']['guard']}) |",
         f"| False refusals (questions with evidence) | {s['false_refusals']} "
         f"(model {s['false_refusals_by']['model']}, guard {s['false_refusals_by']['guard']}) |",
-        f"| Answers with at least one citation | {s['answers_with_citation']} |",
         f"| Cost | ${cost['total_usd']} (generator ${cost['generator_usd']}, "
         f"judge ${cost['judge_usd']}) |",
         "",
-        "| Category | n | Refused | Faithfulness | Answer relevancy | Cites evidence |",
-        "| :--- | ---: | ---: | ---: | ---: | ---: |",
+        "| Category | n | Refused | Faithfulness | Answer relevancy |",
+        "| :--- | ---: | ---: | ---: | ---: |",
     ]
     for cat, m in s["per_category"].items():
         lines.append(f"| {cat} | {m['n']} | {m['refused']} | {m['faithfulness']} | "
-                     f"{m['answer_relevancy']} | {m['cites_evidence']} |")  # fmt: skip
+                     f"{m['answer_relevancy']} |")  # fmt: skip
     lines += ["", "| Stage | Median ms | P95 ms |", "| :--- | ---: | ---: |"]
     for stage, v in s["latency_ms"].items():
         lines.append(f"| {stage} | {v['median']} | {v['p95']} |")

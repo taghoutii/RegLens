@@ -44,9 +44,8 @@ def stub_tools() -> ChunkTools:
 
 
 def required_fields_filled(c: Chunk) -> bool:
-    common = all([c.chunk_id, c.text.strip(), c.n_tokens > 0, c.doc_id, c.source, c.langue,
+    common = all([c.chunk_id, c.text.strip(), c.n_tokens > 0, c.doc_id, c.langue,
                   c.parent_id.startswith(c.doc_id + "#")])  # fmt: skip
     if c.type_doc == "regulations":
-        is_article = "#art-" in c.parent_id
-        common = common and c.reglement is not None and (c.article is not None) == is_article
+        common = common and c.reglement is not None
     return common

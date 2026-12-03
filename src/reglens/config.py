@@ -120,8 +120,7 @@ class Settings(BaseSettings):
     # int8 dynamic quantization of the reranker's linear layers: ~2.5x faster on this CPU,
     # small score changes. Off by default, so measurements use the full-precision model.
     reranker_int8: bool = False
-    # torch threads for query-time models: the physical cores. On this 4-core / 8-thread
-    # CPU, 8 threads made reranking about 3x slower than 4.
+    # torch threads for query-time models: the physical cores (4 on the development CPU).
     torch_threads: int = 4
 
     # Answers. Refusal is the generator's (prompt rule 6): reranker scores measure topical

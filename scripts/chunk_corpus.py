@@ -2,8 +2,8 @@
 
 Usage (repository root, virtual environment active):
     python scripts/chunk_corpus.py                       # main strategy (structure_semantic)
-    python scripts/chunk_corpus.py --baselines           # + recursive and semantic-only baselines
-    python scripts/chunk_corpus.py --strategies semantic # only the listed strategies
+    python scripts/chunk_corpus.py --strategies structure_semantic recursive
+                                                         # also the recursive baseline
     python scripts/chunk_corpus.py --record              # also write the result file to results/
 
 Steps:
@@ -42,7 +42,6 @@ from reglens.evaluation.chunk_stats import reference_counts, stats_by_group
 from reglens.evaluation.memory import peak_memory_mb
 from reglens.evaluation.results import write_result
 from reglens.ingestion.chunking import (
-    BASELINES,
     MAIN_STRATEGY,
     STRATEGIES,
     Chunk,
@@ -128,17 +127,12 @@ def record_run(path: Path, threshold: float, calibration: dict[str, object],
 def main() -> int:
     settings = get_settings()
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    which = parser.add_mutually_exclusive_group()
-    which.add_argument("--baselines", action="store_true",
-                       help="also build the recursive and semantic-only baselines")  # fmt: skip
-    which.add_argument("--strategies", nargs="+", choices=STRATEGIES,
-                       help="build only these strategies")  # fmt: skip
+    parser.add_argument("--strategies", nargs="+", choices=STRATEGIES,
+                        help="build only these strategies (default: the main one)")  # fmt: skip
     parser.add_argument("--record", action="store_true", help="write the run to results/")
     args = parser.parse_args()
     logging.basicConfig(level=settings.log_level, format="%(levelname)-7s %(message)s")
     strategies: list[Strategy] = args.strategies or [MAIN_STRATEGY]
-    if args.baselines:
-        strategies += BASELINES
 
     corpus = load_corpus(settings.sources_file)
     acts = {}

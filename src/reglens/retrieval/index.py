@@ -20,10 +20,10 @@ logger = logging.getLogger(__name__)
 
 DENSE = "dense"
 SPARSE = "sparse"
-# Payload fields used as search filters get an index (exact-match keyword index); unit,
-# topic and classification serve the incident link lookups.
-FILTER_FIELDS = ("type_doc", "reglement", "langue", "doc_id", "parent_id", "unit", "topic",
-                 "classification")  # fmt: skip
+# Payload fields used as search filters get an index (exact-match keyword index); unit
+# and topic serve the incident link lookup. Fields only read from a hit (reglement,
+# classification) need none.
+FILTER_FIELDS = ("type_doc", "langue", "doc_id", "parent_id", "unit", "topic")
 
 
 def collection_name(prefix: str, strategy: str) -> str:

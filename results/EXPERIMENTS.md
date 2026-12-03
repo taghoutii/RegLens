@@ -29,14 +29,14 @@ are unchanged; the 200 incident chunks are longer by that line.
 | Chunks (structure + semantic) | 6,886: regulations 6,222, policy sections 446, incidents 200, providers 18 |
 | Tokens per chunk | median 195, P95 456, max 512 |
 | Semantic threshold | 0.4561 (5th percentile of neighbour-sentence similarities) |
-| Baselines | recursive 4,075 chunks (median 430; indexed), semantic-only 5,538 (median 250; not indexed) |
+| Baseline | recursive 4,075 chunks (median 430; indexed) |
  
 ## Indexing
  
 **Files:** `2026-11-28_indexing_structure_semantic.json` (embedding),
 `2026-11-28_indexing_structure_semantic_2.json` (insertion). Information only: indexing is
-offline. Both predate the 2026-12-01 re-embedding of the 200 incident chunks and three new
-payload indexes (`unit`, `topic`, `classification`); the point count is unchanged.
+offline. Both predate the 2026-12-01 re-embedding of the 200 incident chunks and two new
+payload indexes (`unit`, `topic`); the point count is unchanged.
  
 | Measure | Result |
 | :--- | :--- |
@@ -56,7 +56,7 @@ multi-hop questions have fixed reference points, one fact each.
  
 ## Retrieval
  
-**Files:** `2026-12-02_retrieval_dev_3.json` (structure + semantic, 36 questions with
+**Files:** `2026-12-03_retrieval_dev.json` (structure + semantic, 36 questions with
 evidence), `ablations/2026-12-02_retrieval_dev_recursive.json` (recursive baseline,
 collection `reglens_recursive`, 4,075 points; measured before the multi-hop questions were
 added, so it is compared on the same 28 questions). A chunk is relevant when its parent
@@ -66,21 +66,19 @@ unit label is an expected evidence item, in either language.
 | :--- | ---: | :--- | ---: | ---: | ---: | ---: |
 | Structure + semantic | 36 | Dense | 0.759 | 0.884 | 0.884 | 0.798 |
 | Structure + semantic | 36 | Hybrid (RRF, k = 60) | 0.810 | 0.838 | 0.907 | 0.837 |
-| Structure + semantic | 36 | Hybrid + rerank (pool of 20) | 0.838 | 0.894 | 0.894 | 0.885 |
+| Structure + semantic | 36 | Hybrid + rerank (pool of 20) | 0.838 | 0.894 | — | 0.885 |
 | Structure + semantic | 28 | Dense | 0.762 | 0.905 | 0.905 | 0.788 |
 | Structure + semantic | 28 | Hybrid (RRF, k = 60) | 0.845 | 0.863 | 0.935 | 0.832 |
-| Structure + semantic | 28 | Hybrid + rerank (pool of 20) | 0.863 | 0.917 | 0.917 | 0.869 |
+| Structure + semantic | 28 | Hybrid + rerank (pool of 20) | 0.863 | 0.917 | — | 0.869 |
 | Recursive | 28 | Dense | 0.762 | 0.780 | 0.833 | 0.683 |
 | Recursive | 28 | Hybrid (RRF, k = 60) | 0.756 | 0.845 | 0.881 | 0.753 |
-| Recursive | 28 | Hybrid + rerank (pool of 20) | 0.792 | 0.881 | 0.881 | 0.868 |
+| Recursive | 28 | Hybrid + rerank (pool of 20) | 0.792 | 0.881 | — | 0.868 |
 
-Both strategies are scored by chunk label, because in this pipeline the label drives
-citations and parent expansion: a chunk labelled with the wrong unit would produce a
-wrong citation. A recursive chunk spans unit boundaries and carries the label of the unit
-holding most of its characters, so a short unit can have no chunk of its own; its
-evidence then counts as not found. On dev this affects one question: dev-fac-04
-(RTS 2024/1772 Art. 6, whose text sits in a chunk labelled Art. 7). The result file lists
-such cases under `unlabelled_evidence`.
+Recall@20 is not given for the reranked list: it is the pool of 20 itself.
+
+Both strategies are scored by chunk label, which drives citations and parent expansion. A
+recursive chunk takes the label of the unit holding most of its text, so a short unit can
+have no chunk of its own (dev-fac-04: RTS 2024/1772 Art. 6; listed as `unlabelled_evidence`).
  
 Structure + semantic, hybrid + rerank, per category (Recall@5 / MRR@10): factual 1.000 /
 0.938 (16), multi-hop 0.750 / 0.938 (8), policy compliance 0.875 / 0.875 (4), register
@@ -91,7 +89,7 @@ Best reranker score, out-of-corpus questions (14): 0.009, 0.009, 0.012, 0.041, 0
 2015/751), 0.958 (DORA "Art. 72"), 0.977 (CRR); questions with evidence: lowest 0.182
 (dev-mh-07), median 0.962. Reranker scores measure topical relevance, not answerability;
 near-miss questions scored up to 0.977, so a score threshold cannot guarantee refusal and
-was removed (refusal is the generator's alone).
+was removed (refusal is decided by the generator and the grounding check).
 
 Pool of 10 tested on the 28 earlier questions
 (`ablations/2026-12-02_retrieval_dev_pool10.json`): it meets the Recall@5 rule but
@@ -128,15 +126,19 @@ the unit list; acts outside the corpus are not recognised; checked on dev only.
 
 Multi-hop (8): both articles reach the sources for 4 questions (dev-mh-01, -02, -06, -08);
 the second article is not retrieved for dev-mh-03, -04, -07, or is cited only in the
-other direction (dev-mh-05: the top source is the cited article). dev-mh-07, no longer
-refused, receives GDPR Art. 16 without Art. 19 and states that third parties need not be
-informed (a contradicted point).
+other direction (dev-mh-05: the top source is the cited article). dev-mh-07 is answered
+from GDPR Art. 16 without Art. 19 and states that third parties need not be informed (a
+contradicted point).
 
 Citation following (`ablations/2026-12-02_*_dev_citations.json` against
 `ablations/2026-12-02_*_dev.json`, the earlier 40-question run with the threshold):
 multi-hop source recall 0.563 → 0.688, other categories unchanged; points covered 0.799
 → 0.849, strict 14/23 → 14/23, Faithfulness 0.882 → 0.899, verdicts and key facts
 unchanged. Adopted.
+
+Fair packing tested on the 32 earlier questions (`ablations/2026-12-02_*_dev_packing.json`):
+verdicts 9/9 (dev-log-02 fixed), but points covered 0.906 → 0.890 and Faithfulness 0.911 →
+0.890; current packing kept.
  
 How each measure is computed:
 - **Verdict accuracy:** the judge extracts the answer's conclusion per scope (e.g. DORA,
@@ -155,16 +157,10 @@ How each measure is computed:
   header of a source cited in that sentence. Comparisons and conclusions derived from
   cited sentences need no marker.
 
-Fair packing tested on the 32 earlier questions (`ablations/2026-12-02_*_dev_packing.json`):
-verdicts 9/9 (dev-log-02 fixed),
-but points covered 0.906 → 0.890 and Faithfulness 0.911 → 0.890; current packing kept.
-
 Known limitations:
 - **dev-log-02** (ON_TIME, expected LATE): the generator misreads the French wording of
-  RTS 2025/301 Art. 5 ("le plus tôt possible, mais… dans un délai de quatre heures"); a
-  one-off probe with the English text gave the correct verdict; also correct when the
-  French rule is sent as an excerpt (packing test). Single case; to be checked on the
-  test set.
+  RTS 2025/301 Art. 5; correct with the English text or a French excerpt (one-off probe,
+  packing test). Single case; to be checked on the test set.
 - **Faithfulness and conclusions:** Ragas marks required compliance conclusions as
   unsupported (dev-pc-02: facts and comparison supported, conclusions not). Conclusions
   are measured by verdict accuracy.
@@ -172,52 +168,38 @@ Known limitations:
   and policy-compliance answers, dev-fac-04, dev-fac-09, dev-mh-03); 1 cites a source
   that does not hold the article it names (dev-mh-01: the cited article's text refers
   to it).
-- **Refusal relies on the generator and the grounding check:** without the check, 3 of
-  14 out-of-corpus questions were answered, 2 with invented content; the check catches
-  only invented articles, dates, percentages and numbers with units (see above).
+- **Refusal** depends on the generator and the grounding check (see the grounding paragraph).
 - **Citation following is one-way and single:** only the top source's references are
   followed, one article at most; an article that cites the top source is not found
   (dev-mh-05). A cited article already among the sources is exempt from the
   per-document limit, which can let one more article of the same act in (dev-mh-08
   received DORA Art. 11 and left out two points).
-- **Reranker score variation:** int8 reranker scores vary slightly between runs
-  (dev-ooc-02: 0.094 → 0.117).
-- **Near-tied sources can swap order across runs** (int8 reranker), which changes the
-  generator request and misses the response cache (dev-ooc-01 on 2026-12-03: two policy
-  sections at 0.0412 swapped; the new answer is again a refusal).
+- **int8 reranker variation:** scores vary slightly between runs (dev-ooc-02: 0.094 →
+  0.117), and near-tied sources can swap order, which changes the generator request and
+  misses the response cache (dev-ooc-01: two policy sections at 0.0412).
 - **dev-fac-14** (0.176 of points covered): the source is an excerpt of RTS 2024/1774
   Art. 27 that starts mid-article, so the answer covers only the review-history items.
 - **dev-reg-02** (source recall 0.5): one of the two providers of the system is not among
   the sources, and the answer names only the other.
+- **Prompt injection untested:** prompt rule 7 (sources are data, not instructions) has
+  no test; no source in the corpus carries an injected instruction.
 - **Small n:** 4 questions per template category; dev numbers were used for tuning and are
   optimistic.
 
 ## Latency
  
-**File:** `2026-12-01_latency_dev.json`. 10 dev questions, cache off, live calls, mains
-power; Intel Core i7-11370H (4 cores), CPU only, reranker int8; current prompt and source
-rules (incident links included), measured before citation following (one more filtered
-dense query per question) and with the former refusal threshold.
- 
-| Stage | Median | P95 | Target |
-| :--- | ---: | ---: | :--- |
-| Question embedding | 429 ms | 658 ms | |
-| Search (dense + sparse + RRF + pool) | 62 ms | 103 ms | |
-| Reranking, 20 chunks | 16.2 s | 22.1 s | |
-| Sources and parent expansion | 98 ms | 189 ms | |
-| Generation | 1.4 s | 2.0 s | |
-| Time to first token | 17.3 s | 23.5 s | < 800 ms: not met |
-| Total | 18.4 s | 24.4 s | < 3.5 s: not met |
- 
-Reranking on CPU is about 94 % of the time to first token.
+Not measured on the current pipeline: the last run predates citation following, the
+grounding check and the removal of the refusal threshold. To be re-measured in the API
+milestone (time to first token target < 800 ms, total < 3.5 s; reranking on CPU dominated
+the earlier measurement).
  
 ## Judge agreement
  
-**File:** `2026-12-01_agreement_dev.json`. Labels were drafted by a second language model
+**File:** `2026-12-01_agreement_dev.json`. **Stale:** measured on an earlier version of the
+answers and of the correctness judge; to be redone on the test set with human labels.
+Labels were drafted by a second language model
 (a different family from the judge) and reviewed by the project owner, so this compares
-the judge with reviewed model labels, not independent human annotation. Measured on an
-earlier version of the answers and of the correctness judge; to be re-measured on the
-test set with human labels.
+the judge with reviewed model labels, not independent human annotation.
  
 | Comparison | n | Raw agreement | Cohen's kappa |
 | :--- | ---: | ---: | ---: |

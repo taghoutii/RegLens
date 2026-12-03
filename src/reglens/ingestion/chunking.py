@@ -1,8 +1,8 @@
 """Chunking: parsed (masked) documents -> chunks with the canonical metadata
 
-Three strategies, to compare (structure_semantic, recursive, semantic). They differ only
-on regulation text; policy sections, incidents and providers are chunked the same way in
-all three.
+Two strategies, to compare (structure_semantic, the main one, and recursive, a baseline).
+They differ only on regulation text; policy sections, incidents and providers are chunked
+the same way in both.
 
 Other types (all strategies): 1 policy section = 1 chunk - 1 incident = 1 chunk (timeline,
 no monitoring noise, and a line with the durations computed from its timestamps) -
@@ -37,11 +37,9 @@ from reglens.ingestion.text_split import (
     sentence_spans,
 )
 
-Strategy = Literal["structure_semantic", "recursive", "semantic"]
-STRATEGIES: tuple[Strategy, ...] = ("structure_semantic", "recursive", "semantic")
-MAIN_STRATEGY: Strategy = "structure_semantic"  # the one indexed; the others are baselines
-BASELINES: tuple[Strategy, ...] = ("recursive", "semantic")
-ChunkKind = Literal["text", "policy_section", "incident", "provider"]
+Strategy = Literal["structure_semantic", "recursive"]
+STRATEGIES: tuple[Strategy, ...] = ("structure_semantic", "recursive")
+MAIN_STRATEGY: Strategy = "structure_semantic"  # the one used by the pipeline
 
 # Fixed namespace: the same inputs give the same chunk_id on every machine and every run.
 CHUNK_NAMESPACE = uuid.UUID("6f1d3c52-8a4e-4b7a-9c2e-0d5b7e1f2a90")
@@ -53,17 +51,13 @@ class Chunk(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     chunk_id: str
-    strategy: Strategy
-    kind: ChunkKind
     position: int  # index of the chunk inside its parent unit
     text: str
     n_tokens: int
     doc_id: str
-    parent_id: str
-    source: str
+    parent_id: str  # "dora#art-19": the article number is its suffix (article_number)
     type_doc: DocType
     reglement: str | None
-    article: str | None
     langue: Language
     references: list[str]
     context: str | None = None  # embedded in front of the text (see the module docstring)
@@ -76,6 +70,12 @@ class Chunk(BaseModel):
         if with_context and self.context:
             return self.context + "\n" + self.text
         return self.text
+
+
+def article_number(parent_id: str) -> str | None:
+    """ "dora#art-19" -> "19"; None for a recital, annex, policy section or record."""
+    _, sep, number = parent_id.partition("#art-")
+    return number if sep else None
 
 
 def chunk_id(doc_id: str, langue: str, parent_id: str, position: int, strategy: str) -> str:
@@ -134,7 +134,7 @@ class Chunker:
         if strategy == "structure_semantic":
             chunks = self._structure_chunks(doc, text_blocks)
         else:
-            chunks = self._stream_chunks(doc, text_blocks, strategy)
+            chunks = self._recursive_chunks(doc, text_blocks)
         if doc.type_doc == "regulations":
             contexts = unit_contexts(doc)
             for c in chunks:
@@ -161,8 +161,7 @@ class Chunker:
                                      ends_block=i == last)
                               for i, (s, e) in enumerate(spans))  # fmt: skip
             for pos, piece in enumerate(self._merge_small(pieces)):
-                chunks.append(self._make(doc, "structure_semantic", "text", piece.text,
-                                         parent_id, pos, unit[0].article))  # fmt: skip
+                chunks.append(self._make(doc, "structure_semantic", piece.text, parent_id, pos))
         return chunks
 
     def _semantic(self, text: str, doc: ParsedDocument, where: str, *, overlap: int) -> list[Span]:
@@ -194,11 +193,9 @@ class Chunker:
             out.append(piece)
         return out
 
-    # ---------- comparison strategies ----------
+    # ---------- baseline strategy ----------
 
-    def _stream_chunks(
-        self, doc: ParsedDocument, blocks: list[Block], strategy: Strategy
-    ) -> list[Chunk]:
+    def _recursive_chunks(self, doc: ParsedDocument, blocks: list[Block]) -> list[Chunk]:
         """Whole document as one text; units are only used afterwards, for metadata."""
         text, block_spans = "", []
         for b in blocks:
@@ -207,16 +204,8 @@ class Chunker:
             block_spans.append((len(text), len(text) + len(b.text)))
             text += b.text
         p = self.params
-        if strategy == "recursive":
-            spans = recursive_split(text, self.tools.tokens, max_tokens=p.max_tokens,
-                                    overlap=p.overlap)  # fmt: skip
-        else:
-            spans, _ = semantic_split(
-                text,
-                sentence_spans(text, self.tools.finder(doc.langue)),
-                self.tools.tokens, self.tools.similarities, threshold=p.threshold,
-                max_tokens=p.max_tokens, min_tokens=p.min_tokens, overlap=0,
-            )  # fmt: skip
+        spans = recursive_split(text, self.tools.tokens, max_tokens=p.max_tokens,
+                                overlap=p.overlap)  # fmt: skip
         chunks: list[Chunk] = []
         positions: dict[str, int] = defaultdict(int)
         for s, e in spans:
@@ -228,10 +217,8 @@ class Chunker:
             for size, i in overlaps:
                 weight[blocks[i].parent_id] += size
             parent_id = max(weight, key=lambda k: weight[k])  # unit holding most characters
-            article = next(blocks[i].article for _, i in overlaps
-                           if blocks[i].parent_id == parent_id)  # fmt: skip
-            chunks.append(self._make(doc, strategy, "text", text[s:e], parent_id,
-                                     positions[parent_id], article))  # fmt: skip
+            chunks.append(self._make(doc, "recursive", text[s:e], parent_id,
+                                     positions[parent_id]))  # fmt: skip
             positions[parent_id] += 1
         return chunks
 
@@ -248,7 +235,7 @@ class Chunker:
             else:
                 number = b.parent_id.rsplit("#s", 1)[-1]
                 text = f"{number}. {b.section}\n{b.text}"
-            chunk = self._make(doc, strategy, "policy_section", text, b.parent_id, 0, None)
+            chunk = self._make(doc, strategy, text, b.parent_id, 0)
             chunk.reglement = reglement
             chunk.context = context
             chunks.append(chunk)
@@ -272,7 +259,7 @@ class Chunker:
                 if r.get("event") in self.params.noise_events:
                     continue
                 lines.append(f"{r['timestamp']} {r['event']} ({r['status']}): {r['message']}")
-            chunk = self._make(doc, strategy, "incident", "\n".join(lines), b.parent_id, 0, None)
+            chunk = self._make(doc, strategy, "\n".join(lines), b.parent_id, 0)
             unit = _UNIT.search(str(records[0].get("owning_unit", ""))) if records else None
             classified = next((m.group(1) for r in records if r.get("event") == "classification"
                                and (m := _CLASSIFIED.search(str(r.get("message", ""))))),
@@ -283,38 +270,27 @@ class Chunker:
         return chunks
 
     def _provider_chunks(self, doc: ParsedDocument, strategy: Strategy) -> list[Chunk]:
-        return [self._make(doc, strategy, "provider", b.text, b.parent_id, 0, None)
-                for b in doc.blocks]  # fmt: skip
+        return [self._make(doc, strategy, b.text, b.parent_id, 0) for b in doc.blocks]
 
     # ---------- metadata ----------
 
-    def _make(
-        self,
-        doc: ParsedDocument,
-        strategy: Strategy,
-        kind: ChunkKind,
-        text: str,
-        parent_id: str,
-        position: int,
-        article: str | None,
-    ) -> Chunk:
+    def _make(self, doc: ParsedDocument, strategy: Strategy, text: str, parent_id: str,
+              position: int) -> Chunk:  # fmt: skip
+        """The strategy is part of the chunk id only (each strategy has its own folder and
+        collection)."""
         references: list[str] = []
         if doc.type_doc == "regulations":
             own = ref_key(doc.reglement) if doc.reglement else None
             references = find_references(text, own=own, acts=self.acts)
         return Chunk(
             chunk_id=chunk_id(doc.doc_id, doc.langue, parent_id, position, strategy),
-            strategy=strategy,
-            kind=kind,
             position=position,
             text=text,
             n_tokens=self.tools.tokens.count(text),
             doc_id=doc.doc_id,
             parent_id=parent_id,
-            source=doc.source,
             type_doc=doc.type_doc,
             reglement=doc.reglement,
-            article=article,
             langue=doc.langue,
             references=references,
         )

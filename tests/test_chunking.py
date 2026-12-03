@@ -12,6 +12,7 @@ from reglens.ingestion.chunking import (
     STRATEGIES,
     Chunker,
     ChunkParams,
+    article_number,
     chunk_id,
     unit_contexts,
 )
@@ -72,7 +73,7 @@ def test_required_1_no_chunk_crosses_an_article_and_metadata_is_filled() -> None
     art2 = [c for c in chunks if c.parent_id == "dora#art-2"]
     assert len(art2) >= 2  # the long paragraph was cut
     assert all(c.n_tokens <= PARAMS.max_tokens for c in chunks)
-    assert all(c.article == "2" for c in art2)
+    assert all(article_number(c.parent_id) == "2" for c in art2)
 
 
 def test_short_title_is_merged_with_its_paragraph() -> None:
@@ -145,7 +146,7 @@ def test_policy_and_incident_chunks() -> None:
                                        parent_id="incident_log#INC-1", kind="records",
                                        text="INC-1 | system x", records=events)])  # fmt: skip
     (inc,) = chunker().chunk(log, "structure_semantic")
-    assert inc.kind == "incident" and "CPU 93%" not in inc.text
+    assert inc.type_doc == "logs" and "CPU 93%" not in inc.text
     assert inc.text.splitlines() == [
         "INC-1 | system x",
         "t1 status_change (detected): Alert raised",
@@ -224,5 +225,5 @@ def test_one_chunk_per_provider_in_every_strategy() -> None:
     for strategy in STRATEGIES:
         chunks = chunker().chunk(register, strategy)
         assert [c.parent_id for c in chunks] == ["register#PRV-001", "register#PRV-002"]
-        assert all(c.kind == "provider" and c.context is None for c in chunks)
+        assert all(c.type_doc == "register" and c.context is None for c in chunks)
         assert chunks[0].text == line and all(required_fields_filled(c) for c in chunks)

@@ -99,7 +99,6 @@ class Source:
 class Answer:
     text: str
     refused: bool
-    top_score: float
     sources: list[Source] = field(default_factory=list)
     cited: list[str] = field(default_factory=list)  # parent_ids actually cited
     completion: Completion | None = None
@@ -464,7 +463,6 @@ class Prepared:
     """Everything decided before the LLM call."""
 
     langue: str
-    top_score: float
     sources: list[Source]
     body: dict[str, Any]  # the generator request
     ms: dict[str, float]
@@ -485,7 +483,6 @@ def prepare(question: str, langue: str, hits: list[Hit], *, model: str,
             acts: dict[str, str] | None = None,
             vector: list[float] | None = None) -> Prepared:  # fmt: skip
     """Sources and the generator request (no LLM call)."""
-    top = hits[0].score if hits else 0.0
     t0 = time.perf_counter()
     sources = choose_sources(question, langue, hits, qdrant=qdrant, collection=collection,
                              budget=budget, count=count, n_sources=n_sources,
@@ -495,7 +492,7 @@ def prepare(question: str, langue: str, hits: list[Hit], *, model: str,
     body = generator_body(question, langue, [source_block(s) for s in sources], model=model,
                           providers=providers, temperature=temperature,
                           max_tokens=max_tokens)  # fmt: skip
-    return Prepared(langue, top, sources, body, ms)
+    return Prepared(langue, sources, body, ms)
 
 
 async def complete(p: Prepared, llm: OpenRouterClient,
@@ -506,14 +503,14 @@ async def complete(p: Prepared, llm: OpenRouterClient,
     completion = await llm.chat(p.body)
     text = completion.text
     if is_refusal(text):
-        return Answer(text, True, p.top_score, p.sources, [], completion, p.ms, "model")
+        return Answer(text, True, p.sources, [], completion, p.ms, "model")
     items = grounding_check(text, [source_block(s) for s in p.sources], aliases) \
         if aliases is not None else []  # fmt: skip
     if items:
         logger.info("ungrounded answer replaced by the refusal: %s", "; ".join(items))
-        return Answer(REFUSAL[p.langue], True, p.top_score, p.sources, [], completion, p.ms,
+        return Answer(REFUSAL[p.langue], True, p.sources, [], completion, p.ms,
                       "guard", items)  # fmt: skip
-    return Answer(text, False, p.top_score, p.sources, cited_parents(text, p.sources),
+    return Answer(text, False, p.sources, cited_parents(text, p.sources),
                   completion, p.ms)  # fmt: skip
 
 

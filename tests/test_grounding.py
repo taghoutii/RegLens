@@ -56,7 +56,7 @@ def test_a_computed_incident_duration_counts_as_present() -> None:
 def prepared() -> Any:
     source = ans.Source("S1", "psd2", "psd2#rct-66", "en", "PSD2, Recital 66",
                         PSD2_RECITAL.split("\n", 1)[1])  # fmt: skip
-    return ans.Prepared("en", 0.9, [source], {"messages": []}, {})
+    return ans.Prepared("en", [source], {"messages": []}, {})
 
 
 def test_an_ungrounded_answer_becomes_the_refusal_flagged_as_the_guards() -> None:

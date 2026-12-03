@@ -13,7 +13,8 @@ questions are left out of those means; their best reranker score is reported apa
 next to the best score of the questions with evidence (information only: no score
 threshold decides a refusal). Hybrid = dense top-20 + sparse top-20 fused with RRF; the reranker
 reorders a pool of at most 20 (pinned ids, general and regulation-only hybrid hits; see
-reglens/retrieval/retriever.py). Latency per stage is recorded. Source recall: share of
+reglens/retrieval/retriever.py); its Recall@20 is not reported (the list is the pool
+itself, so it would repeat Recall@10). Source recall: share of
 the evidence among the sources the generator would receive (same selection, no LLM call).
 Writes results/<date>_retrieval_<split>.json (main strategy, pool of 20); an alternative
 configuration writes to results/ablations/: <date>_retrieval_<split>_<strategy>.json
@@ -72,13 +73,15 @@ def items(hits: list[Hit]) -> list[Evidence]:
     return [(str(h.payload["doc_id"]), h.parent_id) for h in hits]
 
 
-def metrics(ranked: list[Evidence], evidence: set[Evidence]) -> dict[str, float]:
-    return {
-        "recall@5": recall_at(ranked, evidence, 5),
-        "recall@10": recall_at(ranked, evidence, 10),
-        "recall@20": recall_at(ranked, evidence, 20),
-        "mrr@10": reciprocal_rank(ranked, evidence, 10),
-    }
+def metrics(ranked: list[Evidence], evidence: set[Evidence], *,
+            recall_20: bool = True) -> dict[str, float]:  # fmt: skip
+    """Recall@20 only where the list is longer than the reranked pool (dense, hybrid): for
+    the reranked list (the pool of 20 itself) it would repeat Recall@10."""
+    out = {"recall@5": recall_at(ranked, evidence, 5),
+           "recall@10": recall_at(ranked, evidence, 10)}  # fmt: skip
+    if recall_20:
+        out["recall@20"] = recall_at(ranked, evidence, 20)
+    return out | {"mrr@10": reciprocal_rank(ranked, evidence, 10)}
 
 
 def main() -> int:
@@ -117,7 +120,6 @@ def main() -> int:
     retriever = Retriever(settings, rerank=True, strategy=args.strategy)
     rows: dict[str, dict[str, list[dict[str, float]]]] = {c: defaultdict(list) for c in CONFIGS}
     per_question: list[dict[str, Any]] = []
-    latency: dict[str, list[float]] = defaultdict(list)
     source_rows: dict[str, list[float]] = defaultdict(list)
     links = IncidentLinks(
         settings.incident_rule_major,
@@ -130,8 +132,6 @@ def main() -> int:
     for i, q in enumerate(questions, 1):
         dense = retriever.search(q.question, mode="dense", k=K)
         hybrid = retriever.search(q.question, mode="hybrid", k=K, rerank=True)
-        for stage, ms in {**hybrid.ms, "dense_only": dense.ms["dense"]}.items():
-            latency[stage].append(ms)
         plain = hybrid.hybrid or []
         lists = {"dense": items(dense.hits), "hybrid": items(plain[:K]),
                  "hybrid_rerank": items(hybrid.hits)}  # fmt: skip
@@ -147,7 +147,7 @@ def main() -> int:
         if q.evidence:
             evidence = {(e.doc_id, e.parent_id) for e in q.evidence}
             for config, ranked in lists.items():
-                m = metrics(ranked, evidence)
+                m = metrics(ranked, evidence, recall_20=config != "hybrid_rerank")
                 rows[config][q.category].append(m)
                 rows[config]["all"].append(m)
                 record[config] = {k: round(v, 3) for k, v in m.items()}
@@ -175,8 +175,6 @@ def main() -> int:
     inc = [r["top_rerank_score"] for r in per_question if r["category"] != "out_of_corpus"]
     out_of_corpus = {"top_rerank_scores": sorted(ooc), "in_corpus_min": min(inc, default=None),
                      "in_corpus_median": statistics.median(inc) if inc else None}  # fmt: skip
-    lat = {s: {"median": round(statistics.median(v), 1), "max": round(max(v), 1)}
-           for s, v in latency.items()}  # fmt: skip
 
     print(
         f"\n{'config':<14} {'category':<18} {'n':>3} "
@@ -184,14 +182,14 @@ def main() -> int:
     )
     for c in CONFIGS:
         for cat, m in results[c].items():
+            r20 = f"{m['recall@20']:>6.3f}" if "recall@20" in m else f"{'-':>6}"
             print(f"{c:<14} {cat:<18} {m['n']:>3} {m['recall@5']:>6.3f} {m['recall@10']:>6.3f} "
-                  f"{m['recall@20']:>6.3f} {m['mrr@10']:>7.3f}")  # fmt: skip
+                  f"{r20} {m['mrr@10']:>7.3f}")  # fmt: skip
     print("\nsource recall: " + ", ".join(f"{c} {m['score']:.3f}"
                                           for c, m in source_recall.items()))  # fmt: skip
     print(f"\nout-of-corpus top rerank scores: {out_of_corpus['top_rerank_scores']}; "
           f"in-corpus min {out_of_corpus['in_corpus_min']}, "
           f"median {out_of_corpus['in_corpus_median']}")  # fmt: skip
-    print("latency (median ms): " + ", ".join(f"{s} {v['median']}" for s, v in lat.items()))
 
     path_out = write_result(out_dir, {
         "date": date.today().isoformat(), "name": name,
@@ -205,7 +203,6 @@ def main() -> int:
                    "rrf_k": settings.rrf_k, "reranker_max_length": settings.reranker_max_length,
                    "questions": len(questions), "golden_set": str(path)},
         "metrics": results, "source_recall": source_recall, "out_of_corpus": out_of_corpus,
-        "latency_ms": lat,
         "unlabelled_evidence": unlabelled,
         "per_question": per_question,
     })  # fmt: skip
