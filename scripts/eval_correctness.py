@@ -7,7 +7,7 @@ Usage (repository root, virtual environment active):
     python scripts/eval_correctness.py --answers results/<date>_generation_dev.json
 
 Reads the answers and the sources the generator read from --answers, by default the
-latest results/<date>_generation_dev.json (pilot files excluded); the generator is never
+latest results/<date>_generation_<split>.json (pilot files excluded); the generator is never
 called. Per answer:
   - verdict accuracy (questions with `expected_verdict`, out-of-corpus questions excluded:
     refusals are measured by the generation run): the judge extracts one label per scope
@@ -24,9 +24,10 @@ called. Per answer:
 Faithfulness and Answer Relevance are copied from the answers file; NaN scores are counted
 and reported, not averaged.
 Every score is reported per category with its n, plus a macro average (each category
-weighted equally). Writes results/<date>_correctness_dev.json and .md (not with --check);
-tagged answers (generation_dev_<tag>, see eval_generation.py --tag) give
-results/ablations/<date>_correctness_dev_<tag>.json only.
+weighted equally). Writes results/<date>_correctness_<split>.json and .md (--split, default
+dev; not with --check);
+tagged answers (generation_<split>_<tag>, see eval_generation.py --tag) give
+results/ablations/<date>_correctness_<split>_<tag>.json only.
 """
 
 import argparse
@@ -46,7 +47,6 @@ from reglens.corpus.sources import load_corpus
 from reglens.evaluation.correctness import (
     CORRECTNESS_PROMPT_HASH,
     FAITHFUL_THRESHOLD,
-    LABELS_FILE,
     VERDICT_PROMPT_HASH,
     check_citations,
     correctness_messages,
@@ -54,11 +54,12 @@ from reglens.evaluation.correctness import (
     correctness_score,
     facts_found,
     label_family,
+    labels_file,
     verdict_messages,
     verdict_schema,
 )
 from reglens.evaluation.golden_set import Question, load
-from reglens.evaluation.results import latest_result, write_result
+from reglens.evaluation.results import add_split_argument, latest_result, write_result
 from reglens.generation.openrouter import (
     BudgetExceededError,
     LLMError,
@@ -70,12 +71,13 @@ from reglens.text_facts import act_aliases
 logger = logging.getLogger("eval_correctness")
 
 
-def latest_generation(results_dir: Path) -> Path:
+def latest_generation(results_dir: Path, split: str) -> Path:
     """The latest full answers file of the main configuration (same-day reruns included;
     pilots and tagged variants are passed with --answers)."""
-    path = latest_result(results_dir, "generation_dev")
+    path = latest_result(results_dir, f"generation_{split}")
     if path is None:
-        raise FileNotFoundError("no results/*_generation_dev.json: run eval_generation.py first")
+        raise FileNotFoundError(f"no results/*_generation_{split}.json: run eval_generation.py "
+                                "first")  # fmt: skip
     return path
 
 
@@ -284,11 +286,13 @@ def write_labels(path: Path, records: list[dict[str, Any]], questions: dict[str,
 
 async def run(args: argparse.Namespace) -> int:
     settings = get_settings()
-    answers_file = Path(args.answers) if args.answers else latest_generation(settings.results_dir)
+    answers_file = (
+        Path(args.answers) if args.answers else latest_generation(settings.results_dir, args.split)
+    )
     generation = json.loads(answers_file.read_text(encoding="utf-8"))["per_question"]
     # a tagged variant of the answers (generation_dev_<tag>, maybe with a same-day _<n>)
     # gives its tag to the result file; a same-day rerun (_<n>) or a pilot is no variant
-    match = re.search(r"_generation_dev_([A-Za-z]\w*?)(?:_\d+)?$", answers_file.stem)
+    match = re.search(rf"_generation_{args.split}_([A-Za-z]\w*?)(?:_\d+)?$", answers_file.stem)
     variant = f"_{match.group(1)}" if match and match.group(1) != "pilot" else ""
     missing = [g["id"] for g in generation if not g["refused"] and "contexts" not in g]
     if missing:
@@ -296,13 +300,13 @@ async def run(args: argparse.Namespace) -> int:
                          "re-run eval_generation.py")  # fmt: skip
     questions = {q.id: q for q in load(settings.data_dir / "golden_set" / "questions.yaml")}
     if args.labels:
-        path = settings.data_dir / "golden_set" / LABELS_FILE
+        path = settings.data_dir / "golden_set" / labels_file(args.split)
         n = write_labels(path, generation, questions)
         logger.info("%d answered questions written to %s", n, path)
         return 0
     records = [g for g in generation if not args.only or g["id"] in args.only.split(",")]
     aliases = act_aliases(load_corpus(settings.data_dir / "sources.yaml"))
-    client = client_from_settings(run="correctness_dev")
+    client = client_from_settings(run=f"correctness_{args.split}")
     rows: list[dict[str, Any]] = []
     stopped = None
     try:
@@ -323,7 +327,7 @@ async def run(args: argparse.Namespace) -> int:
             "cached_calls": client.usage.cached}  # fmt: skip
     result = {
         "date": date.today().isoformat(),
-        "name": "correctness_dev" + variant + ("_pilot" if args.only else ""),
+        "name": f"correctness_{args.split}" + variant + ("_pilot" if args.only else ""),
         "config": {"answers_file": answers_file.name, "judge_model": settings.judge_model,
                    "temperature": settings.llm_temperature,
                    "reasoning_effort": settings.llm_reasoning_effort,
@@ -348,12 +352,14 @@ async def run(args: argparse.Namespace) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    add_split_argument(parser)
     parser.add_argument("--only", help="comma-separated question ids (pilot)")
     parser.add_argument("--answers", help="answers file (default: the latest full "
-                        "results/<date>_generation_dev.json)")  # fmt: skip
+                        "results/<date>_generation_<split>.json)")  # fmt: skip
     parser.add_argument("--check", action="store_true", help="print only; write nothing")
     parser.add_argument("--labels", action="store_true",
-                        help=f"write data/golden_set/{LABELS_FILE} (no judge call)")  # fmt: skip
+                        help="write data/golden_set/human_labels_<split>.csv "
+                             "(no judge call)")  # fmt: skip
     args = parser.parse_args()
     logging.basicConfig(level=get_settings().log_level, format="%(levelname)-7s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)

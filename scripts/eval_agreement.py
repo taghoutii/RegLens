@@ -1,10 +1,10 @@
-"""Agreement between the judge and the labels in data/golden_set/human_labels_dev.csv.
+"""Agreement between the judge and the labels in data/golden_set/human_labels_<split>.csv.
 
 Usage (repository root, virtual environment active):
     python scripts/eval_agreement.py
 
 Reads the labels (columns faithful, correct, verdict), the latest
-results/<date>_generation_dev.json (Faithfulness) and results/<date>_correctness_dev.json
+results/<date>_generation_<split>.json (Faithfulness) and results/<date>_correctness_<split>.json
 (answer correctness, verdicts). Three comparisons, each with raw agreement and Cohen's
 kappa:
   - faithful: the label against Faithfulness >= FAITHFUL_THRESHOLD (0.8, fixed in
@@ -16,9 +16,10 @@ kappa:
 Every disagreement is listed with the answer and the judge's reason. For Faithfulness the
 reasons are the statements Ragas judged unsupported, recovered by scoring those answers
 again through the response cache (no new call when the cache holds them).
-Writes results/<date>_agreement_dev.json and .md.
+Writes results/<date>_agreement_<split>.json and .md (--split, default dev).
 """
 
+import argparse
 import asyncio
 import csv
 import json
@@ -36,12 +37,12 @@ from ragas.metrics import Faithfulness
 from reglens.config import get_settings
 from reglens.evaluation.correctness import (
     FAITHFUL_THRESHOLD,
-    LABELS_FILE,
     agreement,
+    labels_file,
     parse_human_verdict,
 )
 from reglens.evaluation.ragas_bridge import RagasLLM
-from reglens.evaluation.results import latest_result, write_result
+from reglens.evaluation.results import add_split_argument, latest_result, write_result
 from reglens.generation.openrouter import client_from_settings
 
 logger = logging.getLogger("eval_agreement")
@@ -99,18 +100,19 @@ def markdown(result: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
-async def run() -> int:
+async def run(split: str) -> int:
     settings = get_settings()
-    labels_path = settings.data_dir / "golden_set" / LABELS_FILE
+    labels_file_name = labels_file(split)
+    labels_path = settings.data_dir / "golden_set" / labels_file_name
     with labels_path.open(encoding="utf-8-sig", newline="") as fh:
         labels = {r["id"]: r for r in csv.DictReader(fh, delimiter=";")}
     empty = [i for i, r in labels.items()
              if not r["faithful"].strip() or not r["correct"].strip()
              or (r["verdict_scopes"] and not r["verdict"].strip())]  # fmt: skip
     if empty:
-        raise SystemExit(f"{LABELS_FILE}: labels missing for {empty}")
-    gen_file = latest(settings.results_dir, "generation_dev")
-    cor_file = latest(settings.results_dir, "correctness_dev")
+        raise SystemExit(f"{labels_file_name}: labels missing for {empty}")
+    gen_file = latest(settings.results_dir, f"generation_{split}")
+    cor_file = latest(settings.results_dir, f"correctness_{split}")
     generation = {
         g["id"]: g for g in json.loads(gen_file.read_text(encoding="utf-8"))["per_question"]
     }
@@ -158,7 +160,7 @@ async def run() -> int:
 
     # Reasons behind the Faithfulness scores in disagreement (cached judge replies).
     faith_rows = [d for d in disagreements if d["measure"] == "faithful"]
-    client = client_from_settings(run="agreement_dev")
+    client = client_from_settings(run=f"agreement_{split}")
     try:
         for d in faith_rows:
             judge = RecordingLLM(client, model=settings.judge_model,
@@ -177,8 +179,9 @@ async def run() -> int:
         del d["contexts"], d["question"]
 
     result: dict[str, Any] = {
-        "date": date.today().isoformat(), "name": "agreement_dev",
-        "config": {"labels_file": f"data/golden_set/{LABELS_FILE}", "answers_file": gen_file.name,
+        "date": date.today().isoformat(), "name": f"agreement_{split}",
+        "config": {"labels_file": f"data/golden_set/{labels_file_name}",
+                   "answers_file": gen_file.name,
                    "correctness_file": cor_file.name, "judge_model": settings.judge_model,
                    "faithful_threshold": FAITHFUL_THRESHOLD},
         "cost": {"total_usd": round(client.usage.cost_usd, 5), "calls": client.usage.calls,
@@ -198,9 +201,12 @@ async def run() -> int:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    add_split_argument(parser)
+    args = parser.parse_args()
     logging.basicConfig(level=get_settings().log_level, format="%(levelname)-7s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
-    return asyncio.run(run())
+    return asyncio.run(run(args.split))
 
 
 if __name__ == "__main__":

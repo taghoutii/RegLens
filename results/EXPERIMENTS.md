@@ -98,8 +98,8 @@ ranked 11-20 before reranking), for about 4-5 s less reranking. Pool kept at 20.
  
 ## Answers
  
-**Files:** `2026-12-03_generation_dev.json` (answers, Faithfulness, Answer Relevance,
-refusals), `2026-12-03_correctness_dev.json` (verdicts, key facts, correctness,
+**Files:** `2026-12-12_generation_dev.json` (answers, Faithfulness, Answer Relevance,
+refusals), `2026-12-12_correctness_dev.json` (verdicts, key facts, correctness,
 citations). Generator `mistralai/mistral-small-2603` (provider Mistral), judge
 `google/gemini-3.1-flash-lite`, temperature 0, reranker int8, prompt hash `855e22af4a79`,
 citation following on, no refusal threshold, grounding check on.
@@ -176,7 +176,8 @@ Known limitations:
   received DORA Art. 11 and left out two points).
 - **int8 reranker variation:** scores vary slightly between runs (dev-ooc-02: 0.094 →
   0.117), and near-tied sources can swap order, which changes the generator request and
-  misses the response cache (dev-ooc-01: two policy sections at 0.0412).
+  misses the response cache (dev-ooc-01: two policy sections at 0.0412); quality vs fp32
+  not measured.
 - **dev-fac-14** (0.176 of points covered): the source is an excerpt of RTS 2024/1774
   Art. 27 that starts mid-article, so the answer covers only the review-history items.
 - **dev-reg-02** (source recall 0.5): one of the two providers of the system is not among

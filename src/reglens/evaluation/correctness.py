@@ -260,7 +260,14 @@ def correctness_score(points: Sequence[dict[str, Any]],
 # Faithfulness counts as "faithful" for the agreement with the labels from this score;
 # fixed before any label existed.
 FAITHFUL_THRESHOLD = 0.8
-LABELS_FILE = "human_labels_dev.csv"  # in data/golden_set/
+
+
+def labels_file(split: str) -> str:
+    """The human-label sheet of a split, in data/golden_set/."""
+    return f"human_labels_{split}.csv"
+
+
+LABELS_FILE = labels_file("dev")
 
 
 def parse_human_verdict(text: str) -> dict[str, str]:

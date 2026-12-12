@@ -37,7 +37,7 @@ from typing import Any
 from reglens.config import get_settings
 from reglens.corpus.sources import load_corpus
 from reglens.evaluation.golden_set import load, validate
-from reglens.evaluation.results import write_result
+from reglens.evaluation.results import add_split_argument, write_result
 from reglens.evaluation.retrieval_metrics import (
     Evidence,
     recall_at,
@@ -87,7 +87,7 @@ def metrics(ranked: list[Evidence], evidence: set[Evidence], *,
 def main() -> int:
     settings = get_settings()
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--split", choices=["dev", "test"], default="dev")
+    add_split_argument(parser)
     parser.add_argument("--strategy", choices=STRATEGIES, default=MAIN_STRATEGY)
     parser.add_argument("--pool", type=int, choices=[10, 20], default=20)
     args = parser.parse_args()
@@ -102,6 +102,9 @@ def main() -> int:
 
     path = settings.data_dir / "golden_set" / "questions.yaml"
     questions = [q for q in load(path) if q.split == args.split]
+    if not questions:  # nothing to evaluate: stop before loading any model
+        logger.error("no %s questions in %s", args.split, path)
+        return 1
     problems = validate(questions, labels(settings.processed_dir, MAIN_STRATEGY))
     if problems:
         logger.error("golden set invalid:\n  %s", "\n  ".join(problems))

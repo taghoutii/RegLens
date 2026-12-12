@@ -17,6 +17,7 @@ import sys
 import time
 
 from reglens.config import get_settings
+from reglens.ingestion.chunking import article_number
 from reglens.retrieval.retriever import Retriever
 from reglens.retrieval.search import DOC_TYPES, Hit
 
@@ -26,8 +27,8 @@ SNIPPET = 200
 def where(hit: Hit) -> str:
     p = hit.payload
     if p.get("type_doc") == "regulations":
-        return f"{p.get('reglement')} art. {p.get('article')}" if p.get("article") else \
-            str(p.get("reglement"))  # fmt: skip
+        article = article_number(hit.parent_id)
+        return f"{p.get('reglement')} art. {article}" if article else str(p.get("reglement"))
     return str(p.get("type_doc"))
 
 

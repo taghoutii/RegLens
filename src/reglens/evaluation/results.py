@@ -4,10 +4,22 @@ A result file is evidence, so it is never overwritten: a second run of the same
 experiment on the same day gets `_2`, then `_3`, ...
 """
 
+import argparse
 import json
 import re
 from pathlib import Path
 from typing import Any
+
+# Golden-set splits: dev (tuning allowed) is the default of every evaluation script; test
+# is run only once the test questions exist and tuning is over.
+SPLITS = ("dev", "test")
+DEFAULT_SPLIT = "dev"
+
+
+def add_split_argument(parser: argparse.ArgumentParser) -> None:
+    """The --split option shared by the evaluation scripts (default: dev)."""
+    parser.add_argument("--split", choices=SPLITS, default=DEFAULT_SPLIT,
+                        help="golden-set split to evaluate (default: dev)")  # fmt: skip
 
 
 def new_result_path(results_dir: Path, day: str, name: str) -> Path:

@@ -1,15 +1,15 @@
 {
-  "date": "2026-12-03",
+  "date": "2026-12-12",
   "name": "correctness_dev",
   "config": {
-    "answers_file": "2026-12-03_generation_dev.json",
+    "answers_file": "2026-12-12_generation_dev.json",
     "judge_model": "google/gemini-3.1-flash-lite",
     "temperature": 0.0,
     "reasoning_effort": "low",
     "faithful_threshold": 0.8,
     "verdict_prompt_hash": "b64b665fb021",
     "correctness_prompt_hash": "864787eba499",
-    "budget_usd": 0.01
+    "budget_usd": 0.02
   },
   "questions": 50,
   "stopped": null,

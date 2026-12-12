@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-03",
+  "date": "2026-12-12",
   "name": "generation_dev",
   "config": {
     "split": "dev",
@@ -33,7 +33,7 @@
       "policy_section": 3
     },
     "follow_citations": true,
-    "budget_usd": 0.01
+    "budget_usd": 0.02
   },
   "questions": 50,
   "stopped": null,
@@ -42,7 +42,7 @@
     "generator_usd": 0.00029,
     "judge_usd": 0.0,
     "calls": 1,
-    "cached_calls": 13
+    "cached_calls": 0
   },
   "cost_per_question_usd": 0.00029,
   "summary": {
@@ -53,8 +53,7 @@
         "faithfulness": 0.947,
         "answer_relevancy": 0.837,
         "faithfulness_nan": 0,
-        "answer_relevancy_nan": 0,
-        "cites_evidence": 16
+        "answer_relevancy_nan": 0
       },
       "logs": {
         "n": 4,
@@ -62,8 +61,7 @@
         "faithfulness": 0.9,
         "answer_relevancy": 0.836,
         "faithfulness_nan": 0,
-        "answer_relevancy_nan": 0,
-        "cites_evidence": 4
+        "answer_relevancy_nan": 0
       },
       "multi_hop": {
         "n": 8,
@@ -71,8 +69,7 @@
         "faithfulness": 0.818,
         "answer_relevancy": 0.748,
         "faithfulness_nan": 0,
-        "answer_relevancy_nan": 0,
-        "cites_evidence": 8
+        "answer_relevancy_nan": 0
       },
       "out_of_corpus": {
         "n": 14,
@@ -80,8 +77,7 @@
         "faithfulness": null,
         "answer_relevancy": null,
         "faithfulness_nan": 0,
-        "answer_relevancy_nan": 0,
-        "cites_evidence": 0
+        "answer_relevancy_nan": 0
       },
       "policy_compliance": {
         "n": 4,
@@ -89,8 +85,7 @@
         "faithfulness": 0.85,
         "answer_relevancy": 0.802,
         "faithfulness_nan": 0,
-        "answer_relevancy_nan": 0,
-        "cites_evidence": 3
+        "answer_relevancy_nan": 0
       },
       "register": {
         "n": 4,
@@ -98,8 +93,7 @@
         "faithfulness": 0.894,
         "answer_relevancy": 0.876,
         "faithfulness_nan": 0,
-        "answer_relevancy_nan": 0,
-        "cites_evidence": 4
+        "answer_relevancy_nan": 0
       }
     },
     "faithfulness": 0.897,
@@ -116,56 +110,55 @@
       "model": 0,
       "guard": 0
     },
-    "answers_with_citation": "35/36",
     "latency_ms": {
       "context": {
-        "median": 147.4,
-        "p95": 147.4,
+        "median": 129.8,
+        "p95": 129.8,
         "n": 1
       },
       "dense": {
-        "median": 10.0,
-        "p95": 10.0,
+        "median": 7.7,
+        "p95": 7.7,
         "n": 1
       },
       "embed": {
-        "median": 472.4,
-        "p95": 472.4,
+        "median": 462.8,
+        "p95": 462.8,
         "n": 1
       },
       "fuse": {
-        "median": 0.0,
-        "p95": 0.0,
+        "median": 0.1,
+        "p95": 0.1,
         "n": 1
       },
       "generation": {
-        "median": 883.0,
-        "p95": 883.0,
+        "median": 865.0,
+        "p95": 865.0,
         "n": 1
       },
       "pool": {
-        "median": 22.6,
-        "p95": 22.6,
+        "median": 15.1,
+        "p95": 15.1,
         "n": 1
       },
       "rerank": {
-        "median": 17149.8,
-        "p95": 17149.8,
+        "median": 18756.6,
+        "p95": 18756.6,
         "n": 1
       },
       "sparse": {
-        "median": 13.4,
-        "p95": 13.4,
+        "median": 26.5,
+        "p95": 26.5,
         "n": 1
       },
       "total": {
-        "median": 18725.8,
-        "p95": 18725.8,
+        "median": 20288.3,
+        "p95": 20288.3,
         "n": 1
       },
       "ttft": {
-        "median": 18570.6,
-        "p95": 18570.6,
+        "median": 20182.6,
+        "p95": 20182.6,
         "n": 1
       }
     }
@@ -2117,37 +2110,35 @@
       "refused_by": "model",
       "ungrounded": [],
       "generated": null,
-      "top_score": 0.0412,
       "pinned": 0,
       "candidates": 20,
       "sources": [
         "POL-030#s1",
         "POL-050#s1",
+        "POL-029#s1",
         "POL-039#s1",
-        "POL-009#s1",
         "mica#art-36"
       ],
       "contexts": [
         "[S1] POL-030 — 1. Purpose and scope (POL-030, en)\nCrypto-Asset Custody and Safeguarding Policy — Group IT\n1. Purpose and scope\nThis policy describes how Velora Fintech SAS (Group IT) holds and safeguards crypto-assets on behalf of clients, as a crypto-asset service provider under Regulation (EU) 2023/1114 (MiCA).",
         "[S2] POL-050 — 1. Purpose and scope (POL-050, en)\nCrypto-Asset Custody and Safeguarding Policy — Group IT\n1. Purpose and scope\nThis policy describes how Velora Fintech SAS (Group IT) holds and safeguards crypto-assets on behalf of clients, as a crypto-asset service provider under Regulation (EU) 2023/1114 (MiCA).",
-        "[S3] POL-039 — 1. Purpose and scope (POL-039, en)\nAI Credit Scoring Governance Policy — Consumer Lending\n1. Purpose and scope\nThis policy governs the credit scoring model used by Velora Fintech SAS (Consumer Lending) to assess the creditworthiness of natural persons. Under Regulation (EU) 2024/1689 (AI Act), such a system is classified as high-risk.",
-        "[S4] POL-009 — 1. Purpose and scope (POL-009, en)\nAI Credit Scoring Governance Policy — Consumer Lending\n1. Purpose and scope\nThis policy governs the credit scoring model used by Velora Fintech SAS (Consumer Lending) to assess the creditworthiness of natural persons. Under Regulation (EU) 2024/1689 (AI Act), such a system is classified as high-risk.",
+        "[S3] POL-029 — 1. Purpose and scope (POL-029, en)\nAI Credit Scoring Governance Policy — Consumer Lending\n1. Purpose and scope\nThis policy governs the credit scoring model used by Velora Fintech SAS (Consumer Lending) to assess the creditworthiness of natural persons. Under Regulation (EU) 2024/1689 (AI Act), such a system is classified as high-risk.",
+        "[S4] POL-039 — 1. Purpose and scope (POL-039, en)\nAI Credit Scoring Governance Policy — Consumer Lending\n1. Purpose and scope\nThis policy governs the credit scoring model used by Velora Fintech SAS (Consumer Lending) to assess the creditworthiness of natural persons. Under Regulation (EU) 2024/1689 (AI Act), such a system is classified as high-risk.",
         "[S5] MiCA, Art. 36 (excerpt) (mica, fr)\nMiCA — Article 36 — Obligation de disposer d’une réserve d’actifs, et composition et gestion de cette réserve d’actifs\nArticle 36 — Obligation de disposer d’une réserve d’actifs, et composition et gestion de cette réserve d’actifs\n1. Les émetteurs de jetons se référant à un ou des actifs constituent et maintiennent à tout moment une réserve d’actifs.\nLa réserve d’actifs est composée et gérée de manière:\na) à couvrir les risques associés aux actifs auxquels se réfèrent les jetons se référant à un ou des actifs; et\nb) à faire face aux risques de liquidité associés au droit de remboursement permanent dont bénéficient les détenteurs.\n2. La réserve d’actifs est juridiquement séparée du patrimoine des émetteurs, ainsi que de la réserve d’actifs d’autres jetons se référant à un ou des actifs, dans l’intérêt des détenteurs de jetons se référant à un ou des actifs, conformément au droit applicable, de sorte que les créanciers des émetteurs ne puissent faire valoir aucun droit sur la réserve d’actifs, en particulier en cas d’insolvabilité.\n3. Les émetteurs de jetons se référant à un ou des actifs veillent à ce que la réserve d’actifs soit fonctionnellement séparée de leur patrimoine, ainsi que de la réserve d’actifs d’autres jetons.\n4. L’ABE élabore, en étroite coopération avec l’AEMF et la BCE, des projets de normes techniques de réglementation précisant davantage les exigences de liquidité, en tenant compte de la taille, de la complexité et de la nature de la réserve d’actifs et du jeton se référant à un ou des actifs.\nLes normes techniques de réglementation établissent notamment:\na) le pourcentage pertinent de la réserve d’actifs en fonction des échéances quotidiennes, y compris le pourcentage d’accords de prise en pension pouvant être résiliés avec un préavis d’un jour ouvrable, ou le pourcentage d’espèces pouvant être retirées avec un préavis d’un jour ouvrable;\nb) le pourcentage pertinent de la réserve d’actifs en fonction des échéances hebdomadaires, y compris le pourcentage d’accords de prise en pension pouvant être résiliés avec un préavis de cinq jours ouvrables, ou le pourcentage d’espèces pouvant être retirées avec un préavis de cinq jours ouvrables;\nc) d’autres échéances pertinentes et des techniques globales de gestion de la liquidité;\nd) les montants minimaux des dépôts devant être faits, dans chaque monnaie officielle référencée, dans les établissements de crédit et qui ne peuvent être inférieurs à 30 % du montant de référence dans chaque monnaie officielle.\nAux fins du deuxième alinéa, points a), b) et c), l’ABE tient compte, entre autres, des seuils applicables fixés à l’article 52 de la directive 2009/65/CE.\nL’ABE soumet les projets de normes techniques de réglementation visés au premier alinéa à la Commission au plus tard le 30 juin 2024.\nLa Commission est habilitée à compléter le présent règlement en adoptant les normes techniques de réglementation visées au premier alinéa du présent paragraphe conformément aux articles 10 à 14 du règlement (UE) n o 1093/2010.\n5. Les émetteurs qui offrent au public deux jetons se référant à un ou des actifs ou plus gèrent et maintiennent pour chaque jeton se référant à un ou des actifs des groupes de réserves d’actifs séparés. Chacun de ces groupes de réserves d’actifs est géré séparément.\nLorsque différents émetteurs de jetons se référant à un ou des actifs offrent au public le même jeton se référant à un ou des actifs, ces émetteurs ne gèrent et ne maintiennent qu’une seule réserve d’actifs pour ce jeton se référant à un ou des actifs.\n6. Les organes de direction des émetteurs de jetons se référant à un ou des actifs assurent une gestion efficace et prudente de la réserve d’actifs. Les émetteurs veillent à ce que l’émission et le remboursement de jetons se référant à un ou des actifs s’accompagnent toujours d’une augmentation ou diminution correspondante de la réserve d’actifs.\n7. L’émetteur d’un jeton se référant à un ou des actifs détermine la valeur agrégée de la réserve d’actifs en se fondant sur les prix du marché. Sa valeur agrégée est au moins égale à la valeur agrégée des créances qu’ont sur l’émetteur les détenteurs du jeton se référant à un ou des actifs en circulation."
       ],
-      "request_key": "668f539b09de776c31bf1433335ba2de99bd40f4a53b61df4ab24f9959b2248f",
+      "request_key": "2fcb318c971c00d2afa56c4b329c96818d5dde625cec510a9214fc1db3402f57",
       "cited": [],
-      "cites_evidence": null,
       "ms": {
-        "embed": 472.4,
-        "dense": 10.0,
-        "sparse": 13.4,
-        "fuse": 0.0,
-        "pool": 22.6,
-        "rerank": 17149.8,
-        "context": 147.4,
-        "ttft": 18570.6,
-        "generation": 883.0,
-        "total": 18725.8
+        "embed": 462.8,
+        "dense": 7.7,
+        "sparse": 26.5,
+        "fuse": 0.1,
+        "pool": 15.1,
+        "rerank": 18756.6,
+        "context": 129.8,
+        "ttft": 20182.6,
+        "generation": 865.0,
+        "total": 20288.3
       },
       "cached": false,
       "generator": {
@@ -2207,7 +2198,8 @@
         "cost_usd": 0.0,
         "input_tokens": 2029,
         "output_tokens": 13
-      }
+      },
+      "reused": true
     },
     {
       "id": "dev-ooc-03",
@@ -2254,7 +2246,8 @@
         "cost_usd": 0.0,
         "input_tokens": 1728,
         "output_tokens": 12
-      }
+      },
+      "reused": true
     },
     {
       "id": "dev-ooc-04",
@@ -2305,7 +2298,8 @@
         "cost_usd": 0.0,
         "input_tokens": 1645,
         "output_tokens": 13
-      }
+      },
+      "reused": true
     },
     {
       "id": "dev-ooc-05",
@@ -2356,7 +2350,8 @@
         "cost_usd": 0.0,
         "input_tokens": 1813,
         "output_tokens": 52
-      }
+      },
+      "reused": true
     },
     {
       "id": "dev-ooc-06",
@@ -2405,7 +2400,8 @@
         "cost_usd": 0.0,
         "input_tokens": 1979,
         "output_tokens": 13
-      }
+      },
+      "reused": true
     },
     {
       "id": "dev-ooc-07",
@@ -2452,7 +2448,8 @@
         "cost_usd": 0.0,
         "input_tokens": 1718,
         "output_tokens": 134
-      }
+      },
+      "reused": true
     },
     {
       "id": "dev-ooc-08",
@@ -2501,7 +2498,8 @@
         "cost_usd": 0.0,
         "input_tokens": 1782,
         "output_tokens": 13
-      }
+      },
+      "reused": true
     },
     {
       "id": "dev-ooc-09",
@@ -2552,7 +2550,8 @@
         "cost_usd": 0.0,
         "input_tokens": 1909,
         "output_tokens": 12
-      }
+      },
+      "reused": true
     },
     {
       "id": "dev-ooc-10",
@@ -2599,7 +2598,8 @@
         "cost_usd": 0.0,
         "input_tokens": 1913,
         "output_tokens": 13
-      }
+      },
+      "reused": true
     },
     {
       "id": "dev-ooc-11",
@@ -2650,7 +2650,8 @@
         "cost_usd": 0.0,
         "input_tokens": 1931,
         "output_tokens": 40
-      }
+      },
+      "reused": true
     },
     {
       "id": "dev-ooc-12",
@@ -2701,7 +2702,8 @@
         "cost_usd": 0.0,
         "input_tokens": 1901,
         "output_tokens": 13
-      }
+      },
+      "reused": true
     },
     {
       "id": "dev-ooc-13",
@@ -2752,7 +2754,8 @@
         "cost_usd": 0.0,
         "input_tokens": 1776,
         "output_tokens": 12
-      }
+      },
+      "reused": true
     },
     {
       "id": "dev-ooc-14",
@@ -2803,7 +2806,8 @@
         "cost_usd": 0.0,
         "input_tokens": 1881,
         "output_tokens": 13
-      }
+      },
+      "reused": true
     }
   ]
 }

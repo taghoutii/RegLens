@@ -1,6 +1,6 @@
-# Answer correctness (dev, 2026-12-03)
+# Answer correctness (dev, 2026-12-12)
 
-Answers from `2026-12-03_generation_dev.json`; judge `google/gemini-3.1-flash-lite`. Macro = categories weighted equally.
+Answers from `2026-12-12_generation_dev.json`; judge `google/gemini-3.1-flash-lite`. Macro = categories weighted equally.
 
 ## Verdict accuracy (macro 0.889)
 

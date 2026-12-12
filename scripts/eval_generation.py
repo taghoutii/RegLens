@@ -50,7 +50,7 @@ from reglens.config import Settings, get_settings
 from reglens.corpus.sources import load_corpus
 from reglens.evaluation.golden_set import Question, load
 from reglens.evaluation.ragas_bridge import RagasEmbeddings, RagasLLM
-from reglens.evaluation.results import write_result
+from reglens.evaluation.results import add_split_argument, write_result
 from reglens.generation.answer import (
     PROMPT_HASH,
     IncidentLinks,
@@ -259,7 +259,7 @@ def markdown(result: dict[str, Any]) -> str:
 
 async def run(args: argparse.Namespace) -> int:
     settings = get_settings()
-    split = "dev"
+    split = args.split
     variant = f"_{args.tag}" if args.tag else ""  # suffix of the result and resume files
     questions = [q for q in load(settings.data_dir / "golden_set" / "questions.yaml")
                  if q.split == split]  # fmt: skip
@@ -268,6 +268,9 @@ async def run(args: argparse.Namespace) -> int:
     if args.latency:  # questions that reach the generator
         questions = [q for q in pilot_order(questions)
                      if q.category != "out_of_corpus"][: args.latency]  # fmt: skip
+    if not questions:  # nothing to evaluate: stop before loading any model or calling an LLM
+        logger.error("no %s questions in the golden set", split)
+        return 1
     retriever = Retriever(settings, rerank=True)
     if args.verify:
         return verify(Path(args.verify), questions, retriever, settings)
@@ -398,6 +401,7 @@ def verify(answers_file: Path, questions: list[Question], retriever: Retriever,
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    add_split_argument(parser)
     parser.add_argument("--pilot", type=int, metavar="N", help="pilot on N questions")
     parser.add_argument("--estimate-for", type=int, default=32)
     parser.add_argument(
