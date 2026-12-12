@@ -24,8 +24,8 @@ called. Per answer:
 Faithfulness and Answer Relevance are copied from the answers file; NaN scores are counted
 and reported, not averaged.
 Every score is reported per category with its n, plus a macro average (each category
-weighted equally). Writes results/<date>_correctness_<split>.json and .md (--split, default
-dev; not with --check);
+weighted equally). Writes results/<date>_correctness_<split>.json (--split, default dev; not
+with --check); the summary is printed;
 tagged answers (generation_<split>_<tag>, see eval_generation.py --tag) give
 results/ablations/<date>_correctness_<split>_<tag>.json only.
 """
@@ -240,7 +240,7 @@ def summarize(rows: list[dict[str, Any]], generation: list[dict[str, Any]]) -> d
 def markdown(result: dict[str, Any]) -> str:
     s = result["summary"]
     cfg = result["config"]
-    lines = [f"# Answer correctness (dev, {result['date']})", "",
+    lines = [f"# Answer correctness ({result['name']}, {result['date']})", "",
              f"Answers from `{cfg['answers_file']}`; judge `{cfg['judge_model']}`. "
              "Macro = categories weighted equally.", ""]  # fmt: skip
     for key, title in [("verdict_accuracy", "Verdict accuracy"),
@@ -344,9 +344,7 @@ async def run(args: argparse.Namespace) -> int:
     if not args.check and variant:  # a tagged variant: JSON only, in results/ablations/
         logger.info("result written to %s", write_result(settings.ablations_dir, result))
     elif not args.check:
-        path = write_result(settings.results_dir, result)
-        path.with_suffix(".md").write_text(markdown(result), encoding="utf-8")
-        logger.info("result written to %s", path)
+        logger.info("result written to %s", write_result(settings.results_dir, result))
     return 1 if stopped else 0
 
 

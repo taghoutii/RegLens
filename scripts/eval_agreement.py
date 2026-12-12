@@ -16,7 +16,7 @@ kappa:
 Every disagreement is listed with the answer and the judge's reason. For Faithfulness the
 reasons are the statements Ragas judged unsupported, recovered by scoring those answers
 again through the response cache (no new call when the cache holds them).
-Writes results/<date>_agreement_<split>.json and .md (--split, default dev).
+Writes results/<date>_agreement_<split>.json (--split, default dev); the summary is printed.
 """
 
 import argparse
@@ -194,9 +194,7 @@ async def run(split: str) -> int:
     print(markdown(result))
     print(f"cost ${result['cost']['total_usd']} ({result['cost']['calls']} calls, "
           f"{result['cost']['cached_calls']} cached)")  # fmt: skip
-    path = write_result(settings.results_dir, result)
-    path.with_suffix(".md").write_text(markdown(result), encoding="utf-8")
-    logger.info("result written to %s", path)
+    logger.info("result written to %s", write_result(settings.results_dir, result))
     return 0
 
 
