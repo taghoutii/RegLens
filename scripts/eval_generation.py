@@ -25,7 +25,8 @@ Each answer is appended to data/cache/eval/generation_<split>.jsonl with the has
 generator request (prompt, source blocks, model settings); a rerun reuses a stored answer
 only when the rebuilt request has the same hash, so any change to retrieval, sources or
 prompt produces a new answer. LLM responses are also cached by request. Writes
-results/<date>_generation_<split>[_pilot].json and .md (not with --check or --verify);
+results/<date>_generation_<split>[_pilot].json (not with --check or --verify; the summary
+is printed);
 with --tag, results/ablations/<date>_generation_<split>_<tag>.json only.
 """
 
@@ -356,10 +357,7 @@ async def run(args: argparse.Namespace) -> int:
     if not args.check and args.tag:  # a variant: JSON only, in results/ablations/
         logger.info("result written to %s", write_result(settings.ablations_dir, result))
     elif not args.check:
-        path = write_result(settings.results_dir, result)
-        md = path.with_suffix(".md")
-        md.write_text(markdown(result), encoding="utf-8")
-        logger.info("result written to %s and %s", path, md)
+        logger.info("result written to %s", write_result(settings.results_dir, result))
     if args.pilot and per_question is not None:
         print(f"estimate: ${per_question:.4f} per question x {args.estimate_for} = "
               f"${per_question * args.estimate_for:.2f}")  # fmt: skip

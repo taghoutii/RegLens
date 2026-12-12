@@ -94,6 +94,7 @@ python scripts/eval_generation.py --latency 10   # latency, response cache off
 python scripts/eval_correctness.py            # verdicts, key facts, correctness, citations,
                                               # source recall (judge calls, paid)
 python scripts/eval_agreement.py              # judge vs labels (data/golden_set/human_labels_dev.csv)
+# every eval script takes --split test for the test golden set (default: dev)
 
 python scripts/demo_search.py "When must a major ICT incident be notified?" --k 5
 python scripts/demo_search.py "failed authentication attempts" --rerank --lang en --type regulation

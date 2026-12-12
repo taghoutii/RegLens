@@ -4,7 +4,7 @@
 **Projet :** RegLens — Assistant de conformité réglementaire pour fintechs européennes
 **Corpus :** textes réglementaires UE (FR + EN), politiques internes synthétiques (avec fausses PII), journal d'incidents TIC synthétique, registre synthétique des prestataires TIC. Rapports bancaires et extraction de tableaux hors périmètre.
 **Cas d'usage :** recherche réglementaire, renvois entre articles, conformité des politiques, délais de déclaration des incidents, surveillance des prestataires TIC, obligations de paiement, refus hors corpus.
-**Golden set :** 150 questions annotées — 60 factuelles, 30 multi-sauts, 15 logs, 15 hors corpus, et 30 questions dont la catégorie remplace l'ancienne catégorie « tableaux » (registre ou conformité ; décidée au début de la Phase 4).
+**Golden set :** 112 questions annotées, en deux parties : un jeu de développement de 50 questions (16 factuelles, 8 multi-sauts, 4 registre, 4 conformité des politiques, 4 logs, 14 hors corpus), sur lequel le système est réglé, et un jeu de test de 62 questions (16 factuelles, 12 multi-sauts, 8 registre, 8 conformité des politiques, 8 logs, 10 hors corpus), écrit avant toute réponse du système et jamais utilisé pour le réglage.
 
 ---
 
@@ -33,7 +33,7 @@
 | :-: | :--- | :--- | :-: |
 | **US-09** | **Tracing MLOps Distribué (Langfuse)**<br>En tant que responsable IA, je veux tracer chaque étape pour trouver ce qui ralentit le système. | - Latence par étape : cache, embedding, recherche, reranking, LLM (et routeur s'il existe).<br>- Tokens consommés et coût estimé par requête.<br>- Suivi du TTFT P95. | **S3 / S4** |
 | **US-10** | **Cache Sémantique Redis**<br>En tant qu'architecte, je veux réutiliser les réponses aux questions similaires pour gagner du temps et des appels LLM. | - Similarité $> 0.95$ (mêmes filtres) → réponse en $< 50$ ms.<br>- Cache vidé à chaque nouvelle ingestion (TTL 24 h configurable).<br>- Taux de hit suivi dans Langfuse. | **S4** |
-| **US-11** | **Évaluation Continue Ragas**<br>En tant que Data Scientist, je veux évaluer automatiquement les réponses sur le golden set. | - Évaluation chaque nuit sur 150 questions : Faithfulness $\ge 0.85$, Answer Relevance $\ge 0.80$.<br>- 30 questions en CI : merge bloqué si Faithfulness $< 0.80$.<br>- Modèle juge différent du modèle qui répond ; scores historisés dans Langfuse. | **S3** |
+| **US-11** | **Évaluation Continue Ragas**<br>En tant que Data Scientist, je veux évaluer automatiquement les réponses sur le golden set. | - Évaluation chaque nuit sur le golden set (112 questions, dont les 62 du jeu de test) : Faithfulness $\ge 0.85$, Answer Relevance $\ge 0.80$.<br>- 30 questions en CI : merge bloqué si Faithfulness $< 0.80$.<br>- Modèle juge différent du modèle qui répond ; scores historisés dans Langfuse. | **S3** |
 
 ---
 
@@ -46,7 +46,7 @@
 | **US-12** | **Manifestes Kubernetes de Déploiement** | Deployments (API, worker, front), Services, ConfigMaps, Secrets, Ingress et HPA ; testé sur kind ou minikube. |
 | **US-13** | **Routage Agentique Multi-Outils (Query Routing)** | Routeur sémantique sans LLM (< 50 ms) : compare la question à 10–20 exemples par route. Routes : recherche hybride (par défaut), requête SQL sur le journal des incidents et le registre (text-to-SQL par le LLM), calculatrice (délais, totaux), graphe (US-15). Bonne route choisie sur $\ge 90\%$ du golden set. |
 | **US-14** | **Agrégations Exactes sur les Enregistrements** | Journal des incidents et registre chargés dans une base relationnelle ; réponses chiffrées exactes (comptages, délais, totaux par unité ou prestataire) via US-13. Un jeu de questions d'agrégation est défini avec ses réponses tirées de la vérité terrain. |
-| **US-15** | **GraphRAG des Renvois Réglementaires** *(ajout RegLens)* | Graphe Neo4j des renvois entre articles (regex) et des obligations (LLM) ; Neo4j renvoie les articles liés, leur texte est lu dans Qdrant. Gain de Recall@5 mesuré sur les 30 questions multi-sauts par rapport à la recherche hybride seule. |
+| **US-15** | **GraphRAG des Renvois Réglementaires** *(ajout RegLens)* | Graphe Neo4j des renvois entre articles (regex) et des obligations (LLM) ; Neo4j renvoie les articles liés, leur texte est lu dans Qdrant. Gain de Recall@5 mesuré sur les 12 questions multi-sauts du jeu de test par rapport à la recherche hybride seule. |
 
 ---
 

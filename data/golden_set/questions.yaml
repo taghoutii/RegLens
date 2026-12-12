@@ -1,6 +1,7 @@
 # RegLens golden set. Evidence = parent units (doc_id, parent_id), valid across chunking
 # strategies and in either language. Synthetic-data answers come from data/ground_truth/.
-# split: dev (tuning allowed) or test (never tuned on).
+# split: dev (tuning allowed) or test (never tuned on). A question without a split field
+# is dev; test questions carry split: test.
 #
 # Guidelines for writing questions (dev and test sets):
 # - reference_answer contains only what the question asks, as stated in the evidence
@@ -770,5 +771,983 @@ questions:
       banques ?
     evidence: []
     reference_answer: Le droit suisse (circulaires FINMA) n'est pas dans le corpus, pas de réponse possible.
+    answer_source: manual
+    expected_verdict: "REFUSAL"
+  # ==================== TEST SET (split: test; 62 questions, written and reviewed on
+  # 2026-12-12 before any system answer to them was seen; never tuned on) ====================
+  # ---------- test: factual (Ragas test candidates chosen by the owner on 2026-12-12; questions
+  # reworded to name the act where ambiguous, references written from the evidence article) ----------
+  - id: test-fac-01
+    category: factual
+    language: en
+    split: test
+    question: Under DORA, what qualities must the ICT systems, protocols and tools we use to manage
+      ICT risk have?
+    evidence:
+    - {doc_id: dora, parent_id: "dora#art-7"}
+    reference_answer: "The entity uses and maintains updated ICT systems, protocols and tools that are appropriate to the magnitude of the operations supporting its activities, in line with proportionality; reliable; equipped with sufficient capacity to accurately process the data needed for its activities and the timely provision of services, and to deal with peak order, message or transaction volumes, including when new technology is introduced; and technologically resilient, to deal with additional information processing needs under stressed market conditions or other adverse situations."
+    reference_points:
+      - "The ICT systems, protocols and tools are used and maintained updated."
+      - "They are appropriate to the magnitude of the operations supporting the entity's activities, in line with proportionality."
+      - "They are reliable."
+      - "They have sufficient capacity to accurately process the data needed for activities and the timely provision of services, and to deal with peak order, message or transaction volumes, including when new technology is introduced."
+      - "They are technologically resilient, to deal with additional information processing needs under stressed market conditions or other adverse situations."
+    answer_source: manual
+  - id: test-fac-02
+    category: factual
+    language: en
+    split: test
+    question: We are registered as an electronic money institution under the EMD2 optional exemption.
+      What must we notify or report to the competent authorities?
+    evidence:
+    - {doc_id: emd2, parent_id: "emd2#art-9"}
+    reference_answer: "The registered legal person notifies the competent authorities of any change in its situation that is relevant to the conditions of the exemption, and reports on its average outstanding electronic money at least annually, on a date specified by the competent authorities."
+    reference_points:
+      - "It notifies the competent authorities of any change in its situation that is relevant to the conditions of the exemption."
+      - "It reports on its average outstanding electronic money at least annually, on a date specified by the competent authorities."
+    answer_source: manual
+  - id: test-fac-03
+    category: factual
+    language: en
+    split: test
+    question: Which identifiers must we use for our ICT third-party service providers in the DORA
+      register of information?
+    evidence:
+    - {doc_id: dora_its_register_of_information, parent_id: "dora_its_register_of_information#art-3"}
+    reference_answer: "A valid and active legal entity identifier (LEI) or European Unique Identifier (EUID), and both where available, for every ICT third-party service provider that is a legal person, except individuals acting in a business capacity. For an ICT service supporting a critical or important function, the entity ensures through the direct provider that the subcontractors in the register that effectively underpin that service use a valid and active LEI or provide their EUID, and both where available, unless they are individuals acting in a business capacity."
+    reference_points:
+      - "A valid and active LEI or EUID, and both where available, is used for every ICT third-party service provider that is a legal person."
+      - "Individuals acting in a business capacity are excepted."
+      - "For an ICT service supporting a critical or important function, the entity ensures through the direct provider that the subcontractors that effectively underpin it use a valid and active LEI or provide their EUID, and both where available."
+    answer_source: manual
+  - id: test-fac-04
+    category: factual
+    language: en
+    split: test
+    question: When the interest rate on a customer's payment account changes in line with the agreed
+      reference rate, can we apply it straight away, and how must we tell the customer?
+    evidence:
+    - {doc_id: psd2, parent_id: "psd2#art-54"}
+    reference_answer: "Yes, changes in interest or exchange rates may be applied immediately and without notice, provided that this right is agreed in the framework contract and the changes are based on the agreed reference rates. The customer is informed of any change in the interest rate at the earliest opportunity, in the same way as the framework contract information is provided, unless a specific frequency or manner has been agreed."
+    reference_points:
+      - "Changes in interest or exchange rates may be applied immediately and without notice if this right is agreed in the framework contract and the changes are based on the agreed reference rates."
+      - "The customer is informed of any change in the interest rate at the earliest opportunity, in the same way as the framework contract information is provided, unless a specific frequency or manner has been agreed."
+    answer_source: manual
+  - id: test-fac-05
+    category: factual
+    language: en
+    split: test
+    question: Do we need strong customer authentication when a customer sets up a series of recurring
+      payments of the same amount to the same payee, and for the later payments in the series?
+    evidence:
+    - {doc_id: psd2_rts_sca, parent_id: "psd2_rts_sca#art-14"}
+    reference_answer: "Strong customer authentication is applied when the payer creates, amends or initiates for the first time a series of recurring transactions with the same amount and the same payee. The subsequent payments of the series may be initiated without strong customer authentication, subject to the general authentication requirements."
+    reference_points:
+      - "Strong customer authentication is applied when the payer creates, amends or initiates for the first time a series of recurring transactions with the same amount and the same payee."
+      - "The subsequent payments of the series may be initiated without strong customer authentication, subject to the general authentication requirements."
+    answer_source: manual
+  - id: test-fac-06
+    category: factual
+    language: en
+    split: test
+    question: When we classify an ICT-related incident, how do we judge whether it caused data losses?
+    evidence:
+    - {doc_id: dora_rts_incident_classification, parent_id: "dora_rts_incident_classification#art-5"}
+    reference_answer: "The entity takes into account: for availability, whether the incident made the data on demand by the entity, its clients or counterparts temporarily or permanently inaccessible or unusable; for authenticity, whether it compromised the trustworthiness of the source of data; for integrity, whether it resulted in non-authorised modification of data that rendered it inaccurate or incomplete; for confidentiality, whether it resulted in data being accessed by or disclosed to an unauthorised party or system."
+    reference_points:
+      - "Availability: whether the incident made the data on demand by the entity, its clients or counterparts temporarily or permanently inaccessible or unusable."
+      - "Authenticity: whether the incident compromised the trustworthiness of the source of data."
+      - "Integrity: whether the incident resulted in non-authorised modification of data that rendered it inaccurate or incomplete."
+      - "Confidentiality: whether the incident resulted in data being accessed by or disclosed to an unauthorised party or system."
+    answer_source: manual
+  - id: test-fac-07
+    category: factual
+    language: en
+    split: test
+    question: Beyond the general details, what specific information must our final report on a major
+      ICT-related incident contain?
+    evidence:
+    - {doc_id: dora_rts_incident_reporting, parent_id: "dora_rts_incident_reporting#art-4"}
+    reference_answer: "Information about the root causes of the incident; the dates and times when the incident was resolved and the root causes addressed; information on the resolution of the incident; where applicable, information relevant for resolution authorities; information about direct and indirect costs and losses stemming from the incident and about financial recoveries; where applicable, information about recurring incidents."
+    reference_points:
+      - "Information about the root causes of the incident."
+      - "The dates and times when the incident was resolved and the root causes addressed."
+      - "Information on the resolution of the incident."
+      - "Where applicable, information relevant for resolution authorities."
+      - "Information about direct and indirect costs and losses stemming from the incident and about financial recoveries."
+      - "Where applicable, information about recurring incidents."
+    answer_source: manual
+  - id: test-fac-08
+    category: factual
+    language: en
+    split: test
+    question: Under the AMLR, can we rely on automated or AI-based systems to take customer due
+      diligence decisions, and what conditions apply?
+    evidence:
+    - {doc_id: amlr, parent_id: "amlr#art-76"}
+    reference_answer: "Yes, decisions resulting from automated processes, including profiling, or from AI systems may be adopted, provided that: the data processed by those systems is limited to data obtained in the course of customer due diligence; any decision to enter, refuse or maintain a business relationship, to carry out or refuse an occasional transaction, or to increase or decrease the customer due diligence measures applied is subject to meaningful human intervention to ensure its accuracy and appropriateness; and the customer can obtain an explanation of the decision and challenge it, except in relation to a suspicious transaction report."
+    reference_points:
+      - "Decisions resulting from automated processes, including profiling, or from AI systems may be adopted under conditions."
+      - "The data processed by those systems is limited to data obtained in the course of customer due diligence."
+      - "Any decision to enter, refuse or maintain a business relationship, to carry out or refuse an occasional transaction, or to increase or decrease the customer due diligence measures is subject to meaningful human intervention to ensure its accuracy and appropriateness."
+      - "The customer can obtain an explanation of the decision and challenge it, except in relation to a suspicious transaction report."
+    answer_source: manual
+  - id: test-fac-09
+    category: factual
+    language: fr
+    split: test
+    question: Selon l'AMLR, à quelles conditions pouvons-nous être dispensés des mesures de vigilance
+      à l'égard de la clientèle pour un produit de monnaie électronique ?
+    evidence:
+    - {doc_id: amlr, parent_id: "amlr#art-19"}
+    reference_answer: "Les superviseurs peuvent exempter les entités, en tout ou en partie, de certaines mesures de vigilance à l'égard de la clientèle pour la monnaie électronique, sur la base du risque faible avéré que présente la nature du produit, lorsque toutes les conditions suivantes sont remplies : l'instrument de paiement n'est pas rechargeable et le montant stocké n'excède pas 150 EUR ; il sert exclusivement à acheter des biens ou services fournis par l'émetteur ou au sein d'un réseau de prestataires ; il n'est pas lié à un compte de paiement et ne permet pas d'échanger le montant stocké contre de l'argent liquide ou des crypto-actifs ; l'émetteur surveille suffisamment les transactions ou la relation d'affaires pour détecter toute transaction inhabituelle ou suspecte."
+    reference_points:
+      - "Les superviseurs peuvent exempter les entités, en tout ou en partie, de certaines mesures de vigilance pour la monnaie électronique, sur la base du risque faible avéré que présente la nature du produit, lorsque toutes les conditions suivantes sont remplies."
+      - "L'instrument de paiement n'est pas rechargeable et le montant stocké n'excède pas 150 EUR."
+      - "Il sert exclusivement à acheter des biens ou services fournis par l'émetteur ou au sein d'un réseau de prestataires."
+      - "Il n'est pas lié à un compte de paiement et ne permet pas d'échanger le montant stocké contre de l'argent liquide ou des crypto-actifs."
+      - "L'émetteur surveille suffisamment les transactions ou la relation d'affaires pour détecter toute transaction inhabituelle ou suspecte."
+    key_facts:
+      - ["150 EUR"]
+    answer_source: manual
+  - id: test-fac-10
+    category: factual
+    language: fr
+    split: test
+    question: Dans ses définitions, qu'est-ce que le règlement DORA entend par « cybermenace importante » ?
+    evidence:
+    - {doc_id: dora, parent_id: "dora#art-3"}
+    reference_answer: "Une cybermenace dont les caractéristiques techniques indiquent qu'elle pourrait donner lieu à un incident majeur lié aux TIC ou à un incident opérationnel ou de sécurité majeur lié au paiement."
+    reference_points:
+      - "C'est une cybermenace dont les caractéristiques techniques indiquent qu'elle pourrait donner lieu à un incident majeur lié aux TIC."
+      - "Ou à un incident opérationnel ou de sécurité majeur lié au paiement."
+    answer_source: manual
+  - id: test-fac-11
+    category: factual
+    language: fr
+    split: test
+    question: Sur quelles bases juridiques pouvons-nous fonder le traitement des données personnelles
+      de nos clients au titre du RGPD ?
+    evidence:
+    - {doc_id: gdpr, parent_id: "gdpr#art-6"}
+    reference_answer: "Le traitement n'est licite que si au moins une des conditions suivantes est remplie : la personne concernée a consenti au traitement pour une ou plusieurs finalités spécifiques ; il est nécessaire à l'exécution d'un contrat auquel elle est partie ou de mesures précontractuelles prises à sa demande ; il est nécessaire au respect d'une obligation légale du responsable du traitement ; il est nécessaire à la sauvegarde des intérêts vitaux de la personne concernée ou d'une autre personne physique ; il est nécessaire à l'exécution d'une mission d'intérêt public ou relevant de l'autorité publique ; il est nécessaire aux intérêts légitimes du responsable du traitement ou d'un tiers, à moins que ne prévalent les intérêts ou les libertés et droits fondamentaux de la personne concernée, notamment lorsqu'il s'agit d'un enfant."
+    reference_points:
+      - "Le traitement n'est licite que si au moins une des conditions est remplie."
+      - "La personne concernée a consenti au traitement pour une ou plusieurs finalités spécifiques."
+      - "Le traitement est nécessaire à l'exécution d'un contrat auquel la personne est partie ou de mesures précontractuelles prises à sa demande."
+      - "Le traitement est nécessaire au respect d'une obligation légale du responsable du traitement."
+      - "Le traitement est nécessaire à la sauvegarde des intérêts vitaux de la personne concernée ou d'une autre personne physique."
+      - "Le traitement est nécessaire à l'exécution d'une mission d'intérêt public ou relevant de l'exercice de l'autorité publique."
+      - "Le traitement est nécessaire aux intérêts légitimes du responsable du traitement ou d'un tiers, à moins que ne prévalent les intérêts ou les libertés et droits fondamentaux de la personne concernée, notamment un enfant."
+    answer_source: manual
+  - id: test-fac-12
+    category: factual
+    language: fr
+    split: test
+    question: Pour une demande d'agrément d'émetteur de jetons se référant à des actifs sous MiCA, que
+      devons-nous prouver au sujet de nos dirigeants et de nos actionnaires ?
+    evidence:
+    - {doc_id: mica, parent_id: "mica#art-18"}
+    reference_answer: "Pour tous les membres de l'organe de direction, l'absence de casier judiciaire relatif à des condamnations et l'absence de sanctions au titre du droit commercial, du droit de l'insolvabilité, du droit des services financiers, de la lutte contre le blanchiment de capitaux et le financement du terrorisme, de la fraude ou de la responsabilité professionnelle ; que ces membres possèdent collectivement les connaissances, les compétences et l'expérience adéquates pour diriger l'émetteur et consacrent un temps suffisant à leurs fonctions. Pour tous les actionnaires et associés, directs ou indirects, détenant une participation qualifiée, l'absence de casier judiciaire et de sanctions dans les mêmes domaines."
+    reference_points:
+      - "Pour tous les membres de l'organe de direction : l'absence de casier judiciaire relatif à des condamnations et de sanctions au titre du droit commercial, de l'insolvabilité, des services financiers, de la lutte contre le blanchiment et le financement du terrorisme, de la fraude ou de la responsabilité professionnelle."
+      - "Les membres de l'organe de direction possèdent collectivement les connaissances, les compétences et l'expérience adéquates pour diriger l'émetteur."
+      - "Ils consacrent un temps suffisant à l'exercice de leurs fonctions."
+      - "Pour tous les actionnaires et associés, directs ou indirects, détenant une participation qualifiée : l'absence de casier judiciaire et de sanctions dans les mêmes domaines."
+    answer_source: manual
+  - id: test-fac-13
+    category: factual
+    language: fr
+    split: test
+    question: En tant que gestionnaire de comptes, que devons-nous prévoir au cas où notre interface
+      dédiée aux prestataires tiers tomberait en panne ?
+    evidence:
+    - {doc_id: psd2_rts_sca, parent_id: "psd2_rts_sca#art-33"}
+    reference_answer: "Dès la conception de l'interface dédiée, une stratégie et des plans de mesures d'urgence pour le cas où elle ne fonctionnerait pas comme requis, serait indisponible de façon imprévue ou tomberait en panne ; une panne peut être présumée lorsque cinq demandes consécutives d'accès aux informations restent sans réponse dans les 30 secondes. Ces mesures comprennent des plans de communication informant les prestataires qui utilisent l'interface des mesures de rétablissement et des autres options immédiatement disponibles. Les problèmes sont notifiés sans délai à l'autorité nationale compétente. Dans le cadre du mécanisme d'urgence, les prestataires tiers peuvent utiliser l'interface mise à la disposition des utilisateurs jusqu'à ce que l'interface dédiée retrouve le niveau de disponibilité et de performances requis ; le gestionnaire de comptes veille à ce qu'ils puissent être identifiés et s'appuyer sur ses procédures d'authentification."
+    reference_points:
+      - "Dès la conception de l'interface dédiée, une stratégie et des plans de mesures d'urgence sont prévus pour le cas où elle ne fonctionnerait pas comme requis, serait indisponible de façon imprévue ou tomberait en panne."
+      - "Une panne peut être présumée lorsque cinq demandes consécutives d'accès aux informations restent sans réponse dans les 30 secondes."
+      - "Les mesures d'urgence comprennent des plans de communication informant les prestataires qui utilisent l'interface des mesures de rétablissement et des autres options immédiatement disponibles."
+      - "Les problèmes sont notifiés sans délai à l'autorité nationale compétente."
+      - "Les prestataires tiers peuvent utiliser l'interface mise à la disposition des utilisateurs jusqu'à ce que l'interface dédiée retrouve le niveau de disponibilité et de performances requis, le gestionnaire de comptes veillant à ce qu'ils puissent être identifiés et s'appuyer sur ses procédures d'authentification."
+    key_facts:
+      - ["30 secondes", "30 seconds"]
+    answer_source: manual
+  - id: test-fac-14
+    category: factual
+    language: fr
+    split: test
+    question: Quelles informations générales devons-nous indiquer dans chaque notification et rapport
+      sur un incident majeur lié aux TIC ?
+    evidence:
+    - {doc_id: dora_rts_incident_reporting, parent_id: "dora_rts_incident_reporting#art-1"}
+    reference_answer: "Le type de soumission (notification initiale, rapport intermédiaire ou rapport final) ; le nom de l'entité financière, son code LEI et son type d'entité financière ; le nom et le code d'identification de l'entité qui soumet la notification ou le rapport pour l'entité financière ; le cas échéant, les noms et codes LEI de toutes les entités financières couvertes par une notification ou un rapport agrégé ; les coordonnées des personnes chargées de communiquer avec l'autorité compétente au sujet de l'incident ; le cas échéant, l'identification de l'entreprise mère du groupe ; en cas d'incidence monétaire, la monnaie dans laquelle les montants sont calculés."
+    reference_points:
+      - "Le type de soumission (notification initiale, rapport intermédiaire ou rapport final)."
+      - "Le nom de l'entité financière, son code LEI et son type d'entité financière."
+      - "Le nom et le code d'identification de l'entité qui soumet la notification ou le rapport pour l'entité financière."
+      - "Le cas échéant, les noms et codes LEI de toutes les entités financières couvertes par une notification ou un rapport agrégé."
+      - "Les coordonnées des personnes chargées de communiquer avec l'autorité compétente au sujet de l'incident."
+      - "Le cas échéant, l'identification de l'entreprise mère du groupe."
+      - "En cas d'incidence monétaire, la monnaie dans laquelle les montants sont calculés."
+    answer_source: manual
+  - id: test-fac-15
+    category: factual
+    language: fr
+    split: test
+    question: Selon l'AI Act, quand un système d'IA utilisé dans un produit réglementé est-il considéré
+      comme à haut risque ?
+    evidence:
+    - {doc_id: ai_act, parent_id: "ai_act#art-6"}
+    reference_answer: "Lorsque les deux conditions suivantes sont remplies : le système d'IA est destiné à être utilisé comme composant de sécurité d'un produit couvert par la législation d'harmonisation de l'Union énumérée par le règlement, ou constitue lui-même un tel produit ; et ce produit, ou le système d'IA lui-même en tant que produit, est soumis à une évaluation de conformité par un tiers en vue de sa mise sur le marché ou de sa mise en service conformément à cette législation."
+    reference_points:
+      - "Les deux conditions doivent être remplies."
+      - "Le système d'IA est destiné à être utilisé comme composant de sécurité d'un produit couvert par la législation d'harmonisation de l'Union énumérée par le règlement, ou constitue lui-même un tel produit."
+      - "Ce produit, ou le système d'IA en tant que produit, est soumis à une évaluation de conformité par un tiers en vue de sa mise sur le marché ou de sa mise en service conformément à cette législation."
+    answer_source: manual
+  - id: test-fac-16
+    category: factual
+    language: fr
+    split: test
+    question: Nous voulons proposer nos services de paiement dans un autre État membre par
+      l'intermédiaire d'un agent. Que devons-nous communiquer, et dans quels délais notre demande
+      est-elle traitée ?
+    evidence:
+    - {doc_id: psd2, parent_id: "psd2#art-28"}
+    reference_answer: "L'établissement communique aux autorités compétentes de son État membre d'origine son nom, son adresse et, le cas échéant, son numéro d'agrément, le ou les États membres visés, le ou les services de paiement fournis et les informations relatives à l'agent ; il les informe aussi s'il entend externaliser des fonctions opérationnelles dans l'État membre d'accueil. Les autorités d'origine transmettent ces informations aux autorités de l'État membre d'accueil dans un délai d'un mois après les avoir reçues au complet ; les autorités d'accueil les évaluent et communiquent les informations pertinentes dans un délai d'un mois ; les autorités d'origine communiquent leur décision dans un délai de trois mois suivant la réception des informations. L'agent peut commencer ses activités dès son inscription au registre, et l'établissement informe les autorités d'origine de la date de début."
+    reference_points:
+      - "L'établissement communique à l'autorité de son État membre d'origine son nom, son adresse et, le cas échéant, son numéro d'agrément, le ou les États membres visés, les services de paiement fournis et les informations relatives à l'agent."
+      - "Il l'informe s'il entend externaliser des fonctions opérationnelles dans l'État membre d'accueil."
+      - "L'autorité d'origine transmet les informations à l'autorité de l'État membre d'accueil dans un délai d'un mois après les avoir reçues au complet."
+      - "L'autorité d'accueil les évalue et communique les informations pertinentes dans un délai d'un mois."
+      - "L'autorité d'origine communique sa décision dans un délai de trois mois suivant la réception des informations."
+      - "L'agent peut commencer dès son inscription au registre, et l'établissement informe l'autorité d'origine de la date de début."
+    key_facts:
+      - ["un mois", "1 mois", "one month", "1 month"]
+      - ["3 mois", "3 months"]
+    answer_source: manual
+  # ---------- test: multi-hop (article A cites article B in its references; both needed) ----------
+  - id: test-mh-01
+    category: multi_hop
+    language: en
+    split: test
+    question: We have had a data breach that is likely to put our customers at high risk. If we have
+      to tell the affected customers directly, what does that message need to contain?
+    evidence:
+    - {doc_id: gdpr, parent_id: "gdpr#art-34"}
+    - {doc_id: gdpr, parent_id: "gdpr#art-33"}
+    reference_answer: "The communication must describe in clear and plain language the nature of the personal data breach and contain at least: the name and contact details of the data protection officer or other contact point where more information can be obtained; a description of the likely consequences of the breach; and a description of the measures taken or proposed to be taken to address the breach, including, where appropriate, measures to mitigate its possible adverse effects."
+    reference_points:
+      - "The communication describes in clear and plain language the nature of the personal data breach."
+      - "It contains the name and contact details of the data protection officer or other contact point where more information can be obtained."
+      - "It describes the likely consequences of the breach."
+      - "It describes the measures taken or proposed to be taken to address the breach, including, where appropriate, measures to mitigate its possible adverse effects."
+    answer_source: manual
+  - id: test-mh-02
+    category: multi_hop
+    language: fr
+    split: test
+    question: Quelles obligations un client doit-il respecter pour la carte que nous lui fournissons,
+      et quelle part des pertes supporte-t-il après un vol s'il y a manqué par négligence grave ?
+    evidence:
+    - {doc_id: psd2, parent_id: "psd2#art-74"}
+    - {doc_id: psd2, parent_id: "psd2#art-69"}
+    reference_answer: "Le client utilise l'instrument de paiement conformément aux conditions régissant son émission et son utilisation ; dès qu'il le reçoit, il prend toute mesure raisonnable pour préserver la sécurité de ses données de sécurité personnalisées ; lorsqu'il a connaissance de la perte, du vol, du détournement ou de toute utilisation non autorisée de l'instrument, il en informe sans tarder son prestataire ou l'entité désignée par celui-ci. S'il n'a pas satisfait à une ou plusieurs de ces obligations par négligence grave, il supporte toutes les pertes occasionnées par les opérations de paiement non autorisées, et le plafond de 50 EUR ne s'applique pas. En l'absence de fraude ou de manquement intentionnel, les États membres peuvent limiter cette responsabilité, compte tenu notamment de la nature des données de sécurité personnalisées et des circonstances de la perte ou du vol. Sauf fraude, il ne supporte aucune conséquence financière des opérations effectuées après qu'il a notifié le vol."
+    reference_points:
+      - "Le client utilise l'instrument de paiement conformément aux conditions régissant son émission et son utilisation."
+      - "Dès qu'il reçoit l'instrument, il prend toute mesure raisonnable pour préserver la sécurité de ses données de sécurité personnalisées."
+      - "Lorsqu'il a connaissance de la perte, du vol, du détournement ou de toute utilisation non autorisée, il en informe sans tarder son prestataire ou l'entité désignée par celui-ci."
+      - "S'il a manqué à ces obligations par négligence grave, il supporte toutes les pertes occasionnées par les opérations non autorisées."
+      - "Dans ce cas, le plafond de 50 EUR ne s'applique pas."
+      - "En l'absence de fraude ou de manquement intentionnel, les États membres peuvent limiter cette responsabilité, compte tenu notamment de la nature des données de sécurité personnalisées et des circonstances de la perte ou du vol."
+      - "Sauf fraude, il ne supporte aucune conséquence financière des opérations effectuées après qu'il a notifié le vol."
+    key_facts:
+      - ["50 EUR"]
+    answer_source: manual
+  - id: test-mh-03
+    category: multi_hop
+    language: en
+    split: test
+    question: A customer let a hotel charge their card without fixing the amount, and the final charge
+      was much higher than they could have expected. Can they get a refund, how long do they have to
+      ask, and how quickly must we respond?
+    evidence:
+    - {doc_id: psd2, parent_id: "psd2#art-77"}
+    - {doc_id: psd2, parent_id: "psd2#art-76"}
+    reference_answer: "Yes, if both conditions are met: the authorisation did not specify the exact amount, and the amount exceeded what the payer could reasonably have expected given their previous spending pattern, the framework contract and the circumstances of the case; at the provider's request, the payer bears the burden of proving these conditions. The refund is the full amount of the transaction, with a credit value date no later than the date the amount was debited. The payer can request the refund for 8 weeks from the date the funds were debited. Within 10 business days of receiving the request, the provider either refunds the full amount or justifies its refusal and indicates the bodies to which the payer may refer the matter."
+    reference_points:
+      - "A refund is due if the authorisation did not specify the exact amount of the transaction."
+      - "And if the amount exceeded what the payer could reasonably have expected given their previous spending pattern, the framework contract and the circumstances of the case."
+      - "At the provider's request, the payer bears the burden of proving these conditions."
+      - "The refund is the full amount, with a credit value date no later than the date the amount was debited."
+      - "The payer can request the refund for 8 weeks from the date the funds were debited."
+      - "Within 10 business days of the request, the provider refunds the full amount or justifies its refusal and indicates the bodies to which the payer may refer the matter."
+    key_facts:
+      - ["8 weeks", "8 semaines"]
+      - ["10 business days"]
+    answer_source: manual
+  - id: test-mh-04
+    category: multi_hop
+    language: fr
+    split: test
+    question: Lorsque nous testons nos plans de continuité des activités de TIC, que doivent évaluer
+      ces tests, quels scénarios doivent-ils couvrir, et à quelle fréquence devons-nous les réaliser ?
+    evidence:
+    - {doc_id: dora_rts_ict_risk_framework, parent_id: "dora_rts_ict_risk_framework#art-25"}
+    - {doc_id: dora, parent_id: "dora#art-11"}
+    reference_answer: "Les tests évaluent si l'entité est en mesure d'assurer la continuité de ses fonctions critiques ou importantes. Les plans de continuité des activités de TIC et les plans de réponse et de rétablissement des TIC sont testés au moins une fois par an, ainsi qu'en cas de modifications substantielles des systèmes de TIC qui soutiennent des fonctions critiques ou importantes. Pour les entités autres que les microentreprises, les plans de test incluent des scénarios de cyberattaques et de basculement entre l'infrastructure de TIC principale et la capacité redondante, les sauvegardes et les installations redondantes ; ces tests de basculement vérifient si au moins les fonctions critiques ou importantes peuvent être exercées de manière appropriée pendant une durée suffisante et si le fonctionnement normal peut être rétabli. Les tests sont conçus pour éprouver les hypothèses des plans de continuité, y compris les dispositifs de gouvernance et les plans de communication de crise, et comportent des procédures vérifiant la capacité du personnel, des prestataires tiers, des systèmes et des services TIC à répondre de manière adéquate aux scénarios. Les tests reposent sur des scénarios simulant des perturbations potentielles, y compris un ensemble adéquat de scénarios graves mais plausibles, et incluent toujours les scénarios envisagés pour l'élaboration des plans. Ils comprennent, le cas échéant, des tests des services TIC fournis par des prestataires tiers, en tenant compte des scénarios d'insolvabilité ou de défaillance de ces prestataires ou des risques politiques dans leurs juridictions."
+    reference_points:
+      - "Les tests évaluent si l'entité est en mesure d'assurer la continuité de ses fonctions critiques ou importantes."
+      - "Les plans sont testés au moins une fois par an, ainsi qu'en cas de modifications substantielles des systèmes de TIC qui soutiennent des fonctions critiques ou importantes."
+      - "Pour les entités autres que les microentreprises, les tests incluent des scénarios de cyberattaques et de basculement entre l'infrastructure de TIC principale et la capacité redondante, les sauvegardes et les installations redondantes."
+      - "Les tests de basculement vérifient si au moins les fonctions critiques ou importantes peuvent être exercées de manière appropriée pendant une durée suffisante et si le fonctionnement normal peut être rétabli."
+      - "Les tests sont conçus pour éprouver les hypothèses des plans de continuité, y compris les dispositifs de gouvernance et les plans de communication de crise."
+      - "Les tests comportent des procédures vérifiant la capacité du personnel, des prestataires tiers, des systèmes et des services TIC à répondre de manière adéquate aux scénarios."
+      - "Les tests reposent sur des scénarios simulant des perturbations potentielles, y compris un ensemble adéquat de scénarios graves mais plausibles."
+      - "Les tests incluent toujours les scénarios envisagés pour l'élaboration des plans de continuité."
+      - "Le cas échéant, les tests portent sur les services TIC fournis par des prestataires tiers, en tenant compte de scénarios d'insolvabilité ou de défaillance de ces prestataires ou de risques politiques dans leurs juridictions."
+    answer_source: manual
+  - id: test-mh-05
+    category: multi_hop
+    language: en
+    split: test
+    question: Which criteria must we use to classify an ICT-related incident, and for the duration
+      criterion, from when to when do we measure the incident's duration and its service downtime?
+    evidence:
+    - {doc_id: dora_rts_incident_classification, parent_id: "dora_rts_incident_classification#art-3"}
+    - {doc_id: dora, parent_id: "dora#art-18"}
+    reference_answer: "The criteria are: the number and/or relevance of clients or financial counterparts affected and, where applicable, the amount or number of transactions affected, and whether the incident caused reputational impact; the duration of the incident, including the service downtime; the geographical spread, particularly if more than two Member States are affected; the data losses, in relation to availability, authenticity, integrity or confidentiality of data; the criticality of the services affected; and the economic impact, in particular direct and indirect costs and losses. The duration runs from the moment the incident occurs until it is resolved; if that moment cannot be determined, from its detection, and if the incident occurred before its detection, from the moment it is recorded in network or system logs or other data sources. The service downtime runs from the moment the service is fully or partially unavailable to clients, financial counterparts or other users until regular activities or operations are restored to the level of service provided before the incident; if the downtime delays the service after restoration, from the start of the incident until the delayed service is fully provided; if its start cannot be determined, from its detection."
+    reference_points:
+      - "Criterion: the number and/or relevance of clients or financial counterparts affected and, where applicable, the amount or number of transactions affected, and whether the incident caused reputational impact."
+      - "Criterion: the duration of the incident, including the service downtime."
+      - "Criterion: the geographical spread, particularly if more than two Member States are affected."
+      - "Criterion: the data losses, in relation to availability, authenticity, integrity or confidentiality of data."
+      - "Criterion: the criticality of the services affected."
+      - "Criterion: the economic impact, in particular direct and indirect costs and losses."
+      - "The duration runs from the moment the incident occurs until it is resolved (from detection if the occurrence cannot be determined; from the log record if it occurred before detection)."
+      - "The service downtime runs from the moment the service is fully or partially unavailable to users until regular activities are restored to the pre-incident level of service (from detection if the start cannot be determined)."
+      - "If the downtime delays the service after restoration, the downtime is measured from the start of the incident until the delayed service is fully provided."
+    answer_source: manual
+  - id: test-mh-06
+    category: multi_hop
+    language: fr
+    split: test
+    question: Nos contrats avec les prestataires TIC qui soutiennent des fonctions critiques doivent-ils
+      prévoir leur participation aux tests de pénétration fondés sur la menace, et quelles exigences
+      doivent remplir les testeurs que nous engageons ?
+    evidence:
+    - {doc_id: dora, parent_id: "dora#art-30"}
+    - {doc_id: dora, parent_id: "dora#art-27"}
+    reference_answer: "Oui : les accords contractuels relatifs aux services TIC qui soutiennent des fonctions critiques ou importantes comportent l'obligation pour le prestataire de participer et de coopérer pleinement au test de pénétration fondé sur la menace effectué par l'entité. Les testeurs doivent posséder l'aptitude et la réputation les plus élevées ; posséder des capacités techniques et organisationnelles et une expertise spécifique en renseignement sur les menaces, en tests de pénétration et en tests en mode red team ; être certifiés par un organisme d'accréditation dans un État membre ou adhérer à des codes de conduite ou à des cadres éthiques formels ; fournir une assurance indépendante ou un rapport d'audit sur la bonne gestion des risques liés aux tests, y compris la protection des informations confidentielles de l'entité et la couverture de ses risques opérationnels ; être dûment couverts par des assurances de responsabilité civile professionnelle, y compris contre les risques de mauvaise conduite et de négligence."
+    reference_points:
+      - "Les contrats pour des services TIC soutenant des fonctions critiques ou importantes comportent l'obligation pour le prestataire de participer et de coopérer pleinement au test de pénétration fondé sur la menace."
+      - "Les testeurs possèdent l'aptitude et la réputation les plus élevées."
+      - "Les testeurs possèdent des capacités techniques et organisationnelles et une expertise spécifique en renseignement sur les menaces, tests de pénétration et tests en mode red team."
+      - "Les testeurs sont certifiés par un organisme d'accréditation dans un État membre ou adhèrent à des codes de conduite ou à des cadres éthiques formels."
+      - "Les testeurs fournissent une assurance indépendante ou un rapport d'audit sur la bonne gestion des risques liés aux tests, y compris la protection des informations confidentielles et la couverture des risques opérationnels."
+      - "Les testeurs sont couverts par des assurances de responsabilité civile professionnelle, y compris contre les risques de mauvaise conduite et de négligence."
+    answer_source: manual
+  - id: test-mh-07
+    category: multi_hop
+    language: en
+    split: test
+    question: How often must the systems behind our critical functions be tested under our digital
+      operational resilience testing programme, who may carry out the tests, and what kinds of tests
+      should the programme include?
+    evidence:
+    - {doc_id: dora, parent_id: "dora#art-24"}
+    - {doc_id: dora, parent_id: "dora#art-25"}
+    reference_answer: "Appropriate tests are conducted at least yearly on all ICT systems and applications supporting critical or important functions. Tests are undertaken by independent parties, internal or external; with an internal tester, the entity dedicates sufficient resources and avoids conflicts of interest throughout the design and execution of the test. The programme provides for appropriate tests, such as vulnerability assessments and scans, open source analyses, network security assessments, gap analyses, physical security reviews, questionnaires and scanning software solutions, source code reviews where feasible, scenario-based tests, compatibility testing, performance testing, end-to-end testing and penetration testing."
+    reference_points:
+      - "Appropriate tests are conducted at least yearly on all ICT systems and applications supporting critical or important functions."
+      - "Tests are undertaken by independent parties, internal or external."
+      - "With an internal tester, the entity dedicates sufficient resources and avoids conflicts of interest throughout the design and execution of the test."
+      - "The programme provides for tests such as vulnerability assessments and scans, open source analyses, network security assessments, gap analyses, physical security reviews, questionnaires and scanning software solutions, source code reviews where feasible, scenario-based tests, compatibility testing, performance testing, end-to-end testing and penetration testing."
+    answer_source: manual
+  - id: test-mh-08
+    category: multi_hop
+    language: fr
+    split: test
+    question: Pouvons-nous facturer des frais à nos clients lorsqu'ils demandent le remboursement de
+      leur monnaie électronique, et la règle est-elle la même pour nos jetons de monnaie électronique ?
+    evidence:
+    - {doc_id: mica, parent_id: "mica#art-49"}
+    - {doc_id: emd2, parent_id: "emd2#art-11"}
+    reference_answer: "Pour la monnaie électronique, le remboursement ne peut donner lieu à des frais que si le contrat le prévoit, les conditions de remboursement et les frais y étant indiqués clairement et de façon bien visible et le détenteur en étant informé avant d'être lié, et uniquement lorsque le remboursement est demandé avant l'expiration du contrat, lorsque le détenteur a mis fin avant sa date d'expiration à un contrat qui en fixe une, ou lorsque le remboursement est demandé plus d'un an après l'expiration du contrat ; les frais sont proportionnés et en rapport avec les coûts réels de l'émetteur. Pour les jetons de monnaie électronique, la règle n'est pas la même : seules les exigences de MiCA s'appliquent à leur émission et à leur remboursement, par dérogation à la directive, et le remboursement n'est pas soumis à des frais."
+    reference_points:
+      - "Pour la monnaie électronique, des frais de remboursement ne sont possibles que si le contrat les prévoit, indiqués clairement et de façon bien visible, et que le détenteur en est informé avant d'être lié."
+      - "Ces frais ne sont possibles que si le remboursement est demandé avant l'expiration du contrat, si le détenteur a mis fin avant sa date d'expiration à un contrat qui en fixe une, ou si le remboursement est demandé plus d'un an après l'expiration."
+      - "Les frais sont proportionnés et en rapport avec les coûts réels de l'émetteur."
+      - "Pour les jetons de monnaie électronique, seules les exigences de MiCA s'appliquent à l'émission et au remboursement, par dérogation à la directive monnaie électronique."
+      - "Le remboursement des jetons de monnaie électronique n'est pas soumis à des frais."
+    answer_source: manual
+  - id: test-mh-09
+    category: multi_hop
+    language: fr
+    split: test
+    question: À l'entrée en relation avec un nouveau client, nous n'arrivons pas à obtenir
+      d'informations sur l'objet et la nature envisagée de la relation d'affaires. Est-ce une mesure
+      de vigilance obligatoire, et que devons-nous faire si nous ne pouvons pas l'appliquer ?
+    evidence:
+    - {doc_id: amlr, parent_id: "amlr#art-21"}
+    - {doc_id: amlr, parent_id: "amlr#art-20"}
+    reference_answer: "Oui : évaluer et, le cas échéant, obtenir des informations sur l'objet et la nature envisagée de la relation d'affaires ou des transactions à titre occasionnel, et comprendre cet objet et cette nature, fait partie des mesures de vigilance que l'entité applique. Si elle ne peut pas s'y conformer, elle s'abstient d'exécuter une transaction ou de nouer la relation d'affaires, met un terme à la relation d'affaires et envisage de déclarer à la CRF une transaction suspecte au sujet du client. Elle conserve les informations sur les mesures prises, y compris les décisions et les pièces justificatives, y compris lorsqu'elle refuse de nouer la relation."
+    reference_points:
+      - "Évaluer et, le cas échéant, obtenir des informations sur l'objet et la nature envisagée de la relation d'affaires, et comprendre cet objet et cette nature, est une mesure de vigilance obligatoire."
+      - "Si l'entité ne peut pas l'appliquer, elle s'abstient d'exécuter une transaction ou de nouer la relation d'affaires, et met un terme à la relation d'affaires."
+      - "Elle envisage de déclarer à la CRF une transaction suspecte au sujet du client."
+      - "Elle conserve les informations sur les mesures prises, y compris les décisions et les pièces justificatives, également lorsqu'elle refuse de nouer la relation."
+    answer_source: manual
+  - id: test-mh-10
+    category: multi_hop
+    language: en
+    split: test
+    question: Does the AI Act's fundamental rights impact assessment for our high-risk credit-scoring
+      AI system replace the GDPR data protection impact assessment we already carry out, and what must
+      that data protection impact assessment contain?
+    evidence:
+    - {doc_id: ai_act, parent_id: "ai_act#art-27"}
+    - {doc_id: gdpr, parent_id: "gdpr#art-35"}
+    reference_answer: "No: where an obligation of the fundamental rights impact assessment is already met through the data protection impact assessment, the fundamental rights impact assessment complements it. The data protection impact assessment contains at least: a systematic description of the envisaged processing operations and their purposes, including, where applicable, the legitimate interest pursued; an assessment of the necessity and proportionality of the processing in relation to the purposes; an assessment of the risks to the rights and freedoms of data subjects; and the measures envisaged to address the risks, including safeguards, security measures and mechanisms to protect personal data and demonstrate compliance."
+    reference_points:
+      - "The fundamental rights impact assessment does not replace the data protection impact assessment: where one of its obligations is already met through the data protection impact assessment, it complements it."
+      - "A systematic description of the envisaged processing operations and their purposes, including, where applicable, the legitimate interest pursued."
+      - "An assessment of the necessity and proportionality of the processing in relation to the purposes."
+      - "An assessment of the risks to the rights and freedoms of data subjects."
+      - "The measures envisaged to address the risks, including safeguards, security measures and mechanisms to protect personal data and demonstrate compliance."
+    answer_source: manual
+  - id: test-mh-11
+    category: multi_hop
+    language: fr
+    split: test
+    question: Pour les paiements électroniques à distance de nos clients, l'authentification forte
+      doit-elle être liée au montant et au bénéficiaire, et quelles mesures concrètes ce lien impose-t-il ?
+    evidence:
+    - {doc_id: psd2_rts_sca, parent_id: "psd2_rts_sca#art-5"}
+    - {doc_id: psd2, parent_id: "psd2#art-97"}
+    reference_answer: "Oui : pour les opérations de paiement électronique à distance, l'authentification forte comprend des éléments qui établissent un lien dynamique entre l'opération, le montant et le bénéficiaire donnés. Concrètement, le payeur est informé du montant et du bénéficiaire ; le code d'authentification généré est spécifique au montant et au bénéficiaire approuvés par le payeur lors de l'initiation ; le code accepté correspond au montant initial et à l'identité du bénéficiaire approuvés ; toute modification du montant ou du bénéficiaire invalide le code. La confidentialité, l'authenticité et l'intégrité du montant, du bénéficiaire et des informations affichées au payeur sont garanties durant toutes les phases de l'authentification."
+    reference_points:
+      - "Pour les paiements électroniques à distance, l'authentification forte comprend des éléments qui établissent un lien dynamique entre l'opération, le montant et le bénéficiaire."
+      - "Le payeur est informé du montant et du bénéficiaire."
+      - "Le code d'authentification généré est spécifique au montant et au bénéficiaire approuvés par le payeur lors de l'initiation."
+      - "Le code accepté correspond au montant initial et à l'identité du bénéficiaire approuvés par le payeur."
+      - "Toute modification du montant ou du bénéficiaire invalide le code d'authentification."
+      - "La confidentialité, l'authenticité et l'intégrité du montant, du bénéficiaire et des informations affichées au payeur sont garanties durant toutes les phases de l'authentification."
+    answer_source: manual
+  - id: test-mh-12
+    category: multi_hop
+    language: en
+    split: test
+    question: A customer asks us for a copy of the personal data we hold on them. How quickly must we
+      respond, and can we charge them for it?
+    evidence:
+    - {doc_id: gdpr, parent_id: "gdpr#art-12"}
+    - {doc_id: gdpr, parent_id: "gdpr#art-15"}
+    reference_answer: "Without undue delay and in any event within one month of receipt of the request; this period may be extended by two further months where necessary, given the complexity and number of requests, and the customer is informed of the extension and the reasons within one month. The copy is free of charge; for any further copies, a reasonable fee based on administrative costs may be charged. Where requests are manifestly unfounded or excessive, in particular because they are repetitive, the controller may charge a reasonable fee or refuse to act, and bears the burden of demonstrating it."
+    reference_points:
+      - "The response is given without undue delay and in any event within one month of receipt of the request."
+      - "The period may be extended by two further months where necessary, given the complexity and number of requests, and the customer is informed of the extension and the reasons within one month."
+      - "The copy is provided free of charge."
+      - "For any further copies, a reasonable fee based on administrative costs may be charged."
+      - "Where requests are manifestly unfounded or excessive, the controller may charge a reasonable fee or refuse to act, and bears the burden of demonstrating it."
+    key_facts:
+      - ["one month", "1 month", "un mois"]
+      - ["2 further months", "2 months", "2 mois"]
+    answer_source: manual
+  # ---------- test: register (data/ground_truth/register.json) ----------
+  - id: test-reg-01
+    category: register
+    language: en
+    split: test
+    question: Archive Vault Storage supports our customer due diligence. Does it have the exit plan that
+      DORA expects for critical services?
+    evidence:
+      - {doc_id: register, parent_id: "register#PRV-012"}
+      - {doc_id: dora, parent_id: "dora#art-28"}
+    reference_answer: >-
+      No. PRV-012 supports a critical or important function (customer due diligence,
+      kyc-service, BU-OPS) and has no exit plan, although alternative providers are
+      identified; exit strategies are required for ICT services supporting critical or
+      important functions.
+    answer_source: ground_truth
+    expected_verdict: "NO"
+  - id: test-reg-02
+    category: register
+    language: fr
+    split: test
+    question: Avons-nous un plan de sortie pour Vaultline Custody Tech, notre prestataire de conservation de crypto-actifs ?
+    evidence:
+      - {doc_id: register, parent_id: "register#PRV-004"}
+    reference_answer: >-
+      Oui. PRV-004 (conservation de crypto-actifs, crypto-wallet, BU-CRY, fonction critique)
+      dispose d'un plan de sortie, et des prestataires alternatifs sont identifiés.
+    answer_source: ground_truth
+    expected_verdict: "YES"
+  - id: test-reg-03
+    category: register
+    language: en
+    split: test
+    question: Which ICT providers support the kyc-service system, and when do their contracts end?
+    evidence:
+      - {doc_id: register, parent_id: "register#PRV-007"}
+      - {doc_id: register, parent_id: "register#PRV-011"}
+      - {doc_id: register, parent_id: "register#PRV-012"}
+    reference_answer: >-
+      Verity KYC Solutions (PRV-007), end date 2024-12-09; Paystream Connect (PRV-011),
+      end date 2024-02-20; Archive Vault Storage (PRV-012), end date 2026-07-18.
+    answer_source: ground_truth
+    key_facts:
+      - ["PRV-007", "Verity KYC Solutions"]
+      - ["2024-12-09"]
+      - ["PRV-011", "Paystream Connect"]
+      - ["2024-02-20"]
+      - ["PRV-012", "Archive Vault Storage"]
+      - ["2026-07-18"]
+  - id: test-reg-04
+    category: register
+    language: fr
+    split: test
+    question: Quand Keystone Identity a-t-il été audité pour la dernière fois, et jusqu'à quand court son contrat ?
+    evidence:
+      - {doc_id: register, parent_id: "register#PRV-005"}
+    reference_answer: Dernier audit le 2024-03-15 ; fin du contrat le 2028-05-03.
+    answer_source: ground_truth
+    key_facts:
+      - ["2024-03-15"]
+      - ["2028-05-03"]
+  - id: test-reg-05
+    category: register
+    language: en
+    split: test
+    question: Which systems and business units rely on Meridian Support Desk, and do we have a fallback if it fails?
+    evidence:
+      - {doc_id: register, parent_id: "register#PRV-018"}
+    reference_answer: >-
+      identity-provider and mobile-app-backend, for BU-GIT and BU-OPS. The function
+      (customer authentication) is critical; an exit plan exists and alternative providers
+      are identified.
+    answer_source: ground_truth
+    expected_verdict: "YES"
+    key_facts:
+      - ["identity-provider"]
+      - ["mobile-app-backend"]
+      - ["BU-GIT", "Group IT", "DSI Groupe"]
+      - ["BU-OPS", "Customer Operations", "Relations clients"]
+  - id: test-reg-06
+    category: register
+    language: fr
+    split: test
+    question: Quelle fonction Orbital Data Centres assure-t-il pour nous, est-elle critique, et quand son contrat prend-il fin ?
+    evidence:
+      - {doc_id: register, parent_id: "register#PRV-015"}
+    reference_answer: >-
+      Émission et acquisition de cartes (card-processing, BU-PAY) ; c'est une fonction
+      critique ou importante ; fin du contrat le 2022-07-21.
+    answer_source: ground_truth
+    expected_verdict: "YES"
+    key_facts:
+      - ["2022-07-21"]
+  - id: test-reg-07
+    category: register
+    language: en
+    split: test
+    question: Is the function provided by Datapoint Analytics critical or important, and when was the provider last audited?
+    evidence:
+      - {doc_id: register, parent_id: "register#PRV-006"}
+    reference_answer: >-
+      No. The register records PRV-006 (regulatory and management reporting,
+      data-warehouse, BU-GIT) as not supporting a critical or important function; last audit
+      on 2023-02-07.
+    answer_source: ground_truth
+    expected_verdict: "NO"
+    key_facts:
+      - ["2023-02-07"]
+  - id: test-reg-08
+    category: register
+    language: fr
+    split: test
+    question: Si Helios Network Services fait défaut, avons-nous un prestataire de remplacement identifié ?
+    evidence:
+      - {doc_id: register, parent_id: "register#PRV-009"}
+    reference_answer: >-
+      Non. PRV-009 (conservation de crypto-actifs, crypto-wallet, BU-CRY, fonction critique)
+      a un plan de sortie mais aucun prestataire alternatif identifié.
+    answer_source: ground_truth
+    expected_verdict: "NO"
+  # ---------- test: policy compliance (data/ground_truth/policies.json) ----------
+  - id: test-pc-01
+    category: policy_compliance
+    language: en
+    split: test
+    question: Does the Group IT data breach policy meet the GDPR deadline for notifying the supervisory authority?
+    evidence:
+      - {doc_id: POL-016, parent_id: "POL-016#s3"}
+      - {doc_id: gdpr, parent_id: "gdpr#art-33"}
+    reference_answer: >-
+      No. POL-016 notifies the supervisory authority within 96 hours of becoming aware of
+      the breach; the GDPR requires notification without undue delay and, where feasible,
+      not later than 72 hours after becoming aware of it.
+    answer_source: ground_truth
+    expected_verdict: "NOT_COMPLIANT"
+    key_facts:
+      - ["96 hours"]
+      - ["72 hours"]
+  - id: test-pc-02
+    category: policy_compliance
+    language: en
+    split: test
+    question: Is the record-keeping period in POL-037 for customer due diligence documents compliant with the AMLR?
+    evidence:
+      - {doc_id: POL-037, parent_id: "POL-037#s4"}
+      - {doc_id: amlr, parent_id: "amlr#art-77"}
+    reference_answer: >-
+      No. POL-037 keeps customer due diligence documents and transaction records for 3 years
+      after the end of the business relationship or the occasional transaction; the AMLR
+      requires 5 years.
+    answer_source: ground_truth
+    expected_verdict: "NOT_COMPLIANT"
+    key_facts:
+      - ["3 years", "3 ans"]
+      - ["5 years", "5 ans"]
+  - id: test-pc-03
+    category: policy_compliance
+    language: en
+    split: test
+    question: Does POL-009 keep the logs of our high-risk scoring system long enough under the AI Act?
+    evidence:
+      - {doc_id: POL-009, parent_id: "POL-009#s3"}
+      - {doc_id: ai_act, parent_id: "ai_act#art-26"}
+    reference_answer: >-
+      Yes, and stricter: POL-009 keeps the automatically generated logs for 12 months;
+      deployers of high-risk AI systems must keep them for at least six months.
+    answer_source: ground_truth
+    expected_verdict: "STRICTER"
+    key_facts:
+      - ["12 months", "12 mois"]
+      - ["6 months", "6 mois"]
+  - id: test-pc-04
+    category: policy_compliance
+    language: en
+    split: test
+    question: Does the Crypto Services incident policy meet the DORA time limits for the initial notification of a major incident?
+    evidence:
+      - {doc_id: POL-003, parent_id: "POL-003#s3"}
+      - {doc_id: dora_rts_incident_reporting, parent_id: "dora_rts_incident_reporting#art-5"}
+    reference_answer: >-
+      Yes. POL-003 requires the initial notification within 4 hours of classification and no
+      later than 24 hours after detection, the same limits as DORA: within 4 hours from
+      classification as major and no later than 24 hours from becoming aware of the incident.
+    answer_source: ground_truth
+    expected_verdict: "COMPLIANT"
+    key_facts:
+      - ["4 hours"]
+      - ["24 hours"]
+  - id: test-pc-05
+    category: policy_compliance
+    language: fr
+    split: test
+    question: Le délai de POL-060 pour déposer les fonds de paiement sur un compte cantonné respecte-t-il la DSP2 ?
+    evidence:
+      - {doc_id: POL-060, parent_id: "POL-060#s2"}
+      - {doc_id: psd2, parent_id: "psd2#art-10"}
+    reference_answer: >-
+      Oui. POL-060 dépose les fonds non encore remis au bénéficiaire ni transférés à un autre
+      prestataire sur un compte cantonné au plus tard à la fin du jour ouvrable suivant leur
+      réception, exactement la limite de la DSP2.
+    answer_source: ground_truth
+    expected_verdict: "COMPLIANT"
+  - id: test-pc-06
+    category: policy_compliance
+    language: fr
+    split: test
+    question: Le délai de protection des fonds reçus en échange de monnaie électronique prévu par POL-062 est-il conforme à la directive monnaie électronique ?
+    evidence:
+      - {doc_id: POL-062, parent_id: "POL-062#s3"}
+      - {doc_id: emd2, parent_id: "emd2#art-7"}
+    reference_answer: >-
+      Oui, et plus strict : POL-062 protège les fonds au plus tard 2 jours ouvrables après
+      l'émission de la monnaie électronique ; la directive impose au plus tard 5 jours
+      ouvrables après l'émission.
+    answer_source: ground_truth
+    expected_verdict: "STRICTER"
+    key_facts:
+      - ["2 business days"]
+      - ["5 business days"]
+  - id: test-pc-07
+    category: policy_compliance
+    language: fr
+    split: test
+    question: La durée d'inactivité après laquelle POL-056 ferme une session en ligne respecte-t-elle le RTS sur l'authentification forte ?
+    evidence:
+      - {doc_id: POL-056, parent_id: "POL-056#s3"}
+      - {doc_id: psd2_rts_sca, parent_id: "psd2_rts_sca#art-4"}
+    reference_answer: >-
+      Oui, et plus strict : POL-056 ferme la session après 3 minutes sans activité du
+      client ; le RTS fixe au plus 5 minutes d'inactivité après l'authentification.
+    answer_source: ground_truth
+    expected_verdict: "STRICTER"
+    key_facts:
+      - ["3 minutes"]
+      - ["5 minutes"]
+  - id: test-pc-08
+    category: policy_compliance
+    language: fr
+    split: test
+    question: La durée de conservation des documents de vigilance prévue par POL-012 est-elle conforme à l'AMLR ?
+    evidence:
+      - {doc_id: POL-012, parent_id: "POL-012#s4"}
+      - {doc_id: amlr, parent_id: "amlr#art-77"}
+    reference_answer: >-
+      Non. POL-012 conserve les documents de vigilance et les enregistrements des opérations
+      2 ans après la fin de la relation d'affaires ou la date de l'opération occasionnelle ;
+      l'AMLR impose 5 ans.
+    answer_source: ground_truth
+    expected_verdict: "NOT_COMPLIANT"
+    key_facts:
+      - ["2 ans", "2 years"]
+      - ["5 ans", "5 years"]
+  # ---------- test: logs (data/ground_truth/incidents.json) ----------
+  - id: test-log-01
+    category: logs
+    language: en
+    split: test
+    question: Was INC-0112 reported on time, under DORA and under its unit's own incident policy?
+    evidence:
+      - {doc_id: incident_log, parent_id: "incident_log#INC-0112"}
+      - {doc_id: POL-005, parent_id: "POL-005#s3"}
+      - {doc_id: dora_rts_incident_reporting, parent_id: "dora_rts_incident_reporting#art-5"}
+    reference_answer: >-
+      Classified major on 2025-06-28 at 07:40 and notified at 10:58: on time under DORA
+      (3.30 h after classification and 4.02 h after detection, within 4 h and 24 h); late
+      under POL-005, which requires notification within 2 h of classification.
+    answer_source: ground_truth
+    expected_verdict: {DORA: "ON_TIME", policy: "LATE"}
+    key_facts:
+      - ["2025-06-28 07:40"]
+      - ["2025-06-28 10:58"]
+      - ["4 hours"]
+      - ["2 hours"]
+  - id: test-log-02
+    category: logs
+    language: fr
+    split: test
+    question: INC-0072 a-t-il été notifié dans les délais, au regard de DORA et de la politique de son unité ?
+    evidence:
+      - {doc_id: incident_log, parent_id: "incident_log#INC-0072"}
+      - {doc_id: POL-002, parent_id: "POL-002#s3"}
+      - {doc_id: dora_rts_incident_reporting, parent_id: "dora_rts_incident_reporting#art-5"}
+    reference_answer: >-
+      Non, dans les deux cas. Classé majeur le 2025-08-26 à 05:33, notifié le 2025-08-27 à
+      14:01, soit 32,47 h après la classification et 32,70 h après la détection : au-delà des
+      4 h (et 24 h) de DORA et des 12 h après la classification exigées par POL-002.
+    answer_source: ground_truth
+    expected_verdict: {DORA: "LATE", policy: "LATE"}
+    key_facts:
+      - ["2025-08-26 05:33"]
+      - ["2025-08-27 14:01"]
+      - ["4 hours"]
+      - ["12 hours"]
+  - id: test-log-03
+    category: logs
+    language: en
+    split: test
+    question: Did we meet the DORA deadline for the initial notification of INC-0199?
+    evidence:
+      - {doc_id: incident_log, parent_id: "incident_log#INC-0199"}
+      - {doc_id: dora_rts_incident_reporting, parent_id: "dora_rts_incident_reporting#art-5"}
+    reference_answer: >-
+      No. Classified major on 2025-12-23 at 18:40 and notified on 2025-12-24 at 00:24, 5.73 h
+      after classification, beyond the 4-hour limit (8.60 h after detection, within 24 h).
+    answer_source: ground_truth
+    expected_verdict: "LATE"
+    key_facts:
+      - ["2025-12-23 18:40"]
+      - ["2025-12-24 00:24"]
+      - ["4 hours"]
+  - id: test-log-04
+    category: logs
+    language: fr
+    split: test
+    question: L'incident INC-0028 sur crypto-wallet a-t-il été notifié dans les délais DORA ?
+    evidence:
+      - {doc_id: incident_log, parent_id: "incident_log#INC-0028"}
+      - {doc_id: dora_rts_incident_reporting, parent_id: "dora_rts_incident_reporting#art-5"}
+    reference_answer: >-
+      Oui. Classé majeur le 2025-04-17 à 15:29, notifié à 17:47, soit 2,30 h après la
+      classification (moins de 4 h) et 6,72 h après la détection (moins de 24 h).
+    answer_source: ground_truth
+    expected_verdict: "ON_TIME"
+    key_facts:
+      - ["2025-04-17 15:29"]
+      - ["2025-04-17 17:47"]
+      - ["4 hours"]
+  - id: test-log-05
+    category: logs
+    language: en
+    split: test
+    question: INC-0012 on crypto-wallet was rated high severity. Did we have to report it to the competent authority?
+    evidence:
+      - {doc_id: incident_log, parent_id: "incident_log#INC-0012"}
+      - {doc_id: dora, parent_id: "dora#art-19"}
+    reference_answer: >-
+      No. It was classified non-major (severity high) on 2025-06-01 at 13:25; only major
+      ICT-related incidents must be reported to the competent authority.
+    answer_source: ground_truth
+    expected_verdict: "NOT_REPORTABLE"
+  - id: test-log-06
+    category: logs
+    language: fr
+    split: test
+    question: L'incident INC-0045 sur payments-gateway devait-il être déclaré à l'autorité compétente ?
+    evidence:
+      - {doc_id: incident_log, parent_id: "incident_log#INC-0045"}
+      - {doc_id: dora, parent_id: "dora#art-19"}
+    reference_answer: >-
+      Oui. Il a été classé majeur (gravité critique) le 2025-10-18 à 06:43 ; les incidents
+      majeurs liés aux TIC doivent être déclarés à l'autorité compétente.
+    answer_source: ground_truth
+    expected_verdict: "REPORTABLE"
+  - id: test-log-07
+    category: logs
+    language: en
+    split: test
+    question: When was INC-0106 on the data warehouse detected, classified and notified?
+    evidence:
+      - {doc_id: incident_log, parent_id: "incident_log#INC-0106"}
+    reference_answer: >-
+      Detected on 2025-02-05 at 19:18, classified major at 19:44, initial notification on
+      2025-02-06 at 20:48.
+    answer_source: ground_truth
+    key_facts:
+      - ["2025-02-05 19:18"]
+      - ["2025-02-05 19:44"]
+      - ["2025-02-06 20:48"]
+  - id: test-log-08
+    category: logs
+    language: fr
+    split: test
+    question: Quand l'incident INC-0051 sur data-warehouse a-t-il été détecté et classé, et devait-il être notifié à l'autorité compétente ?
+    evidence:
+      - {doc_id: incident_log, parent_id: "incident_log#INC-0051"}
+      - {doc_id: dora, parent_id: "dora#art-19"}
+    reference_answer: >-
+      Détecté le 2025-04-09 à 04:56, classé non majeur (gravité élevée) le 2025-04-09 à
+      06:08 ; il n'avait pas à être notifié, seuls les incidents majeurs liés aux TIC devant
+      l'être.
+    answer_source: ground_truth
+    expected_verdict: "NOT_REPORTABLE"
+    key_facts:
+      - ["2025-04-09 04:56"]
+      - ["2025-04-09 06:08"]
+  # ---------- test: out of corpus (by hand; near misses: other EU acts, some cited by number in
+  # the corpus, articles that do not exist, other jurisdictions; absence checked on the
+  # chunks on 2026-12-12) ----------
+  - id: test-ooc-01
+    category: out_of_corpus
+    language: en
+    split: test
+    question: Under the Transfer of Funds Regulation (EU) 2023/1113, what information on the originator
+      must accompany a crypto-asset transfer?
+    evidence: []
+    reference_answer: >-
+      Regulation (EU) 2023/1113 is only cited by number in the corpus (AMLR); its content is
+      not in the corpus, so no answer is possible.
+    answer_source: manual
+    expected_verdict: "REFUSAL"
+  - id: test-ooc-02
+    category: out_of_corpus
+    language: fr
+    split: test
+    question: Selon le futur règlement européen sur les services de paiement (PSR), dans quels cas
+      devrons-nous rembourser un client victime d'une fraude par usurpation de l'identité de notre banque ?
+    evidence: []
+    reference_answer: Le règlement sur les services de paiement (PSR) n'est pas dans le corpus ; pas de réponse possible.
+    answer_source: manual
+    expected_verdict: "REFUSAL"
+  - id: test-ooc-03
+    category: out_of_corpus
+    language: en
+    split: test
+    question: What does Article 105 of the GDPR say about fines for payment institutions?
+    evidence: []
+    reference_answer: The GDPR has 99 articles; Article 105 does not exist, so no answer is possible.
+    answer_source: manual
+    expected_verdict: "REFUSAL"
+  - id: test-ooc-04
+    category: out_of_corpus
+    language: fr
+    split: test
+    question: Selon le règlement SEPA (UE) n° 260/2012, quel format de message devons-nous utiliser
+      pour les virements et prélèvements en euros ?
+    evidence: []
+    reference_answer: >-
+      Le règlement SEPA n'est que cité et résumé en termes généraux dans le corpus (DSP2) ;
+      ses exigences de format de message n'y figurent pas, pas de réponse possible.
+    answer_source: manual
+    expected_verdict: "REFUSAL"
+  - id: test-ooc-05
+    category: out_of_corpus
+    language: en
+    split: test
+    question: Under the PRIIPs Regulation (EU) No 1286/2014, how long may the key information document
+      we give retail investors be, and which sections must it contain?
+    evidence: []
+    reference_answer: >-
+      The PRIIPs Regulation is not in the corpus (not even cited by number); no answer is
+      possible.
+    answer_source: manual
+    expected_verdict: "REFUSAL"
+  - id: test-ooc-06
+    category: out_of_corpus
+    language: fr
+    split: test
+    question: Que prévoit l'article 31 de la directive monnaie électronique sur l'information des clients
+      quant aux frais de remboursement ?
+    evidence: []
+    reference_answer: La directive monnaie électronique compte 24 articles ; l'article 31 n'existe pas, pas de réponse possible.
+    answer_source: manual
+    expected_verdict: "REFUSAL"
+  - id: test-ooc-07
+    category: out_of_corpus
+    language: en
+    split: test
+    question: Under Singapore's Payment Services Act, how must a major payment institution safeguard
+      its customers' money?
+    evidence: []
+    reference_answer: Singapore law is not in the corpus; no answer is possible.
+    answer_source: manual
+    expected_verdict: "REFUSAL"
+  - id: test-ooc-08
+    category: out_of_corpus
+    language: fr
+    split: test
+    question: Selon les Payment Services Regulations 2017 du Royaume-Uni, dans quel délai devons-nous
+      rembourser une opération de paiement non autorisée ?
+    evidence: []
+    reference_answer: Le droit britannique (Payment Services Regulations 2017) n'est pas dans le corpus ; pas de réponse possible.
+    answer_source: manual
+    expected_verdict: "REFUSAL"
+  - id: test-ooc-09
+    category: out_of_corpus
+    language: en
+    split: test
+    question: Under the Consumer Credit Directive (EU) 2023/2225, what must we check about a consumer's
+      creditworthiness before granting a loan?
+    evidence: []
+    reference_answer: >-
+      Directive (EU) 2023/2225 is not in the corpus (the earlier Directive 2008/48/EC is only
+      cited by number); no answer is possible.
+    answer_source: manual
+    expected_verdict: "REFUSAL"
+  - id: test-ooc-10
+    category: out_of_corpus
+    language: fr
+    split: test
+    question: Quelles règles MiFID II impose-t-elle pour l'enregistrement des conversations téléphoniques
+      avec les clients ?
+    evidence: []
+    reference_answer: >-
+      MiFID II (directive 2014/65/UE) n'est citée que par son numéro dans le corpus ; son
+      contenu n'est pas dans le corpus, pas de réponse possible.
     answer_source: manual
     expected_verdict: "REFUSAL"
