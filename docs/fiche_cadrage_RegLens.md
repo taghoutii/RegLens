@@ -92,7 +92,7 @@ Une interface de question-réponse en streaming qui interroge la réglementation
 
 ### 5. Métriques Quantitatives & SLAs
 
-**Golden set :** 150 questions annotées à la main (unité de vérité + réponse de référence) : 60 factuelles, 30 multi-sauts (renvois), 15 sur les logs, **15 hors corpus** (bonne réponse = refus), et 30 questions dont la catégorie remplace l'ancienne catégorie « tableaux » (registre des prestataires ou conformité des politiques ; décision au début de la Phase 4).
+**Golden set :** 112 questions annotées (unité de vérité + réponse de référence ; pour les questions **hors corpus**, la bonne réponse est le refus), en deux parties : un jeu de développement de 50 questions (16 factuelles, 8 multi-sauts, 4 registre, 4 conformité des politiques, 4 logs, 14 hors corpus), sur lequel le système est réglé, et un jeu de test de 62 questions (16 factuelles, 12 multi-sauts, 8 registre, 8 conformité des politiques, 8 logs, 10 hors corpus), écrit avant toute réponse du système et jamais utilisé pour le réglage.
 
 | Métrique | Définition / Outil | Objectif Cible (KPI) |
 | :--- | :--- | :---: |
@@ -109,7 +109,7 @@ Une interface de question-réponse en streaming qui interroge la réglementation
 
 **Budget TTFT :** cache 10 ms → embedding 40 ms → Qdrant 30 ms → reranking ~100 ms → premier token LLM ~400 ms ≈ **580 ms** (marge de 220 ms). Le reranker local est le principal risque : il est mesuré dès le début ; solutions de repli : GPU ou reranker plus petit.
 
-**Évaluation continue :** à chaque Pull Request, Ragas tourne sur 30 questions ; **merge bloqué si Faithfulness < 0,80**. Évaluation complète (150 questions) chaque nuit, scores historisés dans Langfuse.
+**Évaluation continue :** à chaque Pull Request, Ragas tourne sur 30 questions ; **merge bloqué si Faithfulness < 0,80**. Évaluation complète (112 questions, dont les 62 du jeu de test) chaque nuit, scores historisés dans Langfuse.
 
 ---
 

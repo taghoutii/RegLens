@@ -3,6 +3,7 @@
 Usage (repository root, virtual environment active):
     python scripts/generate_golden_candidates.py --pilot 5     # 5 questions, then a cost estimate
     python scripts/generate_golden_candidates.py --n 32        # the full run (EN and FR halves)
+    python scripts/generate_golden_candidates.py --split test --pilot 5   # test-set candidates
 
 Steps:
   1. take a stratified sample of ~300 regulation chunks of the main strategy (articles
@@ -16,6 +17,11 @@ Steps:
      (a rerun skips the chunks already done; LLM answers are also cached), and write the
      run (models, calls, tokens, cost) to results/.
 The expected evidence of a candidate is the parent unit of its chunk.
+
+With --split test the sample is drawn with its own seed, every parent unit already used
+(evidence of a golden question and the chunk of any dev candidate) is left out, each
+article gives at most one candidate, and candidates go to
+data/golden_set/candidates_ragas_test.jsonl.
 """
 
 import argparse
@@ -37,6 +43,7 @@ from ragas.testset.synthesizers.single_hop.specific import SingleHopSpecificQuer
 from ragas.testset.transforms.extractors.llm_based import NERExtractor
 
 from reglens.config import get_settings
+from reglens.evaluation import golden_set
 from reglens.evaluation.ragas_bridge import RagasLLM
 from reglens.evaluation.results import write_result
 from reglens.generation.openrouter import BudgetExceededError, LLMError, client_from_settings
@@ -45,6 +52,7 @@ from reglens.ingestion.chunking import MAIN_STRATEGY, Chunk, article_number
 logger = logging.getLogger("generate_golden_candidates")
 
 SEED = 42  # measurement constant: the sample and Ragas's random choices
+TEST_SEED = 43  # measurement constant: the test sample, drawn independently of the dev one
 SAMPLE_SIZE = 300
 MIN_TOKENS = 80  # shorter chunks rarely hold a full obligation
 
@@ -99,6 +107,20 @@ def sample_by_act(chunks: list[Chunk], size: int, seed: int) -> list[Chunk]:
     return sample
 
 
+def used_parents(golden_dir: Path) -> set[str]:
+    """Parent units a test candidate must not reuse: the evidence of every golden question
+    and the chunks of the dev candidates."""
+    parents: set[str] = set()
+    if (golden_dir / "questions.yaml").exists():
+        for q in golden_set.load(golden_dir / "questions.yaml"):
+            parents |= {e.parent_id for e in q.evidence}
+    dev = golden_dir / "candidates_ragas.jsonl"
+    if dev.exists():
+        for line in dev.read_text(encoding="utf-8").splitlines():
+            parents |= {e["parent_id"] for e in json.loads(line)["evidence"]}
+    return parents
+
+
 def round_robin(chunks: list[Chunk], langue: str, seed: int) -> list[Chunk]:
     by_act: dict[str, list[Chunk]] = defaultdict(list)
     for c in chunks:
@@ -115,14 +137,15 @@ def round_robin(chunks: list[Chunk], langue: str, seed: int) -> list[Chunk]:
     return order
 
 
-async def candidate(chunk: Chunk, llm: RagasLLM, index: int) -> dict[str, Any] | None:
+async def candidate(chunk: Chunk, llm: RagasLLM, index: int,
+                    seed: int = SEED) -> dict[str, Any] | None:  # fmt: skip
     node = Node(type=NodeType.CHUNK, properties={"page_content": chunk.embedding_text()})
     name, entities = await NERExtractor(llm=llm).extract(node)
     if not entities:
         return None
     node.properties[name] = entities
     synth = SingleHopSpecificQuerySynthesizer(llm=llm, llm_context=CONTEXT[chunk.langue])
-    random.seed(SEED + index)  # Ragas picks persona, style and length at random
+    random.seed(seed + index)  # Ragas picks persona, style and length at random
     scenarios = await synth.generate_scenarios(1, KnowledgeGraph(nodes=[node]),
                                                PERSONAS[chunk.langue])  # fmt: skip
     if not scenarios:
@@ -143,14 +166,21 @@ async def candidate(chunk: Chunk, llm: RagasLLM, index: int) -> dict[str, Any] |
 
 async def run(args: argparse.Namespace) -> int:
     settings = get_settings()
+    test = args.split == "test"
+    seed = TEST_SEED if test else SEED
+    golden_dir = settings.data_dir / "golden_set"
     chunks = load_regulation_chunks(settings.processed_dir / "chunks" / MAIN_STRATEGY)
-    sample = sample_by_act(chunks, SAMPLE_SIZE, SEED)
+    excluded = used_parents(golden_dir) if test else set()
+    chunks = [c for c in chunks if c.parent_id not in excluded]
+    sample = sample_by_act(chunks, SAMPLE_SIZE, seed)
     target = {"en": (args.pilot + 1) // 2, "fr": args.pilot // 2} if args.pilot else \
         {"en": args.n // 2, "fr": args.n - args.n // 2}  # fmt: skip
-    out = settings.data_dir / "golden_set" / "candidates_ragas.jsonl"
+    out = golden_dir / ("candidates_ragas_test.jsonl" if test else "candidates_ragas.jsonl")
     done = [json.loads(x) for x in out.read_text(encoding="utf-8").splitlines()] \
         if out.exists() else []  # fmt: skip
     seen = {d["chunk_id"] for d in done}
+    # test: one candidate per article (a second chunk of the same unit is skipped)
+    taken = {e["parent_id"] for d in done for e in d["evidence"]} if test else set()
     client = client_from_settings(run="golden_candidates")
     llm = RagasLLM(client, model=settings.judge_model, temperature=settings.llm_temperature,
                    reasoning_effort=settings.llm_reasoning_effort)  # fmt: skip
@@ -159,16 +189,18 @@ async def run(args: argparse.Namespace) -> int:
     try:
         for langue, wanted in target.items():
             have = [d for d in done if d["language"] == langue]
-            for i, chunk in enumerate(round_robin(sample, langue, SEED)):
+            for i, chunk in enumerate(round_robin(sample, langue, seed)):
                 if len(have) >= wanted:
                     break
-                if chunk.chunk_id in seen:
+                if chunk.chunk_id in seen or chunk.parent_id in taken:
                     continue
-                item = await candidate(chunk, llm, i)
+                item = await candidate(chunk, llm, i, seed)
                 if item is None:
                     skipped += 1
                     continue
-                item["id"] = f"cand-{langue}-{len(have) + 1:02d}"
+                if test:
+                    taken.add(chunk.parent_id)
+                item["id"] = f"cand{'-test' if test else ''}-{langue}-{len(have) + 1:02d}"
                 have.append(item)
                 produced.append(item)
                 out.parent.mkdir(parents=True, exist_ok=True)
@@ -192,9 +224,10 @@ async def run(args: argparse.Namespace) -> int:
               f"${per_item * args.estimate_for:.2f}")  # fmt: skip
     write_result(settings.results_dir, {
         "date": date.today().isoformat(),
-        "name": "golden_candidates_pilot" if args.pilot else "golden_candidates",
+        "name": f"golden_candidates{'_test' if test else ''}{'_pilot' if args.pilot else ''}",
         "config": {"judge_model": settings.judge_model, "temperature": settings.llm_temperature,
-                   "reasoning_effort": settings.llm_reasoning_effort, "seed": SEED,
+                   "reasoning_effort": settings.llm_reasoning_effort, "seed": seed,
+                   "split": args.split, "excluded_parent_units": len(excluded),
                    "sample_size": len(sample), "target": target,
                    "budget_usd": settings.llm_budget_usd},
         "candidates": total, "skipped_chunks": skipped, "calls": u.calls, "cached": u.cached,
@@ -211,6 +244,8 @@ def main() -> int:
     which = parser.add_mutually_exclusive_group(required=True)
     which.add_argument("--pilot", type=int, metavar="N", help="pilot run of N candidates")
     which.add_argument("--n", type=int, help="number of candidates (half EN, half FR)")
+    parser.add_argument("--split", choices=["dev", "test"], default="dev",
+                        help="test: own seed, used units excluded, own file")  # fmt: skip
     parser.add_argument("--estimate-for", type=int, default=32,
                         help="full-run size used for the pilot's estimate")  # fmt: skip
     args = parser.parse_args()

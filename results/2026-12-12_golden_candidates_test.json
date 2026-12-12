@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-12",
+  "name": "golden_candidates_test",
+  "config": {
+    "judge_model": "google/gemini-3.1-flash-lite",
+    "temperature": 0.0,
+    "reasoning_effort": "low",
+    "seed": 43,
+    "split": "test",
+    "excluded_parent_units": 115,
+    "sample_size": 302,
+    "target": {
+      "en": 16,
+      "fr": 16
+    },
+    "budget_usd": 0.2
+  },
+  "candidates": 27,
+  "skipped_chunks": 0,
+  "calls": 81,
+  "cached": 0,
+  "input_tokens": 51942,
+  "output_tokens": 17192,
+  "cost_usd": 0.03877,
+  "cost_per_candidate_usd": 0.00144,
+  "seconds": 180.9,
+  "stopped": null
+}
