@@ -118,8 +118,13 @@ class OpenRouterClient:
             body["stream"] = True
         return body
 
+    @staticmethod
+    def request_key(body: dict[str, Any]) -> str:
+        """Hash of the full request: the response cache key (also used to resume a run)."""
+        return hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
+
     async def chat(self, body: dict[str, Any]) -> Completion:
-        key = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
+        key = self.request_key(body)
         cached = self._read_cache(key)
         if cached is not None:
             self.usage.cached += 1

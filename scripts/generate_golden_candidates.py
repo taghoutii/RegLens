@@ -40,7 +40,7 @@ from reglens.config import get_settings
 from reglens.evaluation.ragas_bridge import RagasLLM
 from reglens.evaluation.results import write_result
 from reglens.generation.openrouter import BudgetExceededError, LLMError, client_from_settings
-from reglens.ingestion.chunking import MAIN_STRATEGY, Chunk
+from reglens.ingestion.chunking import MAIN_STRATEGY, Chunk, article_number
 
 logger = logging.getLogger("generate_golden_candidates")
 
@@ -135,7 +135,7 @@ async def candidate(chunk: Chunk, llm: RagasLLM, index: int) -> dict[str, Any] |
         "chunk_id": chunk.chunk_id, "language": chunk.langue,
         "question": sample.user_input, "reference_answer": sample.reference,
         "evidence": [{"doc_id": chunk.doc_id, "parent_id": chunk.parent_id}],
-        "reglement": chunk.reglement, "article": chunk.article,
+        "reglement": chunk.reglement, "article": article_number(chunk.parent_id),
         "persona": sample.persona_name, "style": sample.query_style,
         "length": sample.query_length, "term": scenario.term,
     }  # fmt: skip

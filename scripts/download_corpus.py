@@ -12,7 +12,6 @@ Exit code 1 if at least one file failed, so a CI job or a script can notice.
 import argparse
 import logging
 import sys
-from pathlib import Path
 
 from reglens.config import get_settings
 from reglens.corpus.download import download_all
@@ -22,8 +21,6 @@ from reglens.corpus.sources import download_targets, load_corpus
 def main() -> int:
     settings = get_settings()
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--sources", type=Path, default=settings.sources_file)
-    parser.add_argument("--raw-dir", type=Path, default=settings.raw_dir)
     parser.add_argument("--only", nargs="+", metavar="ID", help="source ids to download")
     parser.add_argument("--force", action="store_true", help="re-download existing files")
     parser.add_argument("--dry-run", action="store_true", help="list targets only")
@@ -31,7 +28,7 @@ def main() -> int:
 
     logging.basicConfig(level=settings.log_level, format="%(levelname)-7s %(message)s")
 
-    targets = download_targets(load_corpus(args.sources), args.raw_dir)
+    targets = download_targets(load_corpus(settings.sources_file), settings.raw_dir)
     if args.only:
         unknown = set(args.only) - {t.source_id for t in targets}
         if unknown:

@@ -14,7 +14,6 @@ Outputs:
 
 import argparse
 import sys
-from pathlib import Path
 
 from reglens.config import get_settings
 from reglens.corpus.synthetic import generate_all
@@ -23,8 +22,6 @@ from reglens.corpus.synthetic import generate_all
 def main() -> int:
     settings = get_settings()
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--raw-dir", type=Path, default=settings.raw_dir)
-    parser.add_argument("--truth-dir", type=Path, default=settings.ground_truth_dir)
     parser.add_argument("--seed", type=int, default=settings.synthetic_seed)
     parser.add_argument("--only", choices=["policies", "logs", "register"])
     parser.add_argument(
@@ -38,8 +35,8 @@ def main() -> int:
 
     try:
         report = generate_all(
-            args.raw_dir,
-            args.truth_dir,
+            settings.raw_dir,
+            settings.ground_truth_dir,
             seed=args.seed,
             n_policies=args.policies,
             n_incidents=args.incidents,
@@ -49,12 +46,12 @@ def main() -> int:
         parser.error(str(exc))
 
     if report.n_policies is not None:
-        print(f"policies: {report.n_policies} files in {args.raw_dir / 'policies'}")
+        print(f"policies: {report.n_policies} files in {settings.raw_dir / 'policies'}")
     if report.n_log_lines is not None:
         print(f"logs:     {report.n_log_lines} lines for {args.incidents} incidents")
     if report.n_providers is not None:
-        print(f"register: {report.n_providers} providers in {args.raw_dir / 'register'}")
-    print(f"ground truth in {args.truth_dir}")
+        print(f"register: {report.n_providers} providers in {settings.raw_dir / 'register'}")
+    print(f"ground truth in {settings.ground_truth_dir}")
     return 0
 
 

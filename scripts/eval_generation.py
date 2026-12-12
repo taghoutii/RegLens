@@ -8,22 +8,30 @@ Usage (repository root, virtual environment active, `docker compose up -d`):
     python scripts/eval_generation.py               # every dev question
     python scripts/eval_generation.py --latency 10  # latency only: 10 answerable questions,
                                                     # response cache off, no judge
+    python scripts/eval_generation.py --verify results/<date>_generation_dev.json
+                                                    # no LLM call: does this answers file
+                                                    # match the current pipeline?
+    python scripts/eval_generation.py --tag packing  # a pipeline variant under test: writes
+                                    # results/ablations/<date>_generation_dev_packing.json
 
-Per question: hybrid search + rerank (top 5) -> refusal if the best reranker score is
-below REFUSAL_THRESHOLD (no LLM call) -> parent expansion (<= CONTEXT_BUDGET_TOKENS) ->
-the generator answers, streamed -> the judge scores Faithfulness and Answer Relevance
-(Ragas; Answer Relevance with the local bge-m3 and one generated question, since
-temperature 0 makes further ones identical). Refused answers are not scored; refusals
-are reported per category. Latency is timed per stage (embedding, search, rerank,
-context, time to first token, total). Each answer is appended to
-data/cache/eval/generation_<split>.jsonl as soon as it exists, so a rerun resumes; LLM
-answers are also cached; the file name carries the prompt hash, so answers written with
-another prompt are never reused. Writes results/<date>_generation_<split>[_pilot].json and
-.md (not with --check).
+Per question: hybrid search, 20 candidates reranked -> 5 sources, parent expansion (<=
+CONTEXT_BUDGET_TOKENS) -> the generator answers or refuses (the refusal sentence alone),
+streamed -> the judge scores Faithfulness
+and Answer Relevance (Ragas; Answer Relevance with the local bge-m3 and one generated
+question, since temperature 0 makes further ones identical). Refused answers are not
+scored; refusals are reported per category; NaN scores are counted, not averaged. Latency
+is timed per stage (embedding, search, rerank, context, time to first token, total).
+Each answer is appended to data/cache/eval/generation_<split>.jsonl with the hash of its
+generator request (prompt, source blocks, model settings); a rerun reuses a stored answer
+only when the rebuilt request has the same hash, so any change to retrieval, sources or
+prompt produces a new answer. LLM responses are also cached by request. Writes
+results/<date>_generation_<split>[_pilot].json and .md (not with --check or --verify);
+with --tag, results/ablations/<date>_generation_<split>_<tag>.json only.
 """
 
 import argparse
 import asyncio
+import functools
 import json
 import logging
 import os
@@ -32,18 +40,34 @@ import sys
 import time
 from collections import defaultdict
 from datetime import date
+from pathlib import Path
 from typing import Any
 
 from ragas.dataset_schema import SingleTurnSample
 from ragas.metrics import AnswerRelevancy, Faithfulness
 
 from reglens.config import Settings, get_settings
+from reglens.corpus.sources import load_corpus
 from reglens.evaluation.golden_set import Question, load
 from reglens.evaluation.ragas_bridge import RagasEmbeddings, RagasLLM
-from reglens.evaluation.results import write_result
-from reglens.generation.answer import PROMPT_HASH, answer, source_block
-from reglens.generation.openrouter import BudgetExceededError, LLMError, client_from_settings
+from reglens.evaluation.results import add_split_argument, write_result
+from reglens.generation.answer import (
+    PROMPT_HASH,
+    IncidentLinks,
+    citation_acts,
+    complete,
+    generator_body,
+    prepare,
+    source_block,
+)
+from reglens.generation.openrouter import (
+    BudgetExceededError,
+    LLMError,
+    OpenRouterClient,
+    client_from_settings,
+)
 from reglens.retrieval.retriever import Retriever
+from reglens.text_facts import act_aliases
 
 logger = logging.getLogger("eval_generation")
 CATEGORY_ORDER = ["factual", "policy_compliance", "logs", "register", "out_of_corpus",
@@ -68,21 +92,54 @@ def p95(values: list[float]) -> float:
         else values[0]  # fmt: skip
 
 
-async def one(q: Question, retriever: Retriever, settings: Settings, llm: Any,
-              faith: Faithfulness | None,
-              relevancy: AnswerRelevancy | None) -> dict[str, Any]:  # fmt: skip
-    t0 = time.perf_counter()
+def incident_links(settings: Settings) -> IncidentLinks:
+    s = settings
+    return IncidentLinks(s.incident_rule_major, s.incident_rule_non_major,
+                         s.incident_policy_topic, s.incident_policy_section)  # fmt: skip
+
+
+@functools.cache
+def follow_acts(sources_file: Path) -> dict[str, str]:
+    """Reference key -> doc_id, for citation following (read once)."""
+    return citation_acts(load_corpus(sources_file))
+
+
+@functools.cache
+def guard_aliases(sources_file: Path) -> dict[str, str]:
+    """Act name -> doc_id, for the grounding check (read once)."""
+    return act_aliases(load_corpus(sources_file))
+
+
+def prepare_question(q: Question, retriever: Retriever, settings: Settings) -> tuple[Any, Any]:
+    """(search result, prepared answer): everything before the LLM call."""
     found = retriever.search(q.question, mode="hybrid", k=settings.search_candidates,
                              rerank=True)  # fmt: skip
-    a = await answer(
-        q.question, q.language, found.hits, threshold=settings.refusal_threshold, llm=llm,
+    acts = follow_acts(settings.sources_file) if settings.follow_citations else None
+    prepared = prepare(
+        q.question, q.language, found.hits,
         model=settings.generator_model, providers=settings.generator_providers,
         temperature=settings.llm_temperature, max_tokens=settings.generator_max_tokens,
         qdrant=retriever.client, collection=retriever.collection,
         budget=settings.context_budget_tokens,
         count=lambda text: retriever.encoder.count([text])[0],
         n_sources=settings.answer_top_k, per_doc=settings.answer_max_per_doc,
+        links=incident_links(settings), acts=acts, vector=found.vector,
     )  # fmt: skip
+    return found, prepared
+
+
+async def one(q: Question, retriever: Retriever, settings: Settings, llm: Any,
+              faith: Faithfulness | None, relevancy: AnswerRelevancy | None,
+              previous: dict[str, Any] | None = None) -> dict[str, Any]:  # fmt: skip
+    """One question. `previous`: its record from the resume file, reused only when the
+    generator request (prompt, sources, settings) is identical and the record went
+    through the grounding check."""
+    t0 = time.perf_counter()
+    found, prepared = prepare_question(q, retriever, settings)
+    key = OpenRouterClient.request_key(prepared.body)
+    if previous and previous.get("request_key") == key and "ungrounded" in previous:
+        return {**previous, "cached": True, "reused": True}  # no call: not a latency sample
+    a = await complete(prepared, llm, guard_aliases(settings.sources_file))
     total_ms = round((time.perf_counter() - t0) * 1000, 1)
     ms = {**found.ms, **a.ms}
     c = a.completion
@@ -91,25 +148,28 @@ async def one(q: Question, retriever: Retriever, settings: Settings, llm: Any,
         ms["ttft"] = round(before_llm + (c.first_token_seconds or c.latency_seconds) * 1000, 1)
         ms["generation"] = round(c.latency_seconds * 1000, 1)
     ms["total"] = total_ms
-    evidence = {e.parent_id for e in q.evidence}
     record: dict[str, Any] = {
         "id": q.id, "category": q.category, "language": q.language, "question": q.question,
         "answer": a.text, "refused": a.refused, "refused_by": a.refused_by,
-        "top_score": round(a.top_score, 4), "pinned": found.pinned,
+        # grounding check: the ungrounded items, and the generator's own text when replaced
+        "ungrounded": a.ungrounded,
+        "generated": c.text if c is not None and a.refused_by == "guard" else None,
+        "pinned": found.pinned,
         "candidates": len(found.before_rerank or []),
         "sources": [s.parent_id for s in a.sources],
-        "cited": a.cited, "cites_evidence": bool(evidence & set(a.cited)) if evidence else None,
+        # the sources exactly as the generator read them (header, then the text)
+        "contexts": [source_block(s) for s in a.sources],
+        "request_key": key,  # hash of the generator request
+        "cited": a.cited,
         "ms": ms, "cached": c.cached if c else None,
         "generator": {"model": c.model, "provider": c.provider, "cost_usd": c.cost_usd,
                       "input_tokens": c.input_tokens, "output_tokens": c.output_tokens}
         if c else None,
     }  # fmt: skip
     if not a.refused and faith is not None and relevancy is not None:
-        # The judge reads the sources exactly as the generator did (header with the act and
-        # article, then the parent-expanded text).
-        contexts = [source_block(s) for s in a.sources]
+        # The judge reads the sources exactly as the generator did.
         sample = SingleTurnSample(user_input=q.question, response=a.text,
-                                  retrieved_contexts=contexts)  # fmt: skip
+                                  retrieved_contexts=record["contexts"])  # fmt: skip
         record["faithfulness"] = await faith.single_turn_ascore(sample)
         record["answer_relevancy"] = await relevancy.single_turn_ascore(sample)
     return record
@@ -124,11 +184,17 @@ def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
         vals = [r[key] for r in rows if r.get(key) is not None and r[key] == r[key]]  # not NaN
         return round(statistics.mean(vals), 3) if vals else None
 
+    def nan(rows: list[dict[str, Any]], key: str) -> int:
+        """Answered questions without a usable score (NaN or missing): counted, not averaged."""
+        usable = [r for r in rows if r.get(key) is not None and r[key] == r[key]]
+        return sum(not r["refused"] for r in rows) - sum(not r["refused"] for r in usable)
+
     per_category = {cat: {
         "n": len(rows), "refused": sum(r["refused"] for r in rows),
         "faithfulness": scores(rows, "faithfulness"),
         "answer_relevancy": scores(rows, "answer_relevancy"),
-        "cites_evidence": sum(bool(r["cites_evidence"]) for r in rows if not r["refused"]),
+        "faithfulness_nan": nan(rows, "faithfulness"),
+        "answer_relevancy_nan": nan(rows, "answer_relevancy"),
     } for cat, rows in sorted(by_cat.items())}  # fmt: skip
     answered = [r for r in records if not r["refused"]]
     ooc = by_cat.get("out_of_corpus", [])
@@ -141,9 +207,17 @@ def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
         "per_category": per_category,
         "faithfulness": scores(answered, "faithfulness"),
         "answer_relevancy": scores(answered, "answer_relevancy"),
+        "faithfulness_nan": nan(answered, "faithfulness"),
+        "answer_relevancy_nan": nan(answered, "answer_relevancy"),
         "correct_refusals": f"{sum(r['refused'] for r in ooc)}/{len(ooc)}",
         "false_refusals": f"{sum(r['refused'] for r in inc)}/{len(inc)}",
-        "answers_with_citation": f"{sum(bool(r['cited']) for r in answered)}/{len(answered)}",
+        # who refused: the generator ("model") or the grounding check ("guard")
+        "correct_refusals_by": {
+            by: sum(r.get("refused_by") == by for r in ooc) for by in ("model", "guard")
+        },
+        "false_refusals_by": {
+            by: sum(r.get("refused_by") == by for r in inc) for by in ("model", "guard")
+        },  # fmt: skip
         "latency_ms": latency,
     }
 
@@ -154,26 +228,29 @@ def markdown(result: dict[str, Any]) -> str:
         f"# Generation evaluation ({cfg['split']}, {result['date']})",
         "",
         f"Generator `{cfg['generator_model']}` (providers {cfg['generator_providers']}), "
-        f"judge `{cfg['judge_model']}`, reranker int8 = {cfg['reranker_int8']}, refusal "
-        f"threshold {cfg['refusal_threshold']}, prompt `{cfg['prompt_hash']}`. "
+        f"judge `{cfg['judge_model']}`, reranker int8 = {cfg['reranker_int8']}, "
+        f"prompt `{cfg['prompt_hash']}`. "
         f"Questions: {result['questions']}.",
         "",
         "| Measure | Result |",
         "| :--- | :--- |",
-        f"| Faithfulness (answered questions) | {s['faithfulness']} |",
-        f"| Answer relevancy (answered questions) | {s['answer_relevancy']} |",
-        f"| Correct refusals (out-of-corpus) | {s['correct_refusals']} |",
-        f"| False refusals (questions with evidence) | {s['false_refusals']} |",
-        f"| Answers with at least one citation | {s['answers_with_citation']} |",
+        f"| Faithfulness (answered questions) | {s['faithfulness']} "
+        f"({s['faithfulness_nan']} NaN, not averaged) |",
+        f"| Answer relevancy (answered questions) | {s['answer_relevancy']} "
+        f"({s['answer_relevancy_nan']} NaN, not averaged) |",
+        f"| Correct refusals (out-of-corpus) | {s['correct_refusals']} "
+        f"(model {s['correct_refusals_by']['model']}, guard {s['correct_refusals_by']['guard']}) |",
+        f"| False refusals (questions with evidence) | {s['false_refusals']} "
+        f"(model {s['false_refusals_by']['model']}, guard {s['false_refusals_by']['guard']}) |",
         f"| Cost | ${cost['total_usd']} (generator ${cost['generator_usd']}, "
         f"judge ${cost['judge_usd']}) |",
         "",
-        "| Category | n | Refused | Faithfulness | Answer relevancy | Cites evidence |",
-        "| :--- | ---: | ---: | ---: | ---: | ---: |",
+        "| Category | n | Refused | Faithfulness | Answer relevancy |",
+        "| :--- | ---: | ---: | ---: | ---: |",
     ]
     for cat, m in s["per_category"].items():
         lines.append(f"| {cat} | {m['n']} | {m['refused']} | {m['faithfulness']} | "
-                     f"{m['answer_relevancy']} | {m['cites_evidence']} |")  # fmt: skip
+                     f"{m['answer_relevancy']} |")  # fmt: skip
     lines += ["", "| Stage | Median ms | P95 ms |", "| :--- | ---: | ---: |"]
     for stage, v in s["latency_ms"].items():
         lines.append(f"| {stage} | {v['median']} | {v['p95']} |")
@@ -182,7 +259,8 @@ def markdown(result: dict[str, Any]) -> str:
 
 async def run(args: argparse.Namespace) -> int:
     settings = get_settings()
-    split = "dev"
+    split = args.split
+    variant = f"_{args.tag}" if args.tag else ""  # suffix of the result and resume files
     questions = [q for q in load(settings.data_dir / "golden_set" / "questions.yaml")
                  if q.split == split]  # fmt: skip
     if args.pilot:
@@ -190,11 +268,24 @@ async def run(args: argparse.Namespace) -> int:
     if args.latency:  # questions that reach the generator
         questions = [q for q in pilot_order(questions)
                      if q.category != "out_of_corpus"][: args.latency]  # fmt: skip
-    out = settings.data_dir / "cache" / "eval" / f"generation_{split}_{PROMPT_HASH}.jsonl"
-    done = {json.loads(x)["id"]: json.loads(x) for x in out.read_text(encoding="utf-8")
-            .splitlines()} if out.exists() and not args.latency else {}  # fmt: skip
+    if not questions:  # nothing to evaluate: stop before loading any model or calling an LLM
+        logger.error("no %s questions in the golden set", split)
+        return 1
     retriever = Retriever(settings, rerank=True)
-    run_name = f"{'latency' if args.latency else 'generation'}_{split}"
+    if args.verify:
+        return verify(Path(args.verify), questions, retriever, settings)
+    # Resume file: one record per question; a record is reused only when its generator
+    # request (prompt, source blocks, model settings) is identical to the one rebuilt now.
+    # A variant has its own resume file, read after the main one: its new answers never
+    # replace the main ones, and unchanged requests still reuse the main answers.
+    main_out = settings.data_dir / "cache" / "eval" / f"generation_{split}.jsonl"
+    out = main_out.with_name(f"generation_{split}{variant}.jsonl")
+    done: dict[str, Any] = {}
+    for f in dict.fromkeys([main_out, out]):
+        if f.exists() and not args.latency:
+            done |= {json.loads(x)["id"]: json.loads(x)
+                     for x in f.read_text(encoding="utf-8").splitlines()}  # fmt: skip
+    run_name = f"{'latency' if args.latency else 'generation'}_{split}{variant}"
     client = client_from_settings(run=run_name, cache=not args.latency)
     faith: Faithfulness | None = None
     relevancy: AnswerRelevancy | None = None
@@ -209,12 +300,10 @@ async def run(args: argparse.Namespace) -> int:
     stopped = None
     try:
         for i, q in enumerate(questions, 1):
-            if q.id in done:
-                records.append(done[q.id])
-                continue
-            record = await one(q, retriever, settings, client, faith, relevancy)
+            previous = done.get(q.id)
+            record = await one(q, retriever, settings, client, faith, relevancy, previous)
             records.append(record)
-            if not args.latency:
+            if not args.latency and not record.get("reused"):
                 out.parent.mkdir(parents=True, exist_ok=True)
                 with out.open("a", encoding="utf-8") as fh:
                     fh.write(json.dumps(record, ensure_ascii=False) + "\n")
@@ -248,7 +337,6 @@ async def run(args: argparse.Namespace) -> int:
                    "torch_threads": settings.torch_threads,
                    "logical_cpus": os.cpu_count(),
                    "response_cache": not args.latency,
-                   "refusal_threshold": settings.refusal_threshold,
                    "prompt_hash": PROMPT_HASH,
                    "sources": settings.answer_top_k,
                    "max_sources_per_document": settings.answer_max_per_doc,
@@ -257,13 +345,17 @@ async def run(args: argparse.Namespace) -> int:
                                    "regulation": settings.rerank_regulation,
                                    "max_pinned": settings.rerank_max_pinned},
                    "context_budget_tokens": settings.context_budget_tokens,
+                   "incident_links": vars(incident_links(settings)),
+                   "follow_citations": settings.follow_citations,
                    "budget_usd": settings.llm_budget_usd},
         "questions": len(records), "stopped": stopped, "cost": cost,
         "cost_per_question_usd": per_question,
         "summary": summarize(records) if records else {}, "per_question": records,
     }  # fmt: skip
     print(markdown(result))
-    if not args.check:
+    if not args.check and args.tag:  # a variant: JSON only, in results/ablations/
+        logger.info("result written to %s", write_result(settings.ablations_dir, result))
+    elif not args.check:
         path = write_result(settings.results_dir, result)
         md = path.with_suffix(".md")
         md.write_text(markdown(result), encoding="utf-8")
@@ -274,8 +366,42 @@ async def run(args: argparse.Namespace) -> int:
     return 1 if stopped else 0
 
 
+def verify(answers_file: Path, questions: list[Question], retriever: Retriever,
+           settings: Settings) -> int:  # fmt: skip
+    """Rebuild every question's generator request with the current pipeline (no LLM call)
+    and compare it with the request behind the stored answer (its question and source
+    blocks). Prints the differences; 0 = the answers file matches the pipeline."""
+    stored = {r["id"]: r for r in json.loads(answers_file.read_text(encoding="utf-8"))
+              ["per_question"]}  # fmt: skip
+    differences = []
+    for q in questions:
+        r = stored.get(q.id)
+        _, prepared = prepare_question(q, retriever, settings)
+        if r is None:
+            differences.append(f"{q.id}: not in {answers_file.name}")
+        elif r.get("request_key") is None:  # an answer refused before any LLM call
+            differences.append(f"{q.id}: no generator request in {answers_file.name}")
+        else:
+            old = generator_body(q.question, q.language, r["contexts"],
+                                 model=settings.generator_model,
+                                 providers=settings.generator_providers,
+                                 temperature=settings.llm_temperature,
+                                 max_tokens=settings.generator_max_tokens)  # fmt: skip
+            if OpenRouterClient.request_key(old) != OpenRouterClient.request_key(prepared.body):
+                new_parents = [s.parent_id for s in prepared.sources]
+                differences.append(f"{q.id}: request differs (sources {r['sources']} -> "
+                                   f"{new_parents})")  # fmt: skip
+        logger.info("%s checked", q.id)
+    print(f"{len(questions)} questions checked against {answers_file.name}: "
+          f"{len(differences)} differences")  # fmt: skip
+    for d in differences:
+        print("  " + d)
+    return 1 if differences else 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    add_split_argument(parser)
     parser.add_argument("--pilot", type=int, metavar="N", help="pilot on N questions")
     parser.add_argument("--estimate-for", type=int, default=32)
     parser.add_argument(
@@ -289,7 +415,19 @@ def main() -> int:
         metavar="N",
         help="latency run: N answerable questions, response cache off, no judge",
     )
+    parser.add_argument(
+        "--verify",
+        metavar="ANSWERS_JSON",
+        help="no LLM call: check that this answers file matches the current pipeline",
+    )
+    parser.add_argument(
+        "--tag",
+        help="a variant of the pipeline under test: writes generation_dev_<TAG> result (in "
+        "results/ablations/, JSON only) and resume files, so the main ones are kept",
+    )
     args = parser.parse_args()
+    if args.tag and not args.tag.isidentifier():
+        parser.error(f"--tag must be letters, digits or underscores: {args.tag}")
     logging.basicConfig(level=get_settings().log_level, format="%(levelname)-7s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
     return asyncio.run(run(args))

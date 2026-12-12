@@ -12,7 +12,7 @@ Stages, in order (each one is its own script, run as a separate process):
     generate  scripts/generate_synthetic.py  data/raw/{policies,logs,register}/, data/ground_truth/
     parse     scripts/parse_corpus.py        data/processed/parsed/
     chunk     scripts/chunk_corpus.py        data/processed/chunks/structure_semantic/
-                                             (baselines: chunk_corpus.py --baselines)
+                                             (baseline: chunk_corpus.py --strategies recursive)
 
 A stage is out of date when its output is missing or older than its input, or when its
 output folder holds files of documents no longer in the corpus (they are deleted by the
@@ -79,7 +79,8 @@ def out_of_date(settings: Settings) -> dict[str, Callable[[], bool]]:
         return stale or _newest(inputs) > _oldest(outputs)
 
     def chunk() -> bool:
-        # only the main strategy: the baselines are rebuilt on request (chunk_corpus.py --baselines)
+        # only the main strategy: the recursive baseline is rebuilt on request
+        # (chunk_corpus.py --strategies recursive)
         folder = processed / "chunks" / MAIN_STRATEGY
         if not complete(folder, "*.jsonl"):
             return True

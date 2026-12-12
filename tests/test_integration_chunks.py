@@ -44,7 +44,8 @@ def test_required_1_on_the_corpus() -> None:
         for parent_id, texts in by_unit.items():
             units[(doc.langue, parent_id)] = "\n".join(texts)
     crossing = [c.chunk_id for c in chunks
-                if c.kind == "text" and c.text not in units[(c.langue, c.parent_id)]]  # fmt: skip
+                if c.type_doc == "regulations"
+                and c.text not in units[(c.langue, c.parent_id)]]  # fmt: skip
     assert crossing == []
     unfilled = [c.chunk_id for c in chunks if not required_fields_filled(c)]
     assert unfilled == []
@@ -61,7 +62,7 @@ def test_one_chunk_per_provider(strategy: str) -> None:
     truth = REPO_ROOT / "data" / "ground_truth" / "register.json"
     require(truth.exists(), "register not generated yet (scripts/generate_synthetic.py)")
     providers = {p["provider_id"] for p in json.loads(truth.read_text(encoding="utf-8"))}
-    per_unit = Counter(c.parent_id for c in _chunks(strategy) if c.kind == "provider")
+    per_unit = Counter(c.parent_id for c in _chunks(strategy) if c.type_doc == "register")
     assert per_unit == Counter({f"register#{p}": 1 for p in providers})
 
 

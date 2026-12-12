@@ -10,7 +10,15 @@ both averaged over questions. Out-of-corpus questions have no evidence and are l
 from collections.abc import Sequence
 from statistics import mean
 
+from reglens.ingestion.chunking import MAIN_STRATEGY
+
 Evidence = tuple[str, str]  # (doc_id, parent_id)
+
+
+def result_name(split: str, strategy: str) -> str:
+    """Result file name: the main strategy keeps `retrieval_<split>`; another strategy
+    (a baseline) gets its own suffix, so it never replaces the main result."""
+    return f"retrieval_{split}" if strategy == MAIN_STRATEGY else f"retrieval_{split}_{strategy}"
 
 
 def recall_at(ranked: Sequence[Evidence], evidence: set[Evidence], k: int) -> float:

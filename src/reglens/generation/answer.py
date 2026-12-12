@@ -1,30 +1,54 @@
-"""Cited answers: retrieve, refuse below a threshold, select and expand sources, generate.
+"""Cited answers: retrieve, select and expand sources, generate (or refuse).
 
 1. hybrid search + rerank (top 20);
-2. if the best reranker score is below the refusal threshold, refuse without any LLM call;
-3. source selection: 5 sources from the reranked top 20, at most 2 per document, and at
+2. source selection: 5 sources from the reranked top 20, at most 2 per document, and at
    least 1 regulation when the top 20 contains one (otherwise policy sections, written
    like the questions, can fill the context and leave out the rule they must be checked
    against); a record or policy whose id is written in the question (INC-, PRV-, POL-)
-   always gets a place, in its best-ranked chunk;
-4. parent expansion: each source becomes its whole parent unit (article, policy
-   section, incident, provider) in the hit's language, while the context stays within
-   the token budget; a parent that does not fit is replaced by the hit alone;
-5. the generator answers from the numbered sources only, with a citation after every
-   claim (system prompt below; its hash is recorded with every result).
+   always gets a place, in its best-ranked chunk; for an incident, so do the rule for
+   its classification (major: notification time limits; non-major: which incidents must
+   be reported) and the reporting section of its unit's policy, both found by metadata
+   (IncidentLinks), not by search; so does, when citation following is on, the article
+   cited by the top-ranked source (its `references`) that is most similar to the question,
+   outside the per-document limit; these forced sources are budgeted first, and other
+   records of a type named by id in the question are left out. No reranker score decides
+   anything here or in step 4: scores measure topical relevance, not answerability, and
+   are not comparable across document types (a correct provider record can score 0.119);
+3. parent expansion: each source becomes its whole parent unit (article, policy
+   section, incident, provider) in the hit's language, its chunks joined without the
+   text they repeat from each other (the overlap at semantic cuts), while the context
+   stays within the token budget: in rank order, a source takes its whole parent if it
+   fits, otherwise the chunk of its hit (an excerpt), otherwise it is skipped; the
+   pinned records and the required regulation always keep a place; the tokens left
+   then grow each excerpt one neighbouring chunk at a time; an excerpt says
+   "(excerpt)" in its header;
+4. the generator answers from the numbered sources only, with a citation after every
+   claim, or refuses with the exact refusal sentence when no source is relevant (rule 6
+   of the system prompt below; its hash is recorded with every result);
+5. grounding check (code, reglens/generation/grounding.py): an answer that states an
+   article, a date, a percentage or a number with a unit that none of its sources
+   contains is replaced by the refusal sentence (refused_by "guard"; a refusal of the
+   generator itself is refused_by "model"). No reranker score decides a refusal.
 """
 
 import hashlib
+import logging
 import re
 import time
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import Any
 
 from qdrant_client import QdrantClient, models
 
+from reglens.corpus.sources import Corpus
+from reglens.generation.grounding import grounding_check
 from reglens.generation.openrouter import Completion, OpenRouterClient
-from reglens.retrieval.search import Hit, pinned_ids
+from reglens.ingestion.references import ref_key
+from reglens.retrieval.search import Hit, fetch_pinned, pinned_ids
+
+logger = logging.getLogger(__name__)
 
 REFUSAL = {
     "en": "The corpus does not allow a conclusion on this question.",
@@ -44,7 +68,11 @@ compute a duration from timestamps, show the timestamps you used.
 regulation's rule with its citation, state what the policy or record says with its \
 citation, then conclude: compliant, stricter than required, or not compliant (more lenient \
 or late). The regulation prevails. If one of the two sides is missing from the sources, say \
-which one and do not conclude.
+which one and do not conclude. A rule may set several conditions (for example 'within 4 \
+hours of classification and no later than 24 hours after detection'). Check each condition \
+separately and state the result of each; the record is compliant only if every condition is \
+met. For incidents, use the durations given in the record's 'Computed durations' line \
+instead of computing them.
 5. If the sources answer only part of the question, answer that part and say which part \
 cannot be verified from the sources.
 6. If no source is relevant to the question, reply with exactly this sentence and nothing \
@@ -71,12 +99,14 @@ class Source:
 class Answer:
     text: str
     refused: bool
-    refused_by: str | None  # "threshold" (no LLM call) or "model"
-    top_score: float
     sources: list[Source] = field(default_factory=list)
     cited: list[str] = field(default_factory=list)  # parent_ids actually cited
     completion: Completion | None = None
     ms: dict[str, float] = field(default_factory=dict)
+    # "model": the generator replied with the refusal sentence alone; "guard": its answer
+    # stated something its sources do not contain (`ungrounded`) and was replaced
+    refused_by: str | None = None
+    ungrounded: list[str] = field(default_factory=list)
 
 
 def is_regulation(hit: Hit) -> bool:
@@ -95,13 +125,15 @@ def pinned_hits(hits: list[Hit], question: str) -> list[Hit]:
     return out
 
 
-def select_hits(hits: list[Hit], n: int, per_doc: int,
-                forced: list[Hit] | None = None) -> list[Hit]:  # fmt: skip
+def select_hits(hits: list[Hit], n: int, per_doc: int, forced: list[Hit] | None = None,
+                uncapped: list[Hit] | None = None) -> list[Hit]:  # fmt: skip
     """`n` distinct parent units, at most `per_doc` per document: the `forced` hits first
     (at most n - 1, so a regulation still fits), then the others in rank order, and at
     least one regulation when `hits` contains one (it replaces the last pick that is not
-    forced). Returned in rank order."""
+    forced). The `uncapped` forced hits (an article cited by the top source) do not count
+    towards the per-document limit. Returned in rank order."""
     kept = (forced or [])[: n - 1]
+    free = {h.chunk_id for h in uncapped or []}
     chosen: list[Hit] = []
     seen: set[tuple[str, str]] = set()
     per: Counter[str] = Counter()
@@ -109,11 +141,12 @@ def select_hits(hits: list[Hit], n: int, per_doc: int,
         if len(chosen) == n:
             break
         key, doc = (h.parent_id, str(h.payload["langue"])), str(h.payload["doc_id"])
-        if key in seen or per[doc] >= per_doc:
+        exempt = h.chunk_id in free and h in kept
+        if key in seen or (per[doc] >= per_doc and not exempt):
             continue
         chosen.append(h)
         seen.add(key)
-        per[doc] += 1
+        per[doc] += 0 if exempt else 1
     if chosen and not any(is_regulation(h) for h in chosen):
         regulation = next((h for h in hits if is_regulation(h)), None)
         if regulation is not None:
@@ -123,7 +156,8 @@ def select_hits(hits: list[Hit], n: int, per_doc: int,
     rank: dict[str, int] = {}
     for i, h in enumerate(hits):
         rank.setdefault(h.chunk_id, i)
-    return sorted(chosen, key=lambda h: rank.get(h.chunk_id, -1))
+    # Forced hits found outside `hits` (linked by metadata) come after the ranked ones.
+    return sorted(chosen, key=lambda h: rank.get(h.chunk_id, len(hits)))
 
 
 def title(hit: Hit, body: str) -> str:
@@ -142,9 +176,26 @@ def title(hit: Hit, body: str) -> str:
     return f"ICT provider register — {unit}"
 
 
-def parent_body(client: QdrantClient, collection: str, parent_id: str,
-                langue: str) -> tuple[str | None, str]:  # fmt: skip
-    """(context line, text) of the whole parent unit: its chunks in order."""
+EXCERPT = " (excerpt)"  # added to the title of a source that is part of its parent unit
+MIN_OVERLAP_CHARS = 20
+
+
+def strip_overlap(texts: list[str]) -> list[str]:
+    """Consecutive chunks cut at a topic change repeat the end of the previous chunk at
+    their start; keep that text once."""
+    out = texts[:1]
+    for prev, cur in zip(texts, texts[1:], strict=False):
+        longest = min(len(prev), len(cur))
+        k = next((k for k in range(longest, MIN_OVERLAP_CHARS - 1, -1)
+                  if prev.endswith(cur[:k])), 0)  # fmt: skip
+        out.append(cur[k:].lstrip())
+    return out
+
+
+def parent_chunks(client: QdrantClient, collection: str, parent_id: str,
+                  langue: str) -> tuple[str | None, list[tuple[int, str]]]:  # fmt: skip
+    """(context line, [(position, text)]) of the parent unit's chunks, in order, without
+    the overlap they repeat."""
     flt = models.Filter(must=[
         models.FieldCondition(key="parent_id", match=models.MatchValue(value=parent_id)),
         models.FieldCondition(key="langue", match=models.MatchValue(value=langue)),
@@ -153,26 +204,105 @@ def parent_body(client: QdrantClient, collection: str, parent_id: str,
                                with_vectors=False)  # fmt: skip
     chunks = sorted((r.payload or {} for r in records), key=lambda p: int(p["position"]))
     context = next((p.get("context") for p in chunks if p.get("context")), None)
-    return context, "\n".join(str(p["text"]) for p in chunks)
+    texts = strip_overlap([str(p["text"]) for p in chunks])
+    return context, [(int(p["position"]), t) for p, t in zip(chunks, texts, strict=True)]
+
+
+def with_context(context: str | None, body: str) -> str:
+    return f"{context}\n{body}" if context else body
+
+
+def forced_hits(chosen: list[Hit], pinned: list[Hit]) -> list[Hit]:
+    """The chosen sources that must keep a place: the pinned ones and the first
+    regulation (the one the at-least-one-regulation rule guarantees)."""
+    out = [h for h in chosen if h in pinned]
+    regulation = next((h for h in chosen if is_regulation(h)), None)
+    return out + [regulation] if regulation is not None and regulation not in out else out
+
+
+@dataclass
+class _Window:
+    """A source being built: its parent's chunks and the window [lo, hi] kept."""
+
+    hit: Hit
+    context: str | None
+    parts: list[tuple[int, str]]
+    lo: int
+    hi: int
+
+    def text(self, lo: int | None = None, hi: int | None = None) -> str:
+        a, b = self.lo if lo is None else lo, self.hi if hi is None else hi
+        return with_context(self.context, "\n".join(t for _, t in self.parts[a : b + 1]))
+
+    @property
+    def whole(self) -> bool:
+        return self.lo == 0 and self.hi == len(self.parts) - 1
+
+
+def grow(w: _Window, room: int, count: Callable[[str], int]) -> None:
+    """Add neighbouring chunks one at a time (next, then previous) while the text fits in
+    `room` tokens; stops at the whole parent."""
+    grew = True
+    while grew:
+        grew = False
+        if w.hi + 1 < len(w.parts) and count(w.text(w.lo, w.hi + 1)) <= room:
+            w.hi, grew = w.hi + 1, True
+        if w.lo > 0 and count(w.text(w.lo - 1, w.hi)) <= room:
+            w.lo, grew = w.lo - 1, True
 
 
 def build_sources(hits: list[Hit], client: QdrantClient, collection: str, budget: int,
-                  count: Callable[[str], int]) -> list[Source]:  # fmt: skip
-    sources: list[Source] = []
-    used = 0
+                  count: Callable[[str], int], forced: list[Hit] | None = None,
+                  first: list[Hit] | None = None) -> list[Source]:  # fmt: skip
+    """Two passes over the hits, `first` ones first (pinned records and their linked
+    sources), then the others in rank order:
+    1. each hit takes its whole parent if it fits, otherwise its own chunk, otherwise it
+       is skipped. The chunk of every `forced` hit (the `first` ones and the required
+       regulation) is reserved beforehand, so no long source can push a forced one out;
+    2. the tokens left grow each excerpt, in the same order, one neighbouring chunk at a
+       time, up to its whole parent.
+    The sources keep the order of `hits` (their labels S1, S2... follow the rank)."""
+    forced_ids = {h.chunk_id for h in forced or []}
+    first_ids = {h.chunk_id for h in first or []}
+    windows: list[_Window] = []
     for hit in hits:
-        langue = str(hit.payload["langue"])
-        context, body = parent_body(client, collection, hit.parent_id, langue)
-        text = f"{context}\n{body}" if context else body
-        n = count(text)
-        if used + n > budget:
-            body, text = str(hit.payload["text"]), hit.text  # too long: the hit alone
-            n = count(text)
-            if used + n > budget:
-                continue
+        context, parts = parent_chunks(client, collection, hit.parent_id,
+                                       str(hit.payload["langue"]))  # fmt: skip
+        if parts:
+            position = int(hit.payload.get("position", -1))
+            index = next((i for i, (pos, _) in enumerate(parts) if pos == position), 0)
+            windows.append(_Window(hit, context, parts, index, index))
+    order = [w for w in windows if w.hit.chunk_id in first_ids] + \
+        [w for w in windows if w.hit.chunk_id not in first_ids]  # fmt: skip
+    reserved = {w.hit.chunk_id: count(w.text()) for w in windows
+                if w.hit.chunk_id in forced_ids | first_ids}  # fmt: skip
+    kept: list[_Window] = []
+    used = 0
+    for w in order:
+        reserved.pop(w.hit.chunk_id, None)  # its own reservation is now part of the room
+        room = budget - used - sum(reserved.values())  # later forced sources keep theirs
+        whole = count(w.text(0, len(w.parts) - 1))
+        if whole <= room:
+            w.lo, w.hi, n = 0, len(w.parts) - 1, whole
+        else:
+            n = count(w.text())
+            if n > room:
+                continue  # its chunk does not fit either (a forced chunk was reserved)
         used += n
-        sources.append(Source(f"S{len(sources) + 1}", str(hit.payload["doc_id"]),
-                              hit.parent_id, langue, title(hit, body), text))  # fmt: skip
+        kept.append(w)
+    for w in kept:
+        if not w.whole:
+            before = count(w.text())
+            grow(w, budget - used + before, count)
+            used += count(w.text()) - before
+    kept_ids = {id(w) for w in kept}
+    windows = [w for w in windows if id(w) in kept_ids]  # back to rank order
+    sources: list[Source] = []
+    for w in windows:
+        label = title(w.hit, "\n".join(t for _, t in w.parts))
+        sources.append(Source(f"S{len(sources) + 1}", str(w.hit.payload["doc_id"]),
+                              w.hit.parent_id, str(w.hit.payload["langue"]),
+                              label if w.whole else label + EXCERPT, w.text()))  # fmt: skip
     return sources
 
 
@@ -183,11 +313,17 @@ def source_block(s: Source) -> str:
 
 
 def messages(question: str, langue: str, sources: list[Source]) -> list[dict[str, str]]:
-    blocks = "\n".join(source_block(s) for s in sources)
+    return block_messages(question, langue, [source_block(s) for s in sources])
+
+
+def block_messages(question: str, langue: str, blocks: list[str]) -> list[dict[str, str]]:
+    """The generator's messages from source blocks as `source_block` writes them (also how
+    an evaluation rebuilds a stored request)."""
     return [
         {"role": "system", "content": SYSTEM_PROMPT.format(refusal=REFUSAL[langue])},
-        {"role": "user", "content": USER_TEMPLATE.format(sources=blocks, question=question)},
-    ]
+        {"role": "user", "content": USER_TEMPLATE.format(sources="\n".join(blocks),
+                                                         question=question)},
+    ]  # fmt: skip
 
 
 def cited_parents(text: str, sources: list[Source]) -> list[str]:
@@ -202,23 +338,192 @@ def is_refusal(text: str) -> bool:
     return text.strip() in REFUSAL.values()
 
 
-async def answer(question: str, langue: str, hits: list[Hit], *, threshold: float,
+@dataclass(frozen=True)
+class IncidentLinks:
+    """Where the sources linked to a pinned incident are found (values from the settings)."""
+
+    rule_major: str  # rule for a major incident (notification time limits)
+    rule_non_major: str  # rule for a non-major one (which incidents must be reported)
+    policy_topic: str  # topic of the incident policies ("ict_incident")
+    policy_section: int  # their reporting section
+
+
+def _match(key: str, value: str) -> models.FieldCondition:
+    return models.FieldCondition(key=key, match=models.MatchValue(value=value))
+
+
+def _linked_chunk(client: QdrantClient, collection: str, conditions: list[models.Condition],
+                  langue: str, parent_suffix: str = "") -> Hit | None:  # fmt: skip
+    """The first chunk (lowest position) matching the metadata `conditions` whose parent
+    ends with `parent_suffix`, in the question's language when it exists, else in another."""
+    records, _ = client.scroll(collection, scroll_filter=models.Filter(must=conditions),
+                               limit=200, with_payload=True, with_vectors=False)  # fmt: skip
+    found = [
+        r for r in records if str((r.payload or {}).get("parent_id", "")).endswith(parent_suffix)
+    ]
+    if not found:
+        return None
+    best = min(found, key=lambda r: ((r.payload or {}).get("langue") != langue,
+                                     int((r.payload or {}).get("position", 0))))  # fmt: skip
+    return Hit(str(best.id), 0.0, best.payload or {})
+
+
+def linked_hits(client: QdrantClient, collection: str, incident: Hit, langue: str,
+                links: IncidentLinks) -> list[Hit]:  # fmt: skip
+    """Sources linked to a pinned incident by metadata, not by search: the rule for its
+    classification (major: notification time limits; non-major: which incidents must be
+    reported) and the reporting section of the policy of the incident's unit (same unit
+    code, policy topic)."""
+    out: list[Hit] = []
+    rules = {"major": links.rule_major, "non-major": links.rule_non_major}
+    rule_parent = rules.get(str(incident.payload.get("classification")))
+    if rule_parent:
+        rule = _linked_chunk(client, collection, [_match("parent_id", rule_parent)], langue)
+        out += [rule] if rule else []
+    unit = incident.payload.get("unit")
+    if unit:
+        conditions: list[models.Condition] = [_match("type_doc", "policies"),
+                                              _match("unit", str(unit)),
+                                              _match("topic", links.policy_topic)]  # fmt: skip
+        policy = _linked_chunk(client, collection, conditions, langue,
+                               parent_suffix=f"#s{links.policy_section}")  # fmt: skip
+        out += [policy] if policy else []
+    return out
+
+
+def citation_acts(corpus: Corpus) -> dict[str, str]:
+    """Reference key -> doc_id for the regulations in the corpus ("RTS2018/389" ->
+    "psd2_rts_sca"), as `references` name them."""
+    return {ref_key(s.short_name): s.id for s in corpus.regulations if s.short_name}
+
+
+def referenced_parents(hit: Hit, acts: dict[str, str]) -> list[str]:
+    """Parent ids of the articles a chunk cites ("DORA:19" -> "dora#art-19"), only for acts
+    in the corpus (`acts`: reference key -> doc_id), its own parent excluded."""
+    out: list[str] = []
+    for ref in hit.payload.get("references") or []:
+        key, _, number = str(ref).rpartition(":")
+        doc = acts.get(key)
+        parent = f"{doc}#art-{number}"
+        if doc and parent != hit.parent_id and parent not in out:
+            out.append(parent)
+    return out
+
+
+def cited_article(client: QdrantClient, collection: str, top: Hit, acts: dict[str, str],
+                  vector: list[float], langue: str) -> Hit | None:  # fmt: skip
+    """Citation following: of the articles the top-ranked source cites, the chunk most
+    similar to the question (dense score), in the question's language if it exists."""
+    parents = referenced_parents(top, acts)
+    if not parents or not vector:
+        return None
+    found = fetch_pinned(client, collection, vector, parents, [], 1, langue) or \
+        fetch_pinned(client, collection, vector, parents, [], 1)  # fmt: skip
+    return found[0] if found else None
+
+
+def choose_sources(question: str, langue: str, hits: list[Hit], *, qdrant: QdrantClient,
+                   collection: str, budget: int, count: Callable[[str], int],
+                   n_sources: int = 5, per_doc: int = 2,
+                   links: IncidentLinks | None = None, acts: dict[str, str] | None = None,
+                   vector: list[float] | None = None) -> list[Source]:  # fmt: skip
+    """Steps 3 and 4: select the sources (with the pinned records and, for an incident,
+    its linked rule and policy section, all forced and budgeted first), then expand them.
+    With `acts` and the question's dense `vector`, the article cited by the top source
+    that is most similar to the question is also forced, outside the per-document limit.
+    Records of a type the question names by id (INC-, PRV-) are kept only if named."""
+    hits = named_records_only(hits, question)
+    pinned = pinned_hits(hits, question)
+    linked: list[Hit] = []
+    for h in pinned:
+        if links is not None and h.payload.get("type_doc") == "logs":
+            linked += [x for x in linked_hits(qdrant, collection, h, langue, links)
+                       if x.chunk_id not in {y.chunk_id for y in linked}]  # fmt: skip
+    cited: list[Hit] = []
+    if acts and vector and hits:
+        article = cited_article(qdrant, collection, hits[0], acts, vector, langue)
+        cited = [article] if article is not None else []
+    forced = pinned + linked + cited
+    chosen = select_hits(hits, n_sources, per_doc, forced, uncapped=cited)
+    return build_sources(chosen, qdrant, collection, budget, count,
+                         forced=forced_hits(chosen, forced),
+                         first=[h for h in chosen if h in forced])  # fmt: skip
+
+
+def named_records_only(hits: list[Hit], question: str) -> list[Hit]:
+    """When the question names incidents or providers by id, the other records of that
+    type are left out (an unrelated incident would take a source slot)."""
+    named, _ = pinned_ids(question)
+    types = {parent.split("#", 1)[0] for parent in named}  # "incident_log", "register"
+    return [h for h in hits if h.payload.get("doc_id") not in types or h.parent_id in named]
+
+
+@dataclass
+class Prepared:
+    """Everything decided before the LLM call."""
+
+    langue: str
+    sources: list[Source]
+    body: dict[str, Any]  # the generator request
+    ms: dict[str, float]
+
+
+def generator_body(question: str, langue: str, blocks: list[str], *, model: str,
+                   providers: list[str], temperature: float,
+                   max_tokens: int) -> dict[str, Any]:  # fmt: skip
+    return OpenRouterClient.body(model=model, messages=block_messages(question, langue, blocks),
+                                 temperature=temperature, max_tokens=max_tokens,
+                                 providers=providers, stream=True)  # fmt: skip
+
+
+def prepare(question: str, langue: str, hits: list[Hit], *, model: str,
+            providers: list[str], temperature: float, max_tokens: int, qdrant: QdrantClient,
+            collection: str, budget: int, count: Callable[[str], int], n_sources: int = 5,
+            per_doc: int = 2, links: IncidentLinks | None = None,
+            acts: dict[str, str] | None = None,
+            vector: list[float] | None = None) -> Prepared:  # fmt: skip
+    """Sources and the generator request (no LLM call)."""
+    t0 = time.perf_counter()
+    sources = choose_sources(question, langue, hits, qdrant=qdrant, collection=collection,
+                             budget=budget, count=count, n_sources=n_sources,
+                             per_doc=per_doc, links=links, acts=acts,
+                             vector=vector)  # fmt: skip
+    ms = {"context": round((time.perf_counter() - t0) * 1000, 1)}
+    body = generator_body(question, langue, [source_block(s) for s in sources], model=model,
+                          providers=providers, temperature=temperature,
+                          max_tokens=max_tokens)  # fmt: skip
+    return Prepared(langue, sources, body, ms)
+
+
+async def complete(p: Prepared, llm: OpenRouterClient,
+                   aliases: dict[str, str] | None = None) -> Answer:  # fmt: skip
+    """The answer for a prepared question (one LLM call). With `aliases` (act name ->
+    doc_id), the grounding check runs on it: an answer that states an article, a date,
+    a percentage or a number with a unit absent from its sources becomes the refusal."""
+    completion = await llm.chat(p.body)
+    text = completion.text
+    if is_refusal(text):
+        return Answer(text, True, p.sources, [], completion, p.ms, "model")
+    items = grounding_check(text, [source_block(s) for s in p.sources], aliases) \
+        if aliases is not None else []  # fmt: skip
+    if items:
+        logger.info("ungrounded answer replaced by the refusal: %s", "; ".join(items))
+        return Answer(REFUSAL[p.langue], True, p.sources, [], completion, p.ms,
+                      "guard", items)  # fmt: skip
+    return Answer(text, False, p.sources, cited_parents(text, p.sources),
+                  completion, p.ms)  # fmt: skip
+
+
+async def answer(question: str, langue: str, hits: list[Hit], *,
                  llm: OpenRouterClient, model: str, providers: list[str],
                  temperature: float, max_tokens: int, qdrant: QdrantClient, collection: str,
                  budget: int, count: Callable[[str], int], n_sources: int = 5,
-                 per_doc: int = 2) -> Answer:  # fmt: skip
+                 per_doc: int = 2, links: IncidentLinks | None = None,
+                 acts: dict[str, str] | None = None, vector: list[float] | None = None,
+                 aliases: dict[str, str] | None = None) -> Answer:  # fmt: skip
     """`hits`: the reranked top 20, best first."""
-    top = hits[0].score if hits else 0.0
-    if top < threshold:
-        return Answer(REFUSAL[langue], True, "threshold", top)
-    t0 = time.perf_counter()
-    chosen = select_hits(hits, n_sources, per_doc, pinned_hits(hits, question))
-    sources = build_sources(chosen, qdrant, collection, budget, count)
-    ms = {"context": round((time.perf_counter() - t0) * 1000, 1)}
-    body = OpenRouterClient.body(model=model, messages=messages(question, langue, sources),
-                                 temperature=temperature, max_tokens=max_tokens,
-                                 providers=providers, stream=True)  # fmt: skip
-    completion = await llm.chat(body)
-    refused = is_refusal(completion.text)
-    return Answer(completion.text, refused, "model" if refused else None, top, sources,
-                  cited_parents(completion.text, sources), completion, ms)  # fmt: skip
+    p = prepare(question, langue, hits, model=model, providers=providers,
+                temperature=temperature, max_tokens=max_tokens, qdrant=qdrant,
+                collection=collection, budget=budget, count=count, n_sources=n_sources,
+                per_doc=per_doc, links=links, acts=acts, vector=vector)  # fmt: skip
+    return await complete(p, llm, aliases)

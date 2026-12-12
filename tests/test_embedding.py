@@ -19,10 +19,9 @@ from reglens.retrieval.index import DENSE, SPARSE, build_points
 
 def make_chunk(i: int, *, type_doc: Any = "regulations", langue: Any = "en",
                context: str | None = "DORA — Article 19") -> Chunk:  # fmt: skip
-    return Chunk(chunk_id=f"00000000-0000-0000-0000-{i:012d}", strategy="structure_semantic",
-                 kind="text", position=0, text=f"Text {i}.", n_tokens=3, doc_id="dora",
-                 parent_id=f"dora#art-{i}", source="data/raw/regulations/dora_en.html",
-                 type_doc=type_doc, reglement="DORA", article=str(i), langue=langue,
+    return Chunk(chunk_id=f"00000000-0000-0000-0000-{i:012d}", position=0, text=f"Text {i}.",
+                 n_tokens=3, doc_id="dora", parent_id=f"dora#art-{i}", type_doc=type_doc,
+                 reglement="DORA", langue=langue,
                  references=[], context=context)  # fmt: skip
 
 

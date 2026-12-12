@@ -42,7 +42,7 @@ def length_stats(lengths: list[int], *, max_tokens: int, min_tokens: int) -> dic
 def stats_by_group(chunks: Iterable[Chunk], *, max_tokens: int, min_tokens: int) -> dict[str, Any]:
     groups: dict[str, list[int]] = defaultdict(list)
     for c in chunks:
-        groups[f"{c.type_doc}/{c.kind}"].append(c.n_tokens)
+        groups[c.type_doc].append(c.n_tokens)
         groups["all"].append(c.n_tokens)
     return {
         key: length_stats(v, max_tokens=max_tokens, min_tokens=min_tokens)

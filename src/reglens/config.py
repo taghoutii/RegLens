@@ -45,6 +45,12 @@ class Settings(BaseSettings):
         """Committed experiment results (the evidence for every reported number)."""
         return Path("results")
 
+    @property
+    def ablations_dir(self) -> Path:
+        """Results of alternative configurations (baselines, variants tested and
+        rejected), kept apart from the results of the pipeline in use."""
+        return self.results_dir / "ablations"
+
     # PII masking (Presidio). spaCy model per language: md. lg was measured on planted names
     # and missed more of them than md, at a larger size.
     pii_spacy_models: dict[str, str] = {"en": "en_core_web_md", "fr": "fr_core_news_md"}
@@ -114,26 +120,37 @@ class Settings(BaseSettings):
     # int8 dynamic quantization of the reranker's linear layers: ~2.5x faster on this CPU,
     # small score changes. Off by default, so measurements use the full-precision model.
     reranker_int8: bool = False
-    # torch threads for query-time models: the physical cores. On this 4-core / 8-thread
-    # CPU, 8 threads made reranking about 3x slower than 4.
+    # torch threads for query-time models: the physical cores (4 on the development CPU).
     torch_threads: int = 4
 
-    # Answers. The refusal threshold applies to the best reranker score; it is chosen
-    # from the dev out-of-corpus questions (see results/EXPERIMENTS.md).
+    # Answers. Refusal is the generator's (prompt rule 6): reranker scores measure topical
+    # relevance, not answerability, so no score threshold is used (near-miss out-of-corpus
+    # questions score up to 0.977 on dev).
     answer_top_k: int = 5  # sources, chosen from the reranked search_candidates
     answer_max_per_doc: int = 2  # at most this many sources per document
+    # Link following for an incident id written in the question: the rule for its
+    # classification and the reporting section of the policy of the incident's unit
+    # (found by unit code and topic) join the sources.
+    incident_rule_major: str = "dora_rts_incident_reporting#art-5"  # time limits
+    incident_rule_non_major: str = "dora#art-19"  # only major incidents must be reported
+    incident_policy_topic: str = "ict_incident"
+    incident_policy_section: int = 3  # "Reporting of major incidents" in that policy
+    # Tokens (bge-m3 tokenizer) of the source texts given to the generator: each source's
+    # context line + text. The header line of each source ("[S1] DORA, Art. 19 (dora, en)",
+    # about 20 tokens) and the system prompt are not counted.
     context_budget_tokens: int = 1500
+    # Citation following: the article cited by the top-ranked source (its `references`)
+    # that is most similar to the question joins the forced sources, outside the limit of
+    # answer_max_per_doc. Adopted on dev 2026-12-02 (multi-hop source recall 0.563 ->
+    # 0.688, no other category lower; results/ablations/2026-12-02_*_dev_citations.json).
+    follow_citations: bool = True
     generator_max_tokens: int = 600
-    # 0.2: between the best out-of-corpus score (0.131, NIS2 excluded at 0.695) and the
-    # lowest in-corpus score (0.250) of the dev set, int8 reranker. Hypothesis (4 OOC).
-    refusal_threshold: float = 0.2
 
     # Queue, job status + semantic cache (127.0.0.1 for the same reason as Qdrant)
     redis_url: str = "redis://127.0.0.1:6379/0"
 
-    # LLMs, through OpenRouter ("fake" = no API calls; used in tests).
+    # LLMs, through OpenRouter (tests mock the client and never call it).
     # SecretStr hides the value when the settings object is printed or logged.
-    llm_provider: str = "fake"
     openrouter_api_key: SecretStr = SecretStr("")
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
     # The judge scores answers and writes evaluation questions. It is a different model

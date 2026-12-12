@@ -12,6 +12,7 @@ from reglens.ingestion.chunking import (
     STRATEGIES,
     Chunker,
     ChunkParams,
+    article_number,
     chunk_id,
     unit_contexts,
 )
@@ -72,7 +73,7 @@ def test_required_1_no_chunk_crosses_an_article_and_metadata_is_filled() -> None
     art2 = [c for c in chunks if c.parent_id == "dora#art-2"]
     assert len(art2) >= 2  # the long paragraph was cut
     assert all(c.n_tokens <= PARAMS.max_tokens for c in chunks)
-    assert all(c.article == "2" for c in art2)
+    assert all(article_number(c.parent_id) == "2" for c in art2)
 
 
 def test_short_title_is_merged_with_its_paragraph() -> None:
@@ -145,12 +146,51 @@ def test_policy_and_incident_chunks() -> None:
                                        parent_id="incident_log#INC-1", kind="records",
                                        text="INC-1 | system x", records=events)])  # fmt: skip
     (inc,) = chunker().chunk(log, "structure_semantic")
-    assert inc.kind == "incident" and "CPU 93%" not in inc.text
+    assert inc.type_doc == "logs" and "CPU 93%" not in inc.text
     assert inc.text.splitlines() == [
         "INC-1 | system x",
         "t1 status_change (detected): Alert raised",
         "t3 regulatory_report (reported): Initial notification sent",
     ]
+
+
+def test_incident_chunks_carry_durations_unit_and_classification() -> None:
+    base = {"detected_at": "2025-05-26T00:30:00Z", "owning_unit": "Customer Operations (BU-OPS)"}
+    events = [
+        {**base, "timestamp": "2025-05-26T00:30:00Z", "event": "status_change",
+         "status": "detected", "message": "Alert raised"},
+        {**base, "timestamp": "2025-05-26T01:45:00Z", "event": "classification",
+         "status": "classified", "message": "Incident classified as major (severity critical)"},
+        {**base, "timestamp": "2025-05-26T04:17:00Z", "event": "regulatory_report",
+         "status": "reported", "message": "Initial notification sent"},
+    ]  # fmt: skip
+    log = ParsedDocument(doc_id="incident_log", source="l.jsonl", type_doc="logs", langue="en",
+                         parser="incident_jsonl", masked=True,
+                         blocks=[Block(block_id="incident_log#INC-0010/events",
+                                       parent_id="incident_log#INC-0010", kind="records",
+                                       text="INC-0010 | system kyc", records=events)])  # fmt: skip
+    (inc,) = chunker().chunk(log, "structure_semantic")
+    assert inc.text.splitlines()[1] == (
+        "Computed durations: detection to classification 1.25 h; "
+        "classification to notification 2.53 h; detection to notification 3.78 h")  # fmt: skip
+    assert inc.unit == "BU-OPS" and inc.classification == "major"
+    # not yet notified
+    block = log.blocks[0].model_copy(update={"records": events[:2]})
+    (open_inc,) = chunker().chunk(log.model_copy(update={"blocks": [block]}), "structure_semantic")
+    assert "classification to notification not notified" in open_inc.text
+
+
+def test_policy_chunks_carry_unit_and_topic() -> None:
+    policy = ParsedDocument(
+        doc_id="POL-002", source="data/raw/policies/POL-002_ict_incident_fr.md",
+        type_doc="policies", langue="fr", parser="policy_md", title="Politique", masked=True,
+        blocks=[Block(block_id="POL-002#s0/t", parent_id="POL-002#s0", kind="title",
+                      text="Politique\n**Unité:** Crédit à la consommation (BU-LEN)"),
+                Block(block_id="POL-002#s3/t", parent_id="POL-002#s3", kind="text",
+                      section="Déclaration", text="Notifier sous 6 heures.")],
+    )  # fmt: skip
+    chunks = chunker().chunk(policy, "structure_semantic")
+    assert {(c.unit, c.topic) for c in chunks} == {("BU-LEN", "ict_incident")}
 
 
 def test_unmasked_documents_are_refused() -> None:
@@ -185,5 +225,5 @@ def test_one_chunk_per_provider_in_every_strategy() -> None:
     for strategy in STRATEGIES:
         chunks = chunker().chunk(register, strategy)
         assert [c.parent_id for c in chunks] == ["register#PRV-001", "register#PRV-002"]
-        assert all(c.kind == "provider" and c.context is None for c in chunks)
+        assert all(c.type_doc == "register" and c.context is None for c in chunks)
         assert chunks[0].text == line and all(required_fields_filled(c) for c in chunks)
