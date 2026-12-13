@@ -31,7 +31,7 @@
 
 | ID | User Story Technique | Critères d'Acceptation | Séance Cible |
 | :-: | :--- | :--- | :-: |
-| **US-09** | **Tracing MLOps Distribué (Langfuse)**<br>En tant que responsable IA, je veux tracer chaque étape pour trouver ce qui ralentit le système. | - Latence par étape : cache, embedding, recherche, reranking, LLM (et routeur s'il existe).<br>- Tokens consommés et coût estimé par requête.<br>- Suivi du TTFT P95. | **S3 / S4** |
+| **US-09** | **Tracing MLOps Distribué (Langfuse)**<br>En tant que responsable IA, je veux tracer chaque étape pour trouver ce qui ralentit le système. | - Latence par étape : cache, embedding, recherche, reranking, LLM (et routeur s'il existe).<br>- Tokens consommés et coût estimé par requête.<br>- Suivi du TTFT P95.<br>- Jalon API : question de l'utilisateur masquée par Presidio avant le tracing (à côté du garde PII de sortie). | **S3 / S4** |
 | **US-10** | **Cache Sémantique Redis**<br>En tant qu'architecte, je veux réutiliser les réponses aux questions similaires pour gagner du temps et des appels LLM. | - Similarité $> 0.95$ (mêmes filtres) → réponse en $< 50$ ms.<br>- Cache vidé à chaque nouvelle ingestion (TTL 24 h configurable).<br>- Taux de hit suivi dans Langfuse. | **S4** |
 | **US-11** | **Évaluation Continue Ragas**<br>En tant que Data Scientist, je veux évaluer automatiquement les réponses sur le golden set. | - Évaluation chaque nuit sur le golden set (112 questions, dont les 62 du jeu de test) : Faithfulness $\ge 0.85$, Answer Relevance $\ge 0.80$.<br>- 30 questions en CI : merge bloqué si Faithfulness $< 0.80$.<br>- Modèle juge différent du modèle qui répond ; scores historisés dans Langfuse. | **S3** |
 

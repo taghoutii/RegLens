@@ -46,6 +46,7 @@ from reglens.corpus.sources import Corpus
 from reglens.generation.grounding import grounding_check
 from reglens.generation.openrouter import Completion, OpenRouterClient
 from reglens.ingestion.references import ref_key
+from reglens.observability import tracing
 from reglens.retrieval.search import Hit, fetch_pinned, pinned_ids
 
 logger = logging.getLogger(__name__)
@@ -432,22 +433,31 @@ def choose_sources(question: str, langue: str, hits: list[Hit], *, qdrant: Qdran
     With `acts` and the question's dense `vector`, the article cited by the top source
     that is most similar to the question is also forced, outside the per-document limit.
     Records of a type the question names by id (INC-, PRV-) are kept only if named."""
-    hits = named_records_only(hits, question)
-    pinned = pinned_hits(hits, question)
-    linked: list[Hit] = []
-    for h in pinned:
-        if links is not None and h.payload.get("type_doc") == "logs":
-            linked += [x for x in linked_hits(qdrant, collection, h, langue, links)
-                       if x.chunk_id not in {y.chunk_id for y in linked}]  # fmt: skip
-    cited: list[Hit] = []
-    if acts and vector and hits:
-        article = cited_article(qdrant, collection, hits[0], acts, vector, langue)
-        cited = [article] if article is not None else []
-    forced = pinned + linked + cited
-    chosen = select_hits(hits, n_sources, per_doc, forced, uncapped=cited)
-    return build_sources(chosen, qdrant, collection, budget, count,
-                         forced=forced_hits(chosen, forced),
-                         first=[h for h in chosen if h in forced])  # fmt: skip
+    with tracing.span("choose_sources", input={"candidates": len(hits)}) as obs:
+        hits = named_records_only(hits, question)
+        pinned = pinned_hits(hits, question)
+        linked: list[Hit] = []
+        for h in pinned:
+            if links is not None and h.payload.get("type_doc") == "logs":
+                linked += [x for x in linked_hits(qdrant, collection, h, langue, links)
+                           if x.chunk_id not in {y.chunk_id for y in linked}]  # fmt: skip
+        cited: list[Hit] = []
+        if acts and vector and hits:
+            article = cited_article(qdrant, collection, hits[0], acts, vector, langue)
+            cited = [article] if article is not None else []
+        forced = pinned + linked + cited
+        chosen = select_hits(hits, n_sources, per_doc, forced, uncapped=cited)
+        sources = build_sources(chosen, qdrant, collection, budget, count,
+                                forced=forced_hits(chosen, forced),
+                                first=[h for h in chosen if h in forced])  # fmt: skip
+        if obs.live:  # ids and titles only, never the source texts
+            obs.update(output={
+                "pinned": [h.parent_id for h in pinned], "linked": [h.parent_id for h in linked],
+                "cited_article": cited[0].parent_id if cited else None,
+                "sources": [{"id": s.parent_id, "title": s.title} for s in sources],
+                "tokens_packed": sum(count(s.text) for s in sources),
+            })  # fmt: skip
+        return sources
 
 
 def named_records_only(hits: list[Hit], question: str) -> list[Hit]:
@@ -500,18 +510,43 @@ async def complete(p: Prepared, llm: OpenRouterClient,
     """The answer for a prepared question (one LLM call). With `aliases` (act name ->
     doc_id), the grounding check runs on it: an answer that states an article, a date,
     a percentage or a number with a unit absent from its sources becomes the refusal."""
-    completion = await llm.chat(p.body)
+    body = p.body
+    params = {"temperature": body.get("temperature"), "max_tokens": body.get("max_tokens")}
+    sent = {"sources": [s.parent_id for s in p.sources]}  # ids only, not the source texts
+    with tracing.generation("generator", model=body.get("model"), model_parameters=params,
+                            input=sent) as gen:  # fmt: skip
+        completion = await llm.chat(body)
+        gen.update(output=completion.text,
+                   usage_details={"input": completion.input_tokens,
+                                  "output": completion.output_tokens},
+                   cost_details={"total": completion.cost_usd},
+                   metadata={"provider": completion.provider, "cached": completion.cached,
+                             "latency_seconds": completion.latency_seconds})  # fmt: skip
     text = completion.text
     if is_refusal(text):
+        trace_scores("model", grounded=None)
         return Answer(text, True, p.sources, [], completion, p.ms, "model")
-    items = grounding_check(text, [source_block(s) for s in p.sources], aliases) \
-        if aliases is not None else []  # fmt: skip
+    items: list[str] = []
+    if aliases is not None:
+        with tracing.span("grounding_check") as obs:
+            items = grounding_check(text, [source_block(s) for s in p.sources], aliases)
+            obs.update(output={"ungrounded": items})
     if items:
         logger.info("ungrounded answer replaced by the refusal: %s", "; ".join(items))
+        trace_scores("guard", grounded=False)
         return Answer(REFUSAL[p.langue], True, p.sources, [], completion, p.ms,
                       "guard", items)  # fmt: skip
+    trace_scores(None, grounded=True if aliases is not None else None)
     return Answer(text, False, p.sources, cited_parents(text, p.sources),
                   completion, p.ms)  # fmt: skip
+
+
+def trace_scores(refused_by: str | None, *, grounded: bool | None) -> None:
+    """Scores on the open trace: who refused (model, guard or none) and, when the
+    grounding check ran, whether the answer passed it (1) or was replaced (0)."""
+    tracing.score_trace("refused_by", refused_by or "none")
+    if grounded is not None:
+        tracing.score_trace("grounded", 1 if grounded else 0)
 
 
 async def answer(question: str, langue: str, hits: list[Hit], *,
@@ -521,9 +556,13 @@ async def answer(question: str, langue: str, hits: list[Hit], *,
                  per_doc: int = 2, links: IncidentLinks | None = None,
                  acts: dict[str, str] | None = None, vector: list[float] | None = None,
                  aliases: dict[str, str] | None = None) -> Answer:  # fmt: skip
-    """`hits`: the reranked top 20, best first."""
-    p = prepare(question, langue, hits, model=model, providers=providers,
-                temperature=temperature, max_tokens=max_tokens, qdrant=qdrant,
-                collection=collection, budget=budget, count=count, n_sources=n_sources,
-                per_doc=per_doc, links=links, acts=acts, vector=vector)  # fmt: skip
-    return await complete(p, llm, aliases)
+    """`hits`: the reranked top 20, best first. One trace when tracing is on."""
+    with tracing.trace("answer", metadata={"prompt_hash": PROMPT_HASH},
+                       input=question) as root:  # fmt: skip
+        p = prepare(question, langue, hits, model=model, providers=providers,
+                    temperature=temperature, max_tokens=max_tokens, qdrant=qdrant,
+                    collection=collection, budget=budget, count=count, n_sources=n_sources,
+                    per_doc=per_doc, links=links, acts=acts, vector=vector)  # fmt: skip
+        result = await complete(p, llm, aliases)
+        root.update(output=result.text)
+        return result

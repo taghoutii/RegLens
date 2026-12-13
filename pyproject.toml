@@ -32,6 +32,8 @@ dependencies = [
     "FlagEmbedding==1.4.2",     # bge-m3 dense + sparse vectors in one pass (loads the sparse head)
     "qdrant-client==1.13.3",    # same minor version as the Qdrant server image (v1.13.4)
     "ragas==0.4.4",             # evaluation question writing and answer metrics
+    # Observability
+    "langfuse==5.3.0",          # tracing, datasets and experiment runs (Langfuse Cloud, EU)
 ]
 
 [project.optional-dependencies]

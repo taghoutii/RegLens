@@ -100,6 +100,8 @@
     "answer_relevancy": 0.818,
     "faithfulness_nan": 0,
     "answer_relevancy_nan": 0,
+    "answered_with_evidence": 36,
+    "out_of_corpus_answered": [],
     "correct_refusals": "14/14",
     "false_refusals": "0/36",
     "correct_refusals_by": {

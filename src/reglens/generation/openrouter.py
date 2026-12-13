@@ -8,7 +8,8 @@ Every call goes through `OpenRouterClient.chat`, which applies the same rules:
     call so far (one cent before any call) must stay within the budget, otherwise
     `BudgetExceededError` is raised and nothing is sent;
   - a response cache keyed by the request: a rerun after a crash pays only for the
-    calls that had not answered;
+    calls that had not answered; with `cache_only`, a request missing from the cache
+    raises `LLMError` and nothing is sent (replaying a run at no cost);
   - one JSON line per call in the call log (timestamp, model, provider, tokens, cost
     reported by OpenRouter, latency, attempts, status). The API key is never logged.
 """
@@ -80,6 +81,7 @@ class OpenRouterClient:
         http: httpx.AsyncClient | None = None,
         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
         first_call_estimate_usd: float = 0.01,
+        cache_only: bool = False,
     ) -> None:
         self._headers = {"Authorization": f"Bearer {api_key}"}
         self.url = base_url.rstrip("/") + "/chat/completions"
@@ -90,6 +92,7 @@ class OpenRouterClient:
         self.log_file = log_file
         self.cache_dir = cache_dir
         self.run = run
+        self.cache_only = cache_only
         self._http = http or httpx.AsyncClient()
         self._sleep = sleep
         self._slots = asyncio.Semaphore(max_concurrency)
@@ -130,6 +133,8 @@ class OpenRouterClient:
             self.usage.cached += 1
             self._log(body["model"], cached, "cached")
             return cached
+        if self.cache_only:
+            raise LLMError("not in the response cache (cache-only run): nothing sent")
         estimate = self._max_call_cost
         if self.usage.cost_usd + self._reserved + estimate > self.budget:
             raise BudgetExceededError(
@@ -296,10 +301,11 @@ class OpenRouterClient:
         await self._http.aclose()
 
 
-def client_from_settings(run: str, budget_usd: float | None = None,
-                         cache: bool = True) -> OpenRouterClient:  # fmt: skip
+def client_from_settings(run: str, budget_usd: float | None = None, cache: bool = True,
+                         cache_only: bool = False) -> OpenRouterClient:  # fmt: skip
     """The shared client configured from settings (`run` names the run in the call log;
-    `cache=False` makes every call live, e.g. to measure latency)."""
+    `cache=False` makes every call live, e.g. to measure latency; `cache_only=True`
+    answers from the cache only and never sends a request)."""
     from reglens.config import get_settings
 
     s = get_settings()
@@ -311,5 +317,5 @@ def client_from_settings(run: str, budget_usd: float | None = None,
         backoff_seconds=s.llm_backoff_seconds,
         budget_usd=budget_usd if budget_usd is not None else s.llm_budget_usd,
         max_concurrency=s.llm_max_concurrency, log_file=s.llm_log_file,
-        cache_dir=s.llm_cache_dir if cache else None, run=run,
+        cache_dir=s.llm_cache_dir if cache else None, run=run, cache_only=cache_only,
     )  # fmt: skip

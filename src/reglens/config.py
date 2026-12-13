@@ -177,6 +177,12 @@ class Settings(BaseSettings):
         """Responses by request hash: a rerun after a crash pays only for missing calls."""
         return self.data_dir / "cache" / "llm"
 
+    # Tracing (Langfuse Cloud, EU region): off unless both keys are set and a script turns
+    # it on (reglens/observability/tracing.py). Observability only: answers never change.
+    langfuse_public_key: SecretStr = SecretStr("")
+    langfuse_secret_key: SecretStr = SecretStr("")
+    langfuse_host: str = "https://cloud.langfuse.com"
+
     log_level: str = "INFO"
 
 

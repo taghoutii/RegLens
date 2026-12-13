@@ -13,6 +13,7 @@ from qdrant_client import QdrantClient
 from reglens.config import Settings
 from reglens.ingestion.chunking import MAIN_STRATEGY
 from reglens.ingestion.embedding import ChunkEncoder, SparseVector
+from reglens.observability import tracing
 from reglens.retrieval.index import collection_name
 from reglens.retrieval.rerank import Reranker
 from reglens.retrieval.search import (
@@ -68,26 +69,29 @@ class Retriever:
         def lap(stage: str, t0: float) -> None:
             ms[stage] = round((time.perf_counter() - t0) * 1000, 1)
 
-        t = time.perf_counter()
-        dense_vec, sparse_vec = self.encoder.encode_query(question)
-        lap("embed", t)
+        with tracing.span("encode_query"):
+            t = time.perf_counter()
+            dense_vec, sparse_vec = self.encoder.encode_query(question)
+            lap("embed", t)
         flt = make_filter(langue, doc_type)
         n = max(k, self.settings.search_candidates)
         lists: list[list[Hit]] = []
-        if mode in ("dense", "hybrid"):
-            t = time.perf_counter()
-            lists.append(dense_search(self.client, self.collection, dense_vec, n, flt))
-            lap("dense", t)
-        if mode in ("sparse", "hybrid"):
-            t = time.perf_counter()
-            lists.append(sparse_search(self.client, self.collection, sparse_vec, n, flt))
-            lap("sparse", t)
-        if mode == "hybrid":
-            t = time.perf_counter()
-            hits = rrf_fuse(lists, self.settings.rrf_k, n)
-            lap("fuse", t)
-        else:
-            hits = lists[0]
+        with tracing.span("general_search", metadata={"mode": mode}) as obs:
+            if mode in ("dense", "hybrid"):
+                t = time.perf_counter()
+                lists.append(dense_search(self.client, self.collection, dense_vec, n, flt))
+                lap("dense", t)
+            if mode in ("sparse", "hybrid"):
+                t = time.perf_counter()
+                lists.append(sparse_search(self.client, self.collection, sparse_vec, n, flt))
+                lap("sparse", t)
+            if mode == "hybrid":
+                t = time.perf_counter()
+                hits = rrf_fuse(lists, self.settings.rrf_k, n)
+                lap("fuse", t)
+            else:
+                hits = lists[0]
+            obs.update(output={"hits": len(hits)})
         if not rerank:
             return Retrieval(hits[:k], ms=ms, vector=dense_vec)
         if self.reranker is None:
@@ -98,9 +102,12 @@ class Retriever:
             candidates, pinned = self.pool(question, dense_vec, sparse_vec, hits, langue,
                                            doc_type)  # fmt: skip
             lap("pool", t)
-        t = time.perf_counter()
-        reranked = self.reranker.rerank(question, candidates)
-        lap("rerank", t)
+        with tracing.span("rerank", input={"candidates": len(candidates)}) as obs:
+            t = time.perf_counter()
+            reranked = self.reranker.rerank(question, candidates)
+            lap("rerank", t)
+            obs.update(output=[{"id": h.parent_id, "score": round(h.score, 4)}
+                               for h in reranked[:k]])  # fmt: skip
         return Retrieval(reranked[:k], before_rerank=candidates, hybrid=hits, pinned=pinned,
                          ms=ms, vector=dense_vec)  # fmt: skip
 
@@ -119,15 +126,20 @@ class Retriever:
         s = self.settings
         regulation: list[Hit] = []
         if doc_type is None:  # with a type filter, the general list is already one type
-            flt = make_filter(langue, "regulation")
-            n = s.search_candidates
-            regulation = rrf_fuse([
-                dense_search(self.client, self.collection, dense_vec, n, flt),
-                sparse_search(self.client, self.collection, sparse_vec, n, flt),
-            ], s.rrf_k, n)  # fmt: skip
-        parents, docs = pinned_ids(question)
-        pinned = fetch_pinned(self.client, self.collection, dense_vec, parents, docs,
-                              s.rerank_max_pinned, langue)  # fmt: skip
+            with tracing.span("regulation_search") as obs:
+                flt = make_filter(langue, "regulation")
+                n = s.search_candidates
+                regulation = rrf_fuse([
+                    dense_search(self.client, self.collection, dense_vec, n, flt),
+                    sparse_search(self.client, self.collection, sparse_vec, n, flt),
+                ], s.rrf_k, n)  # fmt: skip
+                obs.update(output={"hits": len(regulation)})
+        with tracing.span("pin") as obs:
+            parents, docs = pinned_ids(question)
+            pinned = fetch_pinned(self.client, self.collection, dense_vec, parents, docs,
+                                  s.rerank_max_pinned, langue)  # fmt: skip
+            obs.update(input={"ids": parents + docs},
+                       output=[h.parent_id for h in pinned])  # fmt: skip
         n_general = s.rerank_general if regulation else s.search_candidates
         pool = merge_candidates(pinned, general, regulation, n_general, s.rerank_regulation)
         return pool, len(pinned)

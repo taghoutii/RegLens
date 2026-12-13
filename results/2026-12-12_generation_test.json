@@ -96,10 +96,15 @@
         "answer_relevancy_nan": 0
       }
     },
-    "faithfulness": 0.907,
-    "answer_relevancy": 0.784,
+    "faithfulness": 0.923,
+    "answer_relevancy": 0.795,
     "faithfulness_nan": 0,
     "answer_relevancy_nan": 0,
+    "answered_with_evidence": 51,
+    "out_of_corpus_answered": [
+      "test-ooc-01",
+      "test-ooc-05"
+    ],
     "correct_refusals": "8/10",
     "false_refusals": "1/52",
     "correct_refusals_by": {
