@@ -133,6 +133,18 @@ def test_a_rerun_reads_answers_from_the_cache_for_free(tmp_path: Path) -> None:
     assert len(calls) == 1 and second.usage.cost_usd == 0.0
 
 
+def test_a_cache_only_client_answers_from_the_cache_and_never_sends(tmp_path: Path) -> None:
+    handler, calls = sequence(ok(cost=0.01))
+    first, _ = make_client(handler, tmp_path, cache=True)
+    asyncio.run(first.chat(request(0)))
+    replay, _ = make_client(handler, tmp_path, cache=True)
+    replay.cache_only = True
+    assert asyncio.run(replay.chat(request(0))).cached
+    with pytest.raises(LLMError, match="not in the response cache"):
+        asyncio.run(replay.chat(request(1)))
+    assert len(calls) == 1 and replay.usage.calls == 0
+
+
 def test_the_log_has_one_line_per_call_and_never_the_key(tmp_path: Path) -> None:
     handler, _ = sequence(httpx.Response(429, json={}), ok(cost=0.004))
     client, _ = make_client(handler, tmp_path)

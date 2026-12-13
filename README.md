@@ -21,9 +21,10 @@ Ingestion   sources ─► parse (EUR-Lex HTML, Markdown, JSONL, CSV) ─► mas
 Question    hybrid search in Qdrant (dense + sparse, RRF) ─► cross-encoder reranking
             ─► sources (with cited articles) ─► LLM answer with citations, or refusal
             ─► grounding check
+            (each step traced in Langfuse when its keys are set)
 
 Planned     FastAPI API with SSE streaming ─► output PII check ─► Next.js interface;
-            Redis (ingestion queue, semantic cache); Langfuse tracing
+            Redis (ingestion queue, semantic cache)
 ```
 
 How a question is answered:
@@ -43,9 +44,9 @@ Listed in [`data/sources.yaml`](data/sources.yaml); raw files are not committed.
 | Internal records (synthetic) | Policies (EN + FR), ICT incident log, register of ICT providers, generated with fake personal data |
 
 ## Tech stack
-Pydantic v2 · Presidio · BAAI/bge-m3 · Qdrant · BAAI/bge-reranker-v2-m3 · Mistral (through OpenRouter) · Ragas · Docker Compose · GitHub Actions
+Pydantic v2 · Presidio · BAAI/bge-m3 · Qdrant · BAAI/bge-reranker-v2-m3 · Mistral (through OpenRouter) · Ragas · Langfuse (Cloud, EU) · Docker Compose · GitHub Actions
 
-Planned: FastAPI · Redis (the container already runs, unused so far) · Langfuse · Next.js
+Planned: FastAPI · Redis (the container already runs, unused so far) · Next.js
 
 ## Getting started (Windows, PowerShell)
 Requirements: Python 3.11, Docker Desktop.
@@ -95,12 +96,17 @@ python scripts/eval_correctness.py            # verdicts, key facts, correctness
                                               # source recall (judge calls, paid)
 python scripts/eval_agreement.py              # judge vs labels (data/golden_set/human_labels_dev.csv)
 # every eval script takes --split test for the test golden set (default: dev)
+python scripts/eval_generation.py --upload-dataset    # golden questions -> Langfuse dataset reglens-dev
+python scripts/eval_generation.py --langfuse --check  # stored answers replayed from the cache
+                                              # (no paid call) as a Langfuse experiment run
 
 python scripts/demo_search.py "When must a major ICT incident be notified?" --k 5
 python scripts/demo_search.py "failed authentication attempts" --rerank --lang en --type regulation
 python scripts/demo_search.py --interactive --rerank   # options fixed at start; empty line quits
 ```
 Each chunk (context line + text) gets a bge-m3 dense and sparse vector; the collection `reglens_structure_semantic` holds both as named vectors, with the chunk metadata as payload. A full indexing run takes over two hours on CPU. The answer evaluation calls models through OpenRouter (`OPENROUTER_API_KEY` in `.env`) with a per-run budget limit.
+
+Tracing is off by default. Set `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_HOST` in `.env` to turn it on for answer evaluation runs: each question becomes one trace with the retrieval steps, the chosen sources (ids and titles, not their text), the generator call (model, tokens, cost, cache hit) and the grounding check, scored with `refused_by` and `grounded`.
 
 Personal data is masked before anything derived is written. Sentence and chunk vectors are cached in `data/cache/`, so a rebuild only embeds new or changed text. Measurement scripts live in `scripts/measure/`; results are in [`results/EXPERIMENTS.md`](results/EXPERIMENTS.md).
 

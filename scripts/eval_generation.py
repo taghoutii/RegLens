@@ -13,6 +13,10 @@ Usage (repository root, virtual environment active, `docker compose up -d`):
                                                     # match the current pipeline?
     python scripts/eval_generation.py --tag packing  # a pipeline variant under test: writes
                                     # results/ablations/<date>_generation_dev_packing.json
+    python scripts/eval_generation.py --upload-dataset   # the split's golden questions as the
+                                                         # Langfuse dataset reglens-<split>
+    python scripts/eval_generation.py --langfuse --check # replay the stored answers (response
+                                    # cache only, no paid call) as a Langfuse experiment run
 
 Per question: hybrid search, 20 candidates reranked -> 5 sources, parent expansion (<=
 CONTEXT_BUDGET_TOKENS) -> the generator answers or refuses (the refusal sentence alone),
@@ -28,6 +32,12 @@ prompt produces a new answer. LLM responses are also cached by request. Writes
 results/<date>_generation_<split>[_pilot].json (not with --check or --verify; the summary
 is printed);
 with --tag, results/ablations/<date>_generation_<split>_<tag>.json only.
+Tracing (reglens/observability/tracing.py) is on when the Langfuse keys are set, except
+with --latency and --verify: one trace per question (retrieval, source choice, generator
+call, grounding check), scored with refused_by and grounded. With --langfuse, every
+answer must be the stored one, replayed from the response cache (a missing one stops the
+run before any call), and each trace is linked to its item of the dataset reglens-<split>
+as one experiment run, with Faithfulness and Answer Relevance as scores.
 """
 
 import argparse
@@ -60,6 +70,7 @@ from reglens.generation.answer import (
     generator_body,
     prepare,
     source_block,
+    trace_scores,
 )
 from reglens.generation.openrouter import (
     BudgetExceededError,
@@ -67,6 +78,7 @@ from reglens.generation.openrouter import (
     OpenRouterClient,
     client_from_settings,
 )
+from reglens.observability import tracing
 from reglens.retrieval.retriever import Retriever
 from reglens.text_facts import act_aliases
 
@@ -131,14 +143,51 @@ def prepare_question(q: Question, retriever: Retriever, settings: Settings) -> t
 
 async def one(q: Question, retriever: Retriever, settings: Settings, llm: Any,
               faith: Faithfulness | None, relevancy: AnswerRelevancy | None,
-              previous: dict[str, Any] | None = None) -> dict[str, Any]:  # fmt: skip
-    """One question. `previous`: its record from the resume file, reused only when the
-    generator request (prompt, sources, settings) is identical and the record went
-    through the grounding check."""
+              previous: dict[str, Any] | None = None, *, run_name: str = "",
+              replay: bool = False) -> dict[str, Any]:  # fmt: skip
+    """One question, in one trace when tracing is on. `previous`: its record from the
+    resume file, reused only when the generator request (prompt, sources, settings) is
+    identical and the record went through the grounding check. With `replay`, the stored
+    answer is required and regenerated through `llm` (a cache-only client), so the trace
+    holds the generator call and the grounding check; the stored record is returned."""
+    metadata = {"question_id": q.id, "split": q.split, "run": run_name,
+                "prompt_hash": PROMPT_HASH}  # fmt: skip
+    with tracing.trace("question", metadata=metadata, input=q.question) as root:
+        record = await _one(q, retriever, settings, llm, faith, relevancy, previous, replay)
+        root.update(output=record["answer"])
+        for name, value in ragas_scores(record):
+            tracing.score_trace(name, value)
+        return record
+
+
+def ragas_scores(record: dict[str, Any]) -> list[tuple[str, float]]:
+    """Faithfulness and Answer Relevance as trace scores, named as in the reported results.
+    An answered out-of-corpus question (a refusal failure) gets them with the suffix
+    _out_of_corpus, so the averages in Langfuse cover the same answers as the reported
+    ones: answered questions with evidence."""
+    suffix = "_out_of_corpus" if record.get("category") == "out_of_corpus" else ""
+    return [(k + suffix, float(record[k])) for k in ("faithfulness", "answer_relevancy")
+            if record.get(k) is not None and record[k] == record[k]]  # fmt: skip
+
+
+async def _one(q: Question, retriever: Retriever, settings: Settings, llm: Any,
+               faith: Faithfulness | None, relevancy: AnswerRelevancy | None,
+               previous: dict[str, Any] | None, replay: bool) -> dict[str, Any]:  # fmt: skip
     t0 = time.perf_counter()
     found, prepared = prepare_question(q, retriever, settings)
     key = OpenRouterClient.request_key(prepared.body)
-    if previous and previous.get("request_key") == key and "ungrounded" in previous:
+    reusable = previous is not None and previous.get("request_key") == key \
+        and "ungrounded" in previous  # fmt: skip
+    if replay:
+        if not reusable or previous is None:
+            raise LLMError(f"{q.id}: no stored answer for this request (replay only)")
+        a = await complete(prepared, llm, guard_aliases(settings.sources_file))
+        if a.text != previous["answer"] or a.refused_by != previous.get("refused_by"):
+            raise LLMError(f"{q.id}: the replayed answer differs from the stored one")
+        return {**previous, "cached": True, "reused": True}
+    if reusable and previous is not None:
+        refused_by = previous.get("refused_by")
+        trace_scores(refused_by, grounded=None if refused_by == "model" else refused_by is None)
         return {**previous, "cached": True, "reused": True}  # no call: not a latency sample
     a = await complete(prepared, llm, guard_aliases(settings.sources_file))
     total_ms = round((time.perf_counter() - t0) * 1000, 1)
@@ -197,9 +246,12 @@ def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
         "faithfulness_nan": nan(rows, "faithfulness"),
         "answer_relevancy_nan": nan(rows, "answer_relevancy"),
     } for cat, rows in sorted(by_cat.items())}  # fmt: skip
-    answered = [r for r in records if not r["refused"]]
     ooc = by_cat.get("out_of_corpus", [])
     inc = [r for r in records if r["category"] != "out_of_corpus"]
+    # Overall Faithfulness and Answer Relevance: answered questions with evidence only (the
+    # scope of the reported results). An answered out-of-corpus question is a refusal
+    # failure, counted under correct_refusals and listed apart.
+    answered = [r for r in inc if not r["refused"]]
     live = [r for r in records if r["cached"] is False]  # cached answers have no latency
     stages = sorted({s for r in live for s in r["ms"]})
     latency = {s: {"median": round(statistics.median(v), 1), "p95": round(p95(v), 1), "n": len(v)}
@@ -210,6 +262,8 @@ def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
         "answer_relevancy": scores(answered, "answer_relevancy"),
         "faithfulness_nan": nan(answered, "faithfulness"),
         "answer_relevancy_nan": nan(answered, "answer_relevancy"),
+        "answered_with_evidence": len(answered),
+        "out_of_corpus_answered": [r["id"] for r in ooc if not r["refused"]],
         "correct_refusals": f"{sum(r['refused'] for r in ooc)}/{len(ooc)}",
         "false_refusals": f"{sum(r['refused'] for r in inc)}/{len(inc)}",
         # who refused: the generator ("model") or the grounding check ("guard")
@@ -235,12 +289,13 @@ def markdown(result: dict[str, Any]) -> str:
         "",
         "| Measure | Result |",
         "| :--- | :--- |",
-        f"| Faithfulness (answered questions) | {s['faithfulness']} "
-        f"({s['faithfulness_nan']} NaN, not averaged) |",
-        f"| Answer relevancy (answered questions) | {s['answer_relevancy']} "
-        f"({s['answer_relevancy_nan']} NaN, not averaged) |",
+        f"| Faithfulness ({s['answered_with_evidence']} answered questions with evidence) | "
+        f"{s['faithfulness']} ({s['faithfulness_nan']} NaN, not averaged) |",
+        f"| Answer relevancy ({s['answered_with_evidence']} answered questions with evidence) | "
+        f"{s['answer_relevancy']} ({s['answer_relevancy_nan']} NaN, not averaged) |",
         f"| Correct refusals (out-of-corpus) | {s['correct_refusals']} "
-        f"(model {s['correct_refusals_by']['model']}, guard {s['correct_refusals_by']['guard']}) |",
+        f"(model {s['correct_refusals_by']['model']}, guard {s['correct_refusals_by']['guard']}; "
+        f"answered: {', '.join(s['out_of_corpus_answered']) or 'none'}) |",
         f"| False refusals (questions with evidence) | {s['false_refusals']} "
         f"(model {s['false_refusals_by']['model']}, guard {s['false_refusals_by']['guard']}) |",
         f"| Cost | ${cost['total_usd']} (generator ${cost['generator_usd']}, "
@@ -258,6 +313,60 @@ def markdown(result: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def dataset_name(split: str) -> str:
+    return f"reglens-{split}"
+
+
+def upload_dataset(questions: list[Question], split: str) -> int:
+    """The split's golden questions as the Langfuse dataset reglens-<split>; an item's id
+    is the question id, so a new upload updates the items in place."""
+    lf, name = tracing.client(), dataset_name(split)
+    try:
+        lf.create_dataset(name=name, description=f"RegLens golden set, {split} split",
+                          metadata={"split": split})  # fmt: skip
+    except Exception as e:  # already there: its items are updated below
+        logger.info("dataset %s not created (%s)", name, type(e).__name__)
+    for q in questions:
+        lf.create_dataset_item(
+            dataset_name=name, id=q.id,
+            input={"question": q.question, "language": q.language},
+            expected_output={"reference_answer": q.reference_answer,
+                             "expected_verdict": q.expected_verdict},
+            metadata={"category": q.category, "split": split,
+                      "evidence": [e.parent_id for e in q.evidence]},
+        )  # fmt: skip
+    tracing.flush()
+    print(f"{len(questions)} questions uploaded to the Langfuse dataset {name}")
+    return 0
+
+
+def linked_run(questions: list[Question], split: str, run_name: str,
+               answer: Any) -> list[dict[str, Any]]:  # fmt: skip
+    """Run `answer(q)` for every question as one Langfuse experiment on the dataset
+    reglens-<split> (one linked trace per item, sequential; the scores are set by `one`
+    on each trace, so no evaluator observation is added). Returns the records of the
+    questions that succeeded, in order."""
+    lf = tracing.client()
+    items = {item.id: item for item in lf.get_dataset(dataset_name(split)).items}
+    missing = [q.id for q in questions if q.id not in items]
+    if missing:
+        raise ValueError(f"not in the dataset {dataset_name(split)}: {missing} "
+                         "(run --upload-dataset first)")  # fmt: skip
+    by_id = {q.id: q for q in questions}
+
+    async def task(*, item: Any, **_: Any) -> dict[str, Any]:
+        result: dict[str, Any] = await answer(by_id[item.id])
+        return result
+
+    result = lf.run_experiment(
+        name=dataset_name(split), run_name=f"{run_name} {date.today().isoformat()} {PROMPT_HASH}",
+        data=[items[q.id] for q in questions], task=task,
+        max_concurrency=1, metadata={"prompt_hash": PROMPT_HASH, "split": split},
+    )  # fmt: skip
+    done = {r.output["id"]: r.output for r in result.item_results if isinstance(r.output, dict)}
+    return [done[q.id] for q in questions if q.id in done]
+
+
 async def run(args: argparse.Namespace) -> int:
     settings = get_settings()
     split = args.split
@@ -272,6 +381,15 @@ async def run(args: argparse.Namespace) -> int:
     if not questions:  # nothing to evaluate: stop before loading any model or calling an LLM
         logger.error("no %s questions in the golden set", split)
         return 1
+    # Tracing would add time to a latency sample; --verify makes no trace.
+    traced = not (args.latency or args.verify) and tracing.init(settings)
+    if (args.langfuse or args.upload_dataset) and not traced:
+        logger.error("--langfuse and --upload-dataset need LANGFUSE_PUBLIC_KEY and "
+                     "LANGFUSE_SECRET_KEY")  # fmt: skip
+        return 1
+    if args.upload_dataset:
+        return upload_dataset(questions, split)
+    started = time.perf_counter()
     retriever = Retriever(settings, rerank=True)
     if args.verify:
         return verify(Path(args.verify), questions, retriever, settings)
@@ -287,10 +405,12 @@ async def run(args: argparse.Namespace) -> int:
             done |= {json.loads(x)["id"]: json.loads(x)
                      for x in f.read_text(encoding="utf-8").splitlines()}  # fmt: skip
     run_name = f"{'latency' if args.latency else 'generation'}_{split}{variant}"
-    client = client_from_settings(run=run_name, cache=not args.latency)
+    # --langfuse replays stored answers: the client answers from the response cache only.
+    client = client_from_settings(run=run_name, cache=not args.latency,
+                                  cache_only=args.langfuse)  # fmt: skip
     faith: Faithfulness | None = None
     relevancy: AnswerRelevancy | None = None
-    if not args.latency:
+    if not args.latency and not args.langfuse:  # a replay reuses the stored scores
         judge = RagasLLM(client, model=settings.judge_model,
                          temperature=settings.llm_temperature,
                          reasoning_effort=settings.llm_reasoning_effort)  # fmt: skip
@@ -299,10 +419,27 @@ async def run(args: argparse.Namespace) -> int:
                                     strictness=1)  # fmt: skip
     records: list[dict[str, Any]] = []
     stopped = None
+    loop_start = time.perf_counter()
     try:
-        for i, q in enumerate(questions, 1):
+        if args.langfuse:
+            # In a worker thread (asyncio.to_thread copies the context), so the experiment
+            # runs without a running event loop and its item roots get the trace name.
+            try:
+                meta = {"split": split, "run": run_name, "prompt_hash": PROMPT_HASH}
+                with tracing.attributes("question", metadata=meta):
+                    records = await asyncio.to_thread(
+                        linked_run, questions, split, run_name,
+                        lambda q: one(q, retriever, settings, client, None, None,
+                                      done.get(q.id), run_name=run_name, replay=True),
+                    )  # fmt: skip
+            except Exception as e:  # a Langfuse error stops the replay, never an answer
+                raise ValueError(f"Langfuse run failed: {type(e).__name__}: {e}") from e
+            if len(records) < len(questions):  # an item failed (logged by Langfuse)
+                stopped = f"{len(questions) - len(records)} questions not replayed"
+        for i, q in enumerate([] if args.langfuse else questions, 1):
             previous = done.get(q.id)
-            record = await one(q, retriever, settings, client, faith, relevancy, previous)
+            record = await one(q, retriever, settings, client, faith, relevancy, previous,
+                               run_name=run_name)  # fmt: skip
             records.append(record)
             if not args.latency and not record.get("reused"):
                 out.parent.mkdir(parents=True, exist_ok=True)
@@ -311,11 +448,17 @@ async def run(args: argparse.Namespace) -> int:
             logger.info("%2d/%d %s refused=%s faith=%s ttft=%s ms $%.4f", i, len(questions), q.id,
                         record["refused"], record.get("faithfulness"),
                         record["ms"].get("ttft"), client.usage.cost_usd)  # fmt: skip
-    except (BudgetExceededError, LLMError) as e:
+    except (BudgetExceededError, LLMError, ValueError) as e:
         stopped = str(e)
         logger.error("stopped: %s", e)
     finally:
         await client.aclose()
+        tracing.flush()
+    if traced:
+        loop_seconds = time.perf_counter() - loop_start
+        print(f"tracing: {tracing.overhead_seconds():.2f} s in tracing calls (flush included) "
+              f"of {loop_seconds:.1f} s for {len(records)} questions; "
+              f"{time.perf_counter() - started:.1f} s with model loading")  # fmt: skip
 
     generator_cost = sum((r["generator"] or {}).get("cost_usd", 0.0) for r in records
                          if r["cached"] is False)  # fmt: skip
@@ -417,6 +560,17 @@ def main() -> int:
         "--verify",
         metavar="ANSWERS_JSON",
         help="no LLM call: check that this answers file matches the current pipeline",
+    )
+    parser.add_argument(
+        "--langfuse",
+        action="store_true",
+        help="replay the stored answers (response cache only) as a Langfuse experiment run "
+        "on the dataset reglens-<split>, with Faithfulness and Answer Relevance as scores",
+    )
+    parser.add_argument(
+        "--upload-dataset",
+        action="store_true",
+        help="upload the split's golden questions as the Langfuse dataset reglens-<split>",
     )
     parser.add_argument(
         "--tag",
