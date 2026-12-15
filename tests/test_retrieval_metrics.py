@@ -63,3 +63,11 @@ def test_rrf_rewards_chunks_found_by_both_lists() -> None:
 
 def test_rrf_respects_the_limit() -> None:
     assert len(rrf_fuse([[hit(str(i)) for i in range(30)]], k=60, limit=20)) == 20
+
+
+def test_rrf_ties_go_to_the_better_dense_rank_whatever_the_order_of_equal_scores() -> None:
+    # p and q both score 1/61 + 1/62; p is first in the dense list
+    assert [h.chunk_id for h in rrf_fuse([[hit("p"), hit("q")], [hit("q"), hit("p")]],
+                                         k=60, limit=2)] == ["p", "q"]  # fmt: skip
+    # one list each, same rank: the dense one wins, even with the larger chunk id
+    assert [h.chunk_id for h in rrf_fuse([[hit("b")], [hit("a")]], k=60, limit=2)] == ["b", "a"]

@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-12",
+  "date": "2026-12-15",
   "name": "correctness_test",
   "config": {
-    "answers_file": "2026-12-12_generation_test.json",
+    "answers_file": "2026-12-15_generation_test.json",
     "judge_model": "google/gemini-3.1-flash-lite",
     "temperature": 0.0,
     "reasoning_effort": "low",
@@ -14,11 +14,11 @@
   "questions": 62,
   "stopped": null,
   "cost": {
-    "total_usd": 0.02741,
-    "calls": 48,
-    "cached_calls": 0
+    "total_usd": 0.00163,
+    "calls": 3,
+    "cached_calls": 45
   },
-  "cost_per_question_usd": 0.00044,
+  "cost_per_question_usd": 3e-05,
   "summary": {
     "verdict_accuracy": {
       "per_category": {
@@ -30,9 +30,9 @@
         },
         "policy_compliance": {
           "n": 8,
-          "matched": 6,
-          "counts": "6/8",
-          "score": 0.75
+          "matched": 7,
+          "counts": "7/8",
+          "score": 0.875
         },
         "register": {
           "n": 6,
@@ -41,7 +41,7 @@
           "score": 0.833
         }
       },
-      "macro": 0.813
+      "macro": 0.855
     },
     "key_fact_accuracy": {
       "per_category": {
@@ -117,7 +117,7 @@
         "multi_hop": {
           "n": 12,
           "nan": 0,
-          "score": 0.936
+          "score": 0.91
         },
         "out_of_corpus": {
           "n": 2,
@@ -127,7 +127,7 @@
         "policy_compliance": {
           "n": 8,
           "nan": 0,
-          "score": 0.84
+          "score": 0.831
         },
         "register": {
           "n": 8,
@@ -135,7 +135,7 @@
           "score": 0.906
         }
       },
-      "macro": 0.845
+      "macro": 0.84
     },
     "answer_relevancy": {
       "per_category": {
@@ -152,7 +152,7 @@
         "multi_hop": {
           "n": 12,
           "nan": 0,
-          "score": 0.704
+          "score": 0.705
         },
         "out_of_corpus": {
           "n": 2,
@@ -162,7 +162,7 @@
         "policy_compliance": {
           "n": 8,
           "nan": 0,
-          "score": 0.792
+          "score": 0.822
         },
         "register": {
           "n": 8,
@@ -170,7 +170,7 @@
           "score": 0.864
         }
       },
-      "macro": 0.74
+      "macro": 0.745
     },
     "citation_accuracy": {
       "per_category": {
@@ -199,11 +199,11 @@
           "quoted_not_checked": 0
         },
         "policy_compliance": {
-          "n": 7,
+          "n": 8,
           "correct": 4,
-          "counts": "4/7",
-          "score": 0.571,
-          "bare_articles_not_checked": 3,
+          "counts": "4/8",
+          "score": 0.5,
+          "bare_articles_not_checked": 1,
           "quoted_not_checked": 1
         },
         "register": {
@@ -215,7 +215,7 @@
           "quoted_not_checked": 0
         }
       },
-      "macro": 0.834
+      "macro": 0.82
     },
     "source_recall": {
       "per_category": {
@@ -264,6 +264,14 @@
         "sentence": "The AMLR (Art. 21(3) and Art. 26(2)) requires keeping records of actions taken to comply with CDD measures, including decisions and supporting documents, and updating them as per ongoing monitoring rules.",
         "act": "amlr",
         "article": "21",
+        "cited": [],
+        "status": "no_citation"
+      },
+      {
+        "id": "test-pc-04",
+        "sentence": "The DORA rule: initial notification to the competent authority within 4 hours of classification and no later than 24 hours after detection (DORA, Art. 19.4).",
+        "act": "dora",
+        "article": "19",
         "cited": [],
         "status": "no_citation"
       },
@@ -1096,25 +1104,25 @@
           {
             "point": "The communication describes in clear and plain language the nature of the personal data breach.",
             "number": 1,
-            "reason": "The answer explicitly mentions that the message must describe the nature of the breach.",
+            "reason": "The answer explicitly states that the message must be in clear and plain language and describe the nature of the breach.",
             "status": "covered"
           },
           {
             "point": "It contains the name and contact details of the data protection officer or other contact point where more information can be obtained.",
             "number": 2,
-            "reason": "The answer does not mention providing the name or contact details of a data protection officer or other contact point.",
+            "reason": "The answer does not mention the need to provide the name and contact details of the data protection officer or a contact point.",
             "status": "missing"
           },
           {
             "point": "It describes the likely consequences of the breach.",
             "number": 3,
-            "reason": "The answer explicitly states that the message must inform the data subject of the likely consequences of the breach.",
+            "reason": "The answer explicitly lists the likely consequences for the data subjects as a required element.",
             "status": "covered"
           },
           {
             "point": "It describes the measures taken or proposed to be taken to address the breach, including, where appropriate, measures to mitigate its possible adverse effects.",
             "number": 4,
-            "reason": "The answer states that the message must describe the measures taken to address the breach and mitigate adverse effects.",
+            "reason": "The answer explicitly lists measures taken to address the breach and recommendations to mitigate adverse effects as required elements.",
             "status": "covered"
           }
         ]
@@ -1641,13 +1649,13 @@
           {
             "point": "Si l'entité ne peut pas l'appliquer, elle s'abstient d'exécuter une transaction ou de nouer la relation d'affaires, et met un terme à la relation d'affaires.",
             "number": 2,
-            "reason": "The answer suggests applying enhanced due diligence if information is missing, which contradicts the requirement to abstain from or terminate the relationship.",
+            "reason": "The answer suggests applying enhanced due diligence as an alternative, which contradicts the requirement to refuse or terminate the relationship when information cannot be obtained.",
             "status": "contradicted"
           },
           {
             "point": "Elle envisage de déclarer à la CRF une transaction suspecte au sujet du client.",
             "number": 3,
-            "reason": "The answer does not mention the obligation to consider reporting a suspicious transaction to the CRF.",
+            "reason": "The answer does not mention the obligation to consider filing a suspicious transaction report with the FIU (CRF).",
             "status": "missing"
           },
           {
@@ -1670,7 +1678,7 @@
             "status": "correct"
           },
           {
-            "sentence": "Vous devez refuser la relation ou appliquer des mesures de vigilance renforcées si l'information est manquante, conformément à l'AMLR, Art. 20(2) [S1].",
+            "sentence": "Vous devez refuser l'entrée en relation ou appliquer des mesures de vigilance renforcées conformément à l'AMLR, Art. 20(2) [S1].",
             "act": "amlr",
             "article": "20",
             "cited": [
@@ -2265,10 +2273,10 @@
           "answer": "COMPLIANT"
         },
         "extracted": {
-          "answer": "STRICTER"
+          "answer": "COMPLIANT"
         },
-        "reason": "The assistant concludes that the policy is stricter because it imposes a specific, more stringent time limit of 4 hours from classification compared to the general DORA requirement.",
-        "match": false
+        "reason": "The Crypto Services policy matches the DORA time limits exactly for both the classification and detection criteria.",
+        "match": true
       },
       "key_facts": {
         "facts": [
@@ -2285,8 +2293,16 @@
         ]
       },
       "citations": {
-        "checks": [],
-        "bare_articles": 2,
+        "checks": [
+          {
+            "sentence": "The DORA rule: initial notification to the competent authority within 4 hours of classification and no later than 24 hours after detection (DORA, Art. 19.4).",
+            "act": "dora",
+            "article": "19",
+            "cited": [],
+            "status": "no_citation"
+          }
+        ],
+        "bare_articles": 0,
         "quoted": 0
       },
       "source_recall": 0.5

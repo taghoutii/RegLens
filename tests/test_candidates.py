@@ -3,7 +3,15 @@
 from typing import Any
 from unittest.mock import MagicMock
 
-from reglens.retrieval.search import Hit, fetch_pinned, merge_candidates, pinned_ids
+from reglens.retrieval.search import (
+    TIE_MARGIN,
+    Hit,
+    dense_search,
+    fetch_pinned,
+    merge_candidates,
+    pinned_ids,
+    sparse_search,
+)
 
 
 def hit(cid: str) -> Hit:
@@ -29,7 +37,8 @@ def test_pinned_chunks_are_the_most_similar_among_the_pinned_ids() -> None:
                         limit=4, langue="en")  # fmt: skip
     assert [h.chunk_id for h in hits] == ["c1"] and hits[0].score == 0.8
     kwargs = client.query_points.call_args.kwargs
-    assert kwargs["limit"] == 4 and kwargs["using"] == "dense"  # 4 closest to the question
+    # the 4 closest to the question, cut in code after fetching a margin for ties
+    assert kwargs["limit"] == 4 + TIE_MARGIN and kwargs["using"] == "dense"
     flt = kwargs["query_filter"]
     assert {c.key for c in flt.should} == {"parent_id", "doc_id"}  # either one matches
     assert [c.key for c in flt.must] == ["langue"]
@@ -78,3 +87,41 @@ def test_missing_payload_indexes_are_added_to_an_existing_collection() -> None:
     client.create_collection.assert_not_called()
     added = [c.args[1] for c in client.create_payload_index.call_args_list]
     assert added == ["unit", "topic"]
+
+
+def qdrant_returning(*scored: tuple[str, float]) -> Any:
+    client: Any = MagicMock()
+    points = [MagicMock(id=i, score=sc, payload={}) for i, sc in scored]
+    client.query_points.return_value = MagicMock(points=points)
+    return client
+
+
+def test_qdrant_points_with_equal_scores_are_ordered_by_chunk_id() -> None:
+    client = qdrant_returning(("c", 0.7), ("b", 0.9), ("a", 0.7))
+    assert [h.chunk_id for h in dense_search(client, "coll", [0.1], 3)] == ["b", "a", "c"]
+
+
+def test_a_tie_at_the_cut_is_decided_by_chunk_id_not_by_qdrant_order() -> None:
+    # c and a tie for the second place; Qdrant returns c first
+    returned = (("b", 0.9), ("c", 0.7), ("a", 0.7), ("d", 0.1))
+    client = qdrant_returning(*returned)
+    assert [h.chunk_id for h in dense_search(client, "coll", [0.1], 2)] == ["b", "a"]
+    assert client.query_points.call_args.kwargs["limit"] == 2 + TIE_MARGIN
+    client = qdrant_returning(*returned)
+    assert [h.chunk_id for h in sparse_search(client, "coll", {1: 0.5}, 2)] == ["b", "a"]
+    assert client.query_points.call_args.kwargs["limit"] == 2 + TIE_MARGIN
+    client = qdrant_returning(("c", 0.7), ("a", 0.7))
+    hits = fetch_pinned(client, "coll", [0.1], ["register#PRV-003"], [], limit=1)
+    assert [h.chunk_id for h in hits] == ["a"]
+    assert client.query_points.call_args.kwargs["limit"] == 1 + TIE_MARGIN
+
+
+def test_reranker_ties_are_ordered_by_chunk_id() -> None:
+    from reglens.retrieval.rerank import Reranker
+
+    reranker: Any = object.__new__(Reranker)  # no model loaded
+    reranker.model = MagicMock()
+    reranker.model.compute_score.return_value = [0.5, 0.8, 0.5]
+    reranker.batch_size, reranker.max_length = 4, 64
+    ranked = reranker.rerank("q", [hit("y"), hit("z"), hit("x")])
+    assert [h.chunk_id for h in ranked] == ["z", "x", "y"]
