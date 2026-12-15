@@ -32,12 +32,13 @@ prompt produces a new answer. LLM responses are also cached by request. Writes
 results/<date>_generation_<split>[_pilot].json (not with --check or --verify; the summary
 is printed);
 with --tag, results/ablations/<date>_generation_<split>_<tag>.json only.
-Tracing (reglens/observability/tracing.py) is on when the Langfuse keys are set, except
-with --latency and --verify: one trace per question (retrieval, source choice, generator
-call, grounding check), scored with refused_by and grounded. With --langfuse, every
-answer must be the stored one, replayed from the response cache (a missing one stops the
-run before any call), and each trace is linked to its item of the dataset reglens-<split>
-as one experiment run, with Faithfulness and Answer Relevance as scores.
+Tracing (reglens/observability/tracing.py) is on only with --langfuse (and for
+--upload-dataset), so evaluation runs leave no trace: one trace per question (retrieval,
+source choice, generator call, grounding check), scored with refused_by and grounded.
+With --langfuse, every answer must be the stored one, replayed from the response cache
+(a missing one stops the run before any call), and each trace is linked to its item of the
+dataset reglens-<split> as one experiment run, with Faithfulness and Answer Relevance as
+scores.
 """
 
 import argparse
@@ -381,8 +382,9 @@ async def run(args: argparse.Namespace) -> int:
     if not questions:  # nothing to evaluate: stop before loading any model or calling an LLM
         logger.error("no %s questions in the golden set", split)
         return 1
-    # Tracing would add time to a latency sample; --verify makes no trace.
-    traced = not (args.latency or args.verify) and tracing.init(settings)
+    # Only a replay is traced (and the dataset upload needs the client): a run, a latency
+    # sample or a check leaves no trace.
+    traced = bool(args.langfuse or args.upload_dataset) and tracing.init(settings)
     if (args.langfuse or args.upload_dataset) and not traced:
         logger.error("--langfuse and --upload-dataset need LANGFUSE_PUBLIC_KEY and "
                      "LANGFUSE_SECRET_KEY")  # fmt: skip

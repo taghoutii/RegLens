@@ -21,7 +21,7 @@ Ingestion   sources ─► parse (EUR-Lex HTML, Markdown, JSONL, CSV) ─► mas
 Question    hybrid search in Qdrant (dense + sparse, RRF) ─► cross-encoder reranking
             ─► sources (with cited articles) ─► LLM answer with citations, or refusal
             ─► grounding check
-            (each step traced in Langfuse when its keys are set)
+            (each step traced in Langfuse during a replay, when its keys are set)
 
 Planned     FastAPI API with SSE streaming ─► output PII check ─► Next.js interface;
             Redis (ingestion queue, semantic cache)
@@ -106,7 +106,7 @@ python scripts/demo_search.py --interactive --rerank   # options fixed at start;
 ```
 Each chunk (context line + text) gets a bge-m3 dense and sparse vector; the collection `reglens_structure_semantic` holds both as named vectors, with the chunk metadata as payload. A full indexing run takes over two hours on CPU. The answer evaluation calls models through OpenRouter (`OPENROUTER_API_KEY` in `.env`) with a per-run budget limit.
 
-Tracing is off by default. Set `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_HOST` in `.env` to turn it on for answer evaluation runs: each question becomes one trace with the retrieval steps, the chosen sources (ids and titles, not their text), the generator call (model, tokens, cost, cache hit) and the grounding check, scored with `refused_by` and `grounded`.
+Tracing is off by default. Set `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_HOST` in `.env` to turn it on for Langfuse replays (`eval_generation.py --langfuse`); other evaluation runs are never traced. Each question becomes one trace with the retrieval steps, the chosen sources (ids and titles, not their text), the generator call (model, tokens, cost, cache hit) and the grounding check, scored with `refused_by` and `grounded`.
 
 Personal data is masked before anything derived is written. Sentence and chunk vectors are cached in `data/cache/`, so a rebuild only embeds new or changed text. Measurement scripts live in `scripts/measure/`; results are in [`results/EXPERIMENTS.md`](results/EXPERIMENTS.md).
 
