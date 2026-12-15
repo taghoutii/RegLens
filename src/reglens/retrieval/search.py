@@ -5,6 +5,7 @@ adds them up. Only ranks are used, so the dense (cosine) and sparse (dot product
 scores, which are on different scales, never need to be compared.
 """
 
+import math
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -38,6 +39,23 @@ class Hit:
         return f"{context}\n{self.payload['text']}" if context else str(self.payload["text"])
 
 
+def by_score(hits: Sequence[Hit]) -> list[Hit]:
+    """Best score first; exact ties broken by chunk id. Near-identical chunks (policy
+    sections written from one template) can score exactly the same, and Qdrant returns
+    tied points in an internal order that can change after a restart."""
+    return sorted(hits, key=lambda h: (-h.score, h.chunk_id))
+
+
+# Extra points fetched from Qdrant beyond the limit, so that chunks tied at the cut are
+# all seen and the cut is made by `by_score`, not by Qdrant's internal order.
+TIE_MARGIN = 5
+
+
+def top_points(res: models.QueryResponse, limit: int) -> list[Hit]:
+    """The `limit` best points of a Qdrant query made with `limit + TIE_MARGIN`."""
+    return by_score([Hit(str(p.id), p.score, p.payload or {}) for p in res.points])[:limit]
+
+
 def make_filter(langue: str | None = None, doc_type: str | None = None) -> models.Filter | None:
     conditions: list[models.Condition] = []
     if langue:
@@ -51,29 +69,33 @@ def make_filter(langue: str | None = None, doc_type: str | None = None) -> model
 
 def dense_search(client: QdrantClient, collection: str, vector: list[float], limit: int,
                  flt: models.Filter | None = None) -> list[Hit]:  # fmt: skip
-    res = client.query_points(collection, query=vector, using=DENSE, limit=limit,
+    res = client.query_points(collection, query=vector, using=DENSE, limit=limit + TIE_MARGIN,
                               query_filter=flt, with_payload=True)  # fmt: skip
-    return [Hit(str(p.id), p.score, p.payload or {}) for p in res.points]
+    return top_points(res, limit)
 
 
 def sparse_search(client: QdrantClient, collection: str, vector: SparseVector, limit: int,
                   flt: models.Filter | None = None) -> list[Hit]:  # fmt: skip
     ids = sorted(vector)
     query = models.SparseVector(indices=ids, values=[vector[i] for i in ids])
-    res = client.query_points(collection, query=query, using=SPARSE, limit=limit,
+    res = client.query_points(collection, query=query, using=SPARSE, limit=limit + TIE_MARGIN,
                               query_filter=flt, with_payload=True)  # fmt: skip
-    return [Hit(str(p.id), p.score, p.payload or {}) for p in res.points]
+    return top_points(res, limit)
 
 
 def rrf_fuse(rankings: Sequence[Sequence[Hit]], k: int, limit: int) -> list[Hit]:
-    """Reciprocal Rank Fusion: score = sum over lists of 1 / (k + rank), rank from 1."""
+    """Reciprocal Rank Fusion: score = sum over lists of 1 / (k + rank), rank from 1.
+    Equal fused scores: the better rank in the first list wins (dense in hybrid search),
+    then in the next list; chunk id last."""
     scores: dict[str, float] = {}
     hits: dict[str, Hit] = {}
-    for ranking in rankings:
+    ranks: dict[str, list[float]] = {}
+    for i, ranking in enumerate(rankings):
         for rank, hit in enumerate(ranking, 1):
             scores[hit.chunk_id] = scores.get(hit.chunk_id, 0.0) + 1.0 / (k + rank)
             hits.setdefault(hit.chunk_id, hit)
-    order = sorted(scores, key=lambda cid: -scores[cid])[:limit]
+            ranks.setdefault(hit.chunk_id, [math.inf] * len(rankings))[i] = rank
+    order = sorted(scores, key=lambda cid: (-scores[cid], ranks[cid], cid))[:limit]
     return [Hit(cid, scores[cid], hits[cid].payload) for cid in order]
 
 
@@ -113,10 +135,10 @@ def fetch_pinned(client: QdrantClient, collection: str, vector: list[float],
     must: list[models.Condition] = []
     if langue:
         must.append(models.FieldCondition(key="langue", match=models.MatchValue(value=langue)))
-    res = client.query_points(collection, query=vector, using=DENSE, limit=limit,
+    res = client.query_points(collection, query=vector, using=DENSE, limit=limit + TIE_MARGIN,
                               query_filter=models.Filter(should=should, must=must),
                               with_payload=True)  # fmt: skip
-    return [Hit(str(p.id), p.score, p.payload or {}) for p in res.points]
+    return top_points(res, limit)
 
 
 def merge_candidates(pinned: Sequence[Hit], general: Sequence[Hit], regulation: Sequence[Hit],

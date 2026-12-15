@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-03",
+  "date": "2026-12-15",
   "name": "retrieval_dev",
   "config": {
     "strategy": "structure_semantic",
@@ -177,7 +177,7 @@
       0.0089,
       0.012,
       0.0412,
-      0.1167,
+      0.0938,
       0.166,
       0.1719,
       0.2073,
@@ -1389,10 +1389,10 @@
       "pinned": 0,
       "candidates": 20,
       "top5_rerank": [
-        "POL-030#s1",
         "POL-050#s1",
+        "POL-030#s1",
         "POL-039#s1",
-        "POL-009#s1",
+        "POL-029#s1",
         "POL-038#s1"
       ]
     },
@@ -1400,15 +1400,15 @@
       "id": "dev-ooc-02",
       "category": "out_of_corpus",
       "language": "fr",
-      "top_rerank_score": 0.1167,
+      "top_rerank_score": 0.0938,
       "pinned": 0,
       "candidates": 20,
       "top5_rerank": [
         "POL-032#s0",
-        "POL-012#s0",
-        "POL-011#s0",
+        "POL-021#s0",
         "POL-002#s0",
-        "POL-031#s0"
+        "POL-025#s0",
+        "POL-011#s0"
       ]
     },
     {

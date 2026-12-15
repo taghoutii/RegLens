@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-12",
+  "date": "2026-12-15",
   "name": "retrieval_test",
   "config": {
     "strategy": "structure_semantic",
@@ -728,8 +728,8 @@
         "POL-026#s4",
         "POL-016#s4",
         "gdpr#rct-86",
-        "POL-036#s4",
-        "POL-046#s4"
+        "POL-046#s4",
+        "POL-036#s4"
       ],
       "dense": {
         "recall@5": 0.0,
@@ -1387,8 +1387,8 @@
       "top5_rerank": [
         "POL-016#s3",
         "gdpr#art-33",
-        "POL-046#s3",
         "POL-036#s3",
+        "POL-046#s3",
         "gdpr#art-33"
       ],
       "dense": {

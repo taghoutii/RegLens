@@ -15,7 +15,7 @@ from typing import Any
 import torch
 from FlagEmbedding import FlagReranker
 
-from reglens.retrieval.search import Hit
+from reglens.retrieval.search import Hit, by_score
 
 
 class Reranker:
@@ -38,7 +38,8 @@ class Reranker:
         self.load_seconds = time.perf_counter() - t0
 
     def rerank(self, question: str, hits: list[Hit]) -> list[Hit]:
-        """The hits ordered by reranker score (the score replaces the fusion score)."""
+        """The hits ordered by reranker score (the score replaces the fusion score), exact
+        ties by chunk id."""
         if not hits:
             return []
         scores = self.model.compute_score([[question, h.text] for h in hits],
@@ -47,4 +48,4 @@ class Reranker:
         if isinstance(scores, float):
             scores = [scores]
         rescored = [replace(h, score=float(s)) for h, s in zip(hits, scores, strict=True)]
-        return sorted(rescored, key=lambda h: -h.score)
+        return by_score(rescored)

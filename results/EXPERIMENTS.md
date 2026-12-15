@@ -1,7 +1,7 @@
 # Experiments
 
 Dev (50 questions) was used for tuning; test (62 questions) was run once on v1.0-frozen and
-never tuned on. Every number below comes from a file in `results/` (alternative
+never tuned on. v1.1 adds deterministic tie-breaking by chunk id; dev and test re-run once. Every number below comes from a file in `results/` (alternative
 configurations in `results/ablations/`); a target counts as met only when a file shows it.
 
 ## Data
@@ -30,8 +30,8 @@ Ragas candidate generation cost $0.049 (dev) and $0.046 (test).
 
 ## Retrieval
 
-Files: `2026-12-03_retrieval_dev.json` (36 questions with evidence),
-`2026-12-12_retrieval_test.json` (52). A chunk is relevant when its parent unit is an
+Files: `2026-12-15_retrieval_dev.json` (36 questions with evidence),
+`2026-12-15_retrieval_test.json` (52). A chunk is relevant when its parent unit is an
 expected evidence item.
 
 | Configuration | Dev R@5 | Dev MRR@10 | Test R@5 | Test MRR@10 |
@@ -54,21 +54,22 @@ Source recall (share of the evidence among the 5 sources the generator receives)
 
 ## Answers
 
-Files: `2026-12-12_generation_dev.json`, `2026-12-12_generation_test.json` (answers, Ragas,
-refusals); `2026-12-12_correctness_dev.json`, `2026-12-12_correctness_test.json` (verdicts,
+Files: `2026-12-15_generation_dev.json`, `2026-12-15_generation_test.json` (answers, Ragas,
+refusals); `2026-12-15_correctness_dev.json`, `2026-12-15_correctness_test.json` (verdicts,
 key facts, correctness, citations).
 Generator `mistralai/mistral-small-2603`, judge `google/gemini-3.1-flash-lite`, temperature
-0, prompt hash `855e22af4a79`. The test answers matched the frozen pipeline (`--verify`, 0
-differences). Test run cost $0.20.
+0, prompt hash `855e22af4a79`. Dev and test answers match the pipeline (`--verify`, 0
+differences, also after a Qdrant restart). The v1.1 re-run cost $0.015: only the 6 requests
+changed by tie-breaking were new; the others came from the response cache.
 
 | Measure | Dev | Test | Target |
 | :--- | ---: | ---: | :--- |
-| Verdict accuracy | 8/9 | 17/21 | |
+| Verdict accuracy | 8/9 | 18/21 | |
 | Key-fact accuracy | 30/32 | 45/56 | |
 | Answer correctness: points covered (all points covered) | 0.824 (14/24) | 0.724 (12/28) | |
-| Faithfulness (answered, with evidence) | 0.897 | 0.923 | >= 0.85: met on both |
-| Answer Relevance (answered, with evidence) | 0.818 | 0.795 | >= 0.80: met on dev, not on test |
-| Citation accuracy | 27/37 | 29/35 | |
+| Faithfulness (answered, with evidence) | 0.897 | 0.915 | >= 0.85: met on both |
+| Answer Relevance (answered, with evidence) | 0.818 | 0.800 | >= 0.80: met on both (test 0.8003) |
+| Citation accuracy | 27/37 | 29/36 | |
 | Correct refusals (out of corpus) | 14/14 | 8/10 | >= 9/10 on test: not met |
 | False refusals (questions with evidence) | 0/36 | 1/52 | |
 
@@ -78,8 +79,8 @@ is not in the sources, but is counted as answered because it is not the refusal 
 | Category | Verdicts | Points covered | Faithfulness | Answer Relevance |
 | :--- | :--- | :--- | :--- | :--- |
 | Factual | — | 0.921 → 0.795 | 0.947 → 0.961 | 0.837 → 0.864 |
-| Multi-hop | — | 0.629 → 0.629 | 0.818 → 0.936 | 0.748 → 0.704 |
-| Policy compliance | 4/4 → 6/8 | — | 0.850 → 0.840 | 0.802 → 0.792 |
+| Multi-hop | — | 0.629 → 0.629 | 0.818 → 0.910 | 0.748 → 0.705 |
+| Policy compliance | 4/4 → 7/8 | — | 0.850 → 0.831 | 0.802 → 0.822 |
 | Incident log | 2/3 → 6/7 | — | 0.900 → 0.929 | 0.836 → 0.720 |
 | Register | 2/2 → 5/6 | — | 0.894 → 0.906 | 0.876 → 0.864 |
 
@@ -90,12 +91,12 @@ Values are dev → test.
 | Change | Result (dev) | Decision | File |
 | :--- | :--- | :--- | :--- |
 | Structure + semantic vs recursive chunking | R@5 0.863 vs 0.792 (28 questions) | Structure + semantic | `ablations/2026-12-02_retrieval_dev_recursive.json` |
-| Hybrid + rerank vs dense | R@5 0.759 → 0.838 | Hybrid + rerank | `2026-12-03_retrieval_dev.json` |
+| Hybrid + rerank vs dense | R@5 0.759 → 0.838 | Hybrid + rerank | `2026-12-15_retrieval_dev.json` |
 | Rerank pool 10 vs 20 | Source recall 0.982 → 0.929, about 4-5 s faster | Pool of 20 | `ablations/2026-12-02_retrieval_dev_pool10.json` |
-| Refusal threshold on reranker score | Near misses scored up to 0.977 | Removed | `2026-12-03_retrieval_dev.json` |
+| Refusal threshold on reranker score | Near misses scored up to 0.977 | Removed | `2026-12-15_retrieval_dev.json` |
 | Citation following | Multi-hop source recall 0.563 → 0.688; points covered 0.799 → 0.849 | Adopted | `ablations/2026-12-02_*_dev_citations.json` vs `ablations/2026-12-02_*_dev.json` |
 | Fair context packing | Verdicts 9/9, but points covered 0.906 → 0.890, Faithfulness 0.911 → 0.890 | Rejected | `ablations/2026-12-02_*_dev_packing.json` |
-| Grounding check | Replaced 3 invented out-of-corpus answers, no answer with evidence | Adopted | `2026-12-12_generation_dev.json` |
+| Grounding check | Replaced 3 invented out-of-corpus answers, no answer with evidence | Adopted | `2026-12-15_generation_dev.json` |
 
 ## How each measure is computed
 
@@ -116,11 +117,11 @@ Values are dev → test.
 - **Refusal format:** a refusal in the model's own words counts as an answer (test-ooc-05).
 - **Citation following:** one-way, from the top source only, one article; it cannot help when neither article is retrieved.
 - **Faithfulness and conclusions:** Ragas marks required compliance conclusions as unsupported; verdict accuracy measures them.
-- **int8 reranker:** near-tied sources can swap order between runs; quality against fp32 not measured.
+- **int8 reranker:** quality against fp32 not measured.
 - **Small n:** 4 to 8 questions per template category; dev was used for tuning and is optimistic.
 - **Prompt injection:** prompt rule 7 (sources are data, not instructions) is untested.
 
 ## Latency and judge agreement
 
-- **Latency:** Observed during the test run (live calls, laptop CPU): median 17.7 s total, of which reranking 15.8 s. A dedicated measurement against TTFT < 800 ms and total < 3.5 s comes with the API milestone.
+- **Latency:** Observed during the test run (live calls, laptop CPU; `2026-12-12_generation_test.json`, measured on v1.0; v1.1 changes only the tie order): median 17.7 s total, of which reranking 15.8 s. A dedicated measurement against TTFT < 800 ms and total < 3.5 s comes with the API milestone.
 - **Judge agreement:** the earlier measurement is stale (older answers and judge); to be redone on the test answers with human labels.

@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-12",
+  "date": "2026-12-15",
   "name": "generation_dev",
   "config": {
     "split": "dev",
@@ -33,18 +33,18 @@
       "policy_section": 3
     },
     "follow_citations": true,
-    "budget_usd": 0.02
+    "budget_usd": 0.1
   },
   "questions": 50,
   "stopped": null,
   "cost": {
-    "total_usd": 0.00029,
-    "generator_usd": 0.00029,
+    "total_usd": 0.00056,
+    "generator_usd": 0.00056,
     "judge_usd": 0.0,
-    "calls": 1,
+    "calls": 2,
     "cached_calls": 0
   },
-  "cost_per_question_usd": 0.00029,
+  "cost_per_question_usd": 0.00028,
   "summary": {
     "per_category": {
       "factual": {
@@ -114,54 +114,54 @@
     },
     "latency_ms": {
       "context": {
-        "median": 129.8,
-        "p95": 129.8,
-        "n": 1
+        "median": 181.7,
+        "p95": 203.6,
+        "n": 2
       },
       "dense": {
-        "median": 7.7,
-        "p95": 7.7,
-        "n": 1
+        "median": 13.8,
+        "p95": 15.0,
+        "n": 2
       },
       "embed": {
-        "median": 462.8,
-        "p95": 462.8,
-        "n": 1
+        "median": 600.4,
+        "p95": 645.0,
+        "n": 2
       },
       "fuse": {
         "median": 0.1,
         "p95": 0.1,
-        "n": 1
+        "n": 2
       },
       "generation": {
-        "median": 865.0,
-        "p95": 865.0,
-        "n": 1
+        "median": 726.5,
+        "p95": 926.8,
+        "n": 2
       },
       "pool": {
-        "median": 15.1,
-        "p95": 15.1,
-        "n": 1
+        "median": 37.9,
+        "p95": 60.2,
+        "n": 2
       },
       "rerank": {
-        "median": 18756.6,
-        "p95": 18756.6,
-        "n": 1
+        "median": 18182.6,
+        "p95": 18255.0,
+        "n": 2
       },
       "sparse": {
-        "median": 26.5,
-        "p95": 26.5,
-        "n": 1
+        "median": 17.6,
+        "p95": 29.5,
+        "n": 2
       },
       "total": {
-        "median": 20288.3,
-        "p95": 20288.3,
-        "n": 1
+        "median": 19789.8,
+        "p95": 19964.8,
+        "n": 2
       },
       "ttft": {
-        "median": 20182.6,
-        "p95": 20182.6,
-        "n": 1
+        "median": 19686.0,
+        "p95": 19833.7,
+        "n": 2
       }
     }
   },
@@ -2115,32 +2115,32 @@
       "pinned": 0,
       "candidates": 20,
       "sources": [
-        "POL-030#s1",
         "POL-050#s1",
-        "POL-029#s1",
+        "POL-030#s1",
         "POL-039#s1",
+        "POL-029#s1",
         "mica#art-36"
       ],
       "contexts": [
-        "[S1] POL-030 — 1. Purpose and scope (POL-030, en)\nCrypto-Asset Custody and Safeguarding Policy — Group IT\n1. Purpose and scope\nThis policy describes how Velora Fintech SAS (Group IT) holds and safeguards crypto-assets on behalf of clients, as a crypto-asset service provider under Regulation (EU) 2023/1114 (MiCA).",
-        "[S2] POL-050 — 1. Purpose and scope (POL-050, en)\nCrypto-Asset Custody and Safeguarding Policy — Group IT\n1. Purpose and scope\nThis policy describes how Velora Fintech SAS (Group IT) holds and safeguards crypto-assets on behalf of clients, as a crypto-asset service provider under Regulation (EU) 2023/1114 (MiCA).",
-        "[S3] POL-029 — 1. Purpose and scope (POL-029, en)\nAI Credit Scoring Governance Policy — Consumer Lending\n1. Purpose and scope\nThis policy governs the credit scoring model used by Velora Fintech SAS (Consumer Lending) to assess the creditworthiness of natural persons. Under Regulation (EU) 2024/1689 (AI Act), such a system is classified as high-risk.",
-        "[S4] POL-039 — 1. Purpose and scope (POL-039, en)\nAI Credit Scoring Governance Policy — Consumer Lending\n1. Purpose and scope\nThis policy governs the credit scoring model used by Velora Fintech SAS (Consumer Lending) to assess the creditworthiness of natural persons. Under Regulation (EU) 2024/1689 (AI Act), such a system is classified as high-risk.",
+        "[S1] POL-050 — 1. Purpose and scope (POL-050, en)\nCrypto-Asset Custody and Safeguarding Policy — Group IT\n1. Purpose and scope\nThis policy describes how Velora Fintech SAS (Group IT) holds and safeguards crypto-assets on behalf of clients, as a crypto-asset service provider under Regulation (EU) 2023/1114 (MiCA).",
+        "[S2] POL-030 — 1. Purpose and scope (POL-030, en)\nCrypto-Asset Custody and Safeguarding Policy — Group IT\n1. Purpose and scope\nThis policy describes how Velora Fintech SAS (Group IT) holds and safeguards crypto-assets on behalf of clients, as a crypto-asset service provider under Regulation (EU) 2023/1114 (MiCA).",
+        "[S3] POL-039 — 1. Purpose and scope (POL-039, en)\nAI Credit Scoring Governance Policy — Consumer Lending\n1. Purpose and scope\nThis policy governs the credit scoring model used by Velora Fintech SAS (Consumer Lending) to assess the creditworthiness of natural persons. Under Regulation (EU) 2024/1689 (AI Act), such a system is classified as high-risk.",
+        "[S4] POL-029 — 1. Purpose and scope (POL-029, en)\nAI Credit Scoring Governance Policy — Consumer Lending\n1. Purpose and scope\nThis policy governs the credit scoring model used by Velora Fintech SAS (Consumer Lending) to assess the creditworthiness of natural persons. Under Regulation (EU) 2024/1689 (AI Act), such a system is classified as high-risk.",
         "[S5] MiCA, Art. 36 (excerpt) (mica, fr)\nMiCA — Article 36 — Obligation de disposer d’une réserve d’actifs, et composition et gestion de cette réserve d’actifs\nArticle 36 — Obligation de disposer d’une réserve d’actifs, et composition et gestion de cette réserve d’actifs\n1. Les émetteurs de jetons se référant à un ou des actifs constituent et maintiennent à tout moment une réserve d’actifs.\nLa réserve d’actifs est composée et gérée de manière:\na) à couvrir les risques associés aux actifs auxquels se réfèrent les jetons se référant à un ou des actifs; et\nb) à faire face aux risques de liquidité associés au droit de remboursement permanent dont bénéficient les détenteurs.\n2. La réserve d’actifs est juridiquement séparée du patrimoine des émetteurs, ainsi que de la réserve d’actifs d’autres jetons se référant à un ou des actifs, dans l’intérêt des détenteurs de jetons se référant à un ou des actifs, conformément au droit applicable, de sorte que les créanciers des émetteurs ne puissent faire valoir aucun droit sur la réserve d’actifs, en particulier en cas d’insolvabilité.\n3. Les émetteurs de jetons se référant à un ou des actifs veillent à ce que la réserve d’actifs soit fonctionnellement séparée de leur patrimoine, ainsi que de la réserve d’actifs d’autres jetons.\n4. L’ABE élabore, en étroite coopération avec l’AEMF et la BCE, des projets de normes techniques de réglementation précisant davantage les exigences de liquidité, en tenant compte de la taille, de la complexité et de la nature de la réserve d’actifs et du jeton se référant à un ou des actifs.\nLes normes techniques de réglementation établissent notamment:\na) le pourcentage pertinent de la réserve d’actifs en fonction des échéances quotidiennes, y compris le pourcentage d’accords de prise en pension pouvant être résiliés avec un préavis d’un jour ouvrable, ou le pourcentage d’espèces pouvant être retirées avec un préavis d’un jour ouvrable;\nb) le pourcentage pertinent de la réserve d’actifs en fonction des échéances hebdomadaires, y compris le pourcentage d’accords de prise en pension pouvant être résiliés avec un préavis de cinq jours ouvrables, ou le pourcentage d’espèces pouvant être retirées avec un préavis de cinq jours ouvrables;\nc) d’autres échéances pertinentes et des techniques globales de gestion de la liquidité;\nd) les montants minimaux des dépôts devant être faits, dans chaque monnaie officielle référencée, dans les établissements de crédit et qui ne peuvent être inférieurs à 30 % du montant de référence dans chaque monnaie officielle.\nAux fins du deuxième alinéa, points a), b) et c), l’ABE tient compte, entre autres, des seuils applicables fixés à l’article 52 de la directive 2009/65/CE.\nL’ABE soumet les projets de normes techniques de réglementation visés au premier alinéa à la Commission au plus tard le 30 juin 2024.\nLa Commission est habilitée à compléter le présent règlement en adoptant les normes techniques de réglementation visées au premier alinéa du présent paragraphe conformément aux articles 10 à 14 du règlement (UE) n o 1093/2010.\n5. Les émetteurs qui offrent au public deux jetons se référant à un ou des actifs ou plus gèrent et maintiennent pour chaque jeton se référant à un ou des actifs des groupes de réserves d’actifs séparés. Chacun de ces groupes de réserves d’actifs est géré séparément.\nLorsque différents émetteurs de jetons se référant à un ou des actifs offrent au public le même jeton se référant à un ou des actifs, ces émetteurs ne gèrent et ne maintiennent qu’une seule réserve d’actifs pour ce jeton se référant à un ou des actifs.\n6. Les organes de direction des émetteurs de jetons se référant à un ou des actifs assurent une gestion efficace et prudente de la réserve d’actifs. Les émetteurs veillent à ce que l’émission et le remboursement de jetons se référant à un ou des actifs s’accompagnent toujours d’une augmentation ou diminution correspondante de la réserve d’actifs.\n7. L’émetteur d’un jeton se référant à un ou des actifs détermine la valeur agrégée de la réserve d’actifs en se fondant sur les prix du marché. Sa valeur agrégée est au moins égale à la valeur agrégée des créances qu’ont sur l’émetteur les détenteurs du jeton se référant à un ou des actifs en circulation."
       ],
-      "request_key": "2fcb318c971c00d2afa56c4b329c96818d5dde625cec510a9214fc1db3402f57",
+      "request_key": "2e87438ee69a4bca6200daacda4332279727ebb756eb0128e532642beb00fe10",
       "cited": [],
       "ms": {
-        "embed": 462.8,
-        "dense": 7.7,
-        "sparse": 26.5,
+        "embed": 649.9,
+        "dense": 12.5,
+        "sparse": 4.4,
         "fuse": 0.1,
-        "pool": 15.1,
-        "rerank": 18756.6,
-        "context": 129.8,
-        "ttft": 20182.6,
-        "generation": 865.0,
-        "total": 20288.3
+        "pool": 13.1,
+        "rerank": 18102.1,
+        "context": 206.0,
+        "ttft": 19850.1,
+        "generation": 949.0,
+        "total": 19984.2
       },
       "cached": false,
       "generator": {
@@ -2161,47 +2161,44 @@
       "refused_by": "model",
       "ungrounded": [],
       "generated": null,
-      "top_score": 0.1167,
       "pinned": 0,
       "candidates": 20,
       "sources": [
         "POL-032#s0",
-        "POL-012#s0",
-        "POL-011#s0",
+        "POL-021#s0",
         "POL-002#s0",
+        "POL-025#s0",
         "mica#art-111"
       ],
       "contexts": [
         "[S1] POL-032 — Politique de lutte contre le blanchiment et de vigilance à l'égard de la clientèle — Services crypto (POL-032, fr)\nPolitique de lutte contre le blanchiment et de vigilance à l'égard de la clientèle — Services crypto\n**Identifiant:** POL-032 · **Version:** 2.3 · **Date d'entrée en vigueur:** 2024-09-06 · **Unité:** Services crypto (BU-CRY) · **Société:** Velora Fintech SAS",
-        "[S2] POL-012 — Politique de lutte contre le blanchiment et de vigilance à l'égard de la clientèle — Paiements (POL-012, fr)\nPolitique de lutte contre le blanchiment et de vigilance à l'égard de la clientèle — Paiements\n**Identifiant:** POL-012 · **Version:** 1.1 · **Date d'entrée en vigueur:** 2024-10-29 · **Unité:** Paiements (BU-PAY) · **Société:** Velora Fintech SAS",
-        "[S3] POL-011 — Politique de notification des violations de données à caractère personnel — Crédit à la consommation (POL-011, fr)\nPolitique de notification des violations de données à caractère personnel — Crédit à la consommation\n**Identifiant:** POL-011 · **Version:** 2.4 · **Date d'entrée en vigueur:** 2024-06-01 · **Unité:** Crédit à la consommation (BU-LEN) · **Société:** Velora Fintech SAS",
-        "[S4] POL-002 — Politique de gestion et de déclaration des incidents liés aux TIC — Crédit à la consommation (POL-002, fr)\nPolitique de gestion et de déclaration des incidents liés aux TIC — Crédit à la consommation\n**Identifiant:** POL-002 · **Version:** 3.3 · **Date d'entrée en vigueur:** 2024-10-25 · **Unité:** Crédit à la consommation (BU-LEN) · **Société:** Velora Fintech SAS",
+        "[S2] POL-021 — Politique de notification des violations de données à caractère personnel — Crédit à la consommation (POL-021, fr)\nPolitique de notification des violations de données à caractère personnel — Crédit à la consommation\n**Identifiant:** POL-021 · **Version:** 3.3 · **Date d'entrée en vigueur:** 2024-08-12 · **Unité:** Crédit à la consommation (BU-LEN) · **Société:** Velora Fintech SAS",
+        "[S3] POL-002 — Politique de gestion et de déclaration des incidents liés aux TIC — Crédit à la consommation (POL-002, fr)\nPolitique de gestion et de déclaration des incidents liés aux TIC — Crédit à la consommation\n**Identifiant:** POL-002 · **Version:** 3.3 · **Date d'entrée en vigueur:** 2024-10-25 · **Unité:** Crédit à la consommation (BU-LEN) · **Société:** Velora Fintech SAS",
+        "[S4] POL-025 — Politique de conservation et de protection des crypto-actifs — Relations clients (POL-025, fr)\nPolitique de conservation et de protection des crypto-actifs — Relations clients\n**Identifiant:** POL-025 · **Version:** 1.3 · **Date d'entrée en vigueur:** 2024-07-15 · **Unité:** Relations clients (BU-OPS) · **Société:** Velora Fintech SAS",
         "[S5] MiCA, Art. 111 (excerpt) (mica, fr)\nMiCA — Article 111 — Sanctions administratives et autres mesures administratives\n4. Outre les sanctions administratives et autres mesures administratives ainsi que les amendes administratives visées aux paragraphe 2 et 3, les États membres veillent, conformément à leur droit national, à ce que les autorités compétentes aient le pouvoir d’imposer, en cas d’infractions visées au paragraphe 1, premier alinéa, point d), une interdiction temporaire empêchant tout membre de l’organe de direction du prestataire de services sur crypto-actifs, ou toute autre personne physique tenue pour responsable de l’infraction, d’exercer des fonctions de direction au sein d’un prestataire de services sur crypto-actifs.\n5. Les États membres veillent, conformément à leur droit national, à ce que les autorités compétentes aient le pouvoir, en cas d’infractions visées au paragraphe 1, premier alinéa, point e), d’imposer au moins les sanctions administratives suivantes et de prendre les mesures administratives suivantes:\na) une déclaration publique précisant l’identité de la personne physique ou morale responsable et la nature de l’infraction;\nb) une injonction ordonnant à la personne physique ou morale responsable de mettre fin au comportement constitutif de l’infraction et de s’abstenir de le réitérer;\nc) la restitution du montant des profits obtenus du fait de l’infraction ou des pertes que celle-ci a permis d’éviter, s’ils peuvent être déterminés;\nd) le retrait ou la suspension de l’agrément d’un prestataire de services sur crypto-actifs;\ne) l’interdiction provisoire, pour tout membre de l’organe de direction du prestataire de services sur crypto-actifs ou toute autre personne physique tenue pour responsable de l’infraction, d’exercer des fonctions de direction au sein des prestataires de services sur crypto-actifs;\nf) en cas d’infractions répétées à l’article 89, 90, 91 ou 92, une interdiction d’au moins dix ans, pour tout membre de l’organe de direction d’un prestataire de services sur crypto-actifs ou toute autre personne physique tenue pour responsable de l’infraction, d’exercer des fonctions de direction au sein du prestataire de services sur crypto-actifs;\ng) l’interdiction provisoire, pour tout membre de l’organe de direction du prestataire de services sur crypto-actifs ou toute autre personne physique tenue pour responsable de l’infraction, de négocier pour compte propre;\nh) des amendes administratives maximales d’au moins trois fois le montant des profits obtenus du fait de l’infraction ou des pertes que celle-ci a permis d’éviter, si ceux-ci peuvent être déterminés, même si le montant dépasse les montants maximaux prévus au point i) ou j), selon le cas;\ni) dans le cas d’une personne physique, des amendes administratives maximales d’au moins 1 000 000 EUR pour des infractions à l’article 88 et 5 000 000 EUR pour des infractions aux articles 89 à 92 ou, dans les États membres dont la monnaie officielle n’est pas l’euro, la valeur correspondante dans la monnaie officielle au 29 juin 2023;\nj) dans le cas des personnes morales, des amendes administratives maximales d’au moins 2 500 000 EUR pour des infractions à l’article 88 et 15 000 000 EUR pour des infractions aux articles 89 à 92, ou 2 %, pour des infractions à l’article 88, et 15 %, pour des infractions aux articles 89 à 92, du chiffre d’affaires annuel total de la personne morale tel qu’il ressort des derniers comptes disponibles approuvés par l’organe de direction ou, dans les États membres dont la monnaie officielle n’est pas l’euro, la valeur correspondante dans la monnaie officielle au 29 juin 2023.\nAux fins du premier alinéa, point j), lorsque la personne morale est une entreprise mère ou une filiale d’une entreprise mère qui est tenue d’établir des états financiers consolidés conformément à la directive 2013/34/UE, le chiffre d’affaires annuel total à prendre en considération est le chiffre d’affaires annuel total ou le type de revenus correspondant selon le droit de l’Union applicable en matière comptable, tel qu’il ressort des derniers comptes consolidés disponibles approuvés par l’organe de direction de l’entreprise mère ultime.\n6. Les États membres peuvent doter les autorités compétentes de pouvoirs qui s’ajoutent à ceux visés aux paragraphes 2 à 5 et peuvent prévoir des niveaux de sanctions plus élevés que ceux établis par lesdits paragraphes, pour les personnes tant physiques que morales responsables de l’infraction."
       ],
-      "request_key": "462a4c00f8eb3a913e0d18c2d3abbf71c7e51760ee1de60eb726cd069e58fee3",
+      "request_key": "cc797384dbe558d98ca1713ffe39ec0ba4d1bc20ef48ed89ed33778fa95436f3",
       "cited": [],
-      "cites_evidence": null,
       "ms": {
-        "embed": 540.7,
-        "dense": 16.2,
-        "sparse": 4.7,
-        "fuse": 0.0,
-        "pool": 11.7,
-        "rerank": 16889.0,
-        "context": 74.8,
-        "ttft": 18006.1,
-        "generation": 538.0,
-        "total": 17541.6
+        "embed": 550.9,
+        "dense": 15.1,
+        "sparse": 30.8,
+        "fuse": 0.1,
+        "pool": 62.7,
+        "rerank": 18263.1,
+        "context": 157.3,
+        "ttft": 19522.0,
+        "generation": 504.0,
+        "total": 19595.4
       },
-      "cached": true,
+      "cached": false,
       "generator": {
         "model": "mistralai/mistral-small-2603",
         "provider": "Mistral",
-        "cost_usd": 0.0,
-        "input_tokens": 2029,
+        "cost_usd": 0.00026379,
+        "input_tokens": 2009,
         "output_tokens": 13
-      },
-      "reused": true
+      }
     },
     {
       "id": "dev-ooc-03",
