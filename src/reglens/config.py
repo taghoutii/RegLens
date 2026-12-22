@@ -183,6 +183,13 @@ class Settings(BaseSettings):
     langfuse_secret_key: SecretStr = SecretStr("")
     langfuse_host: str = "https://cloud.langfuse.com"
 
+    # API (reglens/api/): one time limit for a whole question (CPU reranking alone can take
+    # 15-50 s on a laptop), the size of the answer chunks streamed after the check, and the
+    # time limit of the Qdrant check in /api/v1/health.
+    api_timeout_seconds: float = 120.0
+    api_answer_chunk_words: int = 20
+    api_health_timeout_seconds: float = 5.0
+
     log_level: str = "INFO"
 
 

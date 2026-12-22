@@ -23,8 +23,11 @@ Question    hybrid search in Qdrant (dense + sparse, RRF) ─► cross-encoder r
             ─► grounding check
             (each step traced in Langfuse during a replay, when its keys are set)
 
-Planned     FastAPI API with SSE streaming ─► output PII check ─► Next.js interface;
-            Redis (ingestion queue, semantic cache)
+API         POST /api/v1/ask ─► the question pipeline ─► server-sent events:
+            status, then sources, the checked answer and done (or error)
+
+Planned     output PII check ─► Next.js interface; Redis semantic cache;
+            asynchronous ingestion (Redis Streams)
 ```
 
 How a question is answered:
@@ -44,9 +47,9 @@ Listed in [`data/sources.yaml`](data/sources.yaml); raw files are not committed.
 | Internal records (synthetic) | Policies (EN + FR), ICT incident log, register of ICT providers, generated with fake personal data |
 
 ## Tech stack
-Pydantic v2 · Presidio · BAAI/bge-m3 · Qdrant · BAAI/bge-reranker-v2-m3 · Mistral (through OpenRouter) · Ragas · Langfuse (Cloud, EU) · Docker Compose · GitHub Actions
+FastAPI · Pydantic v2 · Presidio · BAAI/bge-m3 · Qdrant · BAAI/bge-reranker-v2-m3 · Mistral (through OpenRouter) · Ragas · Langfuse (Cloud, EU) · Docker Compose · GitHub Actions
 
-Planned: FastAPI · Redis (the container already runs, unused so far) · Next.js
+Planned: Redis (the container already runs, unused so far) · Next.js
 
 ## Getting started (Windows, PowerShell)
 Requirements: Python 3.11, Docker Desktop.
@@ -108,17 +111,37 @@ Each chunk (context line + text) gets a bge-m3 dense and sparse vector; the coll
 
 Tracing is off by default. Set `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_HOST` in `.env` to turn it on for Langfuse replays (`eval_generation.py --langfuse`); other evaluation runs are never traced. Each question becomes one trace with the retrieval steps, the chosen sources (ids and titles, not their text), the generator call (model, tokens, cost, cache hit) and the grounding check, scored with `refused_by` and `grounded`.
 
+## API
+The API answers one question at a time as server-sent events; the contract is in [`docs/api_contract.md`](docs/api_contract.md). It loads bge-m3 and the reranker at startup (about a minute on CPU), needs Qdrant (`docker compose up -d`) and `OPENROUTER_API_KEY`, and never traces.
+
+```powershell
+uvicorn reglens.api.app:app --port 8000      # Swagger: http://127.0.0.1:8000/docs
+```
+From a second PowerShell window (`curl.exe`, not the `curl` alias). Windows PowerShell 5.1 pipes text to programs as ASCII by default, which turns accented letters into `?`; the first line switches the pipe to UTF-8:
+```powershell
+$OutputEncoding = New-Object System.Text.UTF8Encoding $false
+curl.exe http://127.0.0.1:8000/api/v1/health
+'{"question": "Quel est le délai de notification initiale d''un incident majeur ?", "language": "fr"}' |
+  curl.exe -N -X POST http://127.0.0.1:8000/api/v1/ask -H "Content-Type: application/json" --data-binary "@-"
+```
+Without curl (the events are shown at the end, not as they arrive):
+```powershell
+$body = '{"question": "When must a major ICT incident be notified?", "language": "en"}'
+(Invoke-WebRequest -UseBasicParsing -Method Post -Uri http://127.0.0.1:8000/api/v1/ask `
+  -ContentType "application/json; charset=utf-8" -Body ([System.Text.Encoding]::UTF8.GetBytes($body))).Content
+```
+The answer arrives after the grounding check, as `status`, `sources`, `answer` and `done` events (or `error`); on CPU a question takes 20 to 40 s, mostly reranking.
+
 Personal data is masked before anything derived is written. Sentence and chunk vectors are cached in `data/cache/`, so a rebuild only embeds new or changed text. Measurement scripts live in `scripts/measure/`; results are in [`results/EXPERIMENTS.md`](results/EXPERIMENTS.md).
 
 ## Repository structure
 ```
 data/          sources.yaml, golden_set/; raw/, processed/ and ground_truth/ are kept empty
                (contents not committed); cache/ and logs/ are created at run time
-docs/          project scoping and backlog
+docs/          project scoping, backlog and API contract
 results/       evaluation results; ablations/ for baselines and alternative configurations
 scripts/       build_corpus.py and one script per stage; measure/ for measurements
-src/reglens/   corpus, ingestion, evaluation, retrieval, generation; api and observability
-               are empty (planned)
+src/reglens/   corpus, ingestion, evaluation, retrieval, generation, api, observability
 tests/
 frontend/      empty (planned)
 ```
