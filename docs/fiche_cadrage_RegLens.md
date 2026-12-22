@@ -58,9 +58,9 @@ Une interface de question-réponse en streaming qui interroge la réglementation
 ### 4. Architecture Technique & Composants RAG
 
 #### 4.1 Trois flux découplés
-1. **Ingestion asynchrone :** `POST /api/v1/documents` répond tout de suite `202` + `job_id`. Le document attend dans une file **Redis Streams**, puis un worker le traite : lecture (HTML EUR-Lex, Markdown, JSONL, CSV) → Presidio (masquage des PII) → chunking → bge-m3 (vecteurs) → stockage dans Qdrant. Suivi via `GET /api/v1/jobs/{id}` (statut conservé dans Redis).
+1. **Ingestion (hors ligne) :** le corpus est construit par `scripts/build_corpus.py` : lecture (HTML EUR-Lex, Markdown, JSONL, CSV) → Presidio (masquage des PII) → chunking → bge-m3 (vecteurs) → stockage dans Qdrant, rejouable sans doublon (`chunk_id` déterministe). **Travaux futurs :** ingestion asynchrone (`POST /api/v1/documents` → `202` + `job_id`, file **Redis Streams** et worker, suivi via `GET /api/v1/jobs/{id}`, statut conservé dans Redis).
 2. **Retrieval :** cache Redis → recherche hybride → reranker (top-20 → top-5).
-3. **Génération en streaming SSE :** `POST /api/v1/chat/stream` envoie la réponse mot par mot, puis les citations (document, article ou section).
+3. **Génération vérifiée, puis diffusée en SSE :** `POST /api/v1/ask` (`question` de 3 à 1 000 caractères, `language` `en` ou `fr`) envoie des événements `status` pendant le calcul. La réponse complète est générée puis passe le contrôle d'ancrage avant tout envoi ; suivent les `sources` (S1 à S5 : identifiant, titre, acte et article ou identifiant d'enregistrement), la réponse vérifiée en morceaux (`answer`), puis `done` (`refused_by`, `grounded`, latences par étape), ou `error` à tout moment. Un refus passe par le même flux. Contrat : `docs/api_contract.md`.
 
 #### 4.2 Composants
 - **Framework RAG :** aucun (LlamaIndex non utilisé) ; la recherche et la génération sont du code propre au projet.
@@ -103,11 +103,11 @@ Une interface de question-réponse en streaming qui interroge la réglementation
 | **Answer Relevance (Ragas)** | La réponse répond-elle bien à la question ? | $\ge 0.80$ / 1.00 |
 | **Taux de refus correct** | Questions hors corpus correctement refusées | $\ge 90\%$ |
 | **Fuite PII / secrets** | Sur 50 requêtes d'attaque (*red-team*) | $= 0$ |
-| **Latence First-Token (TTFT)** | Temps avant le premier mot affiché (P95, Langfuse) | $< 800$ ms |
-| **Latence E2E P95** | Temps total de la réponse | $< 3.5$ s |
+| **Latence du premier événement** | Temps avant le premier événement `status` du flux SSE (P95) | $< 800$ ms |
+| **Latence de la réponse vérifiée P95** | Temps total jusqu'à la réponse vérifiée (contrôle d'ancrage compris) | $< 3.5$ s sur GPU ; sur ce CPU, valeur mesurée rapportée telle quelle |
 | **Taux de hit du cache** | Requêtes servies par le cache Redis | $\ge 30\%$ |
 
-**Budget TTFT :** cache 10 ms → embedding 40 ms → Qdrant 30 ms → reranking ~100 ms → premier token LLM ~400 ms ≈ **580 ms** (marge de 220 ms). Le reranker local est le principal risque : il est mesuré dès le début ; solutions de repli : GPU ou reranker plus petit.
+**Latence :** la réponse n'est envoyée qu'après sa génération complète et le contrôle d'ancrage (vérifier, puis diffuser) ; le premier mot arrive donc avec la réponse complète, et le premier événement `status` part avant tout calcul. Budget du temps total sur GPU (hypothèse) : cache 10 ms → embedding 40 ms → Qdrant 30 ms → reranking ~100 ms → génération ~1–2 s → contrôle < 10 ms. Le reranker local est le principal risque : sur ce CPU, il prend à lui seul 15,8 s en médiane ; solutions de repli : GPU ou reranker plus petit.
 
 **Évaluation continue :** à chaque Pull Request, Ragas tourne sur 30 questions ; **merge bloqué si Faithfulness < 0,80**. Évaluation complète (112 questions, dont les 62 du jeu de test) chaque nuit, scores historisés dans Langfuse.
 
@@ -117,19 +117,19 @@ Une interface de question-réponse en streaming qui interroge la réglementation
 
 - **Prévention des Hallucinations :**
   - Directive systématique : *"Si l'information n'est pas présente dans les extraits ci-dessus, répondez explicitement que le corpus ne permet pas de conclure."*
-  - **Seuil de pertinence :** si le meilleur score du reranker est trop bas, refus **avant** l'appel au LLM.
+  - **Pas de seuil sur le score du reranker :** ce score mesure la proximité du sujet, pas la possibilité de répondre (des questions hors corpus proches obtiennent jusqu'à 0,977). Le refus vient du modèle (phrase de refus fixe) et du **contrôle d'ancrage** : une réponse qui cite un article, une date, un pourcentage ou un nombre avec unité absent de ses sources est remplacée par la phrase de refus, avant tout envoi.
   - **Citations obligatoires :** chaque phrase doit citer un chunk.
   - **Chiffres :** les valeurs citées viennent des extraits (texte réglementaire, politique, incident, prestataire) ; les agrégations sur de nombreux enregistrements demandent un text-to-SQL (extension future, US-13/14).
 - **Fuite de données confidentielles (PII / secrets) :**
   - **À l'ingestion :** Presidio (noms, e-mails, IBAN, téléphones) + détection de secrets → masquage avant stockage. Le LLM ne voit jamais de PII.
-  - **En sortie (filet de sécurité) :** la réponse est envoyée par petits blocs, chacun vérifié par Presidio.
+  - **En sortie (filet de sécurité, prévu) :** la réponse, déjà vérifiée avant envoi, passera aussi par Presidio.
   - **Injection de prompt :** le contenu des documents est traité comme une donnée, jamais comme une instruction.
 - **Fiabilité des appels (LLM et bases) :**
-  - **Timeouts :** connexion 2 s, premier token 5 s, entre deux tokens 10 s, total 30 s ; ~1 s pour Qdrant et Redis.
-  - **Retries :** uniquement sur erreurs temporaires (429, 5xx, timeout), avec attente croissante (0,5 s → 1 s → 2 s), et seulement avant le début du streaming. Après le début, une coupure envoie un événement SSE `error`.
-  - **Limitation du débit :** nombre d'appels simultanés limité vers l'API Mistral ; limite de requêtes par utilisateur sur FastAPI ; `max_tokens` fixé.
-  - **Repli :** modèle plus petit ou message « service occupé » après échec.
-  - **Ingestion :** aucun appel LLM ; jobs rejouables sans doublon.
+  - **Délais :** 60 s par appel LLM ; une limite par question (120 s par défaut, `API_TIMEOUT_SECONDS`), au-delà de laquelle un événement SSE `error` est envoyé ; 30 s pour Qdrant (5 s pour le contrôle de santé).
+  - **Retries :** uniquement sur erreurs temporaires (429, 5xx, timeout), 3 tentatives au plus, avec attente croissante (1 s → 2 s, variation aléatoire). La réponse n'étant envoyée qu'après vérification, toutes les reprises ont lieu avant le début du flux ; un échec envoie un événement SSE `error`.
+  - **Limitation du débit :** nombre d'appels simultanés limité vers l'API du LLM ; `max_tokens` fixé (600) ; limite de requêtes par utilisateur sur FastAPI (prévue).
+  - **Repli :** message d'erreur clair (événement `error`), jamais de plantage ; budget de dépense par processus de l'API (limite journalière prévue).
+  - **Ingestion :** aucun appel LLM ; reconstruction rejouable sans doublon.
 - **Protection des Secrets :** variables d'environnement via `.env` uniquement (jamais dans le code), `.env` dans `.gitignore`, scan `gitleaks` en CI.
 - **Isolation Réseau :** Qdrant et Redis dans un réseau Docker interne ; seuls l'API et le front sont exposés.
 - **Limite connue :** pas d'extraction de rapports ni de tableaux ; une agrégation sur de nombreux enregistrements nécessite un text-to-SQL (US-13/14, futur).

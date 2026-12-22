@@ -43,7 +43,6 @@ scores.
 
 import argparse
 import asyncio
-import functools
 import json
 import logging
 import os
@@ -59,17 +58,13 @@ from ragas.dataset_schema import SingleTurnSample
 from ragas.metrics import AnswerRelevancy, Faithfulness
 
 from reglens.config import Settings, get_settings
-from reglens.corpus.sources import load_corpus
 from reglens.evaluation.golden_set import Question, load
 from reglens.evaluation.ragas_bridge import RagasEmbeddings, RagasLLM
 from reglens.evaluation.results import add_split_argument, write_result
 from reglens.generation.answer import (
     PROMPT_HASH,
-    IncidentLinks,
-    citation_acts,
     complete,
     generator_body,
-    prepare,
     source_block,
     trace_scores,
 )
@@ -79,9 +74,9 @@ from reglens.generation.openrouter import (
     OpenRouterClient,
     client_from_settings,
 )
+from reglens.generation.pipeline import guard_aliases, incident_links, prepare_question
 from reglens.observability import tracing
 from reglens.retrieval.retriever import Retriever
-from reglens.text_facts import act_aliases
 
 logger = logging.getLogger("eval_generation")
 CATEGORY_ORDER = ["factual", "policy_compliance", "logs", "register", "out_of_corpus",
@@ -104,42 +99,6 @@ def pilot_order(questions: list[Question]) -> list[Question]:
 def p95(values: list[float]) -> float:
     return statistics.quantiles(values, n=20, method="inclusive")[-1] if len(values) > 1 \
         else values[0]  # fmt: skip
-
-
-def incident_links(settings: Settings) -> IncidentLinks:
-    s = settings
-    return IncidentLinks(s.incident_rule_major, s.incident_rule_non_major,
-                         s.incident_policy_topic, s.incident_policy_section)  # fmt: skip
-
-
-@functools.cache
-def follow_acts(sources_file: Path) -> dict[str, str]:
-    """Reference key -> doc_id, for citation following (read once)."""
-    return citation_acts(load_corpus(sources_file))
-
-
-@functools.cache
-def guard_aliases(sources_file: Path) -> dict[str, str]:
-    """Act name -> doc_id, for the grounding check (read once)."""
-    return act_aliases(load_corpus(sources_file))
-
-
-def prepare_question(q: Question, retriever: Retriever, settings: Settings) -> tuple[Any, Any]:
-    """(search result, prepared answer): everything before the LLM call."""
-    found = retriever.search(q.question, mode="hybrid", k=settings.search_candidates,
-                             rerank=True)  # fmt: skip
-    acts = follow_acts(settings.sources_file) if settings.follow_citations else None
-    prepared = prepare(
-        q.question, q.language, found.hits,
-        model=settings.generator_model, providers=settings.generator_providers,
-        temperature=settings.llm_temperature, max_tokens=settings.generator_max_tokens,
-        qdrant=retriever.client, collection=retriever.collection,
-        budget=settings.context_budget_tokens,
-        count=lambda text: retriever.encoder.count([text])[0],
-        n_sources=settings.answer_top_k, per_doc=settings.answer_max_per_doc,
-        links=incident_links(settings), acts=acts, vector=found.vector,
-    )  # fmt: skip
-    return found, prepared
 
 
 async def one(q: Question, retriever: Retriever, settings: Settings, llm: Any,
