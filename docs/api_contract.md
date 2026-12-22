@@ -27,10 +27,10 @@ Events, in this order:
 
 | Event | Data | When |
 | :--- | :--- | :--- |
-| `status` | `{"stage": "retrieve"}` then `{"stage": "generate"}` | a stage starts: `retrieve` = search, reranking and source choice; `generate` = the LLM call and the grounding check |
+| `status` | `{"stage": "retrieve"}` then `{"stage": "generate"}` | a stage starts: `retrieve` = question masking, search, reranking and source choice; `generate` = the LLM call, the output PII guard and the grounding check |
 | `sources` | `{"sources": [{"label", "id", "title", "ref"}]}` | once, after the answer has been checked: the sources the generator read (S1 to S5) |
 | `answer` | `{"text": "..."}` | one or more chunks of the checked answer; joined, they give the whole answer |
-| `done` | `{"refused_by", "grounded", "latency_ms"}` | last event of a successful stream |
+| `done` | `{"refused_by", "grounded", "pii_masked", "latency_ms"}` | last event of a successful stream |
 | `error` | `{"message": "..."}` | replaces the rest at any point; the stream ends after it |
 
 Source fields: `label` (`S1`…`S5`, as cited in the answer), `id` (parent unit, for example
@@ -44,14 +44,21 @@ section for a policy: `DORA, Art. 19`, `INC-0010`, `PRV-003`, `POL-005, section 
 | :--- | :--- |
 | `refused_by` | `null` (answered), `"model"` (the generator refused), `"guard"` (the grounding check replaced an answer that stated something its sources do not contain) |
 | `grounded` | `true` (the answer passed the grounding check), `false` (replaced by the check), `null` (the model refused: no check) |
-| `latency_ms` | milliseconds per stage (`embed`, `dense`, `sparse`, `fuse`, `pool`, `rerank`, `context`, `generate`) and `total` |
+| `pii_masked` | personal data masked in the answer by the output guard, as spans per entity type (`{"PERSON": 1}`; types `PERSON`, `EMAIL_ADDRESS`, `PHONE_NUMBER`, `IBAN_CODE`, `API_KEY`); `{}` when nothing was masked or the answer is a refusal |
+| `latency_ms` | milliseconds per stage (`mask`, `embed`, `dense`, `sparse`, `fuse`, `pool`, `rerank`, `context`, `pii_guard`, `generate`) and `total`; `generate` includes `pii_guard` and the grounding check |
+
+Personal data: the question is masked (Presidio, the same recognizers as the corpus) before
+retrieval and the LLM, and only the masked question is traced or logged. The answer is
+checked the same way before it is sent; each span found is replaced by its type in angle
+brackets (`<PERSON>`, `<EMAIL_ADDRESS>`) and the answer is still sent, with the counts in
+`pii_masked`.
 
 A refusal is sent like an answer: the `answer` event carries the refusal sentence ("The
 corpus does not allow a conclusion on this question." / "Le corpus ne permet pas de
 conclure sur cette question.") and `done.refused_by` says who refused.
 
-Nothing but `status` is sent before the full answer has been generated and checked
-(verify, then stream). A question that takes longer than `API_TIMEOUT_SECONDS` (120 s by
+Nothing but `status` is sent before the full answer has been generated and checked by
+the output PII guard and the grounding check (verify, then stream). A question that takes longer than `API_TIMEOUT_SECONDS` (120 s by
 default) ends with an `error` event.
 
 Error messages:
@@ -84,7 +91,7 @@ event: answer
 data: {"text":"and no later than 24 hours after detection [S1]."}
 
 event: done
-data: {"refused_by":null,"grounded":true,"latency_ms":{"embed":610.2,"rerank":15800.4,"generate":900.1,"total":17650.3}}
+data: {"refused_by":null,"grounded":true,"pii_masked":{},"latency_ms":{"mask":9.1,"embed":610.2,"rerank":15800.4,"pii_guard":20.3,"generate":920.4,"total":17680.1}}
 ```
 
 ### Example: a refusal
@@ -103,7 +110,7 @@ event: answer
 data: {"text":"The corpus does not allow a conclusion on this question."}
 
 event: done
-data: {"refused_by":"model","grounded":null,"latency_ms":{"total":17012.8}}
+data: {"refused_by":"model","grounded":null,"pii_masked":{},"latency_ms":{"total":17012.8}}
 ```
 
 ### Example: an error

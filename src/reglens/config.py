@@ -189,6 +189,10 @@ class Settings(BaseSettings):
     api_timeout_seconds: float = 120.0
     api_answer_chunk_words: int = 20
     api_health_timeout_seconds: float = 5.0
+    # Tracing of API questions (masked question only), on when the Langfuse keys are set;
+    # false turns it off. At shutdown, buffered traces are sent for at most this long.
+    api_tracing: bool = True
+    api_tracing_flush_seconds: float = 5.0
 
     log_level: str = "INFO"
 
