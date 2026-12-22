@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-22",
+  "name": "pii_api_guard",
+  "config": {
+    "entities": [
+      "PERSON",
+      "EMAIL_ADDRESS",
+      "IBAN_CODE",
+      "PHONE_NUMBER",
+      "API_KEY"
+    ],
+    "score_threshold": 0.35,
+    "spacy_models": {
+      "en": "en_core_web_md",
+      "fr": "fr_core_news_md"
+    },
+    "answer_files": [
+      "results/2026-12-15_generation_dev.json",
+      "results/2026-12-15_generation_test.json"
+    ],
+    "answer_filter": "Reference filter, on questions and answers (PERSON spans made only of legal structure words, 'Art', act names, numbers): built on the dev answer dev-log-03; the test answers test-reg-01 and test-fac-11 only confirm it."
+  },
+  "questions": {
+    "n": 112,
+    "per_split": {
+      "dev": 50,
+      "test": 62
+    },
+    "flagged_by_masker": [],
+    "masked_after_filter": [],
+    "changed": [],
+    "with_ids": 18,
+    "ids_changed": []
+  },
+  "answers": {
+    "n": 112,
+    "flagged_by_masker": [
+      {
+        "id": "dev-log-03",
+        "entity": "PERSON",
+        "dropped_by_filter": true,
+        "span": "DORA Art"
+      },
+      {
+        "id": "test-fac-11",
+        "entity": "PERSON",
+        "dropped_by_filter": true,
+        "span": "Art"
+      },
+      {
+        "id": "test-reg-01",
+        "entity": "PERSON",
+        "dropped_by_filter": true,
+        "span": "DORA Art"
+      }
+    ],
+    "masked_after_filter": [],
+    "changed": []
+  },
+  "latency_ms": {
+    "mask_question": {
+      "median": 8.6,
+      "p95": 18.2,
+      "max": 31.5
+    },
+    "mask_answer": {
+      "median": 30.8,
+      "p95": 68.7,
+      "max": 96.2
+    }
+  },
+  "masker_load_seconds": 7.5
+}

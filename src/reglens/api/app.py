@@ -2,8 +2,9 @@
 
 Run (repository root, virtual environment active, `docker compose up -d`):
     uvicorn reglens.api.app:app --port 8000
-The models are loaded once at startup (about a minute on CPU); the server answers once
-they are ready. Tracing is never turned on here: questions are not masked yet.
+The models (bge-m3, the reranker and the spaCy models of the PII masker) are loaded once
+at startup (about two minutes on CPU); the server answers once they are ready. Questions
+are traced, masked, when the Langfuse keys are set and API_TRACING is not false.
 """
 
 import asyncio

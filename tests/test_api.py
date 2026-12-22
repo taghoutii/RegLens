@@ -1,21 +1,29 @@
-"""API: request validation, event order and format, refusals and errors (pipeline faked:
-no model, no Qdrant, no LLM call)."""
+"""API: request validation, event order and format, refusals and errors, question masking,
+the output guard in `done` and tracing (pipeline, masker and Langfuse faked: no model, no
+Qdrant, no LLM call, no network)."""
 
 import asyncio
 import json
 import logging
+import time
+from collections.abc import Iterator
 from typing import Any
+from unittest.mock import MagicMock
 
+import langfuse
 import pytest
 from fastapi.testclient import TestClient
 
 from reglens.api.app import create_app
 from reglens.api.schemas import AskRequest
-from reglens.api.service import AskService, answer_chunks, source_ref
+from reglens.api.service import AskService, answer_chunks, source_ref, start_tracing
 from reglens.config import Settings
 from reglens.generation.answer import REFUSAL, Answer, Prepared, Source
 from reglens.generation.openrouter import LLMError
+from reglens.generation.pipeline import Asked
+from reglens.observability import tracing
 from reglens.retrieval.retriever import Retrieval
+from tests.tracing_stubs import BrokenLangfuse, FakeLangfuse
 
 QUESTION = {"question": "When must a major ICT incident be notified?", "language": "en"}
 SOURCES = [
@@ -26,24 +34,42 @@ SOURCES = [
 TEXT = " ".join(f"word{i}" for i in range(45)) + " [S1]."
 
 
+@pytest.fixture(autouse=True)
+def tracing_off(monkeypatch: Any) -> Iterator[None]:
+    tracing.reset()
+    # trace-level attributes: a stand-in, so no test touches the real OpenTelemetry context
+    monkeypatch.setattr(langfuse, "propagate_attributes", lambda **_: MagicMock())
+    yield
+    tracing.reset()
+
+
 def settings(**kw: Any) -> Settings:
-    return Settings(api_answer_chunk_words=20, **kw)
+    return Settings(_env_file=None, api_answer_chunk_words=20, **kw)
 
 
-def fake_prepare(req: AskRequest) -> tuple[Retrieval, Prepared]:
-    return Retrieval(hits=[], ms={"rerank": 10.0}), Prepared(req.language, SOURCES, {}, {})
+def fake_prepare(q: Asked) -> tuple[Retrieval, Prepared]:
+    return Retrieval(hits=[], ms={"rerank": 10.0}), Prepared(q.language, SOURCES, {}, {})
 
 
-def answering(text: str = TEXT, refused_by: str | None = None) -> Any:
+def answering(text: str = TEXT, refused_by: str | None = None,
+              pii: dict[str, int] | None = None) -> Any:  # fmt: skip
     async def complete(p: Prepared) -> Answer:
-        return Answer(text, refused_by is not None, p.sources, refused_by=refused_by)
+        return Answer(text, refused_by is not None, p.sources, refused_by=refused_by,
+                      pii_masked=pii or {})  # fmt: skip
 
     return complete
 
 
+async def mask_alice(text: str, language: str) -> tuple[str, dict[str, int]]:
+    """A stand-in masker that masks the name Alice Martin."""
+    if "Alice Martin" not in text:
+        return text, {}
+    return text.replace("Alice Martin", "<PERSON>"), {"PERSON": 1}
+
+
 def service(prepare: Any = fake_prepare, complete: Any = None, qdrant_ok: Any = None,
-            **kw: Any) -> AskService:  # fmt: skip
-    return AskService(prepare, complete or answering(), qdrant_ok or (lambda: True),
+            mask: Any = mask_alice, **kw: Any) -> AskService:  # fmt: skip
+    return AskService(prepare, complete or answering(), mask, qdrant_ok or (lambda: True),
                       settings(**kw))  # fmt: skip
 
 
@@ -77,11 +103,11 @@ def events(svc: AskService, body: dict[str, Any] = QUESTION) -> list[tuple[str, 
     {**QUESTION, "top_k": 5},  # unknown field
 ])  # fmt: skip
 def test_a_bad_request_gets_422_and_no_stream(body: dict[str, Any]) -> None:
-    calls: list[AskRequest] = []
+    calls: list[Asked] = []
 
-    def prepare(req: AskRequest) -> tuple[Retrieval, Prepared]:
-        calls.append(req)
-        return fake_prepare(req)
+    def prepare(q: Asked) -> tuple[Retrieval, Prepared]:
+        calls.append(q)
+        return fake_prepare(q)
 
     with TestClient(create_app(service(prepare))) as client:
         assert client.post("/api/v1/ask", json=body).status_code == 422
@@ -107,8 +133,9 @@ def test_an_answer_streams_status_sources_answer_chunks_then_done() -> None:
                           "ref": "DORA, Art. 19"}  # fmt: skip
     assert [s["ref"] for s in sources[1:]] == ["INC-0010", "POL-005, section 3"]
     done = out[-1][1]
-    assert done["refused_by"] is None and done["grounded"] is True
+    assert done["refused_by"] is None and done["grounded"] is True and done["pii_masked"] == {}
     assert done["latency_ms"]["rerank"] == 10.0 and done["latency_ms"]["total"] > 0
+    assert {"mask", "generate"} <= set(done["latency_ms"])
 
 
 def test_a_model_refusal_comes_through_the_same_stream() -> None:
@@ -142,7 +169,7 @@ def test_source_refs_name_the_article_or_the_record() -> None:
 def test_a_retrieval_failure_becomes_an_error_event_without_details(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    def prepare(req: AskRequest) -> tuple[Retrieval, Prepared]:
+    def prepare(q: Asked) -> tuple[Retrieval, Prepared]:
         raise RuntimeError("secret detail")
 
     with caplog.at_level(logging.ERROR, logger="reglens.api"):
@@ -187,3 +214,104 @@ def test_health_is_503_when_qdrant_does_not_answer() -> None:
     with TestClient(create_app(service(qdrant_ok=down))) as client:
         resp = client.get("/api/v1/health")
     assert resp.status_code == 503 and resp.json() == {"qdrant": False, "models": True}
+
+
+# ---------- question masking and the output guard ----------
+
+PERSONAL = {"question": "Did Alice Martin report INC-0072 on time?", "language": "en"}
+
+
+def test_the_question_is_masked_before_retrieval_and_never_logged(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    seen: list[Asked] = []
+
+    def prepare(q: Asked) -> tuple[Retrieval, Prepared]:
+        seen.append(q)
+        logging.getLogger("reglens.retrieval").info("searching %s", q.question)
+        return fake_prepare(q)
+
+    with caplog.at_level(logging.DEBUG):
+        out = events(service(prepare), PERSONAL)
+    assert [(q.question, q.language) for q in seen] == \
+        [("Did <PERSON> report INC-0072 on time?", "en")]  # fmt: skip
+    assert out[-1][0] == "done" and "Alice" not in caplog.text
+
+
+def test_a_masking_failure_becomes_an_error_event_and_nothing_is_retrieved() -> None:
+    calls: list[Asked] = []
+
+    async def mask(text: str, language: str) -> tuple[str, dict[str, int]]:
+        raise RuntimeError("model not loaded")
+
+    def prepare(q: Asked) -> tuple[Retrieval, Prepared]:
+        calls.append(q)
+        return fake_prepare(q)
+
+    out = events(service(prepare, mask=mask), PERSONAL)
+    assert out == [("status", {"stage": "retrieve"}), ("error", {"message": "Internal error."})]
+    assert calls == []
+
+
+def test_done_reports_what_the_output_guard_masked() -> None:
+    out = events(service(complete=answering("Ask <PERSON> [S1].", pii={"PERSON": 1})))
+    assert out[3][1]["text"] == "Ask <PERSON> [S1]."
+    assert out[-1][1]["pii_masked"] == {"PERSON": 1} and out[-1][1]["refused_by"] is None
+
+
+# ---------- tracing ----------
+
+
+def traced_prepare(q: Asked) -> tuple[Retrieval, Prepared]:
+    """A prepare step that records a span, as the retriever does, in the pipeline thread."""
+    with tracing.span("pin"):
+        return fake_prepare(q)
+
+
+def test_a_question_is_traced_masked_with_the_pipeline_spans() -> None:
+    fake = FakeLangfuse()
+    tracing.init(settings(), client=fake)
+    out = events(service(traced_prepare), PERSONAL)
+    assert out[-1][0] == "done"
+    assert fake.names()[:3] == ["question", "mask_question", "pin"]  # thread span joined
+    root = fake.observations[0]
+    assert root["metadata"]["run"] == "api"
+    inputs = [u["input"] for u in root["updates"] if "input" in u]
+    assert inputs == ["Did <PERSON> report INC-0072 on time?"]
+    assert "Alice" not in repr(fake.observations)
+    assert fake.flushed == 1  # at shutdown
+
+
+def test_a_failing_tracing_backend_never_changes_the_events() -> None:
+    def without_latency(out: list[tuple[str, Any]]) -> list[tuple[str, Any]]:
+        return [(n, {k: v for k, v in d.items() if k != "latency_ms"}) for n, d in out]
+
+    off = without_latency(events(service(traced_prepare), PERSONAL))
+    tracing.init(settings(), client=BrokenLangfuse())
+    assert without_latency(events(service(traced_prepare), PERSONAL)) == off
+
+
+def test_api_tracing_false_keeps_tracing_off_even_with_keys(monkeypatch: Any) -> None:
+    built: list[Any] = []
+
+    def build(**kw: Any) -> FakeLangfuse:
+        built.append(kw)
+        return FakeLangfuse()
+
+    monkeypatch.setattr(langfuse, "Langfuse", build)
+    keys = {"langfuse_public_key": "pk-x", "langfuse_secret_key": "sk-x"}
+    assert start_tracing(settings(api_tracing=False, **keys)) is False
+    assert built == [] and not tracing.enabled()
+    assert start_tracing(settings(**keys)) is True and len(built) == 1
+
+
+def test_a_slow_flush_never_holds_the_shutdown() -> None:
+    class SlowFlush(FakeLangfuse):
+        def flush(self) -> None:
+            time.sleep(3)
+
+    tracing.init(settings(), client=SlowFlush())
+    svc = service(api_tracing_flush_seconds=0.1)
+    t0 = time.perf_counter()
+    asyncio.run(svc.aclose())
+    assert time.perf_counter() - t0 < 1.5

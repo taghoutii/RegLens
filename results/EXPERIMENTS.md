@@ -11,6 +11,10 @@ configurations in `results/ablations/`); a target counts as met only when a file
 | PII masking recall (planted names, e-mails, phones, IBANs, secrets; seeds 42 and 43) | 1.0, 0 values left; 108 legal phrases masked as names (false positives) | `2026-11-26_pii_masking.json` |
 | Chunks (structure + semantic) | 6,886 (regulations 6,222, policy sections 446, incidents 200, providers 18); median 195 tokens, P95 456 | `2026-11-26_chunking_stats.json` |
 | Indexed points | 6,886, dense (bge-m3, 1024) and sparse vectors | `2026-11-28_indexing_structure_semantic.json` |
+| Masking in the API: golden questions (112, dev + test) | 0 spans flagged or masked, 0 questions changed, 0 of the 18 questions with an INC/PRV/POL id lose it | `2026-12-22_pii_api_guard.json` |
+| Masking in the API: stored answers (112) | 3 PERSON spans flagged by the masker, all legal references ("DORA Art" twice, "Art"); 0 left after the reference filter | `2026-12-22_pii_api_guard.json` |
+
+**Masking in the API.** The question is masked by the ingestion masker before retrieval, the LLM, tracing and logging; the answer is checked by the same masker before it is sent, and what it finds is masked (counts in `done.pii_masked`). On both, a reference filter drops PERSON spans made only of legal structure words, "Art", act names and numbers. It was built on the dev answer dev-log-03 ("DORA Art" in "DORA Art. 19(1)"); the two test answers (test-reg-01, test-fac-11) only confirm it; on the golden questions it changes nothing (no span flagged). Same file: masking a question takes a median 8.6 ms (P95 18.2), an answer 30.8 ms (P95 68.7); loading the masker's spaCy models took 7.5 s with the files in the disk cache.
 
 ## Golden sets
 
@@ -120,6 +124,8 @@ Values are dev → test.
 - **int8 reranker:** quality against fp32 not measured.
 - **Small n:** 4 to 8 questions per template category; dev was used for tuning and is optimistic.
 - **Prompt injection:** prompt rule 7 (sources are data, not instructions) is untested.
+- **Masking in the API:** the reference filter was built on one dev answer; other abbreviations read as names would still be masked (in a question, retrieval would then miss them; in an answer, it is still sent). Names are found by spaCy NER, so an unusual name can pass.
+- **API startup:** the PII masker's spaCy models load at startup with bge-m3 and the reranker, so the API takes longer before it answers.
 
 ## Latency and judge agreement
 

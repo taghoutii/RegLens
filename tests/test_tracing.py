@@ -2,7 +2,6 @@
 
 import asyncio
 from collections.abc import Iterator
-from contextlib import contextmanager
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
@@ -14,48 +13,7 @@ from reglens.generation import answer as ans
 from reglens.generation.openrouter import Completion, LLMError
 from reglens.observability import tracing
 from reglens.retrieval.search import Hit
-
-
-class FakeObservation:
-    def __init__(self, record: dict[str, Any]) -> None:
-        self.record = record
-
-    def update(self, **fields: Any) -> None:
-        self.record.setdefault("updates", []).append(fields)
-
-
-class FakeLangfuse:
-    """Records observations and scores instead of sending them."""
-
-    def __init__(self) -> None:
-        self.observations: list[dict[str, Any]] = []
-        self.scores: dict[str, Any] = {}
-        self.flushed = 0
-
-    @contextmanager
-    def start_as_current_observation(self, **fields: Any) -> Iterator[FakeObservation]:
-        record = dict(fields)
-        self.observations.append(record)
-        yield FakeObservation(record)
-
-    def score_current_trace(self, *, name: str, value: Any, data_type: str) -> None:
-        self.scores[name] = value
-
-    def flush(self) -> None:
-        self.flushed += 1
-
-    def names(self) -> list[str]:
-        return [o["name"] for o in self.observations]
-
-
-class BrokenLangfuse(FakeLangfuse):
-    """Every tracing call fails."""
-
-    def start_as_current_observation(self, **fields: Any) -> Any:
-        raise RuntimeError("network down")
-
-    def score_current_trace(self, **_: Any) -> None:
-        raise RuntimeError("network down")
+from tests.tracing_stubs import BrokenLangfuse, FakeLangfuse
 
 
 @pytest.fixture(autouse=True)
@@ -178,3 +136,57 @@ def test_a_span_outside_a_trace_records_nothing() -> None:
         obs.update(output=[1])
     tracing.score_trace("grounded", 1)
     assert fake.observations == [] and fake.scores == {} and not obs.live
+
+
+# ---------- output PII guard (API only) ----------
+
+
+async def mask_alice(text: str, langue: str) -> tuple[str, dict[str, int]]:
+    """A stand-in output guard that masks the name Alice Martin."""
+    if "Alice Martin" not in text:
+        return text, {}
+    return text.replace("Alice Martin", "<PERSON>"), {"PERSON": text.count("Alice Martin")}
+
+
+def complete_with_guard(reply: str) -> tuple[ans.Answer, Any]:
+    llm: Any = MagicMock()
+    llm.chat = AsyncMock(return_value=completion(reply))
+    prepared = ans.Prepared("en", [ans.Source("S1", "dora", "dora#art-19", "en",
+                                              "DORA, Art. 19", "Report incidents.")],
+                            {"model": "m"}, {"context": 1.0})  # fmt: skip
+    guard = AsyncMock(side_effect=mask_alice)
+
+    async def run() -> ans.Answer:
+        with tracing.trace("question"):
+            return await ans.complete(prepared, llm, {}, guard=guard)
+
+    return asyncio.run(run()), guard
+
+
+def test_the_output_guard_masks_the_answer_before_it_is_traced_or_returned() -> None:
+    fake = FakeLangfuse()
+    tracing.init(Settings(_env_file=None), client=fake)
+    result, guard = complete_with_guard("Ask Alice Martin, DORA Art. 19 [S1].")
+    assert result.text == "Ask <PERSON>, DORA Art. 19 [S1]."
+    assert result.pii_masked == {"PERSON": 1} and result.refused_by is None
+    assert set(result.ms) == {"context", "pii_guard"}
+    assert "pii_guard" in fake.names() and "Alice" not in repr(fake.observations)
+    generator = next(o for o in fake.observations if o["name"] == "generator")
+    assert generator["updates"][0]["output"] == result.text
+    guard.assert_awaited_once()
+
+
+def test_a_refusal_is_not_sent_to_the_output_guard() -> None:
+    result, guard = complete_with_guard(ans.REFUSAL["en"])
+    assert result.refused_by == "model" and result.pii_masked == {}
+    guard.assert_not_awaited()
+
+
+def test_without_a_guard_the_answer_is_unchanged() -> None:
+    llm: Any = MagicMock()
+    llm.chat = AsyncMock(return_value=completion("Ask Alice Martin [S1]."))
+    prepared = ans.Prepared("en", [ans.Source("S1", "dora", "dora#art-19", "en", "DORA, Art. 19",
+                                              "x")], {}, {"context": 1.0})  # fmt: skip
+    result = asyncio.run(ans.complete(prepared, llm, {}))
+    assert result.text == "Ask Alice Martin [S1]." and result.pii_masked == {}
+    assert result.ms == {"context": 1.0}

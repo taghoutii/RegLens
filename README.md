@@ -23,11 +23,12 @@ Question    hybrid search in Qdrant (dense + sparse, RRF) ─► cross-encoder r
             ─► grounding check
             (each step traced in Langfuse during a replay, when its keys are set)
 
-API         POST /api/v1/ask ─► the question pipeline ─► server-sent events:
-            status, then sources, the checked answer and done (or error)
+API         POST /api/v1/ask ─► mask PII in the question (Presidio) ─► the question
+            pipeline ─► mask PII in the answer ─► server-sent events: status, then
+            sources, the checked answer and done (or error); traced in Langfuse
 
-Planned     output PII check ─► Next.js interface; Redis semantic cache;
-            asynchronous ingestion (Redis Streams)
+Planned     Next.js interface; Redis semantic cache; asynchronous ingestion
+            (Redis Streams)
 ```
 
 How a question is answered:
@@ -109,10 +110,10 @@ python scripts/demo_search.py --interactive --rerank   # options fixed at start;
 ```
 Each chunk (context line + text) gets a bge-m3 dense and sparse vector; the collection `reglens_structure_semantic` holds both as named vectors, with the chunk metadata as payload. A full indexing run takes over two hours on CPU. The answer evaluation calls models through OpenRouter (`OPENROUTER_API_KEY` in `.env`) with a per-run budget limit.
 
-Tracing is off by default. Set `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_HOST` in `.env` to turn it on for Langfuse replays (`eval_generation.py --langfuse`); other evaluation runs are never traced. Each question becomes one trace with the retrieval steps, the chosen sources (ids and titles, not their text), the generator call (model, tokens, cost, cache hit) and the grounding check, scored with `refused_by` and `grounded`.
+Tracing is off by default. Set `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_HOST` in `.env` to turn it on for Langfuse replays (`eval_generation.py --langfuse`) and for API questions (`API_TRACING=false` keeps the API untraced); other evaluation runs are never traced. Each question becomes one trace with the retrieval steps, the chosen sources (ids and titles, not their text), the generator call (model, tokens, cost, cache hit) and the grounding check, scored with `refused_by` and `grounded`.
 
 ## API
-The API answers one question at a time as server-sent events; the contract is in [`docs/api_contract.md`](docs/api_contract.md). It loads bge-m3 and the reranker at startup (about a minute on CPU), needs Qdrant (`docker compose up -d`) and `OPENROUTER_API_KEY`, and never traces.
+The API answers one question at a time as server-sent events; the contract is in [`docs/api_contract.md`](docs/api_contract.md). It loads bge-m3, the reranker and the spaCy models of the PII masker at startup, so it takes a minute or more on CPU before it answers, and needs Qdrant (`docker compose up -d`) and `OPENROUTER_API_KEY`. The question is masked before retrieval and the LLM, and personal data found in the answer is masked before it is sent (counted in `done.pii_masked`). With the Langfuse keys set, each question is traced with its masked text only.
 
 ```powershell
 uvicorn reglens.api.app:app --port 8000      # Swagger: http://127.0.0.1:8000/docs
@@ -130,7 +131,7 @@ $body = '{"question": "When must a major ICT incident be notified?", "language":
 (Invoke-WebRequest -UseBasicParsing -Method Post -Uri http://127.0.0.1:8000/api/v1/ask `
   -ContentType "application/json; charset=utf-8" -Body ([System.Text.Encoding]::UTF8.GetBytes($body))).Content
 ```
-The answer arrives after the grounding check, as `status`, `sources`, `answer` and `done` events (or `error`); on CPU a question takes 20 to 40 s, mostly reranking.
+The answer arrives after the PII and grounding checks, as `status`, `sources`, `answer` and `done` events (or `error`); on CPU a question takes 20 to 40 s, mostly reranking.
 
 Personal data is masked before anything derived is written. Sentence and chunk vectors are cached in `data/cache/`, so a rebuild only embeds new or changed text. Measurement scripts live in `scripts/measure/`; results are in [`results/EXPERIMENTS.md`](results/EXPERIMENTS.md).
 

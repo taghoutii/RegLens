@@ -29,6 +29,8 @@
    article, a date, a percentage or a number with a unit that none of its sources
    contains is replaced by the refusal sentence (refused_by "guard"; a refusal of the
    generator itself is refused_by "model"). No reranker score decides a refusal.
+   In the API, an output guard first masks personal data in the answer (`complete`,
+   `guard`; reglens/api/pii_guard.py); the evaluation runs without it.
 """
 
 import hashlib
@@ -36,7 +38,7 @@ import logging
 import re
 import time
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -108,6 +110,11 @@ class Answer:
     # stated something its sources do not contain (`ungrounded`) and was replaced
     refused_by: str | None = None
     ungrounded: list[str] = field(default_factory=list)
+    pii_masked: dict[str, int] = field(default_factory=dict)  # output guard: spans per type
+
+
+# (answer text, language) -> (masked text, spans masked per entity type)
+OutputGuard = Callable[[str, str], Awaitable[tuple[str, dict[str, int]]]]
 
 
 def is_regulation(hit: Hit) -> bool:
@@ -505,27 +512,37 @@ def prepare(question: str, langue: str, hits: list[Hit], *, model: str,
     return Prepared(langue, sources, body, ms)
 
 
-async def complete(p: Prepared, llm: OpenRouterClient,
-                   aliases: dict[str, str] | None = None) -> Answer:  # fmt: skip
-    """The answer for a prepared question (one LLM call). With `aliases` (act name ->
-    doc_id), the grounding check runs on it: an answer that states an article, a date,
-    a percentage or a number with a unit absent from its sources becomes the refusal."""
+async def complete(p: Prepared, llm: OpenRouterClient, aliases: dict[str, str] | None = None,
+                   guard: OutputGuard | None = None) -> Answer:  # fmt: skip
+    """The answer for a prepared question (one LLM call). With `guard` (the API's output
+    guard), personal data in the answer is masked first, before it is traced, checked or
+    returned; a refusal sentence is not checked. With `aliases` (act name -> doc_id), the
+    grounding check runs on it: an answer that states an article, a date, a percentage or
+    a number with a unit absent from its sources becomes the refusal."""
     body = p.body
     params = {"temperature": body.get("temperature"), "max_tokens": body.get("max_tokens")}
     sent = {"sources": [s.parent_id for s in p.sources]}  # ids only, not the source texts
+    pii: dict[str, int] = {}
+    ms = p.ms
     with tracing.generation("generator", model=body.get("model"), model_parameters=params,
                             input=sent) as gen:  # fmt: skip
         completion = await llm.chat(body)
-        gen.update(output=completion.text,
+        text = completion.text
+        if guard is not None and not is_refusal(text):
+            with tracing.span("pii_guard") as obs:
+                t0 = time.perf_counter()
+                text, pii = await guard(text, p.langue)
+                ms = {**p.ms, "pii_guard": round((time.perf_counter() - t0) * 1000, 1)}
+                obs.update(output={"masked": pii})  # counts only, never the spans
+        gen.update(output=text,
                    usage_details={"input": completion.input_tokens,
                                   "output": completion.output_tokens},
                    cost_details={"total": completion.cost_usd},
                    metadata={"provider": completion.provider, "cached": completion.cached,
                              "latency_seconds": completion.latency_seconds})  # fmt: skip
-    text = completion.text
     if is_refusal(text):
         trace_scores("model", grounded=None)
-        return Answer(text, True, p.sources, [], completion, p.ms, "model")
+        return Answer(text, True, p.sources, [], completion, ms, "model")
     items: list[str] = []
     if aliases is not None:
         with tracing.span("grounding_check") as obs:
@@ -534,11 +551,11 @@ async def complete(p: Prepared, llm: OpenRouterClient,
     if items:
         logger.info("ungrounded answer replaced by the refusal: %s", "; ".join(items))
         trace_scores("guard", grounded=False)
-        return Answer(REFUSAL[p.langue], True, p.sources, [], completion, p.ms,
+        return Answer(REFUSAL[p.langue], True, p.sources, [], completion, ms,
                       "guard", items)  # fmt: skip
     trace_scores(None, grounded=True if aliases is not None else None)
     return Answer(text, False, p.sources, cited_parents(text, p.sources),
-                  completion, p.ms)  # fmt: skip
+                  completion, ms, pii_masked=pii)  # fmt: skip
 
 
 def trace_scores(refused_by: str | None, *, grounded: bool | None) -> None:

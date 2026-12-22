@@ -22,8 +22,8 @@ class AskRequest(BaseModel):
 
 
 class StatusEvent(BaseModel):
-    """A pipeline stage has started: retrieve (search, rerank, source choice) or generate
-    (the LLM call and the grounding check)."""
+    """A pipeline stage has started: retrieve (question masking, search, rerank, source
+    choice) or generate (the LLM call, the output PII guard and the grounding check)."""
 
     model_config = STRICT
     stage: Stage
@@ -56,6 +56,9 @@ class DoneEvent(BaseModel):
     refused_by: Literal["model", "guard"] | None
     # whether the answer passed the grounding check; None when the model refused (no check)
     grounded: bool | None
+    # personal data masked in the answer by the output guard: spans per entity type
+    # ({"PERSON": 1}); empty when nothing was masked
+    pii_masked: dict[str, int]
     latency_ms: dict[str, float]  # per stage, and "total"
 
 
