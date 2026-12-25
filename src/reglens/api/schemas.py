@@ -59,6 +59,11 @@ class DoneEvent(BaseModel):
     # personal data masked in the answer by the output guard: spans per entity type
     # ({"PERSON": 1}); empty when nothing was masked
     pii_masked: dict[str, int]
+    # "hit": the stored answer of the same question (same writing once normalized), sent
+    # again without retrieval or the LLM; "miss": answered by the pipeline, then stored;
+    # "off": no cache for this question (turned off, Redis unreachable, or personal data
+    # masked in the question)
+    cache: Literal["hit", "miss", "off"]
     latency_ms: dict[str, float]  # per stage, and "total"
 
 
@@ -68,11 +73,12 @@ class ErrorEvent(BaseModel):
 
 
 class HealthResponse(BaseModel):
-    """GET /api/v1/health: 200 when both are true, otherwise 503."""
+    """GET /api/v1/health: 200 when `qdrant` and `models` are true, otherwise 503."""
 
     model_config = STRICT
     qdrant: bool  # the collection answers
     models: bool  # bge-m3 and the reranker are loaded
+    cache: bool  # information only (never a 503): Redis answers and the cache is on
 
 
 Event = StatusEvent | SourcesEvent | AnswerEvent | DoneEvent | ErrorEvent

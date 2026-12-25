@@ -59,7 +59,7 @@ Une interface de question-réponse en streaming qui interroge la réglementation
 
 #### 4.1 Trois flux découplés
 1. **Ingestion (hors ligne) :** le corpus est construit par `scripts/build_corpus.py` : lecture (HTML EUR-Lex, Markdown, JSONL, CSV) → Presidio (masquage des PII) → chunking → bge-m3 (vecteurs) → stockage dans Qdrant, rejouable sans doublon (`chunk_id` déterministe). **Travaux futurs :** ingestion asynchrone (`POST /api/v1/documents` → `202` + `job_id`, file **Redis Streams** et worker, suivi via `GET /api/v1/jobs/{id}`, statut conservé dans Redis).
-2. **Retrieval :** cache Redis → recherche hybride → reranker (top-20 → top-5).
+2. **Retrieval :** cache Redis à correspondance exacte → recherche hybride → reranker (top-20 → top-5).
 3. **Génération vérifiée, puis diffusée en SSE :** `POST /api/v1/ask` (`question` de 3 à 1 000 caractères, `language` `en` ou `fr`) envoie des événements `status` pendant le calcul. La réponse complète est générée puis passe le contrôle d'ancrage avant tout envoi ; suivent les `sources` (S1 à S5 : identifiant, titre, acte et article ou identifiant d'enregistrement), la réponse vérifiée en morceaux (`answer`), puis `done` (`refused_by`, `grounded`, latences par étape), ou `error` à tout moment. Un refus passe par le même flux. Contrat : `docs/api_contract.md`.
 
 #### 4.2 Composants
@@ -75,7 +75,7 @@ Une interface de question-réponse en streaming qui interroge la réglementation
   - **Autres types :** politiques internes = 1 chunk par section ; 1 incident = 1 chunk ; 1 prestataire du registre = 1 chunk (une ligne avec ses champs).
   - **Validation :** comparaison de 3 stratégies (récursif 512, sémantique seul, structure + sémantique) sur le Recall@5 ; tests complémentaires : overlap 64 vs 0, article parent avec vs sans (Ragas).
   - *Métadonnées :* `chunk_id, doc_id, parent_id, source, type_doc, langue, reglement, article, references, context, strategy, kind, position, n_tokens`.
-- **Modèle d'Embeddings :** `BAAI/bge-m3` (Dimension : `1024`) — un vecteur **dense** (le sens) et un vecteur **sparse** (les mots-clés, comme un BM25 appris), en français et en anglais. La question est vectorisée une seule fois, pour le cache et la recherche.
+- **Modèle d'Embeddings :** `BAAI/bge-m3` (Dimension : `1024`) — un vecteur **dense** (le sens) et un vecteur **sparse** (les mots-clés, comme un BM25 appris), en français et en anglais.
 - **Base Vectorielle retenue :** `[x] Qdrant` `[ ] Milvus` `[ ] pgvector`
   - *Justification du choix :* recherche hybride dense + sparse native (fusion RRF), filtrage par métadonnées pendant la recherche HNSW, quantification pour atteindre 5 M de chunks. pgvector n'a pas de sparse natif ; Milvus est surdimensionné pour le PoC.
 - **Extensions optionnelles (Could Have) :**
@@ -84,7 +84,7 @@ Une interface de question-réponse en streaming qui interroge la réglementation
 - **Reranker (Cross-Encoder) :** `BAAI/bge-reranker-v2-m3`, exécuté localement ; top-20 → top-5.
 - **LLM :** `Mistral Small 2603 via OpenRouter (fournisseur Mistral)` (rapide, fournisseur européen ; pas de GPU nécessaire) ; modèle juge Ragas : `Gemini 3.1 Flash Lite`. Appelé derrière une interface unique, remplaçable par un modèle local (vLLM / Ollama) par configuration.
   - **Rôle du LLM :** générer la réponse citée. Aucun appel au LLM pendant l'ingestion.
-- **Cache sémantique :** Redis — question similaire à ≥ 0,95 (mêmes filtres) → réponse en < 50 ms. Vidé à chaque nouvelle ingestion (TTL 24 h).
+- **Cache Redis à correspondance exacte (correspondance sémantique évaluée et rejetée) :** une réponse (ou un refus) n'est réutilisée que pour la même question, dans la même langue (casse, espaces, ponctuation et écriture « Art. » / « Article » ignorées), avec la même version du prompt, du modèle, des réglages et du corpus. Une correspondance sémantique (seuil de similarité sur les vecteurs bge-m3) a été calibrée sur le jeu de développement puis rejetée : un mot changé dans une longue question déplace à peine son vecteur (2 faux hits sur 48 quasi-doublons du jeu de test). La recherche dans le cache a lieu juste après le masquage, sans attendre une question en cours ; une question où des données personnelles ont été masquées n'est jamais mise en cache. TTL 24 h. Si Redis est indisponible, l'API répond sans cache.
 - **API & UI :** FastAPI async + Pydantic v2 (validation stricte) ; Next.js avec affichage en streaming et citations cliquables.
 - **Observabilité & Évaluation :** Langfuse (traces et latence de chaque étape) ; Ragas (évaluation continue, avec un modèle juge différent du modèle qui répond).
 
@@ -105,7 +105,7 @@ Une interface de question-réponse en streaming qui interroge la réglementation
 | **Fuite PII / secrets** | Sur 50 requêtes d'attaque (*red-team*) | $= 0$ |
 | **Latence du premier événement** | Temps avant le premier événement `status` du flux SSE (P95) | $< 800$ ms |
 | **Latence de la réponse vérifiée P95** | Temps total jusqu'à la réponse vérifiée (contrôle d'ancrage compris) | $< 3.5$ s sur GPU ; sur ce CPU, valeur mesurée rapportée telle quelle |
-| **Taux de hit du cache** | Requêtes servies par le cache Redis | $\ge 30\%$ |
+| **Cache Redis (correspondance exacte)** | Temps d'un hit de bout en bout via l'API ; taux de hit réel suivi dans Langfuse (score `cache_hit`) | rapporté (dépend du trafic réel) |
 
 **Latence :** la réponse n'est envoyée qu'après sa génération complète et le contrôle d'ancrage (vérifier, puis diffuser) ; le premier mot arrive donc avec la réponse complète, et le premier événement `status` part avant tout calcul. Budget du temps total sur GPU (hypothèse) : cache 10 ms → embedding 40 ms → Qdrant 30 ms → reranking ~100 ms → génération ~1–2 s → contrôle < 10 ms. Le reranker local est le principal risque : sur ce CPU, il prend à lui seul 15,8 s en médiane ; solutions de repli : GPU ou reranker plus petit.
 

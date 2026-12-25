@@ -1,10 +1,11 @@
 """API: request validation, event order and format, refusals and errors, question masking,
-the output guard in `done` and tracing (pipeline, masker and Langfuse faked: no model, no
-Qdrant, no LLM call, no network)."""
+the output guard in `done`, tracing and the answer cache (pipeline, masker, Redis and
+Langfuse faked: no model, no Qdrant, no Redis, no LLM call, no network)."""
 
 import asyncio
 import json
 import logging
+import threading
 import time
 from collections.abc import Iterator
 from typing import Any
@@ -15,8 +16,15 @@ import pytest
 from fastapi.testclient import TestClient
 
 from reglens.api.app import create_app
+from reglens.api.cache import ExactCache, ExactKey
 from reglens.api.schemas import AskRequest
-from reglens.api.service import AskService, answer_chunks, source_ref, start_tracing
+from reglens.api.service import (
+    AskService,
+    PrepareFn,
+    answer_chunks,
+    source_ref,
+    start_tracing,
+)
 from reglens.config import Settings
 from reglens.generation.answer import REFUSAL, Answer, Prepared, Source
 from reglens.generation.openrouter import LLMError
@@ -68,15 +76,19 @@ async def mask_alice(text: str, language: str) -> tuple[str, dict[str, int]]:
 
 
 def service(prepare: Any = fake_prepare, complete: Any = None, qdrant_ok: Any = None,
-            mask: Any = mask_alice, **kw: Any) -> AskService:  # fmt: skip
+            mask: Any = mask_alice, cache: Any = None, **kw: Any) -> AskService:  # fmt: skip
     return AskService(prepare, complete or answering(), mask, qdrant_ok or (lambda: True),
-                      settings(**kw))  # fmt: skip
+                      settings(**kw), cache=cache)  # fmt: skip
 
 
 def events(svc: AskService, body: dict[str, Any] = QUESTION) -> list[tuple[str, Any]]:
     """(event name, data) of the stream, checking the SSE framing of every event."""
     with TestClient(create_app(svc)) as client:
-        resp = client.post("/api/v1/ask", json=body)
+        return stream(client, body)
+
+
+def stream(client: TestClient, body: dict[str, Any] = QUESTION) -> list[tuple[str, Any]]:
+    resp = client.post("/api/v1/ask", json=body)
     assert resp.status_code == 200
     assert resp.headers["content-type"].startswith("text/event-stream")
     out = []
@@ -204,7 +216,8 @@ def test_a_timeout_becomes_an_error_event() -> None:
 def test_health_is_200_when_qdrant_answers() -> None:
     with TestClient(create_app(service())) as client:
         resp = client.get("/api/v1/health")
-    assert resp.status_code == 200 and resp.json() == {"qdrant": True, "models": True}
+    assert resp.status_code == 200
+    assert resp.json() == {"qdrant": True, "models": True, "cache": False}
 
 
 def test_health_is_503_when_qdrant_does_not_answer() -> None:
@@ -213,7 +226,8 @@ def test_health_is_503_when_qdrant_does_not_answer() -> None:
 
     with TestClient(create_app(service(qdrant_ok=down))) as client:
         resp = client.get("/api/v1/health")
-    assert resp.status_code == 503 and resp.json() == {"qdrant": False, "models": True}
+    assert resp.status_code == 503
+    assert resp.json() == {"qdrant": False, "models": True, "cache": False}
 
 
 # ---------- question masking and the output guard ----------
@@ -315,3 +329,233 @@ def test_a_slow_flush_never_holds_the_shutdown() -> None:
     t0 = time.perf_counter()
     asyncio.run(svc.aclose())
     assert time.perf_counter() - t0 < 1.5
+
+
+# ---------- answer cache (exact match) ----------
+
+
+class FakeRedis:
+    """GET / SET in a dict; `down` fails every call, as with Redis stopped."""
+
+    def __init__(self, down: bool = False) -> None:
+        self.down = down
+        self.data: dict[str, bytes] = {}
+
+    async def get(self, name: str) -> bytes | None:
+        if self.down:
+            raise ConnectionError("refused")
+        return self.data.get(name)
+
+    async def set(self, name: str, value: str, ex: int) -> bool:
+        if self.down:
+            raise ConnectionError("refused")
+        self.data[name] = value.encode()
+        return True
+
+    async def ping(self) -> bool:
+        if self.down:
+            raise ConnectionError("refused")
+        return True
+
+    async def aclose(self) -> None:
+        pass
+
+
+def exact_cache(down: bool = False) -> tuple[ExactCache, FakeRedis]:
+    redis = FakeRedis(down)
+    return ExactCache(redis, settings(), ExactKey({"DORA": "dora"}, "v1")), redis
+
+
+def counting(prepare: PrepareFn = fake_prepare) -> tuple[PrepareFn, list[Any]]:
+    calls: list[Any] = []
+
+    def wrapped(q: Any) -> tuple[Retrieval, Prepared]:
+        calls.append(q)
+        return prepare(q)
+
+    return wrapped, calls
+
+
+def without_latency(out: list[tuple[str, Any]]) -> list[tuple[str, Any]]:
+    return [(n, {k: v for k, v in d.items() if k not in ("latency_ms", "cache")})
+            for n, d in out]  # fmt: skip
+
+
+def ask(client: TestClient, question: str, language: str = "en") -> list[tuple[str, Any]]:
+    return stream(client, {"question": question, "language": language})
+
+
+def test_a_miss_runs_the_pipeline_and_stores_the_answer() -> None:
+    cache, redis = exact_cache()
+    prepare, calls = counting()
+    out = events(service(prepare, cache=cache))
+    assert [n for n, _ in out] == ["status", "status", "sources", "answer", "answer", "answer",
+                                   "done"]  # fmt: skip
+    done = out[-1][1]
+    assert done["cache"] == "miss" and len(calls) == 1
+    assert {"mask", "cache_lookup", "rerank", "generate", "cache_store"} <= set(done["latency_ms"])
+    assert len(redis.data) == 1
+    stored = json.loads(next(iter(redis.data.values())))
+    assert stored["question"] == QUESTION["question"]
+    assert (
+        stored["answer"]["text"] == TEXT
+        and stored["answer"]["sources"][0]["ref"] == "DORA, Art. 19"
+    )
+
+
+def test_the_same_question_hits_without_retrieval_or_the_llm() -> None:
+    cache, _ = exact_cache()
+    prepare, calls = counting()
+    llm_calls: list[Prepared] = []
+
+    async def complete(p: Prepared) -> Answer:
+        llm_calls.append(p)
+        result: Answer = await answering()(p)
+        return result
+
+    with TestClient(create_app(service(prepare, complete=complete, cache=cache))) as client:
+        first = stream(client)
+        second = stream(client)
+    assert len(calls) == 1 and len(llm_calls) == 1  # the second question used neither
+    assert [n for n, _ in second] == ["status", "sources", "answer", "answer", "answer", "done"]
+    assert second[0][1] == {"stage": "retrieve"}  # no "generate" stage on a hit
+    assert second[-1][1]["cache"] == "hit"
+    assert set(second[-1][1]["latency_ms"]) == {"mask", "cache_lookup", "total"}
+    assert without_latency(second) == [e for e in without_latency(first)
+                                       if e != ("status", {"stage": "generate"})]  # fmt: skip
+
+
+@pytest.mark.parametrize("again", [
+    "When must a major ICT incident be notified under DORA article 19?",  # Art. -> article
+    "when must a MAJOR ict incident be notified under dora art 19",  # case, no punctuation
+    "  When must a major ICT incident   be notified under DORA Art. 19 ?",  # spacing
+])  # fmt: skip
+def test_normalized_writing_differences_hit(again: str) -> None:
+    cache, _ = exact_cache()
+    prepare, calls = counting()
+    with TestClient(create_app(service(prepare, cache=cache))) as client:
+        ask(client, "When must a major ICT incident be notified under DORA Art. 19?")
+        out = ask(client, again)
+    assert out[-1][1]["cache"] == "hit" and len(calls) == 1
+
+
+@pytest.mark.parametrize("other", [
+    "Under DORA Art. 19, by when must a major ICT incident be notified?",  # reworded
+    "When must a major ICT incident be notified under DORA Art. 20?",  # another article
+])  # fmt: skip
+def test_a_reworded_or_other_question_misses(other: str) -> None:
+    cache, _ = exact_cache()
+    prepare, calls = counting()
+    with TestClient(create_app(service(prepare, cache=cache))) as client:
+        ask(client, "When must a major ICT incident be notified under DORA Art. 19?")
+        out = ask(client, other)
+    assert out[-1][1]["cache"] == "miss" and len(calls) == 2
+
+
+def test_the_dpia_fria_swap_misses() -> None:
+    dpia = (
+        "Does the AI Act's fundamental rights impact assessment for our high-risk "
+        "credit-scoring AI system replace the GDPR data protection impact assessment we "
+        "already carry out, and what must that data protection impact assessment contain?"
+    )
+    fria = dpia.replace(
+        "what must that data protection impact assessment contain",
+        "what must the fundamental rights impact assessment contain",
+    )
+    cache, _ = exact_cache()
+    prepare, calls = counting()
+    with TestClient(create_app(service(prepare, cache=cache))) as client:
+        ask(client, dpia)
+        out = ask(client, fria)
+    assert out[-1][1]["cache"] == "miss" and len(calls) == 2
+
+
+def test_a_refusal_is_cached_and_sent_again_as_a_refusal() -> None:
+    cache, _ = exact_cache()
+    svc = service(complete=answering(REFUSAL["en"], "model"), cache=cache)
+    with TestClient(create_app(svc)) as client:
+        stream(client)
+        out = stream(client)
+    done = out[-1][1]
+    assert done["cache"] == "hit" and done["refused_by"] == "model" and done["grounded"] is None
+    assert out[2][1]["text"] == REFUSAL["en"]
+
+
+def test_an_error_is_never_stored() -> None:
+    cache, redis = exact_cache()
+
+    async def complete(p: Prepared) -> Answer:
+        raise LLMError("HTTP 503")
+
+    out = events(service(complete=complete, cache=cache))
+    assert out[-1][0] == "error" and redis.data == {}
+
+
+def test_a_question_with_masked_personal_data_is_neither_looked_up_nor_stored() -> None:
+    cache, redis = exact_cache()
+    with TestClient(create_app(service(cache=cache))) as client:
+        first = stream(client, PERSONAL)
+        second = stream(client, PERSONAL)
+    assert first[-1][1]["cache"] == second[-1][1]["cache"] == "off"
+    assert "cache_lookup" not in second[-1][1]["latency_ms"] and redis.data == {}
+
+
+def test_with_redis_down_the_question_is_answered_and_cache_is_off() -> None:
+    cache, _ = exact_cache(down=True)
+    out = events(service(cache=cache))
+    assert [n for n, _ in out][-2:] == ["answer", "done"]
+    assert out[-1][1]["cache"] == "off" and out[-1][1]["refused_by"] is None
+
+
+def test_without_a_cache_cache_is_off() -> None:
+    out = events(service())
+    assert out[-1][1]["cache"] == "off" and "cache_lookup" not in out[-1][1]["latency_ms"]
+
+
+def test_a_hit_does_not_wait_for_the_pipeline_worker() -> None:
+    """A question being reranked holds the one pipeline worker; a cached question is
+    answered meanwhile."""
+    cache, _ = exact_cache()
+    release = threading.Event()
+
+    def prepare(q: Asked) -> tuple[Retrieval, Prepared]:
+        if "slow" in q.question:
+            release.wait(5)  # holds the worker until the hit is answered
+        return fake_prepare(q)
+
+    svc = service(prepare, cache=cache)
+    with TestClient(create_app(svc)) as client:
+        stream(client)  # stores QUESTION
+        slow = threading.Thread(target=ask, args=(client, "A slow question about DORA?"))
+        slow.start()
+        time.sleep(0.2)  # the slow question now holds the worker
+        t0 = time.perf_counter()
+        out = stream(client)
+        waited = time.perf_counter() - t0
+        release.set()
+        slow.join()
+    assert out[-1][1]["cache"] == "hit" and waited < 2
+
+
+def test_health_reports_the_cache_without_a_503() -> None:
+    with TestClient(create_app(service(cache=exact_cache()[0]))) as client:
+        assert client.get("/api/v1/health").json()["cache"] is True
+    with TestClient(create_app(service(cache=exact_cache(down=True)[0]))) as client:
+        resp = client.get("/api/v1/health")
+    assert resp.status_code == 200 and resp.json()["cache"] is False
+
+
+def test_a_hit_is_traced_with_the_lookup_and_the_cache_hit_score() -> None:
+    fake = FakeLangfuse()
+    tracing.init(settings(), client=fake)
+    cache, _ = exact_cache()
+    with TestClient(create_app(service(traced_prepare, cache=cache))) as client:
+        stream(client)
+        assert fake.scores["cache_hit"] == 0.0
+        fake.observations.clear()
+        stream(client)
+    assert fake.scores["cache_hit"] == 1.0
+    assert fake.names() == ["question", "mask_question", "cache_lookup"]  # no retrieval
+    assert fake.observations[2]["updates"][0]["output"] == {"state": "hit"}
+    root = fake.observations[0]["updates"]
+    assert {"metadata": {"cache": "hit"}} in root and {"output": TEXT} in root

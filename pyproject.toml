@@ -37,6 +37,7 @@ dependencies = [
     # API
     "fastapi==0.168.4",         # HTTP API (POST /api/v1/ask as server-sent events)
     "uvicorn==0.58.0",          # ASGI server that runs the API
+    "redis==8.2.1",             # semantic cache of the API (Redis 8 vector search, asyncio)
 ]
 
 [project.optional-dependencies]

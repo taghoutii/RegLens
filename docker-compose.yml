@@ -27,7 +27,7 @@ services:
     restart: unless-stopped
 
   redis:
-    image: redis:7.4-alpine
+    image: redis:8.12.2-alpine   # Redis 8: the Query Engine (vector search) is built in
     container_name: reglens-redis
     command: ["redis-server", "--appendonly", "yes"]   # persist data to disk
     ports:

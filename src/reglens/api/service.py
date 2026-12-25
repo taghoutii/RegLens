@@ -1,7 +1,12 @@
 """One question through the pipeline, as API events (verify, then stream).
 
 The question is masked first (reglens/api/pii_guard.py): retrieval, the LLM, the trace
-and the logs only ever see the masked question. The pipeline then runs unchanged
+and the logs only ever see the masked question. With the cache on (reglens/api/cache.py,
+exact match), the masked question is looked up right after masking, on the event loop:
+a hit sends the stored answer again (status, sources, answer, done) without waiting for
+the pipeline worker and with no retrieval or LLM call. A question in which personal data
+was masked is neither looked up nor stored: two different names both read "<PERSON>". On
+a miss the checked answer (or refusal) is stored before `done`. The pipeline runs unchanged
 (reglens/generation/pipeline.py, then answer.complete with the output PII guard and the
 grounding check). The CPU-heavy part (embedding, search, reranking, source choice) runs in
 a one-worker thread pool, so it never blocks the event loop and questions queue for the
@@ -16,6 +21,8 @@ Tracing (when on): one trace per question, with the same spans as the evaluation
 work runs in its own task, so the trace never stays open across a `yield` of the stream;
 the pipeline thread gets a copy of the task's context, so its spans join the trace.
 Tracing calls never raise (reglens/observability/tracing.py) and send in the background.
+With the cache on, the trace has a `cache_lookup` span and a `cache_hit` score (1 or 0),
+so the live hit rate can be read in Langfuse.
 """
 
 import asyncio
@@ -29,6 +36,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Literal
 
+from reglens.api.cache import AnswerCache, State, StoredAnswer, cache_from_settings
 from reglens.api.pii_guard import Masked, PiiGuard
 from reglens.api.schemas import (
     AnswerEvent,
@@ -44,16 +52,12 @@ from reglens.api.schemas import (
 from reglens.config import Settings
 from reglens.generation.answer import EXCERPT, PROMPT_HASH, Answer, Prepared, Source, complete
 from reglens.generation.openrouter import BudgetExceededError, LLMError, client_from_settings
-from reglens.generation.pipeline import Asked, guard_aliases, prepare_question
+from reglens.generation.pipeline import guard_aliases, prepare_question
 from reglens.ingestion.pii import PiiMasker
 from reglens.observability import tracing
 from reglens.retrieval.retriever import Retrieval, Retriever
 
 logger = logging.getLogger("reglens.api")
-
-PrepareFn = Callable[[Asked], tuple[Retrieval, Prepared]]
-CompleteFn = Callable[[Prepared], Awaitable[Answer]]
-MaskFn = Callable[[str, str], Awaitable[Masked]]  # (question, language) -> masked
 
 
 @dataclass(frozen=True)
@@ -64,12 +68,17 @@ class Question:
     language: str
 
 
+PrepareFn = Callable[[Question], tuple[Retrieval, Prepared]]
+CompleteFn = Callable[[Prepared], Awaitable[Answer]]
+MaskFn = Callable[[str, str], Awaitable[Masked]]  # (question, language) -> masked
+
+
 @dataclass
 class Reply:
-    found: Retrieval
-    result: Answer
-    mask_ms: float
-    generate_ms: float  # the LLM call, the output PII guard and the grounding check
+    answer: StoredAnswer  # the checked answer, as sent
+    # milliseconds per stage ("generate": the LLM call, output PII guard, grounding check)
+    ms: dict[str, float]
+    cache: State
 
 
 def source_ref(s: Source) -> str:
@@ -93,6 +102,19 @@ def answer_chunks(text: str, words: int) -> list[str]:
     return chunks or ([text] if text else [])
 
 
+def checked(result: Answer) -> StoredAnswer:
+    """The answer as the client receives it (and as the cache stores it)."""
+    refused_by: Literal["model", "guard"] | None = None
+    if result.refused_by in ("model", "guard"):
+        refused_by = "model" if result.refused_by == "model" else "guard"
+    # the grounding check runs only on an answer, not on a model refusal
+    grounded = None if refused_by == "model" else refused_by is None
+    sources = [SourceItem(label=s.label, id=s.parent_id, title=s.title, ref=source_ref(s))
+               for s in result.sources]  # fmt: skip
+    return StoredAnswer(text=result.text, sources=sources, refused_by=refused_by,
+                        grounded=grounded, pii_masked=result.pii_masked)  # fmt: skip
+
+
 def error_message(e: BaseException, timeout: float) -> str:
     """A short message for the client; details stay in the server log."""
     if isinstance(e, TimeoutError):
@@ -107,10 +129,12 @@ def error_message(e: BaseException, timeout: float) -> str:
 class AskService:
     def __init__(self, prepare: PrepareFn, complete: CompleteFn, mask: MaskFn,
                  qdrant_ok: Callable[[], bool], settings: Settings,
-                 close: Callable[[], Awaitable[None]] | None = None) -> None:  # fmt: skip
+                 close: Callable[[], Awaitable[None]] | None = None,
+                 cache: AnswerCache | None = None) -> None:  # fmt: skip
         self.prepare = prepare
         self.complete = complete
         self.mask = mask
+        self.cache = cache
         self.qdrant_ok = qdrant_ok
         self.timeout = settings.api_timeout_seconds
         self.chunk_words = settings.api_answer_chunk_words
@@ -147,46 +171,70 @@ class AskService:
         finally:
             waiting.cancel()
             work.cancel()  # does nothing once the work is done
-        result = reply.result
-        yield SourcesEvent(sources=[SourceItem(label=s.label, id=s.parent_id, title=s.title,
-                                               ref=source_ref(s))
-                                    for s in result.sources])  # fmt: skip
-        for chunk in answer_chunks(result.text, self.chunk_words):
+        a = reply.answer
+        yield SourcesEvent(sources=a.sources)
+        for chunk in answer_chunks(a.text, self.chunk_words):
             yield AnswerEvent(text=chunk)
-        latency = {"mask": reply.mask_ms, **reply.found.ms, **result.ms,
-                   "generate": reply.generate_ms,
-                   "total": round((time.perf_counter() - t0) * 1000, 1)}  # fmt: skip
-        refused_by: Literal["model", "guard"] | None = None
-        if result.refused_by in ("model", "guard"):
-            refused_by = "model" if result.refused_by == "model" else "guard"
-        # the grounding check runs only on an answer, not on a model refusal
-        grounded = None if refused_by == "model" else refused_by is None
-        yield DoneEvent(refused_by=refused_by, grounded=grounded,
-                        pii_masked=result.pii_masked, latency_ms=latency)  # fmt: skip
+        latency = {**reply.ms, "total": round((time.perf_counter() - t0) * 1000, 1)}
+        yield DoneEvent(refused_by=a.refused_by, grounded=a.grounded, pii_masked=a.pii_masked,
+                        cache=reply.cache, latency_ms=latency)  # fmt: skip
 
     async def answer(self, req: AskRequest, generating: asyncio.Event) -> Reply:
         """The work behind one question, in one trace when tracing is on: mask the
-        question, prepare (pipeline thread), then generate; `generating` is set when the
-        LLM stage starts."""
+        question, look it up in the cache (when on), else prepare (pipeline thread),
+        generate and store; `generating` is set when the LLM stage starts."""
         loop = asyncio.get_running_loop()
         metadata = {"run": "api", "language": req.language, "prompt_hash": PROMPT_HASH}
+        ms: dict[str, float] = {}
+
+        def lap(stage: str, t0: float) -> None:
+            ms[stage] = round((time.perf_counter() - t0) * 1000, 1)
+
         with tracing.trace("question", metadata=metadata) as root:
             t = time.perf_counter()
             with tracing.span("mask_question") as obs:
                 text, counts = await self.mask(req.question, req.language)
                 obs.update(output={"masked": counts})  # counts only, never the spans
-            mask_ms = round((time.perf_counter() - t) * 1000, 1)
+            lap("mask", t)
             root.update(input=text)  # the masked question only
             ctx = contextvars.copy_context()  # the open trace, for the pipeline's spans
-            found, prepared = await loop.run_in_executor(
+            state: State = "off"
+            key = ""
+            if self.cache is not None and not counts:  # before the pipeline worker
+                t = time.perf_counter()
+                key = self.cache.key(text, req.language)
+                with tracing.span("cache_lookup") as obs:
+                    found = await self.cache.lookup(key)
+                    obs.update(output={"state": found.state})
+                lap("cache_lookup", t)
+                state = found.state
+                if found.answer is not None:
+                    self.record(root, "hit")
+                    root.update(output=found.answer.text)
+                    return Reply(found.answer, ms, "hit")
+            retrieval, prepared = await loop.run_in_executor(
                 self.executor, ctx.run, self.prepare, Question(text, req.language)
             )
+            ms.update(retrieval.ms)
             generating.set()
             t = time.perf_counter()
             result = await self.complete(prepared)
-            generate_ms = round((time.perf_counter() - t) * 1000, 1)
+            ms.update(result.ms)
+            lap("generate", t)
+            answer = checked(result)
             root.update(output=result.text)
-        return Reply(found, result, mask_ms, generate_ms)
+            if state == "miss" and self.cache is not None:
+                t = time.perf_counter()
+                await self.cache.store(key, text, answer)  # never raises
+                lap("cache_store", t)
+            self.record(root, state)
+        return Reply(answer, ms, state)
+
+    def record(self, root: tracing.Observation, state: State) -> None:
+        """The cache state on the trace, and the cache_hit score when the cache is on."""
+        root.update(metadata={"cache": state})
+        if self.cache is not None:
+            tracing.score_trace("cache_hit", 1.0 if state == "hit" else 0.0)
 
     async def qdrant_reachable(self) -> bool:
         """Checked in the default thread pool, not behind a running question."""
@@ -197,8 +245,13 @@ class AskService:
             logger.warning("Qdrant check failed: %s", type(e).__name__)
             return False
 
+    async def cache_reachable(self) -> bool:
+        return self.cache is not None and await self.cache.reachable()
+
     async def aclose(self) -> None:
         self.executor.shutdown(wait=False, cancel_futures=True)
+        if self.cache is not None:
+            await self.cache.aclose()
         if self._close is not None:
             await self._close()
         if tracing.enabled():  # send what is buffered, for a bounded time
@@ -219,14 +272,15 @@ def start_tracing(settings: Settings) -> bool:
 
 def build_service(settings: Settings) -> AskService:
     """The real pipeline: loads bge-m3, the reranker and the spaCy models of the PII masker
-    (slow; once, at startup), and turns tracing on when allowed (start_tracing)."""
+    (slow; once, at startup), turns tracing on when allowed (start_tracing) and the cache
+    when CACHE_ENABLED and the corpus version are there (Redis may come up later)."""
     start_tracing(settings)
     retriever = Retriever(settings, rerank=True)
     llm = client_from_settings(run="api")
     aliases = guard_aliases(settings.sources_file)
     guard = PiiGuard(PiiMasker(settings), aliases)
 
-    def prepare(q: Asked) -> tuple[Retrieval, Prepared]:
+    def prepare(q: Question) -> tuple[Retrieval, Prepared]:
         return prepare_question(q, retriever, settings)
 
     async def answer(p: Prepared) -> Answer:
@@ -240,4 +294,12 @@ def build_service(settings: Settings) -> AskService:
         guard.close()
         await llm.aclose()
 
-    return AskService(prepare, answer, guard.question, qdrant_ok, settings, close=close)
+    return AskService(
+        prepare,
+        answer,
+        guard.question,
+        qdrant_ok,
+        settings,
+        close=close,
+        cache=cache_from_settings(settings, aliases),
+    )

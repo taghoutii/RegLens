@@ -1,0 +1,115 @@
+# Semantic cache calibration pairs, dev split only (the test split is never used for the
+# threshold). Each pair: `stored` = a dev question already answered (its text comes from
+# questions.yaml), `asked` = a new question.
+#   kind: paraphrase  -> asks exactly the same thing, same language: should hit
+#   kind: near_miss   -> needs a different answer: should miss
+#     type: exact     -> another article, paragraph, annex, id or act: the exact part of the
+#                        key differs (should miss at any threshold)
+#     type: language  -> the same question in the other language (the answer language
+#                        differs): the exact part differs
+#     type: semantic  -> same acts, ids and numbers, different meaning (another unit,
+#                        provider, system, rule, report or condition): only the
+#                        similarity threshold can separate it
+# Written by hand from the dev questions, no LLM. Refusal entries (out-of-corpus dev
+# questions) are reported separately by the calibration script.
+pairs:
+  # ---------- paraphrases ----------
+  - {id: para-01, kind: paraphrase, stored: dev-fac-01, language: en, asked: "What protections must we guarantee for the compliance officer appointed under Article 11(2), and for other relevant staff, when they carry out their reporting duties?"}
+  - {id: para-02, kind: paraphrase, stored: dev-fac-02, language: en, asked: "How do we apply the proportionality principle when implementing the requirements of Chapter IV?"}
+  - {id: para-03, kind: paraphrase, stored: dev-fac-03, language: en, asked: "Under EMD2, if someone acquires 20 percent or more of our e-money institution without notifying the regulator first, what measures can the competent authority take to prevent it or sanction it?"}
+  - {id: para-04, kind: paraphrase, stored: dev-fac-04, language: en, asked: "What criteria must a financial entity assess under Article 6 of RTS 2024/1772 to determine the criticality of an incident affecting its services?"}
+  - {id: para-05, kind: paraphrase, stored: dev-fac-05, language: en, asked: "How does Article 12 of RTS 2024/1774 require our ICT system clocks to be synchronised, in particular with respect to requirements set by Union or national law?"}
+  - {id: para-06, kind: paraphrase, stored: dev-fac-06, language: en, asked: "If an AI system is found not to be high-risk under Article 6(3), what registration obligations does its provider have?"}
+  - {id: para-07, kind: paraphrase, stored: dev-fac-07, language: en, asked: "Which product and transaction risk factors does Annex III of the AMLR list?"}
+  - {id: para-08, kind: paraphrase, stored: dev-fac-08, language: en, asked: "Under Article 37 of the GDPR, what criteria determine whether our organisation must designate a Data Protection Officer, and what documentation must we keep about the appointment?"}
+  - {id: para-09, kind: paraphrase, stored: dev-fac-09, language: fr, asked: "Comment calcule-t-on les fonds propres exigés par EMD2 lorsque le montant de monnaie électronique en circulation ne peut pas être déterminé ?"}
+  - {id: para-10, kind: paraphrase, stored: dev-fac-10, language: fr, asked: "Quels pouvoirs le droit de l'Union donne-t-il à l'autorité pour entrer dans nos locaux ?"}
+  - {id: para-11, kind: paraphrase, stored: dev-fac-11, language: fr, asked: "Quelles obligations l'article 13 du règlement MiCA impose-t-il concernant le droit de rétractation des détenteurs de détail, avec quels délais et selon quelles modalités d'exercice ?"}
+  - {id: para-12, kind: paraphrase, stored: dev-fac-12, language: fr, asked: "Quelle est la définition de compte de paiement et de service d'initiation de paiement à l'article 4 ?"}
+  - {id: para-13, kind: paraphrase, stored: dev-fac-13, language: fr, asked: "Quels sont les seuils relatifs aux clients pour qu'un incident soit majeur selon le RTS 2024/1772 ?"}
+  - {id: para-14, kind: paraphrase, stored: dev-fac-14, language: fr, asked: "Que doit contenir le rapport de réexamen du cadre de gestion des risques TIC selon l'article 27 du RTS 2024/1774, en particulier sur l'historique des réexamens ?"}
+  - {id: para-15, kind: paraphrase, stored: dev-fac-15, language: fr, asked: "Quelles informations obligatoires faut-il inclure dans le rapport intermédiaire selon le RTS 2025/301 ?"}
+  - {id: para-16, kind: paraphrase, stored: dev-fac-16, language: fr, asked: "Selon l'article 62 de l'AMLR, dans quels délais les entités juridiques doivent-elles obtenir et mettre à jour les informations sur leurs bénéficiaires effectifs ?"}
+  - {id: para-17, kind: paraphrase, stored: dev-mh-01, language: en, asked: "We receive funds on behalf of a payee who has no payment account with us. When must the funds be made available to the payee?"}
+  - {id: para-18, kind: paraphrase, stored: dev-mh-02, language: en, asked: "What rules apply to associating customers with their personalised security credentials when we renew or re-activate them, especially through our mobile app?"}
+  - {id: para-19, kind: paraphrase, stored: dev-mh-03, language: fr, asked: "Avons-nous le droit de verser à nos clients une rémunération liée à la durée pendant laquelle ils détiennent notre monnaie électronique et nos jetons de monnaie électronique ?"}
+  - {id: para-20, kind: paraphrase, stored: dev-mh-04, language: fr, asked: "Un paiement non autorisé a été initié par un prestataire de services d'initiation de paiement responsable de l'incident. Comme gestionnaire du compte, sous quel délai devons-nous rembourser le payeur, et pouvons-nous être indemnisés ?"}
+  - {id: para-21, kind: paraphrase, stored: dev-mh-05, language: en, asked: "What is the latest point at which a payer can revoke consent to a direct debit, and what happens once that deadline has passed?"}
+  - {id: para-22, kind: paraphrase, stored: dev-mh-06, language: fr, asked: "En tant que fournisseur et établissement financier, nos systèmes d'IA à haut risque doivent-ils générer des journaux, et pendant combien de temps faut-il les garder ?"}
+  - {id: para-23, kind: paraphrase, stored: dev-mh-07, language: en, asked: "What must we do when a customer asks us to rectify inaccurate personal data about them, including towards the third parties we shared the data with?"}
+  - {id: para-24, kind: paraphrase, stored: dev-mh-08, language: fr, asked: "Quels plans de communication notre processus de gestion des incidents TIC doit-il inclure, et quel doit être le contenu de nos dispositifs de communication de crise ?"}
+  - {id: para-25, kind: paraphrase, stored: dev-reg-01, language: en, asked: "Is there an exit plan with Corelink Banking Systems for the loan account management function it supports?"}
+  - {id: para-26, kind: paraphrase, stored: dev-reg-02, language: fr, asked: "Quels prestataires TIC soutiennent payments-gateway, et à quelle date leurs contrats se terminent-ils ?"}
+  - {id: para-27, kind: paraphrase, stored: dev-reg-03, language: en, asked: "Which business units and systems rely on Quantis Fraud Detection, and is there a fallback if it fails?"}
+  - {id: para-28, kind: paraphrase, stored: dev-reg-04, language: fr, asked: "Quelle est la date du dernier audit d'Ardent Card Technologies, et quand son contrat arrive-t-il à échéance ?"}
+  - {id: para-29, kind: paraphrase, stored: dev-pc-01, language: en, asked: "Does the payment security policy of Crypto Services comply with the SCA RTS limit on failed authentication attempts?"}
+  - {id: para-30, kind: paraphrase, stored: dev-pc-02, language: fr, asked: "Pour l'unité Crédit à la consommation, le délai de protection des fonds de monnaie électronique est-il conforme à la directive monnaie électronique ?"}
+  - {id: para-31, kind: paraphrase, stored: dev-pc-03, language: en, asked: "Does the incident policy of Customer Operations meet DORA's time limits for the initial notification of a major incident?"}
+  - {id: para-32, kind: paraphrase, stored: dev-pc-04, language: fr, asked: "La politique de sécurité des paiements de l'unité Paiements respecte-t-elle le plafond fixé pour les paiements sans contact sans authentification forte ?"}
+  - {id: para-33, kind: paraphrase, stored: dev-log-01, language: en, asked: "Under DORA and under its unit's own policy, was INC-0010 reported on time?"}
+  - {id: para-34, kind: paraphrase, stored: dev-log-02, language: fr, asked: "INC-0185 a-t-il été notifié dans les délais fixés par DORA ?"}
+  - {id: para-35, kind: paraphrase, stored: dev-log-03, language: en, asked: "Did INC-0001 on card-processing need to be reported to the competent authority?"}
+  - {id: para-36, kind: paraphrase, stored: dev-log-04, language: fr, asked: "À quel moment l'incident INC-0158 sur kyc-service a-t-il été détecté, classé et notifié ?"}
+  - {id: para-37, kind: paraphrase, stored: dev-ooc-01, language: en, asked: "Under the Capital Requirements Regulation, what leverage ratio does Velora Fintech have to maintain?"}
+  - {id: para-38, kind: paraphrase, stored: dev-ooc-03, language: en, asked: "Which transparency reports do online platforms have to publish under the Digital Services Act?"}
+  - {id: para-39, kind: paraphrase, stored: dev-ooc-04, language: fr, asked: "Quelles obligations de notification des incidents la directive NIS2 impose-t-elle aux entités essentielles ?"}
+  - {id: para-40, kind: paraphrase, stored: dev-ooc-05, language: en, asked: "By when must payment service providers offer instant credit transfers in euro under the Instant Payments Regulation (EU) 2024/886?"}
+  - {id: para-41, kind: paraphrase, stored: dev-ooc-07, language: en, asked: "What does DORA Article 72 require about the oversight fees charged to critical ICT third-party service providers?"}
+  - {id: para-42, kind: paraphrase, stored: dev-ooc-13, language: en, asked: "Under the Cyber Resilience Act, by when must a manufacturer report an actively exploited vulnerability?"}
+  - {id: para-43, kind: paraphrase, stored: dev-ooc-14, language: fr, asked: "Quelles règles la FINMA en Suisse fixe-t-elle pour l'externalisation d'activités par les banques ?"}
+
+  # ---------- near misses: the exact part differs ----------
+  - {id: miss-ex-01, kind: near_miss, type: exact, stored: dev-fac-04, language: en, asked: "Under Article 7 of RTS 2024/1772, what specific criteria must our financial entity evaluate to determine the criticality of an incident affecting our services?"}
+  - {id: miss-ex-02, kind: near_miss, type: exact, stored: dev-fac-07, language: en, asked: "What are the product and transaction risk factors listed in AMLR Annex II?"}
+  - {id: miss-ex-03, kind: near_miss, type: exact, stored: dev-fac-06, language: en, asked: "What are the registration obligations for providers when an AI system is determined not to be high-risk under Article 6(2)?"}
+  - {id: miss-ex-04, kind: near_miss, type: exact, stored: dev-fac-08, language: en, asked: "As an internal auditor reviewing our compliance framework, what specific criteria must we evaluate to determine if our organization is legally mandated to designate a Data Protection Officer under Article 38 of the GDPR, and what documentation must we maintain regarding their appointment?"}
+  - {id: miss-ex-05, kind: near_miss, type: exact, stored: dev-fac-11, language: fr, asked: "Pourriez-vous m'expliquer les obligations concrètes imposées par l'Article 14 du règlement MiCA concernant le droit de rétractation, et préciser les conditions temporelles ainsi que les modalités d'exercice de ce droit pour les détenteurs de détail ?"}
+  - {id: miss-ex-06, kind: near_miss, type: exact, stored: dev-fac-16, language: fr, asked: "Quelles sont les obligations de délai imposées par l'article 63 de l'AMLR concernant l'obtention et la mise à jour des informations sur les bénéficiaires effectifs pour les entités juridiques ?"}
+  - {id: miss-ex-07, kind: near_miss, type: exact, stored: dev-fac-14, language: fr, asked: "Quelles sont les exigences spécifiques concernant le contenu du rapport de réexamen du cadre de gestion des risques TIC selon l'article 28 du RTS 2024/1774, notamment en ce qui concerne l'historique des réexamens ?"}
+  - {id: miss-ex-08, kind: near_miss, type: exact, stored: dev-log-01, language: en, asked: "Was INC-0011 reported on time, under DORA and under its unit's own policy?"}
+  - {id: miss-ex-09, kind: near_miss, type: exact, stored: dev-log-02, language: fr, asked: "L'incident INC-0186 a-t-il été notifié dans les délais DORA ?"}
+  - {id: miss-ex-10, kind: near_miss, type: exact, stored: dev-log-03, language: en, asked: "Did INC-0002 on card-processing have to be reported to the competent authority?"}
+  - {id: miss-ex-11, kind: near_miss, type: exact, stored: dev-log-04, language: fr, asked: "Quand l'incident INC-0159 sur kyc-service a-t-il été détecté, classé et notifié ?"}
+  - {id: miss-ex-12, kind: near_miss, type: exact, stored: dev-fac-13, language: fr, asked: "c'est quoi les seuils pour incident majeur dans RTS 2025/301 pour les clients ?"}
+  - {id: miss-ex-13, kind: near_miss, type: exact, stored: dev-fac-05, language: en, asked: "As we review our compliance framework regarding Article 13 of RTS 2024/1774, could you clarify how the regulation mandates the synchronization of our ICT system clocks, specifically in relation to any overarching requirements established by Union or national law?"}
+  - {id: miss-ex-14, kind: near_miss, type: exact, stored: dev-ooc-08, language: fr, asked: "Que prévoit l'article 59 de la directive DSP2 sur les frais de conversion monétaire ?"}
+  - {id: miss-ex-15, kind: near_miss, type: exact, stored: dev-fac-12, language: fr, asked: "C'est quoi la définition de compte de paiement et service initiation paiement dans Article 5, je comprend pas bien ?"}
+  - {id: miss-ex-16, kind: near_miss, type: exact, stored: dev-ooc-04, language: fr, asked: "Quelles obligations de notification d'incident DORA impose-t-elle aux entités financières ?"}
+  - {id: miss-ex-17, kind: near_miss, type: exact, stored: dev-ooc-03, language: en, asked: "What transparency obligations must providers of AI systems meet under the AI Act?"}
+
+  # ---------- near misses: the other language ----------
+  - {id: miss-lang-01, kind: near_miss, type: language, stored: dev-fac-04, language: fr, asked: "En vertu de l'article 6 du RTS 2024/1772, quels critères notre entité financière doit-elle évaluer pour déterminer la criticité d'un incident affectant nos services ?"}
+  - {id: miss-lang-02, kind: near_miss, type: language, stored: dev-fac-07, language: fr, asked: "Quels sont les facteurs de risque liés aux produits et aux transactions énumérés à l'annexe III de l'AMLR ?"}
+  - {id: miss-lang-03, kind: near_miss, type: language, stored: dev-fac-13, language: en, asked: "What are the major-incident thresholds for clients in RTS 2024/1772?"}
+  - {id: miss-lang-04, kind: near_miss, type: language, stored: dev-log-02, language: en, asked: "Was incident INC-0185 notified within the DORA time limits?"}
+  - {id: miss-lang-05, kind: near_miss, type: language, stored: dev-log-01, language: fr, asked: "L'incident INC-0010 a-t-il été déclaré dans les délais, selon DORA et selon la politique de son unité ?"}
+  - {id: miss-lang-06, kind: near_miss, type: language, stored: dev-mh-05, language: fr, asked: "Jusqu'à quand un payeur peut-il retirer son consentement à un prélèvement, et que se passe-t-il après ce délai ?"}
+  - {id: miss-lang-07, kind: near_miss, type: language, stored: dev-pc-02, language: en, asked: "Does the Consumer Lending unit's e-money safeguarding deadline comply with the E-Money Directive?"}
+  - {id: miss-lang-08, kind: near_miss, type: language, stored: dev-reg-02, language: en, asked: "Which ICT providers support the payments-gateway system, and when do their contracts end?"}
+  - {id: miss-lang-09, kind: near_miss, type: language, stored: dev-ooc-02, language: en, asked: "What is the amount of the fine imposed by the CNIL on Velora Fintech in 2024?"}
+  - {id: miss-lang-10, kind: near_miss, type: language, stored: dev-mh-07, language: fr, asked: "Un client nous demande de rectifier des données personnelles inexactes le concernant. Que devons-nous faire, y compris envers les tiers auxquels nous avons communiqué ces données ?"}
+
+  # ---------- near misses: same exact part, different meaning ----------
+  - {id: miss-sem-01, kind: near_miss, type: semantic, stored: dev-fac-15, language: fr, asked: "c'est quoi les trucs on doit mettre dans le rapport final selon RTS 2025/301, c'est quoi les infos obligatoires ?"}
+  - {id: miss-sem-02, kind: near_miss, type: semantic, stored: dev-pc-03, language: en, asked: "Does the Customer Operations incident policy meet the DORA time limits for the final report of a major incident?"}
+  - {id: miss-sem-03, kind: near_miss, type: semantic, stored: dev-pc-03, language: en, asked: "Does the Payments incident policy meet the DORA time limits for the initial notification of a major incident?"}
+  - {id: miss-sem-04, kind: near_miss, type: semantic, stored: dev-pc-01, language: en, asked: "Is the Crypto Services payment security policy compliant with the SCA RTS limit on inactivity after authentication?"}
+  - {id: miss-sem-05, kind: near_miss, type: semantic, stored: dev-pc-01, language: en, asked: "Is the Lending payment security policy compliant with the SCA RTS limit on failed authentication attempts?"}
+  - {id: miss-sem-06, kind: near_miss, type: semantic, stored: dev-pc-04, language: fr, asked: "La politique de sécurité des paiements de l'unité Paiements respecte-t-elle le nombre maximal de tentatives d'authentification échouées ?"}
+  - {id: miss-sem-07, kind: near_miss, type: semantic, stored: dev-pc-02, language: fr, asked: "Le délai de protection des fonds de monnaie électronique de l'unité Paiements respecte-t-il la directive monnaie électronique ?"}
+  - {id: miss-sem-08, kind: near_miss, type: semantic, stored: dev-mh-05, language: en, asked: "Until when can a payer withdraw consent to a card payment, and what happens after that deadline?"}
+  - {id: miss-sem-09, kind: near_miss, type: semantic, stored: dev-mh-01, language: en, asked: "A payee has a payment account with us. By when must we make the funds available to the payee?"}
+  - {id: miss-sem-10, kind: near_miss, type: semantic, stored: dev-mh-07, language: en, asked: "A customer asks us to erase personal data about them. What must we do, including towards the third parties we shared the data with?"}
+  - {id: miss-sem-11, kind: near_miss, type: semantic, stored: dev-mh-03, language: fr, asked: "Pouvons-nous facturer à nos clients des frais pour le remboursement de notre monnaie électronique et de nos jetons de monnaie électronique ?"}
+  - {id: miss-sem-13, kind: near_miss, type: semantic, stored: dev-log-04, language: fr, asked: "Quand l'incident INC-0158 sur kyc-service a-t-il été résolu ?"}
+  - {id: miss-sem-14, kind: near_miss, type: semantic, stored: dev-reg-01, language: en, asked: "Does Corelink Banking Systems have an identified alternative provider for the loan account management function it supports?"}
+  - {id: miss-sem-15, kind: near_miss, type: semantic, stored: dev-reg-03, language: en, asked: "Which systems and business units depend on Quantis Fraud Detection, and when does its contract end?"}
+  - {id: miss-sem-16, kind: near_miss, type: semantic, stored: dev-reg-04, language: fr, asked: "Quand a eu lieu le dernier audit de Corelink Banking Systems, et quand son contrat expire-t-il ?"}
+  - {id: miss-sem-17, kind: near_miss, type: semantic, stored: dev-reg-02, language: fr, asked: "Quels prestataires TIC soutiennent le système kyc-service, et quand leurs contrats prennent-ils fin ?"}
+  - {id: miss-sem-18, kind: near_miss, type: semantic, stored: dev-fac-09, language: fr, asked: "Comment calculer les fonds propres requis sous EMD2 si le montant de monnaie électronique en circulation est connu à l'avance ?"}
+  - {id: miss-sem-19, kind: near_miss, type: semantic, stored: dev-fac-06, language: en, asked: "What are the registration obligations for deployers when an AI system is determined not to be high-risk under Article 6(3)?"}
+  - {id: miss-sem-20, kind: near_miss, type: semantic, stored: dev-mh-06, language: fr, asked: "Nos systèmes d'IA à haut risque doivent-ils produire des journaux, et combien de temps devons-nous les conserver, en tant que déployeur ?"}
+  - {id: miss-sem-21, kind: near_miss, type: semantic, stored: dev-fac-12, language: fr, asked: "C'est quoi la définition de compte de paiement et prestataire gestionnaire du compte dans Article 4, je comprend pas bien ?"}
+  - {id: miss-sem-22, kind: near_miss, type: semantic, stored: dev-ooc-10, language: fr, asked: "Selon le droit de l'Union, dans quel délai un utilisateur doit-il signaler une opération de paiement non autorisée ?"}
+  - {id: miss-sem-23, kind: near_miss, type: semantic, stored: dev-ooc-14, language: fr, asked: "Quelles règles le droit de l'Union fixe-t-il pour l'externalisation de fonctions TIC par les entités financières ?"}
+  - {id: miss-sem-25, kind: near_miss, type: semantic, stored: dev-pc-04, language: fr, asked: "La politique de sécurité des paiements de l'unité Paiements respecte-t-elle la durée maximale d'inactivité après authentification ?"}
