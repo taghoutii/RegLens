@@ -81,7 +81,8 @@ Error messages:
 | `The service has reached its spending limit.` | the LLM budget of the server process is spent |
 | `Internal error.` | any other failure (details only in the server log) |
 
-The examples below show the format; their texts and timings are illustrative.
+The examples below show the format; their texts are illustrative, their timings typical of
+the development laptop CPU (`results/2026-12-26_api_latency_dev.json`).
 
 ### Example: an answer
 
@@ -102,7 +103,7 @@ event: answer
 data: {"text":"and no later than 24 hours after detection [S1]."}
 
 event: done
-data: {"refused_by":null,"grounded":true,"pii_masked":{},"cache":"miss","latency_ms":{"mask":9.1,"cache_lookup":1.2,"embed":610.2,"rerank":15800.4,"pii_guard":20.3,"generate":920.4,"cache_store":1.5,"total":17680.1}}
+data: {"refused_by":null,"grounded":true,"pii_masked":{},"cache":"miss","latency_ms":{"mask":8.6,"cache_lookup":1.5,"embed":344.8,"dense":6.5,"sparse":16.7,"fuse":0.1,"pool":46.0,"rerank":15098.6,"context":66.4,"pii_guard":25.8,"generate":1527.2,"cache_store":1.5,"total":17119.0}}
 ```
 
 ### Example: a refusal
@@ -121,7 +122,7 @@ event: answer
 data: {"text":"The corpus does not allow a conclusion on this question."}
 
 event: done
-data: {"refused_by":"model","grounded":null,"pii_masked":{},"cache":"miss","latency_ms":{"total":17012.8}}
+data: {"refused_by":"model","grounded":null,"pii_masked":{},"cache":"miss","latency_ms":{"mask":11.6,"cache_lookup":1.5,"embed":329.7,"dense":11.8,"sparse":30.6,"fuse":0.1,"pool":30.2,"rerank":15615.6,"context":82.9,"generate":759.9,"cache_store":1.5,"total":16876.6}}
 ```
 
 ### Example: a cache hit

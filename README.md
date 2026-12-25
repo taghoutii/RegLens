@@ -97,7 +97,6 @@ python scripts/eval_generation.py --verify results/<date>_generation_dev.json   
                                               # does an answers file match the current pipeline?
 python scripts/eval_generation.py --tag packing  # a pipeline variant: results/ablations/
                                               # <date>_generation_dev_packing.json
-python scripts/eval_generation.py --latency 10   # latency, response cache off
 python scripts/eval_correctness.py            # verdicts, key facts, correctness, citations,
                                               # source recall (judge calls, paid)
 python scripts/eval_agreement.py              # judge vs labels (data/golden_set/human_labels_dev.csv)
@@ -109,6 +108,8 @@ python scripts/eval_generation.py --langfuse --check  # stored answers replayed 
 python scripts/measure/cache_threshold.py    # semantic matching sweep on the dev cache pairs
                                               # (--split test: held-out check; no LLM call)
 python scripts/measure/measure_cache_hit.py  # a cache hit through the API (needs Redis)
+python scripts/measure/measure_api_latency.py  # live latency through a running API server
+                                              # (paid calls; server settings in the script)
 
 python scripts/demo_search.py "When must a major ICT incident be notified?" --k 5
 python scripts/demo_search.py "failed authentication attempts" --rerank --lang en --type regulation

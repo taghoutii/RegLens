@@ -187,7 +187,67 @@ entry.
 - **Cache, other limits:** a question with masked personal data is never cached; "Velora Fintech" is masked as a person name in English (questions and corpus), so English questions naming the company are never cached; the corpus version hashes the chunk files on disk, not what Qdrant holds.
 - **API startup:** the PII masker's spaCy models load at startup with bge-m3 and the reranker, so the API takes longer before it answers.
 
-## Latency and judge agreement
+## Latency
 
-- **Latency:** Observed during the test run (live calls, laptop CPU; `2026-12-12_generation_test.json`, measured on v1.0; v1.1 changes only the tie order): median 17.7 s total, of which reranking 15.8 s. A dedicated measurement against TTFT < 800 ms and total < 3.5 s comes with the API milestone.
+File: `2026-12-26_api_latency_dev.json`. The 50 dev questions, one at a time with their
+language, over HTTP to a uvicorn server (one process, 127.0.0.1, client on the same laptop)
+started with the answer cache, the LLM response cache and tracing off; live generator
+calls (56, none cached, $0.0175 from the call log); int8 reranker, 4 torch threads, laptop
+CPU on mains, no GPU. 0 errors; outcomes identical to the stored dev run (36 answered, 14
+refused: 11 by the model, 3 by the grounding check).
+
+The first `status` event is sent before any work, so that KPI measures the API's
+responsiveness, not the pipeline. The answer is generated and checked before it is
+streamed, so `sources`, the first answer chunk and the end of the stream arrive together:
+the total is the time to the verified answer. It is reported as measured on this CPU,
+against a target set for GPU hardware.
+
+| KPI | Target | P95 measured | Verdict |
+| :--- | :--- | ---: | :--- |
+| Time to the first `status` event | < 800 ms | 2.0 ms | met |
+| Total time to the verified answer | < 3.5 s on GPU | 20.5 s on this CPU | reported as measured (not GPU hardware) |
+
+| Client time (ms), n = 50 | Median | P95 | Max |
+| :--- | ---: | ---: | ---: |
+| First `status` event | 1.4 | 2.0 | 13.8 |
+| `generate` status | 15,732 | 18,909 | 20,326 |
+| `sources` | 16,986 | 20,464 | 21,814 |
+| First `answer` chunk | 16,987 | 20,465 | 21,814 |
+| End of the stream (total) | 16,987 | 20,465 | 21,814 |
+
+| Server stage (ms, `done.latency_ms`) | Median | P95 |
+| :--- | ---: | ---: |
+| Masking the question | 10.3 | 18.5 |
+| Embedding (bge-m3) | 367 | 526 |
+| Dense / sparse search | 16.6 / 20.5 | 30.0 / 30.9 |
+| Fusion / rerank pool | 0.1 / 31.9 | 0.1 / 55.5 |
+| Reranking (20 candidates) | 15,195 | 18,256 |
+| Context (parent expansion) | 67 | 128 |
+| Generate (LLM call, output PII guard, grounding check) | 1,318 | 2,326 |
+| of which output PII guard (n = 39: answers and guard refusals) | 31.6 | 53.6 |
+| Total | 16,985 | 20,463 |
+
+| Outcome | n | Total median (ms) | Total P95 (ms) | Rerank median | Generate median |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Answered | 36 | 17,072 | 20,776 | 15,335 | 1,444 |
+| Refused | 14 | 16,473 | 18,844 | 14,875 | 699 |
+
+Reranking is 89 % of the median total; a refusal is shorter only in generation.
+
+**Two questions at the same time** (3 pairs of answered questions, information only): the
+API has one pipeline worker, so the second question waits for the first. Total of the
+question answered first: median 19.7 s (16.2-20.6 s); second: 36.1 s (27.4-37.5 s). The
+first `status` event stayed below 24 ms for all 6.
+
+**How it is computed.** Client times run from just before the request to the arrival of
+each event (its closing blank line); total = the end of the stream. Server stages come
+from the `done` event. P95 = inclusive 20-quantile, so never above the maximum. Answered and
+refused are split by the outcome the server returned (`done.refused_by`).
+
+**Limitations.** One run on one laptop; client and server on the same machine, so no
+network time is included; 14 refused questions only; with one worker, simultaneous
+questions add up, so the total grows with load while the first `status` event does not.
+
+## Judge agreement
+
 - **Judge agreement:** the earlier measurement is stale (older answers and judge); to be redone on the test answers with human labels.
