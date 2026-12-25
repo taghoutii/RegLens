@@ -276,7 +276,7 @@ def build_service(settings: Settings) -> AskService:
     when CACHE_ENABLED and the corpus version are there (Redis may come up later)."""
     start_tracing(settings)
     retriever = Retriever(settings, rerank=True)
-    llm = client_from_settings(run="api")
+    llm = client_from_settings(run="api", cache=settings.api_llm_cache)
     aliases = guard_aliases(settings.sources_file)
     guard = PiiGuard(PiiMasker(settings), aliases)
 

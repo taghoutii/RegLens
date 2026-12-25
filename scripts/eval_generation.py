@@ -6,8 +6,6 @@ Usage (repository root, virtual environment active, `docker compose up -d`):
     python scripts/eval_generation.py --pilot 5     # 5 questions (one per category first),
                                                     # then a cost estimate for the full run
     python scripts/eval_generation.py               # every dev question
-    python scripts/eval_generation.py --latency 10  # latency only: 10 answerable questions,
-                                                    # response cache off, no judge
     python scripts/eval_generation.py --verify results/<date>_generation_dev.json
                                                     # no LLM call: does this answers file
                                                     # match the current pipeline?
@@ -335,14 +333,11 @@ async def run(args: argparse.Namespace) -> int:
                  if q.split == split]  # fmt: skip
     if args.pilot:
         questions = pilot_order(questions)[: args.pilot]
-    if args.latency:  # questions that reach the generator
-        questions = [q for q in pilot_order(questions)
-                     if q.category != "out_of_corpus"][: args.latency]  # fmt: skip
     if not questions:  # nothing to evaluate: stop before loading any model or calling an LLM
         logger.error("no %s questions in the golden set", split)
         return 1
-    # Only a replay is traced (and the dataset upload needs the client): a run, a latency
-    # sample or a check leaves no trace.
+    # Only a replay is traced (and the dataset upload needs the client): a run or a check
+    # leaves no trace.
     traced = bool(args.langfuse or args.upload_dataset) and tracing.init(settings)
     if (args.langfuse or args.upload_dataset) and not traced:
         logger.error("--langfuse and --upload-dataset need LANGFUSE_PUBLIC_KEY and "
@@ -362,16 +357,15 @@ async def run(args: argparse.Namespace) -> int:
     out = main_out.with_name(f"generation_{split}{variant}.jsonl")
     done: dict[str, Any] = {}
     for f in dict.fromkeys([main_out, out]):
-        if f.exists() and not args.latency:
+        if f.exists():
             done |= {json.loads(x)["id"]: json.loads(x)
                      for x in f.read_text(encoding="utf-8").splitlines()}  # fmt: skip
-    run_name = f"{'latency' if args.latency else 'generation'}_{split}{variant}"
+    run_name = f"generation_{split}{variant}"
     # --langfuse replays stored answers: the client answers from the response cache only.
-    client = client_from_settings(run=run_name, cache=not args.latency,
-                                  cache_only=args.langfuse)  # fmt: skip
+    client = client_from_settings(run=run_name, cache_only=args.langfuse)
     faith: Faithfulness | None = None
     relevancy: AnswerRelevancy | None = None
-    if not args.latency and not args.langfuse:  # a replay reuses the stored scores
+    if not args.langfuse:  # a replay reuses the stored scores
         judge = RagasLLM(client, model=settings.judge_model,
                          temperature=settings.llm_temperature,
                          reasoning_effort=settings.llm_reasoning_effort)  # fmt: skip
@@ -402,7 +396,7 @@ async def run(args: argparse.Namespace) -> int:
             record = await one(q, retriever, settings, client, faith, relevancy, previous,
                                run_name=run_name)  # fmt: skip
             records.append(record)
-            if not args.latency and not record.get("reused"):
+            if not record.get("reused"):
                 out.parent.mkdir(parents=True, exist_ok=True)
                 with out.open("a", encoding="utf-8") as fh:
                     fh.write(json.dumps(record, ensure_ascii=False) + "\n")
@@ -441,7 +435,7 @@ async def run(args: argparse.Namespace) -> int:
                    "reranker_int8": settings.reranker_int8,
                    "torch_threads": settings.torch_threads,
                    "logical_cpus": os.cpu_count(),
-                   "response_cache": not args.latency,
+                   "response_cache": True,
                    "prompt_hash": PROMPT_HASH,
                    "sources": settings.answer_top_k,
                    "max_sources_per_document": settings.answer_max_per_doc,
@@ -510,12 +504,6 @@ def main() -> int:
         "--check",
         action="store_true",
         help="print only; write nothing to results/ (the call log remains)",
-    )
-    parser.add_argument(
-        "--latency",
-        type=int,
-        metavar="N",
-        help="latency run: N answerable questions, response cache off, no judge",
     )
     parser.add_argument(
         "--verify",

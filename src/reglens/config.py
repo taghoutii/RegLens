@@ -118,8 +118,9 @@ class Settings(BaseSettings):
     reranker_max_length: int = 1024  # question + chunk with its context line
     reranker_batch_size: int = 8
     # int8 dynamic quantization of the reranker's linear layers: ~2.5x faster on this CPU,
-    # small score changes. Off by default, so measurements use the full-precision model.
-    reranker_int8: bool = False
+    # small score changes. On by default: the evaluated pipeline (retrieval, answers and
+    # latency results) uses it; false loads the full-precision model.
+    reranker_int8: bool = True
     # torch threads for query-time models: the physical cores (4 on the development CPU).
     torch_threads: int = 4
 
@@ -193,6 +194,9 @@ class Settings(BaseSettings):
     # false turns it off. At shutdown, buffered traces are sent for at most this long.
     api_tracing: bool = True
     api_tracing_flush_seconds: float = 5.0
+    # The LLM response cache (data/cache/llm) for API questions; false makes every API
+    # generator call live (latency measurement). The evaluation scripts never read it.
+    api_llm_cache: bool = True
 
     # Exact-match answer cache of the API (reglens/api/cache.py, Redis). A stored answer is
     # reused only for the same question (normalized writing) with the same acts, ids,

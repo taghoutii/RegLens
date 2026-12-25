@@ -22,6 +22,7 @@ from reglens.api.service import (
     AskService,
     PrepareFn,
     answer_chunks,
+    build_service,
     source_ref,
     start_tracing,
 )
@@ -559,3 +560,21 @@ def test_a_hit_is_traced_with_the_lookup_and_the_cache_hit_score() -> None:
     assert fake.observations[2]["updates"][0]["output"] == {"state": "hit"}
     root = fake.observations[0]["updates"]
     assert {"metadata": {"cache": "hit"}} in root and {"output": TEXT} in root
+
+
+@pytest.mark.parametrize("on", [True, False])
+def test_api_llm_cache_sets_the_llm_response_cache_of_the_api(monkeypatch: Any, on: bool) -> None:
+    import reglens.api.service as service_module
+
+    calls: list[dict[str, Any]] = []
+
+    def client(**kw: Any) -> MagicMock:
+        calls.append(kw)
+        return MagicMock()
+
+    for name in ("Retriever", "PiiMasker", "PiiGuard", "guard_aliases", "cache_from_settings",
+                 "start_tracing"):  # fmt: skip
+        monkeypatch.setattr(service_module, name, MagicMock())
+    monkeypatch.setattr(service_module, "client_from_settings", client)
+    build_service(settings(api_llm_cache=on))
+    assert calls == [{"run": "api", "cache": on}]
