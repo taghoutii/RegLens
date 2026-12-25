@@ -27,10 +27,10 @@ Events, in this order:
 
 | Event | Data | When |
 | :--- | :--- | :--- |
-| `status` | `{"stage": "retrieve"}` then `{"stage": "generate"}` | a stage starts: `retrieve` = question masking, search, reranking and source choice; `generate` = the LLM call, the output PII guard and the grounding check |
+| `status` | `{"stage": "retrieve"}` then `{"stage": "generate"}` | a stage starts: `retrieve` = question masking, cache lookup, search, reranking and source choice; `generate` = the LLM call, the output PII guard and the grounding check (not sent on a cache hit) |
 | `sources` | `{"sources": [{"label", "id", "title", "ref"}]}` | once, after the answer has been checked: the sources the generator read (S1 to S5) |
 | `answer` | `{"text": "..."}` | one or more chunks of the checked answer; joined, they give the whole answer |
-| `done` | `{"refused_by", "grounded", "pii_masked", "latency_ms"}` | last event of a successful stream |
+| `done` | `{"refused_by", "grounded", "pii_masked", "cache", "latency_ms"}` | last event of a successful stream |
 | `error` | `{"message": "..."}` | replaces the rest at any point; the stream ends after it |
 
 Source fields: `label` (`S1`…`S5`, as cited in the answer), `id` (parent unit, for example
@@ -45,13 +45,24 @@ section for a policy: `DORA, Art. 19`, `INC-0010`, `PRV-003`, `POL-005, section 
 | `refused_by` | `null` (answered), `"model"` (the generator refused), `"guard"` (the grounding check replaced an answer that stated something its sources do not contain) |
 | `grounded` | `true` (the answer passed the grounding check), `false` (replaced by the check), `null` (the model refused: no check) |
 | `pii_masked` | personal data masked in the answer by the output guard, as spans per entity type (`{"PERSON": 1}`; types `PERSON`, `EMAIL_ADDRESS`, `PHONE_NUMBER`, `IBAN_CODE`, `API_KEY`); `{}` when nothing was masked or the answer is a refusal |
-| `latency_ms` | milliseconds per stage (`mask`, `embed`, `dense`, `sparse`, `fuse`, `pool`, `rerank`, `context`, `pii_guard`, `generate`) and `total`; `generate` includes `pii_guard` and the grounding check |
+| `cache` | `"hit"` (the stored answer of the same earlier question, sent again without search or LLM call), `"miss"` (answered by the pipeline, then stored), `"off"` (no cache for this question: turned off, Redis unreachable, or personal data masked in the question) |
+| `latency_ms` | milliseconds per stage (`mask`, `cache_lookup`, `embed`, `dense`, `sparse`, `fuse`, `pool`, `rerank`, `context`, `pii_guard`, `generate`, `cache_store`) and `total`; `generate` includes `pii_guard` and the grounding check; a stage that did not run is absent (a hit has `mask`, `cache_lookup` and `total`) |
 
 Personal data: the question is masked (Presidio, the same recognizers as the corpus) before
 retrieval and the LLM, and only the masked question is traced or logged. The answer is
 checked the same way before it is sent; each span found is replaced by its type in angle
 brackets (`<PERSON>`, `<EMAIL_ADDRESS>`) and the answer is still sent, with the counts in
 `pii_masked`.
+
+Answer cache (exact match): an answer (or a refusal) is reused only for the same question
+in the same language. Differences in case, spacing, punctuation and the writing of
+"Art." / "Article" are ignored; any other wording is a different question. The answer is
+reused only while the prompt, the model, the pipeline settings and the corpus are
+unchanged (entries expire after 24 hours by default). The lookup runs right after
+masking, so a hit does not wait for a question being processed.
+A hit sends the stored `sources`, answer, `refused_by`, `grounded` and `pii_masked`
+again. A question in which personal data was masked is never cached. If the cache is
+unavailable, questions are answered without it.
 
 A refusal is sent like an answer: the `answer` event carries the refusal sentence ("The
 corpus does not allow a conclusion on this question." / "Le corpus ne permet pas de
@@ -91,7 +102,7 @@ event: answer
 data: {"text":"and no later than 24 hours after detection [S1]."}
 
 event: done
-data: {"refused_by":null,"grounded":true,"pii_masked":{},"latency_ms":{"mask":9.1,"embed":610.2,"rerank":15800.4,"pii_guard":20.3,"generate":920.4,"total":17680.1}}
+data: {"refused_by":null,"grounded":true,"pii_masked":{},"cache":"miss","latency_ms":{"mask":9.1,"cache_lookup":1.2,"embed":610.2,"rerank":15800.4,"pii_guard":20.3,"generate":920.4,"cache_store":1.5,"total":17680.1}}
 ```
 
 ### Example: a refusal
@@ -110,7 +121,26 @@ event: answer
 data: {"text":"The corpus does not allow a conclusion on this question."}
 
 event: done
-data: {"refused_by":"model","grounded":null,"pii_masked":{},"latency_ms":{"total":17012.8}}
+data: {"refused_by":"model","grounded":null,"pii_masked":{},"cache":"miss","latency_ms":{"total":17012.8}}
+```
+
+### Example: a cache hit
+
+```
+event: status
+data: {"stage":"retrieve"}
+
+event: sources
+data: {"sources":[{"label":"S1","id":"dora#art-19","title":"DORA, Art. 19","ref":"DORA, Art. 19"}]}
+
+event: answer
+data: {"text":"The initial notification is due within 4 hours of classification "}
+
+event: answer
+data: {"text":"and no later than 24 hours after detection [S1]."}
+
+event: done
+data: {"refused_by":null,"grounded":true,"pii_masked":{},"cache":"hit","latency_ms":{"mask":8.8,"cache_lookup":1.5,"total":10.8}}
 ```
 
 ### Example: an error
@@ -128,5 +158,7 @@ data: {"message":"The language model could not be reached."}
 
 ## GET /api/v1/health
 
-`200` with `{"qdrant": true, "models": true}` when the Qdrant collection answers and the
-models are loaded; otherwise `503` with the same fields, the failing one `false`.
+`200` with `{"qdrant": true, "models": true, "cache": true}` when the Qdrant collection
+answers and the models are loaded; otherwise `503` with the same fields, the failing one
+`false`. `cache` is for information only (Redis answers and the cache is on): `false`
+never turns the status into a 503, since questions are then answered without the cache.

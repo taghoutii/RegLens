@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-25",
+  "name": "cache_hit_api",
+  "setup": "uvicorn on 127.0.0.1, real PII masker and Redis, cache filled with the stored golden answers; no retrieval model or LLM loaded",
+  "answer_files": [
+    "results/2026-12-15_generation_dev.json",
+    "results/2026-12-15_generation_test.json"
+  ],
+  "questions": 112,
+  "questions_not_cached_masked": 0,
+  "rounds": 3,
+  "states": {
+    "hit": 336
+  },
+  "client_end_to_end_ms": {
+    "median": 12.19,
+    "p95": 16.95,
+    "max": 39.83,
+    "n": 336
+  },
+  "server_ms": {
+    "mask": {
+      "median": 8.8,
+      "p95": 13.22,
+      "max": 16.7,
+      "n": 336
+    },
+    "cache_lookup": {
+      "median": 1.5,
+      "p95": 2.2,
+      "max": 4.9,
+      "n": 336
+    },
+    "total": {
+      "median": 10.8,
+      "p95": 15.4,
+      "max": 18.9,
+      "n": 336
+    }
+  }
+}

@@ -47,7 +47,8 @@ def create_app(service: AskService | None = None) -> FastAPI:
     async def health(request: Request) -> JSONResponse:
         svc: AskService | None = getattr(request.app.state, "service", None)
         status = HealthResponse(qdrant=svc is not None and await svc.qdrant_reachable(),
-                                models=svc is not None)  # fmt: skip
+                                models=svc is not None,
+                                cache=svc is not None and await svc.cache_reachable())  # fmt: skip
         code = 200 if status.qdrant and status.models else 503
         return JSONResponse(status.model_dump(), status_code=code)
 

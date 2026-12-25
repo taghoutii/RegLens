@@ -23,12 +23,13 @@ Question    hybrid search in Qdrant (dense + sparse, RRF) ─► cross-encoder r
             ─► grounding check
             (each step traced in Langfuse during a replay, when its keys are set)
 
-API         POST /api/v1/ask ─► mask PII in the question (Presidio) ─► the question
-            pipeline ─► mask PII in the answer ─► server-sent events: status, then
-            sources, the checked answer and done (or error); traced in Langfuse
+API         POST /api/v1/ask ─► mask PII in the question (Presidio) ─► exact-match
+            cache (Redis): a hit returns the stored answer ─► otherwise the question pipeline
+            ─► mask PII in the answer ─► store in the cache ─► server-sent events:
+            status, then sources, the checked answer and done (or error); traced in
+            Langfuse
 
-Planned     Next.js interface; Redis semantic cache; asynchronous ingestion
-            (Redis Streams)
+Planned     Next.js interface; asynchronous ingestion (Redis Streams)
 ```
 
 How a question is answered:
@@ -38,6 +39,7 @@ How a question is answered:
 - **Prompt:** answer only from the numbered sources, cite every factual sentence, check each condition of a rule separately, and answer in the question's language.
 - **Refusal:** when no source is relevant, the model replies with a fixed refusal sentence; no reranker score threshold is used.
 - **Grounding check:** an answer that states an article, a date, a percentage or a number with a unit that none of its sources contains is replaced by the refusal sentence.
+- **Answer cache (API):** exact match. A stored answer is reused only for the same question in the same language (case, spacing, punctuation and "Art." / "Article" ignored), under the same prompt, model, settings and corpus; entries expire after 24 hours. Semantic matching (a similarity threshold on bge-m3 vectors) was evaluated and rejected: one word changed in a long question barely moves its vector. Questions with masked personal data are not cached; without Redis the API answers without the cache.
 
 ## Corpus
 Listed in [`data/sources.yaml`](data/sources.yaml); raw files are not committed.
@@ -48,9 +50,9 @@ Listed in [`data/sources.yaml`](data/sources.yaml); raw files are not committed.
 | Internal records (synthetic) | Policies (EN + FR), ICT incident log, register of ICT providers, generated with fake personal data |
 
 ## Tech stack
-FastAPI · Pydantic v2 · Presidio · BAAI/bge-m3 · Qdrant · BAAI/bge-reranker-v2-m3 · Mistral (through OpenRouter) · Ragas · Langfuse (Cloud, EU) · Docker Compose · GitHub Actions
+FastAPI · Pydantic v2 · Presidio · BAAI/bge-m3 · Qdrant · BAAI/bge-reranker-v2-m3 · Mistral (through OpenRouter) · Redis 8 (answer cache) · Ragas · Langfuse (Cloud, EU) · Docker Compose · GitHub Actions
 
-Planned: Redis (the container already runs, unused so far) · Next.js
+Planned: Next.js
 
 ## Getting started (Windows, PowerShell)
 Requirements: Python 3.11, Docker Desktop.
@@ -104,6 +106,10 @@ python scripts/eval_generation.py --upload-dataset    # golden questions -> Lang
 python scripts/eval_generation.py --langfuse --check  # stored answers replayed from the cache
                                               # (no paid call) as a Langfuse experiment run
 
+python scripts/measure/cache_threshold.py    # semantic matching sweep on the dev cache pairs
+                                              # (--split test: held-out check; no LLM call)
+python scripts/measure/measure_cache_hit.py  # a cache hit through the API (needs Redis)
+
 python scripts/demo_search.py "When must a major ICT incident be notified?" --k 5
 python scripts/demo_search.py "failed authentication attempts" --rerank --lang en --type regulation
 python scripts/demo_search.py --interactive --rerank   # options fixed at start; empty line quits
@@ -113,7 +119,7 @@ Each chunk (context line + text) gets a bge-m3 dense and sparse vector; the coll
 Tracing is off by default. Set `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_HOST` in `.env` to turn it on for Langfuse replays (`eval_generation.py --langfuse`) and for API questions (`API_TRACING=false` keeps the API untraced); other evaluation runs are never traced. Each question becomes one trace with the retrieval steps, the chosen sources (ids and titles, not their text), the generator call (model, tokens, cost, cache hit) and the grounding check, scored with `refused_by` and `grounded`.
 
 ## API
-The API answers one question at a time as server-sent events; the contract is in [`docs/api_contract.md`](docs/api_contract.md). It loads bge-m3, the reranker and the spaCy models of the PII masker at startup, so it takes a minute or more on CPU before it answers, and needs Qdrant (`docker compose up -d`) and `OPENROUTER_API_KEY`. The question is masked before retrieval and the LLM, and personal data found in the answer is masked before it is sent (counted in `done.pii_masked`). With the Langfuse keys set, each question is traced with its masked text only.
+The API answers one question at a time as server-sent events; the contract is in [`docs/api_contract.md`](docs/api_contract.md). It loads bge-m3, the reranker and the spaCy models of the PII masker at startup, so it takes a minute or more on CPU before it answers, and needs Qdrant (`docker compose up -d`) and `OPENROUTER_API_KEY`; Redis is optional (exact-match answer cache; `CACHE_ENABLED=false` turns it off). The question is masked before retrieval and the LLM, and personal data found in the answer is masked before it is sent (counted in `done.pii_masked`). `done.cache` says whether the answer came from the cache (`hit`), was computed and stored (`miss`) or did not use it (`off`). With the Langfuse keys set, each question is traced with its masked text only, with a `cache_hit` score.
 
 ```powershell
 uvicorn reglens.api.app:app --port 8000      # Swagger: http://127.0.0.1:8000/docs
@@ -131,7 +137,7 @@ $body = '{"question": "When must a major ICT incident be notified?", "language":
 (Invoke-WebRequest -UseBasicParsing -Method Post -Uri http://127.0.0.1:8000/api/v1/ask `
   -ContentType "application/json; charset=utf-8" -Body ([System.Text.Encoding]::UTF8.GetBytes($body))).Content
 ```
-The answer arrives after the PII and grounding checks, as `status`, `sources`, `answer` and `done` events (or `error`); on CPU a question takes 20 to 40 s, mostly reranking.
+The answer arrives after the PII and grounding checks, as `status`, `sources`, `answer` and `done` events (or `error`); on CPU a question takes 20 to 40 s, mostly reranking; a cache hit skips the search and the LLM.
 
 Personal data is masked before anything derived is written. Sentence and chunk vectors are cached in `data/cache/`, so a rebuild only embeds new or changed text. Measurement scripts live in `scripts/measure/`; results are in [`results/EXPERIMENTS.md`](results/EXPERIMENTS.md).
 

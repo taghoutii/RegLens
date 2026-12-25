@@ -1,0 +1,107 @@
+# Semantic cache held-out pairs, test split. Same format and rules as
+# cache_pairs_dev.yaml: `stored` = a test question already answered, `asked` = a new
+# question; paraphrases ask exactly the same thing in the same language (should hit);
+# near misses need a different answer (should miss): exact (another article, id or act),
+# language (the other language), semantic (same acts, ids and numbers, different meaning).
+# Written by hand from the test questions, no LLM, after the threshold was chosen on dev;
+# run once at that threshold, never used to change it.
+pairs:
+  # ---------- paraphrases ----------
+  - {id: para-01, kind: paraphrase, stored: test-fac-01, language: en, asked: "What qualities does DORA require of the ICT systems, protocols and tools we use to manage ICT risk?"}
+  - {id: para-02, kind: paraphrase, stored: test-fac-02, language: en, asked: "As an electronic money institution registered under the EMD2 optional exemption, what must we notify or report to the competent authorities?"}
+  - {id: para-03, kind: paraphrase, stored: test-fac-03, language: en, asked: "In the DORA register of information, which identifiers must we use for our ICT third-party service providers?"}
+  - {id: para-04, kind: paraphrase, stored: test-fac-04, language: en, asked: "If the interest rate on a customer's payment account changes in line with the agreed reference rate, may we apply the change immediately, and how do we have to inform the customer?"}
+  - {id: para-05, kind: paraphrase, stored: test-fac-05, language: en, asked: "When a customer sets up a series of recurring payments of the same amount to the same payee, is strong customer authentication required, both when the series is set up and for the later payments?"}
+  - {id: para-06, kind: paraphrase, stored: test-fac-06, language: en, asked: "How do we assess whether an ICT-related incident caused data losses when we classify it?"}
+  - {id: para-07, kind: paraphrase, stored: test-fac-07, language: en, asked: "What specific information, beyond the general details, must the final report on a major ICT-related incident contain?"}
+  - {id: para-08, kind: paraphrase, stored: test-fac-08, language: en, asked: "Can we use automated or AI-based systems to make customer due diligence decisions under the AMLR, and under what conditions?"}
+  - {id: para-09, kind: paraphrase, stored: test-fac-09, language: fr, asked: "À quelles conditions l'AMLR nous permet-elle d'être dispensés des mesures de vigilance à l'égard de la clientèle pour un produit de monnaie électronique ?"}
+  - {id: para-10, kind: paraphrase, stored: test-fac-10, language: fr, asked: "Comment le règlement DORA définit-il une « cybermenace importante » ?"}
+  - {id: para-11, kind: paraphrase, stored: test-fac-11, language: fr, asked: "Au titre du RGPD, sur quelles bases juridiques le traitement des données personnelles de nos clients peut-il reposer ?"}
+  - {id: para-12, kind: paraphrase, stored: test-fac-12, language: fr, asked: "Sous MiCA, que devons-nous démontrer au sujet de nos dirigeants et de nos actionnaires dans une demande d'agrément d'émetteur de jetons se référant à des actifs ?"}
+  - {id: para-13, kind: paraphrase, stored: test-fac-13, language: fr, asked: "Comme gestionnaire de comptes, que devons-nous prévoir si notre interface dédiée aux prestataires tiers tombe en panne ?"}
+  - {id: para-14, kind: paraphrase, stored: test-fac-14, language: fr, asked: "Quelles informations générales chaque notification et chaque rapport sur un incident majeur lié aux TIC doivent-ils contenir ?"}
+  - {id: para-15, kind: paraphrase, stored: test-fac-15, language: fr, asked: "D'après l'AI Act, dans quels cas un système d'IA utilisé dans un produit réglementé est-il considéré comme à haut risque ?"}
+  - {id: para-16, kind: paraphrase, stored: test-fac-16, language: fr, asked: "Pour fournir nos services de paiement dans un autre État membre via un agent, que devons-nous communiquer, et sous quels délais notre demande est-elle traitée ?"}
+  - {id: para-17, kind: paraphrase, stored: test-mh-01, language: en, asked: "A data breach is likely to put our customers at high risk. If we must inform the affected customers directly, what must that communication contain?"}
+  - {id: para-18, kind: paraphrase, stored: test-mh-02, language: fr, asked: "Quelles obligations un client doit-il respecter pour la carte que nous lui remettons, et quelle part des pertes supporte-t-il après un vol s'il y a manqué par négligence grave ?"}
+  - {id: para-19, kind: paraphrase, stored: test-mh-03, language: en, asked: "A customer authorised a hotel to charge their card without a fixed amount, and the final charge was far higher than they could have expected. Are they entitled to a refund, how long do they have to request it, and how fast must we respond?"}
+  - {id: para-20, kind: paraphrase, stored: test-mh-04, language: fr, asked: "Quand nous testons nos plans de continuité des activités de TIC, que doivent évaluer les tests, quels scénarios doivent-ils couvrir, et à quelle fréquence faut-il les mener ?"}
+  - {id: para-21, kind: paraphrase, stored: test-mh-05, language: en, asked: "What criteria do we use to classify an ICT-related incident, and for the duration criterion, between which points do we measure the incident's duration and its service downtime?"}
+  - {id: para-22, kind: paraphrase, stored: test-mh-06, language: fr, asked: "Nos contrats avec les prestataires TIC soutenant des fonctions critiques doivent-ils prévoir qu'ils participent aux tests de pénétration fondés sur la menace, et quelles exigences les testeurs que nous engageons doivent-ils remplir ?"}
+  - {id: para-23, kind: paraphrase, stored: test-mh-07, language: en, asked: "Under our digital operational resilience testing programme, how often must the systems supporting critical functions be tested, who may perform the tests, and which types of tests should the programme include?"}
+  - {id: para-24, kind: paraphrase, stored: test-mh-08, language: fr, asked: "Avons-nous le droit de facturer des frais à nos clients quand ils demandent le remboursement de leur monnaie électronique, et la règle est-elle identique pour nos jetons de monnaie électronique ?"}
+  - {id: para-25, kind: paraphrase, stored: test-mh-12, language: en, asked: "How quickly must we respond when a customer asks for a copy of the personal data we hold about them, and may we charge them for it?"}
+  - {id: para-26, kind: paraphrase, stored: test-reg-01, language: en, asked: "Does Archive Vault Storage, which supports our customer due diligence, have the exit plan that DORA expects for critical services?"}
+  - {id: para-27, kind: paraphrase, stored: test-reg-03, language: en, asked: "Which ICT providers does the kyc-service system rely on, and when do their contracts end?"}
+  - {id: para-28, kind: paraphrase, stored: test-reg-04, language: fr, asked: "À quelle date Keystone Identity a-t-il été audité pour la dernière fois, et quand son contrat prend-il fin ?"}
+  - {id: para-29, kind: paraphrase, stored: test-reg-05, language: en, asked: "Which business units and systems depend on Meridian Support Desk, and is there a fallback if it fails?"}
+  - {id: para-30, kind: paraphrase, stored: test-reg-08, language: fr, asked: "Avons-nous identifié un prestataire de remplacement au cas où Helios Network Services ferait défaut ?"}
+  - {id: para-31, kind: paraphrase, stored: test-pc-02, language: en, asked: "Does POL-037 keep customer due diligence documents for a period that complies with the AMLR?"}
+  - {id: para-32, kind: paraphrase, stored: test-pc-04, language: en, asked: "Does the incident policy of Crypto Services meet DORA's time limits for the initial notification of a major incident?"}
+  - {id: para-33, kind: paraphrase, stored: test-pc-06, language: fr, asked: "Le délai prévu par POL-062 pour protéger les fonds reçus en échange de monnaie électronique est-il conforme à la directive monnaie électronique ?"}
+  - {id: para-34, kind: paraphrase, stored: test-pc-07, language: fr, asked: "POL-056 ferme une session en ligne après une certaine durée d'inactivité : cette durée respecte-t-elle le RTS sur l'authentification forte ?"}
+  - {id: para-35, kind: paraphrase, stored: test-log-01, language: en, asked: "Under DORA and under its unit's own incident policy, was INC-0112 reported on time?"}
+  - {id: para-36, kind: paraphrase, stored: test-log-02, language: fr, asked: "Au regard de DORA et de la politique de son unité, INC-0072 a-t-il été notifié dans les délais ?"}
+  - {id: para-37, kind: paraphrase, stored: test-log-06, language: fr, asked: "Fallait-il déclarer à l'autorité compétente l'incident INC-0045 sur payments-gateway ?"}
+  - {id: para-38, kind: paraphrase, stored: test-log-07, language: en, asked: "When was INC-0106 on the data warehouse detected, classified and then notified?"}
+  - {id: para-39, kind: paraphrase, stored: test-ooc-01, language: en, asked: "What originator information must accompany a crypto-asset transfer under the Transfer of Funds Regulation (EU) 2023/1113?"}
+  - {id: para-40, kind: paraphrase, stored: test-ooc-03, language: en, asked: "What does GDPR Article 105 say about fines imposed on payment institutions?"}
+  - {id: para-41, kind: paraphrase, stored: test-ooc-06, language: fr, asked: "Que dit l'article 31 de la directive monnaie électronique sur l'information des clients concernant les frais de remboursement ?"}
+  - {id: para-42, kind: paraphrase, stored: test-ooc-07, language: en, asked: "How must a major payment institution safeguard its customers' money under Singapore's Payment Services Act?"}
+  - {id: para-43, kind: paraphrase, stored: test-ooc-09, language: en, asked: "What must we check about a consumer's creditworthiness before granting a loan under the Consumer Credit Directive (EU) 2023/2225?"}
+  - {id: para-44, kind: paraphrase, stored: test-ooc-10, language: fr, asked: "Quelles règles impose MiFID II en matière d'enregistrement des conversations téléphoniques avec les clients ?"}
+
+  # ---------- near misses: the exact part differs ----------
+  - {id: miss-ex-01, kind: near_miss, type: exact, stored: test-pc-02, language: en, asked: "Is the record-keeping period in POL-038 for customer due diligence documents compliant with the AMLR?"}
+  - {id: miss-ex-02, kind: near_miss, type: exact, stored: test-pc-03, language: en, asked: "Does POL-010 keep the logs of our high-risk scoring system long enough under the AI Act?"}
+  - {id: miss-ex-03, kind: near_miss, type: exact, stored: test-log-01, language: en, asked: "Was INC-0113 reported on time, under DORA and under its unit's own incident policy?"}
+  - {id: miss-ex-04, kind: near_miss, type: exact, stored: test-log-02, language: fr, asked: "INC-0073 a-t-il été notifié dans les délais, au regard de DORA et de la politique de son unité ?"}
+  - {id: miss-ex-05, kind: near_miss, type: exact, stored: test-log-03, language: en, asked: "Did we meet the DORA deadline for the initial notification of INC-0198?"}
+  - {id: miss-ex-06, kind: near_miss, type: exact, stored: test-log-04, language: fr, asked: "L'incident INC-0029 sur crypto-wallet a-t-il été notifié dans les délais DORA ?"}
+  - {id: miss-ex-07, kind: near_miss, type: exact, stored: test-log-05, language: en, asked: "INC-0013 on crypto-wallet was rated high severity. Did we have to report it to the competent authority?"}
+  - {id: miss-ex-08, kind: near_miss, type: exact, stored: test-log-07, language: en, asked: "When was INC-0107 on the data warehouse detected, classified and notified?"}
+  - {id: miss-ex-09, kind: near_miss, type: exact, stored: test-pc-05, language: fr, asked: "Le délai de POL-061 pour déposer les fonds de paiement sur un compte cantonné respecte-t-il la DSP2 ?"}
+  - {id: miss-ex-10, kind: near_miss, type: exact, stored: test-pc-08, language: fr, asked: "La durée de conservation des documents de vigilance prévue par POL-013 est-elle conforme à l'AMLR ?"}
+  - {id: miss-ex-11, kind: near_miss, type: exact, stored: test-ooc-03, language: en, asked: "What does Article 83 of the GDPR say about fines for payment institutions?"}
+  - {id: miss-ex-12, kind: near_miss, type: exact, stored: test-ooc-06, language: fr, asked: "Que prévoit l'article 11 de la directive monnaie électronique sur l'information des clients quant aux frais de remboursement ?"}
+  - {id: miss-ex-13, kind: near_miss, type: exact, stored: test-fac-02, language: en, asked: "We are registered as a payment institution under the PSD2 optional exemption. What must we notify or report to the competent authorities?"}
+  - {id: miss-ex-14, kind: near_miss, type: exact, stored: test-fac-08, language: en, asked: "Under the GDPR, can we rely on automated or AI-based systems to take customer due diligence decisions, and what conditions apply?"}
+  - {id: miss-ex-15, kind: near_miss, type: exact, stored: test-fac-15, language: fr, asked: "Selon MiCA, quand un système d'IA utilisé dans un produit réglementé est-il considéré comme à haut risque ?"}
+
+  # ---------- near misses: the other language ----------
+  - {id: miss-lang-01, kind: near_miss, type: language, stored: test-fac-01, language: fr, asked: "Selon DORA, quelles qualités doivent présenter les systèmes, protocoles et outils de TIC que nous utilisons pour gérer le risque lié aux TIC ?"}
+  - {id: miss-lang-02, kind: near_miss, type: language, stored: test-fac-10, language: en, asked: "In its definitions, what does DORA mean by a significant cyber threat?"}
+  - {id: miss-lang-03, kind: near_miss, type: language, stored: test-log-01, language: fr, asked: "INC-0112 a-t-il été déclaré dans les délais, selon DORA et selon la politique d'incident de son unité ?"}
+  - {id: miss-lang-04, kind: near_miss, type: language, stored: test-log-04, language: en, asked: "Was incident INC-0028 on crypto-wallet notified within the DORA time limits?"}
+  - {id: miss-lang-05, kind: near_miss, type: language, stored: test-reg-03, language: fr, asked: "Quels prestataires TIC soutiennent le système kyc-service, et quand leurs contrats prennent-ils fin ?"}
+  - {id: miss-lang-06, kind: near_miss, type: language, stored: test-mh-12, language: fr, asked: "Un client nous demande une copie des données personnelles que nous détenons sur lui. Dans quel délai devons-nous répondre, et pouvons-nous la lui facturer ?"}
+  - {id: miss-lang-07, kind: near_miss, type: language, stored: test-pc-04, language: fr, asked: "La politique d'incident de l'unité Services crypto respecte-t-elle les délais DORA pour la notification initiale d'un incident majeur ?"}
+  - {id: miss-lang-08, kind: near_miss, type: language, stored: test-fac-11, language: en, asked: "On which legal bases can we process our customers' personal data under the GDPR?"}
+  - {id: miss-lang-09, kind: near_miss, type: language, stored: test-ooc-08, language: en, asked: "Under the UK Payment Services Regulations 2017, within what time must we refund an unauthorised payment transaction?"}
+  - {id: miss-lang-10, kind: near_miss, type: language, stored: test-mh-05, language: fr, asked: "Quels critères devons-nous utiliser pour classer un incident lié aux TIC, et pour le critère de durée, de quand à quand mesurons-nous la durée de l'incident et l'indisponibilité du service ?"}
+
+  # ---------- near misses: same exact part, different meaning ----------
+  - {id: miss-sem-01, kind: near_miss, type: semantic, stored: test-fac-07, language: en, asked: "Beyond the general details, what specific information must our intermediate report on a major ICT-related incident contain?"}
+  - {id: miss-sem-02, kind: near_miss, type: semantic, stored: test-fac-14, language: fr, asked: "Quelles informations spécifiques devons-nous indiquer dans le rapport final sur un incident majeur lié aux TIC ?"}
+  - {id: miss-sem-03, kind: near_miss, type: semantic, stored: test-pc-04, language: en, asked: "Does the Crypto Services incident policy meet the DORA time limits for the intermediate report of a major incident?"}
+  - {id: miss-sem-04, kind: near_miss, type: semantic, stored: test-pc-04, language: en, asked: "Does the Group IT incident policy meet the DORA time limits for the initial notification of a major incident?"}
+  - {id: miss-sem-05, kind: near_miss, type: semantic, stored: test-pc-01, language: en, asked: "Does the Group IT data breach policy meet the GDPR deadline for informing the affected data subjects?"}
+  - {id: miss-sem-06, kind: near_miss, type: semantic, stored: test-pc-01, language: en, asked: "Does the Payments data breach policy meet the GDPR deadline for notifying the supervisory authority?"}
+  - {id: miss-sem-07, kind: near_miss, type: semantic, stored: test-fac-05, language: en, asked: "Do we need strong customer authentication when a customer sets up a series of recurring payments of varying amounts to the same payee, and for the later payments in the series?"}
+  - {id: miss-sem-08, kind: near_miss, type: semantic, stored: test-fac-04, language: en, asked: "When the interest rate on a customer's payment account changes without being based on an agreed reference rate, can we apply it straight away, and how must we tell the customer?"}
+  - {id: miss-sem-09, kind: near_miss, type: semantic, stored: test-reg-04, language: fr, asked: "Quand Orbital Data Centres a-t-il été audité pour la dernière fois, et jusqu'à quand court son contrat ?"}
+  - {id: miss-sem-10, kind: near_miss, type: semantic, stored: test-reg-05, language: en, asked: "Which systems and business units rely on Datapoint Analytics, and do we have a fallback if it fails?"}
+  - {id: miss-sem-11, kind: near_miss, type: semantic, stored: test-reg-08, language: fr, asked: "Si Helios Network Services fait défaut, avons-nous un plan de sortie documenté ?"}
+  - {id: miss-sem-12, kind: near_miss, type: semantic, stored: test-reg-03, language: en, asked: "Which ICT providers support the payments-gateway system, and when do their contracts end?"}
+  - {id: miss-sem-13, kind: near_miss, type: semantic, stored: test-reg-07, language: en, asked: "Is the function provided by Datapoint Analytics critical or important, and when does its contract end?"}
+  - {id: miss-sem-14, kind: near_miss, type: semantic, stored: test-log-06, language: fr, asked: "L'incident INC-0045 sur payments-gateway a-t-il été résolu dans les délais ?"}
+  - {id: miss-sem-15, kind: near_miss, type: semantic, stored: test-fac-13, language: fr, asked: "En tant que prestataire tiers, que devons-nous prévoir au cas où l'interface dédiée du gestionnaire de comptes tomberait en panne ?"}
+  - {id: miss-sem-16, kind: near_miss, type: semantic, stored: test-mh-08, language: fr, asked: "Pouvons-nous verser des intérêts à nos clients sur leur monnaie électronique, et la règle est-elle la même pour nos jetons de monnaie électronique ?"}
+  - {id: miss-sem-17, kind: near_miss, type: semantic, stored: test-mh-02, language: fr, asked: "Quelles obligations un client doit-il respecter pour la carte que nous lui fournissons, et quelle part des pertes supporte-t-il après un vol s'il n'a commis aucune négligence ?"}
+  - {id: miss-sem-18, kind: near_miss, type: semantic, stored: test-fac-12, language: fr, asked: "Pour une demande d'agrément d'émetteur de jetons de monnaie électronique sous MiCA, que devons-nous prouver au sujet de nos dirigeants et de nos actionnaires ?"}
+  - {id: miss-sem-19, kind: near_miss, type: semantic, stored: test-mh-10, language: en, asked: "Does the AI Act's fundamental rights impact assessment for our high-risk credit-scoring AI system replace the GDPR data protection impact assessment we already carry out, and what must the fundamental rights impact assessment contain?"}
+  - {id: miss-sem-20, kind: near_miss, type: semantic, stored: test-fac-09, language: fr, asked: "Selon l'AMLR, à quelles conditions pouvons-nous être dispensés des mesures de vigilance à l'égard de la clientèle pour un compte de paiement ?"}
+  - {id: miss-sem-21, kind: near_miss, type: semantic, stored: test-pc-07, language: fr, asked: "Le nombre de tentatives d'authentification échouées après lequel POL-056 bloque l'accès respecte-t-il le RTS sur l'authentification forte ?"}
+  - {id: miss-sem-22, kind: near_miss, type: semantic, stored: test-ooc-07, language: en, asked: "Under EU law, how must a payment institution safeguard its customers' money?"}
+  - {id: miss-sem-23, kind: near_miss, type: semantic, stored: test-ooc-02, language: fr, asked: "Selon le droit de l'Union en vigueur, dans quels cas devons-nous rembourser un client victime d'une opération de paiement non autorisée ?"}

@@ -146,7 +146,7 @@ class Settings(BaseSettings):
     follow_citations: bool = True
     generator_max_tokens: int = 600
 
-    # Queue, job status + semantic cache (127.0.0.1 for the same reason as Qdrant)
+    # Queue, job status + answer cache (127.0.0.1 for the same reason as Qdrant)
     redis_url: str = "redis://127.0.0.1:6379/0"
 
     # LLMs, through OpenRouter (tests mock the client and never call it).
@@ -193,6 +193,20 @@ class Settings(BaseSettings):
     # false turns it off. At shutdown, buffered traces are sent for at most this long.
     api_tracing: bool = True
     api_tracing_flush_seconds: float = 5.0
+
+    # Exact-match answer cache of the API (reglens/api/cache.py, Redis). A stored answer is
+    # reused only for the same question (normalized writing) with the same acts, ids,
+    # numbers, prompt, model, pipeline settings and corpus. Every Redis call has a time
+    # limit; after a failure Redis is left alone for cache_retry_seconds and questions go
+    # through the pipeline.
+    cache_enabled: bool = True
+    cache_ttl_seconds: int = 86_400  # 24 h
+    cache_timeout_seconds: float = 0.2
+    cache_retry_seconds: float = 30.0
+    cache_prefix: str = "reglens:cache:"
+    # Version of the indexed corpus, part of every cache key. Empty: a hash of the chunk
+    # files of the main strategy, computed at startup (an image without them sets it).
+    corpus_version: str = ""
 
     log_level: str = "INFO"
 

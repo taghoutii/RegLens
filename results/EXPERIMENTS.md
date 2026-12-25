@@ -90,6 +90,63 @@ is not in the sources, but is counted as answered because it is not the refusal 
 
 Values are dev → test.
 
+## Answer cache
+
+The API cache matches exact questions only: the same question in the same language (case,
+spacing, punctuation and "Art." / "Article" ignored) with the same acts, ids, numbers,
+prompt, model, settings and corpus. Semantic matching was calibrated and rejected (below).
+
+**Hit time through the API.** File: `2026-12-25_cache_hit_api.json`. uvicorn on
+127.0.0.1 with the real PII masker and Redis, the cache filled with the stored answers of
+the 112 golden questions (dev + test), each asked 3 times over HTTP (336 requests, all
+hits, 0 questions left out for masked personal data); no retrieval model or LLM loaded,
+since a hit never reaches them.
+
+| Hit (ms) | Median | P95 | Max |
+| :--- | ---: | ---: | ---: |
+| Client, request to the last byte of the stream | 12.19 | 16.95 | 39.83 |
+| Server total (`done.latency_ms.total`) | 10.8 | 15.4 | 18.9 |
+| Masking the question | 8.8 | 13.22 | 16.7 |
+| Cache lookup (Redis GET) | 1.5 | 2.2 | 4.9 |
+
+**Semantic matching, the rejected design.** Files: `2026-12-25_cache_threshold_dev.json`
+(sweep), `2026-12-25_cache_threshold_test.json` (held-out check at the chosen threshold,
+run once). A hit needed the same exact part (acts, ids, numbers, language, versions) and a
+bge-m3 cosine similarity of at least the threshold. Pairs written by hand from the golden
+questions of each split, no LLM: `data/golden_set/cache_pairs_dev.yaml`,
+`cache_pairs_test.yaml`; the test pairs were written after the threshold was chosen on dev.
+(`2026-12-23_cache_threshold_dev.json` predates the removal of two dev pairs that might not
+need a different answer.)
+
+| Split | Paraphrases (answers / refusals) | Near misses (exact / language / semantic) | Threshold |
+| :--- | :--- | :--- | :--- |
+| Dev | 43 (36 / 7) | 50 (17 / 10 / 23) | sweep 0.80-0.995 |
+| Test | 44 (38 / 6) | 48 (15 / 10 / 23) | 0.98 only |
+
+| At 0.98 | Dev | Test |
+| :--- | ---: | ---: |
+| Paraphrase hit rate, all | 0.488 | 0.682 |
+| Paraphrase hit rate, answers / refusals | 0.417 / 0.857 | 0.658 / 0.833 |
+| Wrong hits, all | 0 / 50 | 2 / 48 (0.042) |
+| Wrong hits: exact / language / semantic | 0 / 0 / 0 | 0 / 0 / 2 (0.087) |
+| Highest near-miss similarity with the same exact part | 0.9615 | 0.9928 |
+
+Dev sweep: wrong hits 3 at 0.95, 2 at 0.96, 0 from 0.97; the threshold was the lowest
+value with 0 wrong hits (0.97) plus 0.01. On the held-out pairs two near misses hit at
+0.993: the assessment whose content is asked, DPIA → FRIA (test-mh-10, 0.9927), and "of
+the same amount" → "of varying amounts" (test-fac-05, 0.9928). One word changed in a long
+question barely moves its vector, so no threshold separates such pairs from paraphrases;
+for compliance answers the cache matches exact questions only. A hit rate on paraphrases
+is therefore not a target; the hit rate of real traffic is the `cache_hit` score in
+Langfuse.
+
+**How it is computed.** Each question is masked, keyed (exact part) and embedded (bge-m3
+dense) as in the API; a pair hits when the exact parts are equal and the cosine similarity
+is at least the threshold. Hit rate = paraphrases that hit / paraphrases; wrong-hit rate =
+near misses that hit / near misses. The pool check (every question of the split stored,
+the nearest entry with the same exact part looked up) gave no paraphrase hit on another
+entry.
+
 ## Decisions
 
 | Change | Result (dev) | Decision | File |
@@ -101,6 +158,7 @@ Values are dev → test.
 | Citation following | Multi-hop source recall 0.563 → 0.688; points covered 0.799 → 0.849 | Adopted | `ablations/2026-12-02_*_dev_citations.json` vs `ablations/2026-12-02_*_dev.json` |
 | Fair context packing | Verdicts 9/9, but points covered 0.906 → 0.890, Faithfulness 0.911 → 0.890 | Rejected | `ablations/2026-12-02_*_dev_packing.json` |
 | Grounding check | Replaced 3 invented out-of-corpus answers, no answer with evidence | Adopted | `2026-12-15_generation_dev.json` |
+| Cache matching: semantic (threshold 0.98) vs exact | Semantic: 0/50 wrong hits on dev, 2/48 on held-out test pairs (one-word swaps at 0.993) | Exact match only | `2026-12-25_cache_threshold_dev.json`, `2026-12-25_cache_threshold_test.json` |
 
 ## How each measure is computed
 
@@ -125,6 +183,8 @@ Values are dev → test.
 - **Small n:** 4 to 8 questions per template category; dev was used for tuning and is optimistic.
 - **Prompt injection:** prompt rule 7 (sources are data, not instructions) is untested.
 - **Masking in the API:** the reference filter was built on one dev answer; other abbreviations read as names would still be masked (in a question, retrieval would then miss them; in an answer, it is still sent). Names are found by spaCy NER, so an unusual name can pass.
+- **Cache, exact match:** only the same question hits (writing differences aside), so a reworded question goes through the whole pipeline; semantic matching was rejected because one word changed in a long question barely moves its vector (dev margin 0.019 at 0.98; 2 of 48 held-out near misses hit). The calibration pairs were written by hand, about 45 per split.
+- **Cache, other limits:** a question with masked personal data is never cached; "Velora Fintech" is masked as a person name in English (questions and corpus), so English questions naming the company are never cached; the corpus version hashes the chunk files on disk, not what Qdrant holds.
 - **API startup:** the PII masker's spaCy models load at startup with bge-m3 and the reranker, so the API takes longer before it answers.
 
 ## Latency and judge agreement
