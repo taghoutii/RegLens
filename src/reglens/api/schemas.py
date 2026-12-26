@@ -22,8 +22,9 @@ class AskRequest(BaseModel):
 
 
 class StatusEvent(BaseModel):
-    """A pipeline stage has started: retrieve (question masking, search, rerank, source
-    choice) or generate (the LLM call, the output PII guard and the grounding check)."""
+    """A pipeline stage has started: retrieve (question masking, cache lookup, search,
+    rerank, source choice) or generate (the LLM call, the output PII guard and the
+    grounding check)."""
 
     model_config = STRICT
     stage: Stage
@@ -35,6 +36,8 @@ class SourceItem(BaseModel):
     id: str  # parent unit, e.g. "dora#art-19", "incident_log#INC-0010"
     title: str  # e.g. "DORA, Art. 19", "POL-005 — 3. Reporting of major incidents"
     ref: str  # the act and article, or the record id: "DORA, Art. 19", "INC-0010"
+    text: str  # the passage exactly as the generator read it (masked, like the corpus)
+    excerpt: bool  # True when the passage is part of its unit, not the whole of it
 
 
 class SourcesEvent(BaseModel):

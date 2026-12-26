@@ -10,7 +10,7 @@ is the one the API uses.
 Usage (repository root, virtual environment active; `docker compose up -d` for the
 lookup timing, optional):
     python scripts/measure/cache_threshold.py               # dev: the sweep
-    python scripts/measure/cache_threshold.py --split test  # held-out check, threshold in use
+    python scripts/measure/cache_threshold.py --split test  # held-out check at 0.98
 
 Input: data/golden_set/cache_pairs_<split>.yaml (paraphrases that should hit, near misses
 that should miss) and the golden questions of the split. Each question goes through the API's steps:

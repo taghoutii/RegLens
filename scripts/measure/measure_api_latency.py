@@ -49,11 +49,10 @@ from reglens.evaluation.api_latency import (
     kpis,
     llm_calls,
     read_events,
-    stats,
     summarize_events,
 )
 from reglens.evaluation.golden_set import Question, load
-from reglens.evaluation.results import add_split_argument, write_result
+from reglens.evaluation.results import add_split_argument, timing_stats, write_result
 
 # Measurement constants: the client time limit (above the server's 120 s limit per
 # question, so the server's error event arrives first) and the server's budget message.
@@ -158,11 +157,11 @@ def main() -> int:
         "refused": group_stats(by["refused"]),
         "pairs": {
             "n": len(pairs),
-            "first_status_ms": stats([p[k]["first_status"] for p in pairs
+            "first_status_ms": timing_stats([p[k]["first_status"] for p in pairs
                                       for k in ("first", "second")
                                       if p[k]["first_status"] is not None]),
-            "first_total_ms": stats([p["first"]["total"] for p in pairs]),
-            "second_total_ms": stats([p["second"]["total"] for p in pairs]),
+            "first_total_ms": timing_stats([p["first"]["total"] for p in pairs]),
+            "second_total_ms": timing_stats([p["second"]["total"] for p in pairs]),
             "per_pair": pairs,
         },
         "llm_calls": llm_calls(settings.llm_log_file, since),

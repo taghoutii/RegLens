@@ -22,9 +22,9 @@ from reglens.evaluation.api_latency import (
     kpis,
     llm_calls,
     read_events,
-    stats,
     summarize_events,
 )
+from reglens.evaluation.results import timing_stats
 
 
 def ticking(*seconds: float) -> Iterator[float]:
@@ -93,12 +93,12 @@ def test_an_error_event_or_a_stream_without_done_is_an_error() -> None:
     assert (r["outcome"], r["error"]) == ("error", "stream ended without done")
 
 
-def test_stats_p95_stays_within_the_values_and_handles_tiny_lists() -> None:
-    s = stats([float(v) for v in range(1, 101)])
+def test_timing_stats_p95_stays_within_the_values_and_handles_tiny_lists() -> None:
+    s = timing_stats([float(v) for v in range(1, 101)])
     assert (s["median"], s["max"], s["n"]) == (50.5, 100.0, 100)
     assert s["p95"] is not None and 95.0 <= s["p95"] <= 96.0
-    assert stats([7.0]) == {"median": 7.0, "p95": 7.0, "max": 7.0, "n": 1}
-    assert stats([]) == {"median": None, "p95": None, "max": None, "n": 0}
+    assert timing_stats([7.0]) == {"median": 7.0, "p95": 7.0, "max": 7.0, "n": 1}
+    assert timing_stats([]) == {"median": None, "p95": None, "max": None, "n": 0}
 
 
 def test_first_status_kpi_counts_errors_and_the_total_leaves_them_out() -> None:

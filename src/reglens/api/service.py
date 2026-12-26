@@ -109,7 +109,8 @@ def checked(result: Answer) -> StoredAnswer:
         refused_by = "model" if result.refused_by == "model" else "guard"
     # the grounding check runs only on an answer, not on a model refusal
     grounded = None if refused_by == "model" else refused_by is None
-    sources = [SourceItem(label=s.label, id=s.parent_id, title=s.title, ref=source_ref(s))
+    sources = [SourceItem(label=s.label, id=s.parent_id, title=s.title, ref=source_ref(s),
+                          text=s.text, excerpt=s.title.endswith(EXCERPT))
                for s in result.sources]  # fmt: skip
     return StoredAnswer(text=result.text, sources=sources, refused_by=refused_by,
                         grounded=grounded, pii_masked=result.pii_masked)  # fmt: skip

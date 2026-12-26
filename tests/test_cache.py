@@ -28,7 +28,8 @@ ALIASES = {"DORA": "dora", "2022/2554": "dora", "PSD2": "psd2", "2015/2366": "ps
 KEY = ExactKey(ALIASES, "v1")
 ANSWER = StoredAnswer(text="Within 4 hours [S1].", refused_by=None, grounded=True,
                       sources=[SourceItem(label="S1", id="dora#art-19", title="DORA, Art. 19",
-                                          ref="DORA, Art. 19")],
+                                          ref="DORA, Art. 19", text="Within 4 hours.",
+                                          excerpt=False)],
                       pii_masked={})  # fmt: skip
 
 
@@ -233,6 +234,16 @@ def test_a_stored_answer_hits_with_the_same_key_only() -> None:
 def test_an_unreadable_entry_is_a_miss() -> None:
     redis = FakeRedis()
     redis.data["reglens:cache:k"] = b"{not json"
+    assert asyncio.run(ExactCache(redis, settings(), KEY).lookup("k")).state == "miss"
+
+
+def test_an_entry_stored_without_the_passages_is_a_miss() -> None:
+    old = ANSWER.model_dump()
+    for source in old["sources"]:
+        del source["text"], source["excerpt"]
+    redis = FakeRedis()
+    redis.data["reglens:cache:k"] = json.dumps({"question": "q", "answer": old, "created": 0})\
+        .encode()  # fmt: skip
     assert asyncio.run(ExactCache(redis, settings(), KEY).lookup("k")).state == "miss"
 
 

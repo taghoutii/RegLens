@@ -39,6 +39,10 @@ data/ground_truth/**
 # --- Frontend ---
 node_modules/
 .next/
+next-env.d.ts
+*.tsbuildinfo
+frontend/coverage/
+frontend/out/
 
 # --- IDE / OS ---
 .vscode/

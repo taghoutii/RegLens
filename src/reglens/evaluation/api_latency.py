@@ -5,11 +5,12 @@ imports it.
 """
 
 import json
-import statistics
 from collections.abc import Callable, Iterable, Iterator
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+
+from reglens.evaluation.results import timing_stats
 
 # Measurement constants: the latency KPI limits (first status event P95 < 800 ms; total
 # P95 < 3.5 s, a target for GPU hardware) and the client times reported per stream.
@@ -64,24 +65,14 @@ def summarize_events(events: list[TimedEvent]) -> dict[str, Any]:
     }  # fmt: skip
 
 
-def stats(values: list[float]) -> dict[str, float | None]:
-    """Median, P95 (inclusive quantiles: never above the maximum), max and n; with fewer
-    than two values, the value itself (None when there is none)."""
-    if len(values) < 2:
-        v = values[0] if values else None
-        return {"median": v, "p95": v, "max": v, "n": len(values)}
-    return {"median": round(statistics.median(values), 1),
-            "p95": round(statistics.quantiles(values, n=20, method="inclusive")[-1], 1),
-            "max": round(max(values), 1), "n": len(values)}  # fmt: skip
-
-
 def group_stats(records: list[dict[str, Any]]) -> dict[str, Any]:
     """Client times and server stages of the records (those without an error)."""
     ok = [r for r in records if r["outcome"] != "error"]
     stages = sorted({s for r in ok for s in r["server_ms"]})
     return {
-        "client_ms": {t: stats([r[t] for r in ok if r[t] is not None]) for t in CLIENT_TIMES},
-        "server_ms": {s: stats([r["server_ms"][s] for r in ok if s in r["server_ms"]])
+        "client_ms": {t: timing_stats([r[t] for r in ok if r[t] is not None])
+                      for t in CLIENT_TIMES},
+        "server_ms": {s: timing_stats([r["server_ms"][s] for r in ok if s in r["server_ms"]])
                       for s in stages},
     }  # fmt: skip
 
@@ -89,8 +80,9 @@ def group_stats(records: list[dict[str, Any]]) -> dict[str, Any]:
 def kpis(records: list[dict[str, Any]]) -> dict[str, Any]:
     """First status event: every stream that got one, errors included (it is sent before
     any work); total: questions without an error."""
-    first = stats([r["first_status"] for r in records if r["first_status"] is not None])["p95"]
-    total = stats([r["total"] for r in records if r["outcome"] != "error"])["p95"]
+    firsts = [r["first_status"] for r in records if r["first_status"] is not None]
+    first = timing_stats(firsts)["p95"]
+    total = timing_stats([r["total"] for r in records if r["outcome"] != "error"])["p95"]
     return {
         "first_status_p95": {"value_ms": first, "limit_ms": FIRST_STATUS_P95_MS,
                              "met": first is not None and first < FIRST_STATUS_P95_MS},

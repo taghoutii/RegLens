@@ -1,0 +1,114 @@
+.header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.inner {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 14px 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.rule {
+  flex: none;
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+}
+.tagline {
+  font-size: 14px;
+  color: var(--muted);
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.service {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--error-soft);
+  color: var(--error);
+  font-size: 13px;
+}
+.service::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.service[data-ready="true"] {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.languages {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--radius-control);
+  background: var(--neutral);
+}
+.languages button {
+  position: relative;
+  height: 32px;
+  min-width: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.languages button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.newQuestion {
+  position: relative;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+/* 44 px touch targets around controls drawn at 32 and 40 px. */
+.languages button::after,
+.newQuestion::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+.newQuestion::after {
+  inset: -3px 0;
+}
+@media (max-width: 640px) {
+  .inner {
+    padding: 14px 16px;
+  }
+}

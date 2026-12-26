@@ -6,6 +6,8 @@ Usage (repository root, virtual environment active, `docker compose up -d`):
     python scripts/eval_retrieval.py --strategy recursive   # a baseline, in its own
                                                             # collection reglens_recursive
     python scripts/eval_retrieval.py --pool 10    # rerank pool of 10 instead of 20
+    python scripts/eval_retrieval.py --sparse-only   # lexical baseline: bge-m3 sparse
+                                                     # search alone, no reranker
 
 For every question with evidence: Recall@5, @10, @20 and MRR@10 for each configuration,
 per category and overall (see reglens/evaluation/retrieval_metrics.py). Out-of-corpus
@@ -18,7 +20,9 @@ itself, so it would repeat Recall@10). Source recall: share of
 the evidence among the sources the generator would receive (same selection, no LLM call).
 Writes results/<date>_retrieval_<split>.json (main strategy, pool of 20); an alternative
 configuration writes to results/ablations/: <date>_retrieval_<split>_<strategy>.json
-(another strategy), with the suffix _pool10 for a pool of 10. The golden set is checked
+(another strategy), with the suffix _pool10 for a pool of 10 and _sparse for the lexical
+baseline (bge-m3 sparse vectors alone: learned lexical weights, in place of BM25; no
+reranker, so no source recall or reranker scores). The golden set is checked
 against the main strategy's chunks. Every strategy is scored by chunk label
 (parent_id), which also drives citations and parent expansion; evidence with no chunk
 labelled with it in a baseline counts as not found and is listed in the result file.
@@ -90,12 +94,16 @@ def main() -> int:
     add_split_argument(parser)
     parser.add_argument("--strategy", choices=STRATEGIES, default=MAIN_STRATEGY)
     parser.add_argument("--pool", type=int, choices=[10, 20], default=20)
+    parser.add_argument("--sparse-only", action="store_true",
+                        help="lexical baseline: sparse search alone, no reranker")  # fmt: skip
     args = parser.parse_args()
+    configs = ("sparse",) if args.sparse_only else CONFIGS
     if args.pool == 10:
         settings = settings.model_copy(update=POOL_10)
     name = result_name(args.split, args.strategy) + ("" if args.pool == 20 else "_pool10")
-    # a baseline strategy or another pool is an alternative configuration: results/ablations/
-    ablation = args.strategy != MAIN_STRATEGY or args.pool != 20
+    name += "_sparse" if args.sparse_only else ""
+    # a baseline (strategy, pool or sparse only) is an alternative configuration: ablations/
+    ablation = args.strategy != MAIN_STRATEGY or args.pool != 20 or args.sparse_only
     out_dir = settings.ablations_dir if ablation else settings.results_dir
     logging.basicConfig(level=settings.log_level, format="%(levelname)-7s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
@@ -120,8 +128,8 @@ def main() -> int:
         logger.warning("%s: no %s chunk labelled %s (counted as not found)",
                        u["id"], args.strategy, u["parent_id"])  # fmt: skip
 
-    retriever = Retriever(settings, rerank=True, strategy=args.strategy)
-    rows: dict[str, dict[str, list[dict[str, float]]]] = {c: defaultdict(list) for c in CONFIGS}
+    retriever = Retriever(settings, rerank=not args.sparse_only, strategy=args.strategy)
+    rows: dict[str, dict[str, list[dict[str, float]]]] = {c: defaultdict(list) for c in configs}
     per_question: list[dict[str, Any]] = []
     source_rows: dict[str, list[float]] = defaultdict(list)
     links = IncidentLinks(
@@ -133,6 +141,19 @@ def main() -> int:
     acts = (citation_acts(load_corpus(settings.sources_file))
             if settings.follow_citations else None)  # fmt: skip
     for i, q in enumerate(questions, 1):
+        if args.sparse_only:
+            sparse = retriever.search(q.question, mode="sparse", k=K)
+            record_sparse: dict[str, Any] = {"id": q.id, "category": q.category,
+                                             "language": q.language}  # fmt: skip
+            evidence = {(e.doc_id, e.parent_id) for e in q.evidence}
+            if evidence:
+                m = metrics(items(sparse.hits), evidence, recall_20=True)
+                rows["sparse"][q.category].append(m)
+                rows["sparse"]["all"].append(m)
+                record_sparse["sparse"] = {k: round(v, 3) for k, v in m.items()}
+            per_question.append(record_sparse)
+            logger.info("%2d/%d %s", i, len(questions), q.id)
+            continue
         dense = retriever.search(q.question, mode="dense", k=K)
         hybrid = retriever.search(q.question, mode="hybrid", k=K, rerank=True)
         plain = hybrid.hybrid or []
@@ -171,11 +192,12 @@ def main() -> int:
                     record["top_rerank_score"])  # fmt: skip
 
     results = {c: {cat: summarize(r) | {"n": len(r)} for cat, r in sorted(rows[c].items())}
-               for c in CONFIGS}  # fmt: skip
+               for c in configs}  # fmt: skip
     source_recall = {cat: {"score": round(statistics.mean(v), 4), "n": len(v)}
                      for cat, v in sorted(source_rows.items())}  # fmt: skip
-    ooc = [r["top_rerank_score"] for r in per_question if r["category"] == "out_of_corpus"]
-    inc = [r["top_rerank_score"] for r in per_question if r["category"] != "out_of_corpus"]
+    scored = [r for r in per_question if "top_rerank_score" in r]  # none when sparse only
+    ooc = [r["top_rerank_score"] for r in scored if r["category"] == "out_of_corpus"]
+    inc = [r["top_rerank_score"] for r in scored if r["category"] != "out_of_corpus"]
     out_of_corpus = {"top_rerank_scores": sorted(ooc), "in_corpus_min": min(inc, default=None),
                      "in_corpus_median": statistics.median(inc) if inc else None}  # fmt: skip
 
@@ -183,7 +205,7 @@ def main() -> int:
         f"\n{'config':<14} {'category':<18} {'n':>3} "
         f"{'R@5':>6} {'R@10':>6} {'R@20':>6} {'MRR@10':>7}"
     )
-    for c in CONFIGS:
+    for c in configs:
         for cat, m in results[c].items():
             r20 = f"{m['recall@20']:>6.3f}" if "recall@20" in m else f"{'-':>6}"
             print(f"{c:<14} {cat:<18} {m['n']:>3} {m['recall@5']:>6.3f} {m['recall@10']:>6.3f} "
@@ -196,7 +218,8 @@ def main() -> int:
 
     path_out = write_result(out_dir, {
         "date": date.today().isoformat(), "name": name,
-        "config": {"strategy": args.strategy, "embedding_model": settings.embedding_model,
+        "config": {"strategy": args.strategy, "sparse_only": args.sparse_only,
+                   "embedding_model": settings.embedding_model,
                    "reranker_model": settings.reranker_model,
                    "reranker_int8": settings.reranker_int8,
                    "candidates": settings.search_candidates,

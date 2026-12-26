@@ -21,8 +21,8 @@ CONTEXT_BUDGET_TOKENS) -> the generator answers or refuses (the refusal sentence
 streamed -> the judge scores Faithfulness
 and Answer Relevance (Ragas; Answer Relevance with the local bge-m3 and one generated
 question, since temperature 0 makes further ones identical). Refused answers are not
-scored; refusals are reported per category; NaN scores are counted, not averaged. Latency
-is timed per stage (embedding, search, rerank, context, time to first token, total).
+scored; refusals are reported per category; NaN scores are counted, not averaged. (Latency
+is measured through the API: scripts/measure/measure_api_latency.py.)
 Each answer is appended to data/cache/eval/generation_<split>.jsonl with the hash of its
 generator request (prompt, source blocks, model settings); a rerun reuses a stored answer
 only when the rebuilt request has the same hash, so any change to retrieval, sources or
@@ -94,11 +94,6 @@ def pilot_order(questions: list[Question]) -> list[Question]:
     return order
 
 
-def p95(values: list[float]) -> float:
-    return statistics.quantiles(values, n=20, method="inclusive")[-1] if len(values) > 1 \
-        else values[0]  # fmt: skip
-
-
 async def one(q: Question, retriever: Retriever, settings: Settings, llm: Any,
               faith: Faithfulness | None, relevancy: AnswerRelevancy | None,
               previous: dict[str, Any] | None = None, *, run_name: str = "",
@@ -131,7 +126,6 @@ def ragas_scores(record: dict[str, Any]) -> list[tuple[str, float]]:
 async def _one(q: Question, retriever: Retriever, settings: Settings, llm: Any,
                faith: Faithfulness | None, relevancy: AnswerRelevancy | None,
                previous: dict[str, Any] | None, replay: bool) -> dict[str, Any]:  # fmt: skip
-    t0 = time.perf_counter()
     found, prepared = prepare_question(q, retriever, settings)
     key = OpenRouterClient.request_key(prepared.body)
     reusable = previous is not None and previous.get("request_key") == key \
@@ -146,16 +140,9 @@ async def _one(q: Question, retriever: Retriever, settings: Settings, llm: Any,
     if reusable and previous is not None:
         refused_by = previous.get("refused_by")
         trace_scores(refused_by, grounded=None if refused_by == "model" else refused_by is None)
-        return {**previous, "cached": True, "reused": True}  # no call: not a latency sample
+        return {**previous, "cached": True, "reused": True}  # no call
     a = await complete(prepared, llm, guard_aliases(settings.sources_file))
-    total_ms = round((time.perf_counter() - t0) * 1000, 1)
-    ms = {**found.ms, **a.ms}
     c = a.completion
-    if c is not None:
-        before_llm = sum(ms.values())
-        ms["ttft"] = round(before_llm + (c.first_token_seconds or c.latency_seconds) * 1000, 1)
-        ms["generation"] = round(c.latency_seconds * 1000, 1)
-    ms["total"] = total_ms
     record: dict[str, Any] = {
         "id": q.id, "category": q.category, "language": q.language, "question": q.question,
         "answer": a.text, "refused": a.refused, "refused_by": a.refused_by,
@@ -169,7 +156,7 @@ async def _one(q: Question, retriever: Retriever, settings: Settings, llm: Any,
         "contexts": [source_block(s) for s in a.sources],
         "request_key": key,  # hash of the generator request
         "cited": a.cited,
-        "ms": ms, "cached": c.cached if c else None,
+        "cached": c.cached if c else None,
         "generator": {"model": c.model, "provider": c.provider, "cost_usd": c.cost_usd,
                       "input_tokens": c.input_tokens, "output_tokens": c.output_tokens}
         if c else None,
@@ -210,10 +197,6 @@ def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
     # scope of the reported results). An answered out-of-corpus question is a refusal
     # failure, counted under correct_refusals and listed apart.
     answered = [r for r in inc if not r["refused"]]
-    live = [r for r in records if r["cached"] is False]  # cached answers have no latency
-    stages = sorted({s for r in live for s in r["ms"]})
-    latency = {s: {"median": round(statistics.median(v), 1), "p95": round(p95(v), 1), "n": len(v)}
-               for s in stages if (v := [r["ms"][s] for r in live if s in r["ms"]])}  # fmt: skip
     return {
         "per_category": per_category,
         "faithfulness": scores(answered, "faithfulness"),
@@ -231,7 +214,6 @@ def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
         "false_refusals_by": {
             by: sum(r.get("refused_by") == by for r in inc) for by in ("model", "guard")
         },  # fmt: skip
-        "latency_ms": latency,
     }
 
 
@@ -265,9 +247,6 @@ def markdown(result: dict[str, Any]) -> str:
     for cat, m in s["per_category"].items():
         lines.append(f"| {cat} | {m['n']} | {m['refused']} | {m['faithfulness']} | "
                      f"{m['answer_relevancy']} |")  # fmt: skip
-    lines += ["", "| Stage | Median ms | P95 ms |", "| :--- | ---: | ---: |"]
-    for stage, v in s["latency_ms"].items():
-        lines.append(f"| {stage} | {v['median']} | {v['p95']} |")
     return "\n".join(lines) + "\n"
 
 
@@ -400,9 +379,9 @@ async def run(args: argparse.Namespace) -> int:
                 out.parent.mkdir(parents=True, exist_ok=True)
                 with out.open("a", encoding="utf-8") as fh:
                     fh.write(json.dumps(record, ensure_ascii=False) + "\n")
-            logger.info("%2d/%d %s refused=%s faith=%s ttft=%s ms $%.4f", i, len(questions), q.id,
+            logger.info("%2d/%d %s refused=%s faith=%s $%.4f", i, len(questions), q.id,
                         record["refused"], record.get("faithfulness"),
-                        record["ms"].get("ttft"), client.usage.cost_usd)  # fmt: skip
+                        client.usage.cost_usd)  # fmt: skip
     except (BudgetExceededError, LLMError, ValueError) as e:
         stopped = str(e)
         logger.error("stopped: %s", e)

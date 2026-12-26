@@ -64,8 +64,8 @@ class Settings(BaseSettings):
     # Regions used to validate phone numbers (the synthetic corpus has UK and FR numbers).
     pii_phone_regions: list[str] = ["GB", "FR"]
 
-    # Embedding model: bge-m3 (FR + EN). Phase 3 uses its tokenizer (chunk sizes) and its
-    # dense vectors (semantic cuts); Phase 5 indexes with it.
+    # Embedding model: bge-m3 (FR + EN). Chunking uses its tokenizer (chunk sizes) and its
+    # dense vectors (semantic cuts); indexing and search use its dense and sparse vectors.
     embedding_model: str = "BAAI/bge-m3"
     embedding_batch_size: int = 32
 
@@ -75,7 +75,8 @@ class Settings(BaseSettings):
         Derived from masked text only; safe to delete (it is rebuilt on the next run)."""
         return self.data_dir / "cache" / "embeddings"
 
-    # Chunking (Phase 3). Starting values, kept until the Phase 6 retrieval comparison.
+    # Chunking (structure + semantic, the main strategy; compared with the recursive baseline
+    # in results/EXPERIMENTS.md, "Retrieval").
     chunk_max_tokens: int = 512
     chunk_min_tokens: int = 100  # a smaller piece is merged with its neighbour
     chunk_overlap_tokens: int = 64  # only on semantic cuts (and in the recursive strategy)
@@ -106,8 +107,12 @@ class Settings(BaseSettings):
     qdrant_url: str = "http://127.0.0.1:6333"
     qdrant_collection_prefix: str = "reglens"  # one collection per strategy: reglens_<strategy>
     qdrant_upsert_batch: int = 64
+    # Time limit of a Qdrant request (s): searches at question time; bulk upserts when
+    # indexing (larger batches, so a longer limit).
+    qdrant_timeout_seconds: int = 30
+    qdrant_index_timeout_seconds: int = 60
 
-    # Retrieval. Starting values, to be tested in the retrieval experiments.
+    # Retrieval (the values compared in results/EXPERIMENTS.md, "Retrieval" and "Decisions").
     search_candidates: int = 20  # per list (dense, sparse) and passed to the reranker
     # Rerank pool: general hybrid hits + hybrid hits among regulations only (+ pinned ids).
     rerank_general: int = 12
@@ -190,6 +195,9 @@ class Settings(BaseSettings):
     api_timeout_seconds: float = 120.0
     api_answer_chunk_words: int = 20
     api_health_timeout_seconds: float = 5.0
+    # Browser origins allowed to call the API (CORS): the web interface, as a JSON list in
+    # the environment. The browser reads the event stream directly, with no proxy between.
+    api_allowed_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
     # Tracing of API questions (masked question only), on when the Langfuse keys are set;
     # false turns it off. At shutdown, buffered traces are sent for at most this long.
     api_tracing: bool = True

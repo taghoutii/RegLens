@@ -1,0 +1,60 @@
+:root {
+  --background: #f6f6f3;
+  --surface: #ffffff;
+  --border: #e3e3de;
+  --border-soft: #edede9;
+  --border-strong: #d6d6d0;
+  --text: #18181b;
+  --text-passage: #3a3a37;
+  --muted: #5b5b57;
+  --pending: #6b6b66;
+  --neutral: #f0f0ec;
+  --accent: #2b4c9b;
+  --accent-soft: #eef2fb;
+  --accent-border: #c9d3ec;
+  --accent-tint: #f7f9fe;
+  --success: #1e6b47;
+  --success-soft: #eaf4ee;
+  --refusal: #8a4b0b;
+  --refusal-soft: #fbf1e4;
+  --refusal-text: #6b4210;
+  --error: #9b2c24;
+  --error-soft: #fcf3f2;
+  --error-border: #e8c4c0;
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --sans: var(--font-sans), system-ui, sans-serif;
+  --mono: var(--font-mono), monospace;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+button,
+textarea {
+  font-family: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -35,7 +35,7 @@ from qdrant_client import QdrantClient
 
 from reglens.config import get_settings
 from reglens.evaluation.memory import peak_memory_mb
-from reglens.evaluation.results import write_result
+from reglens.evaluation.results import timing_stats, write_result
 from reglens.ingestion.chunking import MAIN_STRATEGY, STRATEGIES, Chunk
 from reglens.ingestion.embedding import (
     ChunkEncoder,
@@ -62,12 +62,6 @@ def load_chunks(folder: Path) -> list[Chunk]:
         with path.open(encoding="utf-8") as fh:
             chunks += [Chunk.model_validate_json(line) for line in fh if line.strip()]
     return chunks
-
-
-def percentile(values: list[float], q: int) -> float:
-    if len(values) < 2:
-        return values[0] if values else 0.0
-    return statistics.quantiles(values, n=100, method="inclusive")[q - 1]
 
 
 def encode_report(stats: EncodeStats) -> dict[str, Any]:
@@ -149,7 +143,7 @@ def main() -> int:
     vectors = store.vectors(chunks)
     embed_wall = time.perf_counter() - t0
 
-    client = QdrantClient(url=settings.qdrant_url, timeout=60)
+    client = QdrantClient(url=settings.qdrant_url, timeout=settings.qdrant_index_timeout_seconds)
     name = collection_name(settings.qdrant_collection_prefix, args.strategy)
     created = ensure_collection(client, name, dim=vectors.dense.shape[1])
     points = build_points(chunks, vectors)
@@ -166,7 +160,7 @@ def main() -> int:
     ms = [s * 1000 for s in batch_seconds]
     insertion = {"batch_size": settings.qdrant_upsert_batch, "batches": len(ms),
                  "median_ms": round(statistics.median(ms), 1),
-                 "p95_ms": round(percentile(ms, 95), 1),
+                 "p95_ms": timing_stats(ms)["p95"],
                  "total_seconds": round(sum(batch_seconds), 1)}  # fmt: skip
     print(json.dumps({"embedding": report, "insertion": insertion}, indent=2))
     if args.record:

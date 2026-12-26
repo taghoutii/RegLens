@@ -1,0 +1,109 @@
+.sources {
+  flex: 1 1 380px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+.note {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.card {
+  padding: 16px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  cursor: pointer;
+  scroll-margin: 16px;
+}
+.card[data-picked="true"] {
+  background: var(--accent-tint);
+  border: 1.5px solid var(--accent);
+}
+.header {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-size: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+.header:focus-visible {
+  outline-offset: 6px;
+}
+.labels {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--neutral);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+}
+.card[data-picked="true"] .badge {
+  background: var(--accent);
+  color: #ffffff;
+}
+.kind {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--refusal-soft);
+  color: var(--refusal);
+  font-size: 12px;
+  font-weight: 500;
+}
+.kind[data-regulation="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.excerpt {
+  font-size: 12px;
+  color: var(--muted);
+}
+.heading {
+  display: block;
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.ref {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.passage {
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-passage);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  overflow: hidden;
+}
+.card[data-picked="true"] .passage {
+  display: block;
+}

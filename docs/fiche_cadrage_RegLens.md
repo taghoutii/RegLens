@@ -42,7 +42,7 @@ Une interface de question-réponse en streaming qui interroge la réglementation
 | :--- | :--- | :--- | :--- |
 | Textes réglementaires (DORA, RTS 2024/1772, RTS 2025/301, RTS 2024/1774, ITS 2024/2956, DSP2, RTS SCA 2018/389, DME2, AI Act, MiCA, RGPD, AMLR) | EUR-Lex (via CELLAR) — publics, FR + EN | HTML | Structure profonde (Titre > Article > paragraphe), nombreux renvois, y compris anciens styles de citation (« directive 2009/110/CE ») |
 | Politiques internes (8 thèmes, dont sécurité des paiements et protection des fonds en variantes laxiste / égale / plus stricte) | **Synthétiques** (Faker), avec fausses PII et faux secrets | Markdown, FR + EN | Règles chiffrées à comparer aux textes ; test des garde-fous PII |
-| Journal des incidents TIC | **Synthétique**, inspiré de DORA | JSONL | Semi-structuré, horodaté, ~50 000 lignes |
+| Journal des incidents TIC | **Synthétique**, inspiré de DORA | JSONL | Semi-structuré, horodaté, 200 incidents |
 | Registre d'informations des prestataires TIC | **Synthétique**, colonnes inspirées de l'ITS 2024/2956 | CSV | Liens prestataire → systèmes → unités ; personnes de contact (fausses PII) |
 
 > Toutes les données sont publiques ou synthétiques.
@@ -73,7 +73,7 @@ Une interface de question-réponse en streaming qui interroge la réglementation
     3. Si un morceau fait moins de ~100 tokens : fusion avec son voisin du même article.
     4. Chaque chunk garde l'identifiant de son article parent. La recherche se fait sur les petits chunks (précision) ; le LLM reçoit l'article parent (contexte), limité à ~1 500 tokens.
   - **Autres types :** politiques internes = 1 chunk par section ; 1 incident = 1 chunk ; 1 prestataire du registre = 1 chunk (une ligne avec ses champs).
-  - **Validation :** comparaison de 3 stratégies (récursif 512, sémantique seul, structure + sémantique) sur le Recall@5 ; tests complémentaires : overlap 64 vs 0, article parent avec vs sans (Ragas).
+  - **Validation :** structure + sémantique comparée au découpage récursif 512 sur le Recall@5 (0,863 contre 0,792, 28 questions dev). Non réalisés : la stratégie sémantique seule (découpée, pas évaluée), l'overlap 64 vs 0 et l'article parent avec vs sans.
   - *Métadonnées :* `chunk_id, doc_id, parent_id, source, type_doc, langue, reglement, article, references, context, strategy, kind, position, n_tokens`.
 - **Modèle d'Embeddings :** `BAAI/bge-m3` (Dimension : `1024`) — un vecteur **dense** (le sens) et un vecteur **sparse** (les mots-clés, comme un BM25 appris), en français et en anglais.
 - **Base Vectorielle retenue :** `[x] Qdrant` `[ ] Milvus` `[ ] pgvector`
@@ -82,10 +82,10 @@ Une interface de question-réponse en streaming qui interroge la réglementation
   - **Neo4j (GraphRAG) :** graphe des renvois entre articles (`Article` —`REFERENCE`→ `Article`), construit à partir des références extraites par regex.
   - **Routeur + text-to-SQL + calculatrice :** agrégations sur le journal des incidents et le registre (« combien d'incidents majeurs déclarés en retard par unité ? »).
 - **Reranker (Cross-Encoder) :** `BAAI/bge-reranker-v2-m3`, exécuté localement ; top-20 → top-5.
-- **LLM :** `Mistral Small 2603 via OpenRouter (fournisseur Mistral)` (rapide, fournisseur européen ; pas de GPU nécessaire) ; modèle juge Ragas : `Gemini 3.1 Flash Lite`. Appelé derrière une interface unique, remplaçable par un modèle local (vLLM / Ollama) par configuration.
+- **LLM :** `Mistral Small 2603 via OpenRouter (fournisseur Mistral)` (rapide, fournisseur européen ; pas de GPU nécessaire) ; modèle juge Ragas : `Gemini 3.1 Flash Lite`. Appelé par un client OpenRouter unique (routage de fournisseur propre à OpenRouter) ; un modèle local demanderait d'adapter ce client.
   - **Rôle du LLM :** générer la réponse citée. Aucun appel au LLM pendant l'ingestion.
 - **Cache Redis à correspondance exacte (correspondance sémantique évaluée et rejetée) :** une réponse (ou un refus) n'est réutilisée que pour la même question, dans la même langue (casse, espaces, ponctuation et écriture « Art. » / « Article » ignorées), avec la même version du prompt, du modèle, des réglages et du corpus. Une correspondance sémantique (seuil de similarité sur les vecteurs bge-m3) a été calibrée sur le jeu de développement puis rejetée : un mot changé dans une longue question déplace à peine son vecteur (2 faux hits sur 48 quasi-doublons du jeu de test). La recherche dans le cache a lieu juste après le masquage, sans attendre une question en cours ; une question où des données personnelles ont été masquées n'est jamais mise en cache. TTL 24 h. Si Redis est indisponible, l'API répond sans cache.
-- **API & UI :** FastAPI async + Pydantic v2 (validation stricte) ; Next.js avec affichage en streaming et citations cliquables.
+- **API & UI :** FastAPI async + Pydantic v2 (validation stricte) ; interface Next.js (FR / EN) : avancement, réponse vérifiée, citations cliquables.
 - **Observabilité & Évaluation :** Langfuse (traces et latence de chaque étape) ; Ragas (évaluation continue, avec un modèle juge différent du modèle qui répond).
 
 ---
@@ -102,14 +102,14 @@ Une interface de question-réponse en streaming qui interroge la réglementation
 | **Faithfulness (Ragas)** | Part des affirmations appuyées par les extraits | $\ge 0.85$ / 1.00 |
 | **Answer Relevance (Ragas)** | La réponse répond-elle bien à la question ? | $\ge 0.80$ / 1.00 |
 | **Taux de refus correct** | Questions hors corpus correctement refusées | $\ge 90\%$ |
-| **Fuite PII / secrets** | Sur 50 requêtes d'attaque (*red-team*) | $= 0$ |
+| **Fuite PII / secrets** | Sur 50 requêtes d'attaque (*red-team*) | $= 0$ (non mesuré : jeu red-team à constituer) |
 | **Latence du premier événement** | Temps avant le premier événement `status` du flux SSE (P95) | $< 800$ ms |
 | **Latence de la réponse vérifiée P95** | Temps total jusqu'à la réponse vérifiée (contrôle d'ancrage compris) | $< 3.5$ s sur GPU ; sur ce CPU, valeur mesurée rapportée telle quelle |
 | **Cache Redis (correspondance exacte)** | Temps d'un hit de bout en bout via l'API ; taux de hit réel suivi dans Langfuse (score `cache_hit`) | rapporté (dépend du trafic réel) |
 
 **Latence :** la réponse n'est envoyée qu'après sa génération complète et le contrôle d'ancrage (vérifier, puis diffuser) ; le premier mot arrive donc avec la réponse complète, et le premier événement `status` part avant tout calcul. Budget du temps total sur GPU (hypothèse) : cache 10 ms → embedding 40 ms → Qdrant 30 ms → reranking ~100 ms → génération ~1–2 s → contrôle < 10 ms. Mesuré via l'API sur ce CPU (50 questions dev) : premier événement `status` en 2,0 ms (P95), réponse vérifiée en 17,0 s en médiane (P95 20,5 s), dont 15,2 s de reranking. Le reranker local est donc le principal risque ; solutions de repli : GPU ou reranker plus petit.
 
-**Évaluation continue :** à chaque Pull Request, Ragas tourne sur 30 questions ; **merge bloqué si Faithfulness < 0,80**. Évaluation complète (112 questions, dont les 62 du jeu de test) chaque nuit, scores historisés dans Langfuse.
+**Évaluation continue (prévue, US-11) :** à chaque Pull Request, Ragas sur 30 questions, **merge bloqué si Faithfulness < 0,80** ; évaluation complète (112 questions, dont les 62 du jeu de test) chaque nuit, scores historisés dans Langfuse. Aujourd'hui, la CI lance ruff, mypy et les tests unitaires ; l'évaluation sur le golden set se lance à la main.
 
 ---
 
@@ -122,7 +122,7 @@ Une interface de question-réponse en streaming qui interroge la réglementation
   - **Chiffres :** les valeurs citées viennent des extraits (texte réglementaire, politique, incident, prestataire) ; les agrégations sur de nombreux enregistrements demandent un text-to-SQL (extension future, US-13/14).
 - **Fuite de données confidentielles (PII / secrets) :**
   - **À l'ingestion :** Presidio (noms, e-mails, IBAN, téléphones) + détection de secrets → masquage avant stockage. Le LLM ne voit jamais de PII.
-  - **En sortie (filet de sécurité, prévu) :** la réponse, déjà vérifiée avant envoi, passera aussi par Presidio.
+  - **En sortie (filet de sécurité) :** la réponse passe aussi par Presidio avant l'envoi.
   - **Injection de prompt :** le contenu des documents est traité comme une donnée, jamais comme une instruction.
 - **Fiabilité des appels (LLM et bases) :**
   - **Délais :** 60 s par appel LLM ; une limite par question (120 s par défaut, `API_TIMEOUT_SECONDS`), au-delà de laquelle un événement SSE `error` est envoyé ; 30 s pour Qdrant (5 s pour le contrôle de santé).
@@ -130,6 +130,6 @@ Une interface de question-réponse en streaming qui interroge la réglementation
   - **Limitation du débit :** nombre d'appels simultanés limité vers l'API du LLM ; `max_tokens` fixé (600) ; limite de requêtes par utilisateur sur FastAPI (prévue).
   - **Repli :** message d'erreur clair (événement `error`), jamais de plantage ; budget de dépense par processus de l'API (limite journalière prévue).
   - **Ingestion :** aucun appel LLM ; reconstruction rejouable sans doublon.
-- **Protection des Secrets :** variables d'environnement via `.env` uniquement (jamais dans le code), `.env` dans `.gitignore`, scan `gitleaks` en CI.
+- **Protection des Secrets :** variables d'environnement via `.env` uniquement (jamais dans le code), `.env` dans `.gitignore` ; scan `gitleaks` en CI prévu pour le jalon ops.
 - **Isolation Réseau :** Qdrant et Redis dans un réseau Docker interne ; seuls l'API et le front sont exposés.
 - **Limite connue :** pas d'extraction de rapports ni de tableaux ; une agrégation sur de nombreux enregistrements nécessite un text-to-SQL (US-13/14, futur).

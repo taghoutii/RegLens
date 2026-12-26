@@ -30,20 +30,28 @@ configurations in `results/ablations/`); a target counts as met only when a file
 
 Test questions use articles and entities not used in dev, were written and reviewed before
 any system answer, and are marked `split: test` in `data/golden_set/questions.yaml`.
-Ragas candidate generation cost $0.049 (dev) and $0.046 (test).
+Ragas candidate generation for the dev factual questions cost $0.042
+(`data/golden_set/2026-11-30_golden_candidates.json`).
 
 ## Retrieval
 
 Files: `2026-12-15_retrieval_dev.json` (36 questions with evidence),
-`2026-12-15_retrieval_test.json` (52). A chunk is relevant when its parent unit is an
-expected evidence item.
+`2026-12-15_retrieval_test.json` (52); the lexical baseline in
+`ablations/2026-12-26_retrieval_{dev,test}_sparse.json`. A chunk is relevant when its parent
+unit is an expected evidence item. The lexical baseline is bge-m3's sparse search alone
+(learned lexical weights), in place of BM25.
 
-| Configuration | Dev R@5 | Dev MRR@10 | Test R@5 | Test MRR@10 |
-| :--- | ---: | ---: | ---: | ---: |
-| Dense | 0.759 | 0.798 | 0.712 | 0.713 |
-| Hybrid (RRF, k = 60) | 0.810 | 0.837 | 0.740 | 0.760 |
-| Hybrid + rerank (pool of 20) | 0.838 | 0.885 | 0.814 | 0.847 |
-| Recursive chunking, hybrid + rerank (28 dev questions; structure + semantic: 0.863 / 0.869) | 0.792 | 0.868 | — | — |
+| Configuration | Dev R@5 | Dev R@10 | Dev MRR@10 | Test R@5 | Test R@10 | Test MRR@10 |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sparse only (lexical baseline) | 0.769 | 0.810 | 0.785 | 0.731 | 0.817 | 0.754 |
+| Dense | 0.759 | 0.884 | 0.798 | 0.712 | 0.789 | 0.713 |
+| Hybrid (RRF, k = 60) | 0.810 | 0.838 | 0.837 | 0.740 | 0.808 | 0.760 |
+| Hybrid + rerank (pool of 20) | 0.838 | 0.894 | 0.885 | 0.814 | 0.862 | 0.847 |
+| Target (hybrid + rerank) | >= 0.80: met | >= 0.85: met | >= 0.70: met | >= 0.80: met | >= 0.85: met | >= 0.70: met |
+
+Recursive chunking (`ablations/2026-12-02_retrieval_dev_recursive.json`, hybrid + rerank, the
+28 dev questions without multi-hop): R@5 0.792, R@10 0.881, MRR@10 0.868; structure +
+semantic on the same 28: 0.863, 0.917, 0.869.
 
 Source recall (share of the evidence among the 5 sources the generator receives):
 
@@ -62,9 +70,10 @@ Files: `2026-12-15_generation_dev.json`, `2026-12-15_generation_test.json` (answ
 refusals); `2026-12-15_correctness_dev.json`, `2026-12-15_correctness_test.json` (verdicts,
 key facts, correctness, citations).
 Generator `mistralai/mistral-small-2603`, judge `google/gemini-3.1-flash-lite`, temperature
-0, prompt hash `855e22af4a79`. Dev and test answers match the pipeline (`--verify`, 0
-differences, also after a Qdrant restart). The v1.1 re-run cost $0.015: only the 6 requests
-changed by tie-breaking were new; the others came from the response cache.
+0, prompt hash `855e22af4a79`. Dev and test answers match the pipeline: `eval_generation.py
+--verify` gave 0 differences, also after a Qdrant restart (the check writes no file). The
+v1.1 re-run cost $0.014: only the 6 requests changed by tie-breaking were new; the others
+came from the response cache.
 
 | Measure | Dev | Test | Target |
 | :--- | ---: | ---: | :--- |
@@ -96,67 +105,55 @@ The API cache matches exact questions only: the same question in the same langua
 spacing, punctuation and "Art." / "Article" ignored) with the same acts, ids, numbers,
 prompt, model, settings and corpus. Semantic matching was calibrated and rejected (below).
 
-**Hit time through the API.** File: `2026-12-25_cache_hit_api.json`. uvicorn on
+**Hit time through the API.** File: `2026-12-26_cache_hit_api_2.json`. uvicorn on
 127.0.0.1 with the real PII masker and Redis, the cache filled with the stored answers of
-the 112 golden questions (dev + test), each asked 3 times over HTTP (336 requests, all
+the 112 golden questions (dev + test) and their source passages, each asked 3 times over HTTP (336 requests, all
 hits, 0 questions left out for masked personal data); no retrieval model or LLM loaded,
 since a hit never reaches them.
 
 | Hit (ms) | Median | P95 | Max |
 | :--- | ---: | ---: | ---: |
-| Client, request to the last byte of the stream | 12.19 | 16.95 | 39.83 |
-| Server total (`done.latency_ms.total`) | 10.8 | 15.4 | 18.9 |
-| Masking the question | 8.8 | 13.22 | 16.7 |
-| Cache lookup (Redis GET) | 1.5 | 2.2 | 4.9 |
+| Client, request to the last byte of the stream | 14.03 | 21.33 | 32.6 |
+| Server total (`done.latency_ms.total`) | 12.1 | 18.8 | 25.9 |
+| Masking the question | 9.65 | 16.15 | 23.5 |
+| Cache lookup (Redis GET) | 1.6 | 2.3 | 5.5 |
+
+The times move with the load of the laptop: a first run the same day, just after Docker
+started, gave a client median of 17.15 ms, of which masking 12.25 and the lookup 1.9
+(`2026-12-26_cache_hit_api.json`).
 
 **Semantic matching, the rejected design.** Files: `2026-12-25_cache_threshold_dev.json`
-(sweep), `2026-12-25_cache_threshold_test.json` (held-out check at the chosen threshold,
-run once). A hit needed the same exact part (acts, ids, numbers, language, versions) and a
-bge-m3 cosine similarity of at least the threshold. Pairs written by hand from the golden
-questions of each split, no LLM: `data/golden_set/cache_pairs_dev.yaml`,
-`cache_pairs_test.yaml`; the test pairs were written after the threshold was chosen on dev.
-(`2026-12-23_cache_threshold_dev.json` predates the removal of two dev pairs that might not
-need a different answer.)
-
-| Split | Paraphrases (answers / refusals) | Near misses (exact / language / semantic) | Threshold |
-| :--- | :--- | :--- | :--- |
-| Dev | 43 (36 / 7) | 50 (17 / 10 / 23) | sweep 0.80-0.995 |
-| Test | 44 (38 / 6) | 48 (15 / 10 / 23) | 0.98 only |
+(sweep 0.80-0.995), `2026-12-25_cache_threshold_test.json` (0.98 only, run once). A hit
+needed the same exact part (acts, ids, numbers, language, versions) and a bge-m3 cosine
+similarity of at least the threshold. Pairs written by hand, no LLM
+(`data/golden_set/cache_pairs_{dev,test}.yaml`; the test pairs after the threshold was
+chosen on dev).
 
 | At 0.98 | Dev | Test |
 | :--- | ---: | ---: |
-| Paraphrase hit rate, all | 0.488 | 0.682 |
-| Paraphrase hit rate, answers / refusals | 0.417 / 0.857 | 0.658 / 0.833 |
+| Paraphrases (answers / refusals) | 43 (36 / 7) | 44 (38 / 6) |
+| Near misses (exact / language / semantic) | 50 (17 / 10 / 23) | 48 (15 / 10 / 23) |
+| Paraphrase hit rate, all (answers / refusals) | 0.488 (0.417 / 0.857) | 0.682 (0.658 / 0.833) |
 | Wrong hits, all | 0 / 50 | 2 / 48 (0.042) |
 | Wrong hits: exact / language / semantic | 0 / 0 / 0 | 0 / 0 / 2 (0.087) |
 | Highest near-miss similarity with the same exact part | 0.9615 | 0.9928 |
 
-Dev sweep: wrong hits 3 at 0.95, 2 at 0.96, 0 from 0.97; the threshold was the lowest
-value with 0 wrong hits (0.97) plus 0.01. On the held-out pairs two near misses hit at
-0.993: the assessment whose content is asked, DPIA → FRIA (test-mh-10, 0.9927), and "of
-the same amount" → "of varying amounts" (test-fac-05, 0.9928). One word changed in a long
-question barely moves its vector, so no threshold separates such pairs from paraphrases;
-for compliance answers the cache matches exact questions only. A hit rate on paraphrases
-is therefore not a target; the hit rate of real traffic is the `cache_hit` score in
-Langfuse.
-
-**How it is computed.** Each question is masked, keyed (exact part) and embedded (bge-m3
-dense) as in the API; a pair hits when the exact parts are equal and the cosine similarity
-is at least the threshold. Hit rate = paraphrases that hit / paraphrases; wrong-hit rate =
-near misses that hit / near misses. The pool check (every question of the split stored,
-the nearest entry with the same exact part looked up) gave no paraphrase hit on another
-entry.
+The threshold was the lowest dev value with 0 wrong hits (0.97; 3 at 0.95, 2 at 0.96) plus
+0.01. On the held-out pairs two near misses hit at 0.993: DPIA → FRIA (test-mh-10, 0.9927)
+and "of the same amount" → "of varying amounts" (test-fac-05, 0.9928). One word changed in a
+long question barely moves its vector, so the cache matches exact questions only; the hit
+rate of real traffic is the `cache_hit` score in Langfuse.
 
 ## Decisions
 
 | Change | Result (dev) | Decision | File |
 | :--- | :--- | :--- | :--- |
 | Structure + semantic vs recursive chunking | R@5 0.863 vs 0.792 (28 questions) | Structure + semantic | `ablations/2026-12-02_retrieval_dev_recursive.json` |
-| Hybrid + rerank vs dense | R@5 0.759 → 0.838 | Hybrid + rerank | `2026-12-15_retrieval_dev.json` |
-| Rerank pool 10 vs 20 | Source recall 0.982 → 0.929, about 4-5 s faster | Pool of 20 | `ablations/2026-12-02_retrieval_dev_pool10.json` |
+| Hybrid + rerank vs dense and sparse only | R@5 0.759 (dense), 0.769 (sparse) → 0.838 | Hybrid + rerank | `2026-12-15_retrieval_dev.json`, `ablations/2026-12-26_retrieval_dev_sparse.json` |
+| Rerank pool 10 vs 20 | Source recall 0.982 → 0.929 (28 questions) | Pool of 20 | `ablations/2026-12-02_retrieval_dev_pool10.json` vs `2026-12-15_retrieval_dev.json` |
 | Refusal threshold on reranker score | Near misses scored up to 0.977 | Removed | `2026-12-15_retrieval_dev.json` |
-| Citation following | Multi-hop source recall 0.563 → 0.688; points covered 0.799 → 0.849 | Adopted | `ablations/2026-12-02_*_dev_citations.json` vs `ablations/2026-12-02_*_dev.json` |
-| Fair context packing | Verdicts 9/9, but points covered 0.906 → 0.890, Faithfulness 0.911 → 0.890 | Rejected | `ablations/2026-12-02_*_dev_packing.json` |
+| Citation following | Multi-hop source recall 0.562 → 0.688; points covered 0.799 → 0.849 | Adopted | `ablations/2026-12-02_*_dev_citations.json` vs `ablations/2026-12-02_*_dev.json` |
+| Fair context packing | Verdicts 9/9, but on the same questions factual points covered 0.906 → 0.890 and Faithfulness 0.911 → 0.890 (28 answered) | Rejected | `ablations/2026-12-02_*_dev_packing.json` |
 | Grounding check | Replaced 3 invented out-of-corpus answers, no answer with evidence | Adopted | `2026-12-15_generation_dev.json` |
 | Cache matching: semantic (threshold 0.98) vs exact | Semantic: 0/50 wrong hits on dev, 2/48 on held-out test pairs (one-word swaps at 0.993) | Exact match only | `2026-12-25_cache_threshold_dev.json`, `2026-12-25_cache_threshold_test.json` |
 
@@ -164,7 +161,7 @@ entry.
 
 - **Recall@k, MRR@10:** in code, by chunk parent label, in either language.
 - **Source recall:** in code; share of evidence parent units among the 5 generator sources.
-- **Verdict accuracy:** the judge extracts the conclusion per scope among the expected label family.
+- **Verdict accuracy:** the judge extracts the conclusion per scope among the expected label family; the comparison with the expected verdict is in code.
 - **Key-fact accuracy:** in code; dates, times, ids and numbers with units, EN/FR forms normalised.
 - **Answer correctness:** the judge marks each fixed reference point covered, contradicted or missing.
 - **Faithfulness, Answer Relevance:** Ragas with the judge reading the same sources; NaN counted, not averaged.
@@ -174,6 +171,8 @@ entry.
 ## Limitations
 
 - **Crowding:** near-duplicate policy sections and recitals fill the 5 sources, so the rule article is missing and the model still concludes (test-pc-02: no AMLR Art. 77, STRICTER instead of NOT_COMPLIANT).
+- **Crowding, for a demo:** a question about what a notification must contain can retrieve a recital instead of the article that lists the content ("What must an initial notification of a major ICT incident contain?", 2026-12-26: RTS 2025/301 Recital 2 in both languages and DORA Art. 19, so a general answer).
+- **Wording, for a demo:** two live calls for the same question can be worded differently, even at temperature 0. "Was INC-0010 reported on time, under DORA and under its unit's own policy?" kept both verdicts and all key facts right, but one answer (2026-12-26) placed the notification "3 h 47 min before the 24-hour deadline" instead of 3 h 47 min after detection; the grounding check passed it, because it checks that a number is in the sources, not what is said about it. An answer in the cache stays the same for 24 hours.
 - **Grounding check, too weak:** rules stated in words are not checked (test-ooc-01: invented Transfer of Funds fields cited to recitals).
 - **Grounding check, too strict:** a correct computed value is rejected (test-log-04: the detection + 24 h deadline).
 - **Refusal format:** a refusal in the model's own words counts as an answer (test-ooc-05).
@@ -181,10 +180,12 @@ entry.
 - **Faithfulness and conclusions:** Ragas marks required compliance conclusions as unsupported; verdict accuracy measures them.
 - **int8 reranker:** quality against fp32 not measured.
 - **Small n:** 4 to 8 questions per template category; dev was used for tuning and is optimistic.
-- **Prompt injection:** prompt rule 7 (sources are data, not instructions) is untested.
+- **Judge not validated:** the judge is not checked against human labels. Verdicts are extracted by the judge and compared in code; key facts, citations, source recall and refusals are computed in code; answer correctness, Faithfulness and Answer Relevance rest on the judge alone.
+- **Red-team and prompt injection:** the KPI of 0 PII or secret leaks over 50 attack queries is not measured (no red-team set yet); prompt rule 7 (sources are data, not instructions) is untested.
 - **Masking in the API:** the reference filter was built on one dev answer; other abbreviations read as names would still be masked (in a question, retrieval would then miss them; in an answer, it is still sent). Names are found by spaCy NER, so an unusual name can pass.
-- **Cache, exact match:** only the same question hits (writing differences aside), so a reworded question goes through the whole pipeline; semantic matching was rejected because one word changed in a long question barely moves its vector (dev margin 0.019 at 0.98; 2 of 48 held-out near misses hit). The calibration pairs were written by hand, about 45 per split.
+- **Cache, exact match:** only the same question hits (writing differences aside), so a reworded question goes through the whole pipeline.
 - **Cache, other limits:** a question with masked personal data is never cached; "Velora Fintech" is masked as a person name in English (questions and corpus), so English questions naming the company are never cached; the corpus version hashes the chunk files on disk, not what Qdrant holds.
+- **Abandoned questions:** "New question" during a search clears the screen, but the server finishes the search it has started (one pipeline worker), so the next question can wait about 15 to 20 s on this CPU.
 - **API startup:** the PII masker's spaCy models load at startup with bge-m3 and the reranker, so the API takes longer before it answers.
 
 ## Latency
@@ -211,9 +212,10 @@ against a target set for GPU hardware.
 | :--- | ---: | ---: | ---: |
 | First `status` event | 1.4 | 2.0 | 13.8 |
 | `generate` status | 15,732 | 18,909 | 20,326 |
-| `sources` | 16,986 | 20,464 | 21,814 |
-| First `answer` chunk | 16,987 | 20,465 | 21,814 |
 | End of the stream (total) | 16,987 | 20,465 | 21,814 |
+
+`sources` and the first answer chunk arrive within 1 ms of the end of the stream
+(verify-then-stream).
 
 | Server stage (ms, `done.latency_ms`) | Median | P95 |
 | :--- | ---: | ---: |
@@ -247,7 +249,3 @@ refused are split by the outcome the server returned (`done.refused_by`).
 **Limitations.** One run on one laptop; client and server on the same machine, so no
 network time is included; 14 refused questions only; with one worker, simultaneous
 questions add up, so the total grows with load while the first `status` event does not.
-
-## Judge agreement
-
-- **Judge agreement:** the earlier measurement is stale (older answers and judge); to be redone on the test answers with human labels.

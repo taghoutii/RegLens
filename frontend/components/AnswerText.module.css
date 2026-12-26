@@ -1,0 +1,54 @@
+.text {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 17px;
+  line-height: 1.7;
+  max-width: 760px;
+  overflow-wrap: anywhere;
+}
+.text p,
+.text ul,
+.text ol {
+  margin: 0;
+}
+.text ul,
+.text ol {
+  padding-left: 24px;
+}
+.text li + li {
+  margin-top: 6px;
+}
+.text strong {
+  font-weight: 600;
+}
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 7px;
+  margin-left: 2px;
+  border-radius: 5px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  vertical-align: 2px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.chip[data-picked="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+}
+/* The clickable area fills the text line (29 px) without covering the next one. */
+.chip::after {
+  content: "";
+  position: absolute;
+  inset: -4px -2px;
+}
