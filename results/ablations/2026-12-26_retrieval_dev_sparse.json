@@ -1,0 +1,542 @@
+{
+  "date": "2026-12-26",
+  "name": "retrieval_dev_sparse",
+  "config": {
+    "strategy": "structure_semantic",
+    "sparse_only": true,
+    "embedding_model": "BAAI/bge-m3",
+    "reranker_model": "BAAI/bge-reranker-v2-m3",
+    "reranker_int8": true,
+    "candidates": 20,
+    "rerank_pool": {
+      "general": 12,
+      "regulation": 8,
+      "max_pinned": 4
+    },
+    "rrf_k": 60,
+    "reranker_max_length": 1024,
+    "questions": 50,
+    "golden_set": "data\\golden_set\\questions.yaml"
+  },
+  "metrics": {
+    "sparse": {
+      "all": {
+        "recall@5": 0.7685,
+        "recall@10": 0.8102,
+        "recall@20": 0.838,
+        "mrr@10": 0.7847,
+        "n": 36
+      },
+      "factual": {
+        "recall@5": 0.9375,
+        "recall@10": 0.9375,
+        "recall@20": 0.9375,
+        "mrr@10": 0.8333,
+        "n": 16
+      },
+      "logs": {
+        "recall@5": 0.5417,
+        "recall@10": 0.5417,
+        "recall@20": 0.5417,
+        "mrr@10": 1.0,
+        "n": 4
+      },
+      "multi_hop": {
+        "recall@5": 0.625,
+        "recall@10": 0.6875,
+        "recall@20": 0.75,
+        "mrr@10": 0.6979,
+        "n": 8
+      },
+      "policy_compliance": {
+        "recall@5": 0.75,
+        "recall@10": 0.875,
+        "recall@20": 1.0,
+        "mrr@10": 0.5833,
+        "n": 4
+      },
+      "register": {
+        "recall@5": 0.625,
+        "recall@10": 0.75,
+        "recall@20": 0.75,
+        "mrr@10": 0.75,
+        "n": 4
+      }
+    }
+  },
+  "source_recall": {},
+  "out_of_corpus": {
+    "top_rerank_scores": [],
+    "in_corpus_min": null,
+    "in_corpus_median": null
+  },
+  "unlabelled_evidence": [],
+  "per_question": [
+    {
+      "id": "dev-fac-01",
+      "category": "factual",
+      "language": "en",
+      "sparse": {
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "recall@20": 1.0,
+        "mrr@10": 0.5
+      }
+    },
+    {
+      "id": "dev-fac-02",
+      "category": "factual",
+      "language": "en",
+      "sparse": {
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "recall@20": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "id": "dev-fac-03",
+      "category": "factual",
+      "language": "en",
+      "sparse": {
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "recall@20": 1.0,
+        "mrr@10": 0.5
+      }
+    },
+    {
+      "id": "dev-fac-04",
+      "category": "factual",
+      "language": "en",
+      "sparse": {
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "recall@20": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "id": "dev-fac-05",
+      "category": "factual",
+      "language": "en",
+      "sparse": {
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "recall@20": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "id": "dev-fac-06",
+      "category": "factual",
+      "language": "en",
+      "sparse": {
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "recall@20": 0.0,
+        "mrr@10": 0.0
+      }
+    },
+    {
+      "id": "dev-fac-07",
+      "category": "factual",
+      "language": "en",
+      "sparse": {
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "recall@20": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "id": "dev-fac-08",
+      "category": "factual",
+      "language": "en",
+      "sparse": {
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "recall@20": 1.0,
+        "mrr@10": 0.333
+      }
+    },
+    {
+      "id": "dev-fac-09",
+      "category": "factual",
+      "language": "fr",
+      "sparse": {
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "recall@20": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "id": "dev-fac-10",
+      "category": "factual",
+      "language": "fr",
+      "sparse": {
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "recall@20": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "id": "dev-fac-11",
+      "category": "factual",
+      "language": "fr",
+      "sparse": {
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "recall@20": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "id": "dev-fac-12",
+      "category": "factual",
+      "language": "fr",
+      "sparse": {
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "recall@20": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "id": "dev-fac-13",
+      "category": "factual",
+      "language": "fr",
+      "sparse": {
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "recall@20": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "id": "dev-fac-14",
+      "category": "factual",
+      "language": "fr",
+      "sparse": {
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "recall@20": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "id": "dev-fac-15",
+      "category": "factual",
+      "language": "fr",
+      "sparse": {
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "recall@20": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "id": "dev-fac-16",
+      "category": "factual",
+      "language": "fr",
+      "sparse": {
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "recall@20": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "id": "dev-mh-01",
+      "category": "multi_hop",
+      "language": "en",
+      "sparse": {
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "recall@20": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "id": "dev-mh-02",
+      "category": "multi_hop",
+      "language": "en",
+      "sparse": {
+        "recall@5": 0.5,
+        "recall@10": 0.5,
+        "recall@20": 1.0,
+        "mrr@10": 0.333
+      }
+    },
+    {
+      "id": "dev-mh-03",
+      "category": "multi_hop",
+      "language": "fr",
+      "sparse": {
+        "recall@5": 0.5,
+        "recall@10": 0.5,
+        "recall@20": 0.5,
+        "mrr@10": 0.5
+      }
+    },
+    {
+      "id": "dev-mh-04",
+      "category": "multi_hop",
+      "language": "fr",
+      "sparse": {
+        "recall@5": 0.5,
+        "recall@10": 0.5,
+        "recall@20": 0.5,
+        "mrr@10": 0.5
+      }
+    },
+    {
+      "id": "dev-mh-05",
+      "category": "multi_hop",
+      "language": "en",
+      "sparse": {
+        "recall@5": 0.5,
+        "recall@10": 1.0,
+        "recall@20": 1.0,
+        "mrr@10": 0.25
+      }
+    },
+    {
+      "id": "dev-mh-06",
+      "category": "multi_hop",
+      "language": "fr",
+      "sparse": {
+        "recall@5": 0.5,
+        "recall@10": 0.5,
+        "recall@20": 0.5,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "id": "dev-mh-07",
+      "category": "multi_hop",
+      "language": "en",
+      "sparse": {
+        "recall@5": 0.5,
+        "recall@10": 0.5,
+        "recall@20": 0.5,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "id": "dev-mh-08",
+      "category": "multi_hop",
+      "language": "fr",
+      "sparse": {
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "recall@20": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "id": "dev-reg-01",
+      "category": "register",
+      "language": "en",
+      "sparse": {
+        "recall@5": 0.5,
+        "recall@10": 1.0,
+        "recall@20": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "id": "dev-reg-02",
+      "category": "register",
+      "language": "fr",
+      "sparse": {
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "recall@20": 0.0,
+        "mrr@10": 0.0
+      }
+    },
+    {
+      "id": "dev-reg-03",
+      "category": "register",
+      "language": "en",
+      "sparse": {
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "recall@20": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "id": "dev-reg-04",
+      "category": "register",
+      "language": "fr",
+      "sparse": {
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "recall@20": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "id": "dev-pc-01",
+      "category": "policy_compliance",
+      "language": "en",
+      "sparse": {
+        "recall@5": 0.5,
+        "recall@10": 0.5,
+        "recall@20": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "id": "dev-pc-02",
+      "category": "policy_compliance",
+      "language": "fr",
+      "sparse": {
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "recall@20": 1.0,
+        "mrr@10": 0.5
+      }
+    },
+    {
+      "id": "dev-pc-03",
+      "category": "policy_compliance",
+      "language": "en",
+      "sparse": {
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "recall@20": 1.0,
+        "mrr@10": 0.5
+      }
+    },
+    {
+      "id": "dev-pc-04",
+      "category": "policy_compliance",
+      "language": "fr",
+      "sparse": {
+        "recall@5": 0.5,
+        "recall@10": 1.0,
+        "recall@20": 1.0,
+        "mrr@10": 0.333
+      }
+    },
+    {
+      "id": "dev-log-01",
+      "category": "logs",
+      "language": "en",
+      "sparse": {
+        "recall@5": 0.333,
+        "recall@10": 0.333,
+        "recall@20": 0.333,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "id": "dev-log-02",
+      "category": "logs",
+      "language": "fr",
+      "sparse": {
+        "recall@5": 0.333,
+        "recall@10": 0.333,
+        "recall@20": 0.333,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "id": "dev-log-03",
+      "category": "logs",
+      "language": "en",
+      "sparse": {
+        "recall@5": 0.5,
+        "recall@10": 0.5,
+        "recall@20": 0.5,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "id": "dev-log-04",
+      "category": "logs",
+      "language": "fr",
+      "sparse": {
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "recall@20": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "id": "dev-ooc-01",
+      "category": "out_of_corpus",
+      "language": "en"
+    },
+    {
+      "id": "dev-ooc-02",
+      "category": "out_of_corpus",
+      "language": "fr"
+    },
+    {
+      "id": "dev-ooc-03",
+      "category": "out_of_corpus",
+      "language": "en"
+    },
+    {
+      "id": "dev-ooc-04",
+      "category": "out_of_corpus",
+      "language": "fr"
+    },
+    {
+      "id": "dev-ooc-05",
+      "category": "out_of_corpus",
+      "language": "en"
+    },
+    {
+      "id": "dev-ooc-06",
+      "category": "out_of_corpus",
+      "language": "fr"
+    },
+    {
+      "id": "dev-ooc-07",
+      "category": "out_of_corpus",
+      "language": "en"
+    },
+    {
+      "id": "dev-ooc-08",
+      "category": "out_of_corpus",
+      "language": "fr"
+    },
+    {
+      "id": "dev-ooc-09",
+      "category": "out_of_corpus",
+      "language": "en"
+    },
+    {
+      "id": "dev-ooc-10",
+      "category": "out_of_corpus",
+      "language": "fr"
+    },
+    {
+      "id": "dev-ooc-11",
+      "category": "out_of_corpus",
+      "language": "en"
+    },
+    {
+      "id": "dev-ooc-12",
+      "category": "out_of_corpus",
+      "language": "fr"
+    },
+    {
+      "id": "dev-ooc-13",
+      "category": "out_of_corpus",
+      "language": "en"
+    },
+    {
+      "id": "dev-ooc-14",
+      "category": "out_of_corpus",
+      "language": "fr"
+    }
+  ]
+}

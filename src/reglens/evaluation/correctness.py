@@ -1,4 +1,4 @@
-"""Answer correctness measured in code: key facts, citations, verdict prompts, agreement.
+"""Answer correctness measured in code: key facts, citations, verdict prompts.
 
 Key facts: a fact is found when any of its accepted forms is found in the normalised
 answer (normalisation and fact forms: reglens/text_facts.py, shared with the answer
@@ -27,7 +27,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from reglens.evaluation.golden_set import SINGLE_SCOPE, VERDICTS
+from reglens.evaluation.golden_set import VERDICTS
 from reglens.text_facts import (
     ARTICLE,
     MARKER,
@@ -253,49 +253,3 @@ def correctness_score(points: Sequence[dict[str, Any]],
         return False, None
     covered = sum(p["status"] == "covered" for p in points)
     return covered == n_points, round(covered / n_points, 3)
-
-
-# ---------- agreement ----------
-
-# Faithfulness counts as "faithful" for the agreement with the labels from this score;
-# fixed before any label existed.
-FAITHFUL_THRESHOLD = 0.8
-
-
-def labels_file(split: str) -> str:
-    """The human-label sheet of a split, in data/golden_set/."""
-    return f"human_labels_{split}.csv"
-
-
-LABELS_FILE = labels_file("dev")
-
-
-def parse_human_verdict(text: str) -> dict[str, str]:
-    """'NO' -> {answer: NO}; 'DORA=ON_TIME; policy=LATE' -> {DORA: ON_TIME, policy: LATE}."""
-    text = text.strip()
-    if "=" not in text:
-        return {SINGLE_SCOPE: text.upper()} if text else {}
-    pairs = (part.split("=", 1) for part in text.split(";") if part.strip())
-    return {scope.strip(): label.strip().upper() for scope, label in pairs}
-
-
-def agreement(human: Sequence[str], judge: Sequence[str]) -> dict[str, object]:
-    """Raw agreement and Cohen's kappa of two label lists over the same items."""
-    agree = sum(h == j for h, j in zip(human, judge, strict=True))
-    kappa = cohen_kappa(human, judge)
-    return {"n": len(human), "agree": agree, "counts": f"{agree}/{len(human)}",
-            "raw": round(agree / len(human), 3),
-            "kappa": None if kappa is None else round(kappa, 3)}  # fmt: skip
-
-
-def cohen_kappa(a: Sequence[str], b: Sequence[str]) -> float | None:
-    """Cohen's kappa of two raters over the same items (None if undefined: one label only)."""
-    if len(a) != len(b) or not a:
-        raise ValueError("two non-empty label lists of the same length are needed")
-    n = len(a)
-    observed = sum(x == y for x, y in zip(a, b, strict=True)) / n
-    labels = set(a) | set(b)
-    expected = sum((list(a).count(k) / n) * (list(b).count(k) / n) for k in labels)
-    if expected == 1:
-        return None
-    return (observed - expected) / (1 - expected)

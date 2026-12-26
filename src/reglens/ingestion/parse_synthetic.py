@@ -5,7 +5,7 @@ Policies: one document per file, doc_id = policy id ("POL-005").
     "## 3. Heading"            -> parent_id "POL-005#s3"
 Log: one document, doc_id "incident_log"; one block per incident
     -> parent_id "incident_log#INC-0010", with all its events as structured records.
-    (Phase 3 decides which events go into the incident's chunk.)
+    (Chunking decides which events go into the incident's chunk.)
 Register: one document, doc_id "register"; one block per provider (CSV row)
     -> parent_id "register#PRV-003", text = one line "Column: value | Column: value ...".
 """

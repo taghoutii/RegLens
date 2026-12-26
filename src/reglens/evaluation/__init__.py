@@ -1,2 +1,2 @@
-"""Measurement helpers: result files, chunk statistics, memory and PII leak checks.
-Retrieval metrics and the golden set come in Phase 4."""
+"""Measurement helpers: result files, the golden set, retrieval metrics, answer correctness,
+the Ragas adapter, chunk statistics, memory, PII leak checks and API latency."""

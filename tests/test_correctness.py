@@ -1,6 +1,4 @@
-"""Key facts, citation checks, verdict schema and kappa (no LLM, no Qdrant)."""
-
-import pytest
+"""Key facts, citation checks and the verdict schema (no LLM, no Qdrant)."""
 
 from reglens.evaluation import correctness as cr
 from reglens.evaluation.golden_set import Question
@@ -185,23 +183,3 @@ def test_the_correctness_judge_gets_the_fixed_numbered_points() -> None:
     prompt = cr.correctness_messages("Q?", ["First fact.", "Second fact."], "A.")[0]["content"]
     assert "1. First fact.\n2. Second fact." in prompt
     assert "counts as missing" in prompt and "Split the reference" not in prompt
-
-
-def test_cohen_kappa() -> None:
-    assert cr.cohen_kappa(["1", "1", "0", "0"], ["1", "1", "0", "0"]) == 1.0
-    assert cr.cohen_kappa(["1", "0", "1", "0"], ["1", "1", "0", "0"]) == 0.0
-    assert cr.cohen_kappa(["1", "1"], ["1", "1"]) is None  # one label only: undefined
-    with pytest.raises(ValueError):
-        cr.cohen_kappa(["1"], [])
-
-
-def test_human_verdicts_are_read_with_or_without_scopes() -> None:
-    assert cr.parse_human_verdict(" no ") == {"answer": "NO"}
-    assert cr.parse_human_verdict("DORA=ON_TIME; policy=CANNOT_CONCLUDE") == \
-        {"DORA": "ON_TIME", "policy": "CANNOT_CONCLUDE"}  # fmt: skip
-    assert cr.parse_human_verdict("") == {}
-
-
-def test_agreement_reports_counts_raw_share_and_kappa() -> None:
-    result = cr.agreement(["1", "1", "0", "0"], ["1", "0", "0", "0"])
-    assert result["counts"] == "3/4" and result["raw"] == 0.75 and result["kappa"] == 0.5

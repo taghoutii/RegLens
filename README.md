@@ -34,7 +34,7 @@ Planned     Next.js interface; asynchronous ingestion (Redis Streams)
 
 How a question is answered:
 - **Search:** dense and sparse hits fused with RRF; a pool of 20 (general hits, regulation-only hits, records whose id is in the question) reranked by the cross-encoder.
-- **Sources:** 5 parent units, at most 2 per document, at least 1 regulation; an incident named in the question also brings the rule for its classification and its unit's reporting policy section; the article cited by the top source that is most similar to the question is added as well.
+- **Sources:** 5 parent units, at most 2 per document, at least 1 regulation when the 20 reranked candidates hold one; an incident named in the question also brings the rule for its classification and its unit's reporting policy section; the article cited by the top source that is most similar to the question is added as well.
 - **Parent expansion:** each source becomes its whole article or section when it fits the 1,500-token budget, otherwise an excerpt.
 - **Prompt:** answer only from the numbered sources, cite every factual sentence, check each condition of a rule separately, and answer in the question's language.
 - **Refusal:** when no source is relevant, the model replies with a fixed refusal sentence; no reranker score threshold is used.
@@ -91,6 +91,7 @@ python scripts/index_corpus.py --strategy recursive   # a baseline, in reglens_r
 python scripts/eval_retrieval.py              # Recall@k and MRR on the dev golden set
 python scripts/eval_retrieval.py --strategy recursive   # the same on the recursive baseline
 python scripts/eval_retrieval.py --pool 10    # rerank pool of 10 instead of 20
+python scripts/eval_retrieval.py --sparse-only   # lexical baseline: bge-m3 sparse search alone
 python scripts/eval_generation.py --pilot 5   # 5 answers, then a cost estimate (paid calls)
 python scripts/eval_generation.py             # answers and Ragas scores on the dev golden set
 python scripts/eval_generation.py --verify results/<date>_generation_dev.json   # no LLM call:
@@ -99,12 +100,16 @@ python scripts/eval_generation.py --tag packing  # a pipeline variant: results/a
                                               # <date>_generation_dev_packing.json
 python scripts/eval_correctness.py            # verdicts, key facts, correctness, citations,
                                               # source recall (judge calls, paid)
-python scripts/eval_agreement.py              # judge vs labels (data/golden_set/human_labels_dev.csv)
 # every eval script takes --split test for the test golden set (default: dev)
 python scripts/eval_generation.py --upload-dataset    # golden questions -> Langfuse dataset reglens-dev
 python scripts/eval_generation.py --langfuse --check  # stored answers replayed from the cache
                                               # (no paid call) as a Langfuse experiment run
 
+python scripts/generate_golden_candidates.py --pilot 5   # Ragas question drafts for the golden
+                                              # set, then a cost estimate (paid calls)
+
+python scripts/measure/measure_pii.py        # PII masking recall and false positives (corpus)
+python scripts/measure/measure_pii_guard.py  # the API's masking on the golden questions and answers
 python scripts/measure/cache_threshold.py    # semantic matching sweep on the dev cache pairs
                                               # (--split test: held-out check; no LLM call)
 python scripts/measure/measure_cache_hit.py  # a cache hit through the API (needs Redis)
@@ -120,7 +125,7 @@ Each chunk (context line + text) gets a bge-m3 dense and sparse vector; the coll
 Tracing is off by default. Set `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_HOST` in `.env` to turn it on for Langfuse replays (`eval_generation.py --langfuse`) and for API questions (`API_TRACING=false` keeps the API untraced); other evaluation runs are never traced. Each question becomes one trace with the retrieval steps, the chosen sources (ids and titles, not their text), the generator call (model, tokens, cost, cache hit) and the grounding check, scored with `refused_by` and `grounded`.
 
 ## API
-The API answers one question at a time as server-sent events; the contract is in [`docs/api_contract.md`](docs/api_contract.md). It loads bge-m3, the reranker and the spaCy models of the PII masker at startup, so it takes a minute or more on CPU before it answers, and needs Qdrant (`docker compose up -d`) and `OPENROUTER_API_KEY`; Redis is optional (exact-match answer cache; `CACHE_ENABLED=false` turns it off). The question is masked before retrieval and the LLM, and personal data found in the answer is masked before it is sent (counted in `done.pii_masked`). `done.cache` says whether the answer came from the cache (`hit`), was computed and stored (`miss`) or did not use it (`off`). With the Langfuse keys set, each question is traced with its masked text only, with a `cache_hit` score.
+The API answers one question at a time as server-sent events; the contract is in [`docs/api_contract.md`](docs/api_contract.md). It loads bge-m3, the reranker and the spaCy models of the PII masker at startup and answers once they are loaded (`/api/v1/health` then returns 200; a first run also downloads them); it needs Qdrant (`docker compose up -d`) and `OPENROUTER_API_KEY`; Redis is optional (exact-match answer cache; `CACHE_ENABLED=false` turns it off). The question is masked before retrieval and the LLM, and personal data found in the answer is masked before it is sent (counted in `done.pii_masked`). `done.cache` says whether the answer came from the cache (`hit`), was computed and stored (`miss`) or did not use it (`off`). With the Langfuse keys set, each question is traced with its masked text only, with a `cache_hit` score.
 
 ```powershell
 uvicorn reglens.api.app:app --port 8000      # Swagger: http://127.0.0.1:8000/docs
@@ -138,7 +143,7 @@ $body = '{"question": "When must a major ICT incident be notified?", "language":
 (Invoke-WebRequest -UseBasicParsing -Method Post -Uri http://127.0.0.1:8000/api/v1/ask `
   -ContentType "application/json; charset=utf-8" -Body ([System.Text.Encoding]::UTF8.GetBytes($body))).Content
 ```
-The answer arrives after the PII and grounding checks, as `status`, `sources`, `answer` and `done` events (or `error`); on CPU a question takes 20 to 40 s, mostly reranking; a cache hit skips the search and the LLM.
+The answer arrives after the PII and grounding checks, as `status`, `sources`, `answer` and `done` events (or `error`); on CPU a question takes about 17 s (P95 about 20 s), mostly reranking; a cache hit skips the search and the LLM.
 
 Personal data is masked before anything derived is written. Sentence and chunk vectors are cached in `data/cache/`, so a rebuild only embeds new or changed text. Measurement scripts live in `scripts/measure/`; results are in [`results/EXPERIMENTS.md`](results/EXPERIMENTS.md).
 

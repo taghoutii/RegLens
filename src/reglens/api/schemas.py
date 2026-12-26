@@ -22,8 +22,9 @@ class AskRequest(BaseModel):
 
 
 class StatusEvent(BaseModel):
-    """A pipeline stage has started: retrieve (question masking, search, rerank, source
-    choice) or generate (the LLM call, the output PII guard and the grounding check)."""
+    """A pipeline stage has started: retrieve (question masking, cache lookup, search,
+    rerank, source choice) or generate (the LLM call, the output PII guard and the
+    grounding check)."""
 
     model_config = STRICT
     stage: Stage

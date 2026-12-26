@@ -3,7 +3,6 @@
 Usage (repository root, virtual environment active):
     python scripts/eval_correctness.py --only dev-pc-01,dev-log-01,dev-fac-01 --check   # pilot
     python scripts/eval_correctness.py                # every dev question
-    python scripts/eval_correctness.py --labels       # the human-label sheet, no judge call
     python scripts/eval_correctness.py --answers results/<date>_generation_dev.json
 
 Reads the answers and the sources the generator read from --answers, by default the
@@ -32,7 +31,6 @@ results/ablations/<date>_correctness_<split>_<tag>.json only.
 
 import argparse
 import asyncio
-import csv
 import json
 import logging
 import re
@@ -46,7 +44,6 @@ from reglens.config import Settings, get_settings
 from reglens.corpus.sources import load_corpus
 from reglens.evaluation.correctness import (
     CORRECTNESS_PROMPT_HASH,
-    FAITHFUL_THRESHOLD,
     VERDICT_PROMPT_HASH,
     check_citations,
     correctness_messages,
@@ -54,7 +51,6 @@ from reglens.evaluation.correctness import (
     correctness_score,
     facts_found,
     label_family,
-    labels_file,
     verdict_messages,
     verdict_schema,
 )
@@ -267,23 +263,6 @@ def markdown(result: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def write_labels(path: Path, records: list[dict[str, Any]], questions: dict[str, Question]) -> int:
-    """The sheet to label by hand: no judge score in it."""
-    rows = [r for r in records if not r["refused"]]
-    with path.open("w", encoding="utf-8-sig", newline="") as fh:  # BOM: Excel reads UTF-8
-        w = csv.writer(fh, delimiter=";")
-        w.writerow(["id", "category", "language", "question", "sources", "answer",
-                    "reference_answer", "verdict_scopes",
-                    "faithful", "correct", "verdict"])  # fmt: skip
-        for r in rows:
-            q = questions[r["id"]]
-            scopes = "; ".join(q.expected_verdict) if q.expected_verdict else ""
-            w.writerow([r["id"], r["category"], r["language"], r["question"],
-                        "\n\n".join(r["contexts"]), r["answer"], q.reference_answer, scopes,
-                        "", "", ""])  # fmt: skip
-    return len(rows)
-
-
 async def run(args: argparse.Namespace) -> int:
     settings = get_settings()
     answers_file = (
@@ -299,11 +278,6 @@ async def run(args: argparse.Namespace) -> int:
         raise SystemExit(f"{answers_file.name}: no source blocks for {missing}; "
                          "re-run eval_generation.py")  # fmt: skip
     questions = {q.id: q for q in load(settings.data_dir / "golden_set" / "questions.yaml")}
-    if args.labels:
-        path = settings.data_dir / "golden_set" / labels_file(args.split)
-        n = write_labels(path, generation, questions)
-        logger.info("%d answered questions written to %s", n, path)
-        return 0
     records = [g for g in generation if not args.only or g["id"] in args.only.split(",")]
     aliases = act_aliases(load_corpus(settings.data_dir / "sources.yaml"))
     client = client_from_settings(run=f"correctness_{args.split}")
@@ -331,7 +305,6 @@ async def run(args: argparse.Namespace) -> int:
         "config": {"answers_file": answers_file.name, "judge_model": settings.judge_model,
                    "temperature": settings.llm_temperature,
                    "reasoning_effort": settings.llm_reasoning_effort,
-                   "faithful_threshold": FAITHFUL_THRESHOLD,
                    "verdict_prompt_hash": VERDICT_PROMPT_HASH,
                    "correctness_prompt_hash": CORRECTNESS_PROMPT_HASH,
                    "budget_usd": settings.llm_budget_usd},
@@ -355,9 +328,6 @@ def main() -> int:
     parser.add_argument("--answers", help="answers file (default: the latest full "
                         "results/<date>_generation_<split>.json)")  # fmt: skip
     parser.add_argument("--check", action="store_true", help="print only; write nothing")
-    parser.add_argument("--labels", action="store_true",
-                        help="write data/golden_set/human_labels_<split>.csv "
-                             "(no judge call)")  # fmt: skip
     args = parser.parse_args()
     logging.basicConfig(level=get_settings().log_level, format="%(levelname)-7s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)

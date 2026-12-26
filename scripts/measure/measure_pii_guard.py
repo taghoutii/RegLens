@@ -17,7 +17,6 @@ for spans the filter drops (legal references such as "DORA Art", never a name).
 """
 
 import json
-import statistics
 import time
 from collections import Counter
 from datetime import date
@@ -28,7 +27,7 @@ from reglens.api.pii_guard import PiiGuard
 from reglens.config import get_settings
 from reglens.corpus.sources import Language
 from reglens.evaluation.golden_set import load
-from reglens.evaluation.results import write_result
+from reglens.evaluation.results import timing_stats, write_result
 from reglens.generation.pipeline import guard_aliases
 from reglens.ingestion.pii import ENTITIES, PiiMasker
 from reglens.retrieval.search import pinned_ids
@@ -40,12 +39,6 @@ RULE_NOTE = (
     "words, 'Art', act names, numbers): built on the dev answer dev-log-03; the test "
     "answers test-reg-01 and test-fac-11 only confirm it."
 )
-
-
-def ms_stats(values: list[float]) -> dict[str, float]:
-    return {"median": round(statistics.median(values), 1),
-            "p95": round(statistics.quantiles(values, n=20, method="inclusive")[-1], 1),
-            "max": round(max(values), 1)}  # fmt: skip
 
 
 def timed(fn: Any, *args: Any) -> tuple[Any, float]:
@@ -121,7 +114,10 @@ def main() -> int:
             "masked_after_filter": a["masked_after_filter"],
             "changed": a["changed"],
         },
-        "latency_ms": {"mask_question": ms_stats(q["ms"]), "mask_answer": ms_stats(a["ms"])},
+        "latency_ms": {
+            "mask_question": timing_stats(q["ms"]),
+            "mask_answer": timing_stats(a["ms"]),
+        },
         "masker_load_seconds": round(load_seconds, 1),
     }
     path = write_result(settings.results_dir, result)

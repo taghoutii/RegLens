@@ -19,7 +19,6 @@ results/<date>_cache_hit_api.json.
 import asyncio
 import json
 import socket
-import statistics
 import threading
 import time
 from datetime import date
@@ -36,7 +35,7 @@ from reglens.api.pii_guard import PiiGuard
 from reglens.api.schemas import AskRequest, SourceItem
 from reglens.api.service import AskService, Question
 from reglens.config import get_settings
-from reglens.evaluation.results import write_result
+from reglens.evaluation.results import timing_stats, write_result
 from reglens.generation.answer import Answer, Prepared
 from reglens.generation.pipeline import guard_aliases
 from reglens.ingestion.pii import PiiMasker
@@ -48,12 +47,6 @@ ANSWER_FILES = ["results/2026-12-15_generation_dev.json", "results/2026-12-15_ge
 ROUNDS = 3
 PREFIX = "reglens:cache-measure:"
 KEY_VERSION = "measure"
-
-
-def stats(values: list[float]) -> dict[str, float]:
-    return {"median": round(statistics.median(values), 2),
-            "p95": round(statistics.quantiles(values, n=20, method="inclusive")[-1], 2),
-            "max": round(max(values), 2), "n": len(values)}  # fmt: skip
 
 
 def stored(record: dict[str, Any]) -> StoredAnswer:
@@ -155,8 +148,8 @@ def main() -> int:
         "questions_not_cached_masked": len(records) - len(asked),
         "rounds": ROUNDS,
         "states": states,
-        "client_end_to_end_ms": stats(client_ms),
-        "server_ms": {k: stats(v) for k, v in server_ms.items()},
+        "client_end_to_end_ms": timing_stats(client_ms, digits=2),
+        "server_ms": {k: timing_stats(v, digits=2) for k, v in server_ms.items()},
     }  # fmt: skip
     path = write_result(settings.results_dir, result)
     print(path)

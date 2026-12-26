@@ -43,7 +43,7 @@ class Retriever:
     def __init__(self, settings: Settings, *, rerank: bool, strategy: str = MAIN_STRATEGY,
                  encoder: ChunkEncoder | None = None) -> None:  # fmt: skip
         self.settings = settings
-        self.client = QdrantClient(url=settings.qdrant_url, timeout=30)
+        self.client = QdrantClient(url=settings.qdrant_url, timeout=settings.qdrant_timeout_seconds)
         self.collection = collection_name(settings.qdrant_collection_prefix, strategy)
         self.encoder = encoder or ChunkEncoder(
             settings.embedding_model,

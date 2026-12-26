@@ -7,6 +7,8 @@ experiment on the same day gets `_2`, then `_3`, ...
 import argparse
 import json
 import re
+import statistics
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +16,17 @@ from typing import Any
 # is run only once the test questions exist and tuning is over.
 SPLITS = ("dev", "test")
 DEFAULT_SPLIT = "dev"
+
+
+def timing_stats(values: Sequence[float], digits: int = 1) -> dict[str, float | None]:
+    """Median, P95, max and n of measured times. P95 = inclusive 20-quantile, so never above
+    the maximum; with fewer than two values, the value itself (None when there is none)."""
+    if len(values) < 2:
+        v = round(values[0], digits) if values else None
+        return {"median": v, "p95": v, "max": v, "n": len(values)}
+    return {"median": round(statistics.median(values), digits),
+            "p95": round(statistics.quantiles(values, n=20, method="inclusive")[-1], digits),
+            "max": round(max(values), digits), "n": len(values)}  # fmt: skip
 
 
 def add_split_argument(parser: argparse.ArgumentParser) -> None:

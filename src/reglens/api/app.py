@@ -3,8 +3,9 @@
 Run (repository root, virtual environment active, `docker compose up -d`):
     uvicorn reglens.api.app:app --port 8000
 The models (bge-m3, the reranker and the spaCy models of the PII masker) are loaded once
-at startup (about two minutes on CPU); the server answers once they are ready. Questions
-are traced, masked, when the Langfuse keys are set and API_TRACING is not false.
+at startup; the server answers once they are loaded (GET /api/v1/health then returns 200;
+a first run also downloads them). Questions are traced, masked, when the Langfuse keys are
+set and API_TRACING is not false.
 """
 
 import asyncio
