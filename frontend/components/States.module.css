@@ -1,0 +1,146 @@
+/* Empty */
+.scope {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.tryOne {
+  margin-top: 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.examples {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.examples button {
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: none;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Working */
+.steps {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 14px;
+}
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.steps svg {
+  flex: none;
+}
+.steps li[data-state="current"] {
+  font-weight: 500;
+}
+.steps li[data-state="pending"] {
+  color: var(--pending);
+}
+.dot {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.dot::before {
+  content: "";
+  box-sizing: border-box;
+  border-radius: 50%;
+}
+li[data-state="current"] .dot {
+  animation: pulse 0.9s ease-in-out infinite alternate;
+}
+li[data-state="current"] .dot::before {
+  width: 9px;
+  height: 9px;
+  background: var(--accent);
+}
+li[data-state="pending"] .dot::before {
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid #a8a8a2;
+}
+@keyframes pulse {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.wait {
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-soft);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* No verified answer */
+.refusal {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: var(--radius-control);
+  background: var(--refusal-soft);
+}
+.refusalTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--refusal);
+}
+.refusalText {
+  margin: 8px 0 0;
+  font-size: 15px;
+}
+.reason {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--refusal-text);
+}
+.hint {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Error */
+.error {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--error-border);
+  border-radius: var(--radius-control);
+  background: var(--error-soft);
+}
+.errorTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--error);
+}
+.error p {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+.retry {
+  margin-top: 14px;
+}

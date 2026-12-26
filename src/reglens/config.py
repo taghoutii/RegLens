@@ -195,6 +195,9 @@ class Settings(BaseSettings):
     api_timeout_seconds: float = 120.0
     api_answer_chunk_words: int = 20
     api_health_timeout_seconds: float = 5.0
+    # Browser origins allowed to call the API (CORS): the web interface, as a JSON list in
+    # the environment. The browser reads the event stream directly, with no proxy between.
+    api_allowed_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
     # Tracing of API questions (masked question only), on when the Langfuse keys are set;
     # false turns it off. At shutdown, buffered traces are sent for at most this long.
     api_tracing: bool = True

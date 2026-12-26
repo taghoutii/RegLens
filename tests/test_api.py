@@ -143,7 +143,8 @@ def test_an_answer_streams_status_sources_answer_chunks_then_done() -> None:
     assert "".join(d["text"] for n, d in out if n == "answer") == TEXT
     sources = out[2][1]["sources"]
     assert sources[0] == {"label": "S1", "id": "dora#art-19", "title": "DORA, Art. 19 (excerpt)",
-                          "ref": "DORA, Art. 19"}  # fmt: skip
+                          "ref": "DORA, Art. 19", "text": "text", "excerpt": True}  # fmt: skip
+    assert [s["excerpt"] for s in sources] == [True, False, False]
     assert [s["ref"] for s in sources[1:]] == ["INC-0010", "POL-005, section 3"]
     done = out[-1][1]
     assert done["refused_by"] is None and done["grounded"] is True and done["pii_masked"] == {}
@@ -174,6 +175,23 @@ def test_answer_chunks_give_the_text_back_exactly() -> None:
 def test_source_refs_name_the_article_or_the_record() -> None:
     assert [source_ref(s) for s in SOURCES] == ["DORA, Art. 19", "INC-0010", "POL-005, section 3"]
     assert source_ref(Source("S1", "register", "register#PRV-003", "en", "t", "x")) == "PRV-003"
+
+
+# ---------- browser access (CORS) ----------
+
+
+def test_only_the_allowed_origins_may_call_the_api_from_a_browser() -> None:
+    app = create_app(service(), allowed_origins=["http://ui.test"])
+    preflight = {"Access-Control-Request-Method": "POST",
+                 "Access-Control-Request-Headers": "content-type"}  # fmt: skip
+    with TestClient(app) as client:
+        ok = client.options("/api/v1/ask", headers={"Origin": "http://ui.test", **preflight})
+        other = client.options("/api/v1/ask", headers={"Origin": "http://evil.test", **preflight})
+        answer = client.post("/api/v1/ask", json=QUESTION, headers={"Origin": "http://ui.test"})
+    assert ok.status_code == 200
+    assert ok.headers["access-control-allow-origin"] == "http://ui.test"
+    assert other.status_code == 400 and "access-control-allow-origin" not in other.headers
+    assert answer.headers["access-control-allow-origin"] == "http://ui.test"
 
 
 # ---------- errors ----------
@@ -401,6 +419,7 @@ def test_a_miss_runs_the_pipeline_and_stores_the_answer() -> None:
     assert (
         stored["answer"]["text"] == TEXT
         and stored["answer"]["sources"][0]["ref"] == "DORA, Art. 19"
+        and stored["answer"]["sources"][0]["text"] == "text"
     )
 
 

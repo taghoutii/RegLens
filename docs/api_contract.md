@@ -10,7 +10,7 @@ Request body (JSON):
 | Field | Type | Rule |
 | :--- | :--- | :--- |
 | `question` | string | 3 to 1,000 characters after trimming spaces |
-| `language` | `"en"` or `"fr"` | required; the language of the answer and of the sources |
+| `language` | `"en"` or `"fr"` | required; the language of the question: used for masking, the refusal sentence and the preferred language of the sources (the answer follows the language of the question) |
 
 Any other field, a wrong type (for example a number as `question`), a missing `language` or
 an out-of-range length gets `422 Unprocessable Entity`, and the question is not processed.
@@ -28,7 +28,7 @@ Events, in this order:
 | Event | Data | When |
 | :--- | :--- | :--- |
 | `status` | `{"stage": "retrieve"}` then `{"stage": "generate"}` | a stage starts: `retrieve` = question masking, cache lookup, search, reranking and source choice; `generate` = the LLM call, the output PII guard and the grounding check (not sent on a cache hit) |
-| `sources` | `{"sources": [{"label", "id", "title", "ref"}]}` | once, after the answer has been checked: the sources the generator read (S1 to S5) |
+| `sources` | `{"sources": [{"label", "id", "title", "ref", "text", "excerpt"}]}` | once, after the answer has been checked: the sources the generator read (S1 to S5) |
 | `answer` | `{"text": "..."}` | one or more chunks of the checked answer; joined, they give the whole answer |
 | `done` | `{"refused_by", "grounded", "pii_masked", "cache", "latency_ms"}` | last event of a successful stream |
 | `error` | `{"message": "..."}` | replaces the rest at any point; the stream ends after it |
@@ -36,7 +36,11 @@ Events, in this order:
 Source fields: `label` (`S1`…`S5`, as cited in the answer), `id` (parent unit, for example
 `dora#art-19`, `incident_log#INC-0010`), `title` (`DORA, Art. 19`), `ref` (the act and
 article for a regulation, the record id for an incident or a provider, the policy and
-section for a policy: `DORA, Art. 19`, `INC-0010`, `PRV-003`, `POL-005, section 3`).
+section for a policy: `DORA, Art. 19`, `INC-0010`, `PRV-003`, `POL-005, section 3`),
+`text` (the passage exactly as the generator read it, personal data masked as in the
+corpus; for articles, annexes and policy sections the first line is a context line:
+`DORA — Article 19 — <article title>`), `excerpt` (`true` when the passage is only part of
+its unit; its `title` then ends with ` (excerpt)`).
 
 `done` fields:
 
@@ -60,17 +64,17 @@ in the same language. Differences in case, spacing, punctuation and the writing 
 reused only while the prompt, the model, the pipeline settings and the corpus are
 unchanged (entries expire after 24 hours by default). The lookup runs right after
 masking, so a hit does not wait for a question being processed.
-A hit sends the stored `sources`, answer, `refused_by`, `grounded` and `pii_masked`
-again. A question in which personal data was masked is never cached. If the cache is
-unavailable, questions are answered without it.
+A hit sends the stored `sources` (passages included), answer, `refused_by`, `grounded` and
+`pii_masked` again. A question in which personal data was masked is never cached. If the
+cache is unavailable, questions are answered without it.
 
 A refusal is sent like an answer: the `answer` event carries the refusal sentence ("The
 corpus does not allow a conclusion on this question." / "Le corpus ne permet pas de
 conclure sur cette question.") and `done.refused_by` says who refused.
 
 Nothing but `status` is sent before the full answer has been generated and checked by
-the output PII guard and the grounding check (verify, then stream). A question that takes longer than `API_TIMEOUT_SECONDS` (120 s by
-default) ends with an `error` event.
+the output PII guard and the grounding check (verify, then stream). A question that takes
+longer than `API_TIMEOUT_SECONDS` (120 s by default) ends with an `error` event.
 
 Error messages:
 
@@ -94,7 +98,7 @@ event: status
 data: {"stage":"generate"}
 
 event: sources
-data: {"sources":[{"label":"S1","id":"dora#art-19","title":"DORA, Art. 19","ref":"DORA, Art. 19"}]}
+data: {"sources":[{"label":"S1","id":"dora#art-19","title":"DORA, Art. 19","ref":"DORA, Art. 19","text":"DORA — Article 19 — Reporting of major ICT-related incidents...","excerpt":false}]}
 
 event: answer
 data: {"text":"The initial notification is due within 4 hours of classification "}
@@ -116,7 +120,7 @@ event: status
 data: {"stage":"generate"}
 
 event: sources
-data: {"sources":[{"label":"S1","id":"mica#art-36","title":"MiCA, Art. 36","ref":"MiCA, Art. 36"}]}
+data: {"sources":[{"label":"S1","id":"mica#art-36","title":"MiCA, Art. 36","ref":"MiCA, Art. 36","text":"MiCA — Article 36 — ...","excerpt":false}]}
 
 event: answer
 data: {"text":"The corpus does not allow a conclusion on this question."}
@@ -132,7 +136,7 @@ event: status
 data: {"stage":"retrieve"}
 
 event: sources
-data: {"sources":[{"label":"S1","id":"dora#art-19","title":"DORA, Art. 19","ref":"DORA, Art. 19"}]}
+data: {"sources":[{"label":"S1","id":"dora#art-19","title":"DORA, Art. 19","ref":"DORA, Art. 19","text":"DORA — Article 19 — Reporting of major ICT-related incidents...","excerpt":false}]}
 
 event: answer
 data: {"text":"The initial notification is due within 4 hours of classification "}
@@ -156,6 +160,12 @@ data: {"stage":"generate"}
 event: error
 data: {"message":"The language model could not be reached."}
 ```
+
+## Calls from a browser
+
+Only the origins listed in `API_ALLOWED_ORIGINS` may call the API from a browser (CORS;
+default: `http://localhost:3000` and `http://127.0.0.1:3000`, the web interface in
+development).
 
 ## GET /api/v1/health
 

@@ -105,18 +105,22 @@ The API cache matches exact questions only: the same question in the same langua
 spacing, punctuation and "Art." / "Article" ignored) with the same acts, ids, numbers,
 prompt, model, settings and corpus. Semantic matching was calibrated and rejected (below).
 
-**Hit time through the API.** File: `2026-12-25_cache_hit_api.json`. uvicorn on
+**Hit time through the API.** File: `2026-12-26_cache_hit_api_2.json`. uvicorn on
 127.0.0.1 with the real PII masker and Redis, the cache filled with the stored answers of
-the 112 golden questions (dev + test), each asked 3 times over HTTP (336 requests, all
+the 112 golden questions (dev + test) and their source passages, each asked 3 times over HTTP (336 requests, all
 hits, 0 questions left out for masked personal data); no retrieval model or LLM loaded,
 since a hit never reaches them.
 
 | Hit (ms) | Median | P95 | Max |
 | :--- | ---: | ---: | ---: |
-| Client, request to the last byte of the stream | 12.19 | 16.95 | 39.83 |
-| Server total (`done.latency_ms.total`) | 10.8 | 15.4 | 18.9 |
-| Masking the question | 8.8 | 13.22 | 16.7 |
-| Cache lookup (Redis GET) | 1.5 | 2.2 | 4.9 |
+| Client, request to the last byte of the stream | 14.03 | 21.33 | 32.6 |
+| Server total (`done.latency_ms.total`) | 12.1 | 18.8 | 25.9 |
+| Masking the question | 9.65 | 16.15 | 23.5 |
+| Cache lookup (Redis GET) | 1.6 | 2.3 | 5.5 |
+
+The times move with the load of the laptop: a first run the same day, just after Docker
+started, gave a client median of 17.15 ms, of which masking 12.25 and the lookup 1.9
+(`2026-12-26_cache_hit_api.json`).
 
 **Semantic matching, the rejected design.** Files: `2026-12-25_cache_threshold_dev.json`
 (sweep 0.80-0.995), `2026-12-25_cache_threshold_test.json` (0.98 only, run once). A hit
@@ -167,6 +171,8 @@ rate of real traffic is the `cache_hit` score in Langfuse.
 ## Limitations
 
 - **Crowding:** near-duplicate policy sections and recitals fill the 5 sources, so the rule article is missing and the model still concludes (test-pc-02: no AMLR Art. 77, STRICTER instead of NOT_COMPLIANT).
+- **Crowding, for a demo:** a question about what a notification must contain can retrieve a recital instead of the article that lists the content ("What must an initial notification of a major ICT incident contain?", 2026-12-26: RTS 2025/301 Recital 2 in both languages and DORA Art. 19, so a general answer).
+- **Wording, for a demo:** two live calls for the same question can be worded differently, even at temperature 0. "Was INC-0010 reported on time, under DORA and under its unit's own policy?" kept both verdicts and all key facts right, but one answer (2026-12-26) placed the notification "3 h 47 min before the 24-hour deadline" instead of 3 h 47 min after detection; the grounding check passed it, because it checks that a number is in the sources, not what is said about it. An answer in the cache stays the same for 24 hours.
 - **Grounding check, too weak:** rules stated in words are not checked (test-ooc-01: invented Transfer of Funds fields cited to recitals).
 - **Grounding check, too strict:** a correct computed value is rejected (test-log-04: the detection + 24 h deadline).
 - **Refusal format:** a refusal in the model's own words counts as an answer (test-ooc-05).
@@ -179,6 +185,7 @@ rate of real traffic is the `cache_hit` score in Langfuse.
 - **Masking in the API:** the reference filter was built on one dev answer; other abbreviations read as names would still be masked (in a question, retrieval would then miss them; in an answer, it is still sent). Names are found by spaCy NER, so an unusual name can pass.
 - **Cache, exact match:** only the same question hits (writing differences aside), so a reworded question goes through the whole pipeline.
 - **Cache, other limits:** a question with masked personal data is never cached; "Velora Fintech" is masked as a person name in English (questions and corpus), so English questions naming the company are never cached; the corpus version hashes the chunk files on disk, not what Qdrant holds.
+- **Abandoned questions:** "New question" during a search clears the screen, but the server finishes the search it has started (one pipeline worker), so the next question can wait about 15 to 20 s on this CPU.
 - **API startup:** the PII masker's spaCy models load at startup with bge-m3 and the reranker, so the API takes longer before it answers.
 
 ## Latency

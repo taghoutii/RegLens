@@ -1,0 +1,26 @@
+.main {
+  box-sizing: border-box;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 32px;
+}
+.column {
+  flex: 999 1 560px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.reserved {
+  flex: 1 1 380px;
+}
+@media (max-width: 640px) {
+  .main {
+    padding: 16px;
+    gap: 20px;
+  }
+}

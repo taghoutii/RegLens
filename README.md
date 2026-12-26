@@ -29,7 +29,10 @@ API         POST /api/v1/ask ─► mask PII in the question (Presidio) ─► e
             status, then sources, the checked answer and done (or error); traced in
             Langfuse
 
-Planned     Next.js interface; asynchronous ingestion (Redis Streams)
+Interface   Next.js, in the browser ─► POST /api/v1/ask ─► progress, then the answer with
+            clickable citations next to its source passages, a refusal or an error
+
+Planned     asynchronous ingestion (Redis Streams)
 ```
 
 How a question is answered:
@@ -50,12 +53,10 @@ Listed in [`data/sources.yaml`](data/sources.yaml); raw files are not committed.
 | Internal records (synthetic) | Policies (EN + FR), ICT incident log, register of ICT providers, generated with fake personal data |
 
 ## Tech stack
-FastAPI · Pydantic v2 · Presidio · BAAI/bge-m3 · Qdrant · BAAI/bge-reranker-v2-m3 · Mistral (through OpenRouter) · Redis 8 (answer cache) · Ragas · Langfuse (Cloud, EU) · Docker Compose · GitHub Actions
-
-Planned: Next.js
+FastAPI · Pydantic v2 · Presidio · BAAI/bge-m3 · Qdrant · BAAI/bge-reranker-v2-m3 · Mistral (through OpenRouter) · Redis 8 (answer cache) · Ragas · Langfuse (Cloud, EU) · Next.js, React, TypeScript · Docker Compose · GitHub Actions
 
 ## Getting started (Windows, PowerShell)
-Requirements: Python 3.11, Docker Desktop.
+Requirements: Python 3.11, Docker Desktop, Node.js 22.13 or later (web interface).
 
 ```powershell
 Copy-Item .env.example .env
@@ -82,7 +83,7 @@ python scripts/chunk_corpus.py --strategies recursive   # the recursive comparis
 | parse + mask | `data/processed/parsed/` |
 | chunk | `data/processed/chunks/structure_semantic/`; the recursive baseline in `recursive/` |
 
-## Indexing, evaluation and search
+## Indexing and evaluation
 ```powershell
 python scripts/index_corpus.py --sample 300   # time a sample and estimate the full run
 python scripts/index_corpus.py                # embed the main strategy and load it into Qdrant
@@ -115,10 +116,6 @@ python scripts/measure/cache_threshold.py    # semantic matching sweep on the de
 python scripts/measure/measure_cache_hit.py  # a cache hit through the API (needs Redis)
 python scripts/measure/measure_api_latency.py  # live latency through a running API server
                                               # (paid calls; server settings in the script)
-
-python scripts/demo_search.py "When must a major ICT incident be notified?" --k 5
-python scripts/demo_search.py "failed authentication attempts" --rerank --lang en --type regulation
-python scripts/demo_search.py --interactive --rerank   # options fixed at start; empty line quits
 ```
 Each chunk (context line + text) gets a bge-m3 dense and sparse vector; the collection `reglens_structure_semantic` holds both as named vectors, with the chunk metadata as payload. A full indexing run takes over two hours on CPU. The answer evaluation calls models through OpenRouter (`OPENROUTER_API_KEY` in `.env`) with a per-run budget limit.
 
@@ -145,6 +142,17 @@ $body = '{"question": "When must a major ICT incident be notified?", "language":
 ```
 The answer arrives after the PII and grounding checks, as `status`, `sources`, `answer` and `done` events (or `error`); on CPU a question takes about 17 s (P95 about 20 s), mostly reranking; a cache hit skips the search and the LLM.
 
+## Web interface
+With the API running, from `frontend/` (the first command only once; the fonts are downloaded at build time):
+```powershell
+npm ci
+npm run dev                                  # http://localhost:3000
+```
+`npm run build` then `npm start` runs the production build. Checks: `npm run lint`, `npm run typecheck`, `npm test`.
+
+The browser calls the API directly at `http://127.0.0.1:8000`; `NEXT_PUBLIC_API_URL` in `frontend/.env.local` changes the address, and `API_ALLOWED_ORIGINS` in the root `.env` lists the origins the API accepts. The EN / FR switch sets the language of the interface and the preferred language of the sources; the answer follows the language of the question. Questions and answers stay in the page's memory: a reload clears them.
+
+## Data and results
 Personal data is masked before anything derived is written. Sentence and chunk vectors are cached in `data/cache/`, so a rebuild only embeds new or changed text. Measurement scripts live in `scripts/measure/`; results are in [`results/EXPERIMENTS.md`](results/EXPERIMENTS.md).
 
 ## Repository structure
@@ -156,5 +164,5 @@ results/       evaluation results; ablations/ for baselines and alternative conf
 scripts/       build_corpus.py and one script per stage; measure/ for measurements
 src/reglens/   corpus, ingestion, evaluation, retrieval, generation, api, observability
 tests/
-frontend/      empty (planned)
+frontend/      Next.js interface: app/, components/, lib/ (API client, parsing, state, EN/FR texts), tests/
 ```

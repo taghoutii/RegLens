@@ -1,0 +1,53 @@
+.form {
+  padding: 16px 16px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+}
+.form:has(textarea:focus-visible) {
+  border-color: var(--accent);
+}
+.form label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+}
+.form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 8px;
+  border: 0;
+  outline: none; /* the form's border shows the focus */
+  resize: vertical;
+  background: transparent;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.actions {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.actions span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.actions button {
+  height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.actions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

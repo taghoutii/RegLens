@@ -5,7 +5,8 @@ Usage (repository root, virtual environment active, `docker compose up -d` for R
 
 The API app (reglens/api/app.py) is served by uvicorn on 127.0.0.1 with the real PII
 masker and the real Redis cache (a temporary key prefix, deleted at the end). The cache is
-filled with the stored answers of the 112 golden questions (dev + test generation results),
+filled with the stored answers of the 112 golden questions (dev + test generation results,
+passages included),
 then each question is asked ROUNDS times over HTTP. A hit is answered right after masking,
 so bge-m3, the reranker and the LLM are never loaded: the pipeline step raises if a
 question ever reaches it. Questions in which the masker finds personal data are never
@@ -36,7 +37,7 @@ from reglens.api.schemas import AskRequest, SourceItem
 from reglens.api.service import AskService, Question
 from reglens.config import get_settings
 from reglens.evaluation.results import timing_stats, write_result
-from reglens.generation.answer import Answer, Prepared
+from reglens.generation.answer import EXCERPT, Answer, Prepared
 from reglens.generation.pipeline import guard_aliases
 from reglens.ingestion.pii import PiiMasker
 from reglens.retrieval.retriever import Retrieval
@@ -51,8 +52,11 @@ KEY_VERSION = "measure"
 
 def stored(record: dict[str, Any]) -> StoredAnswer:
     """The stored answer of a generation result, as the cache keeps it."""
-    sources = [SourceItem(label=f"S{i}", id=p, title=p, ref=p)
-               for i, p in enumerate(record["sources"], 1)]  # fmt: skip
+    sources = []
+    for i, (p, block) in enumerate(zip(record["sources"], record["contexts"], strict=True), 1):
+        header, _, text = block.partition("\n")  # "[S1] DORA, Art. 19 (dora, en)", passage
+        sources.append(SourceItem(label=f"S{i}", id=p, title=p, ref=p, text=text,
+                                  excerpt=EXCERPT in header))  # fmt: skip
     refused_by = record["refused_by"] if record["refused_by"] in ("model", "guard") else None
     return StoredAnswer(text=record["answer"], sources=sources, refused_by=refused_by,
                         grounded=None if refused_by == "model" else refused_by is None,
@@ -142,7 +146,7 @@ def main() -> int:
         "date": date.today().isoformat(),
         "name": "cache_hit_api",
         "setup": "uvicorn on 127.0.0.1, real PII masker and Redis, cache filled with the "
-                 "stored golden answers; no retrieval model or LLM loaded",
+                 "stored golden answers and their passages; no retrieval model or LLM loaded",
         "answer_files": ANSWER_FILES,
         "questions": len(records),
         "questions_not_cached_masked": len(records) - len(asked),

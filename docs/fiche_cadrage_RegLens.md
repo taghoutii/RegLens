@@ -85,7 +85,7 @@ Une interface de question-réponse en streaming qui interroge la réglementation
 - **LLM :** `Mistral Small 2603 via OpenRouter (fournisseur Mistral)` (rapide, fournisseur européen ; pas de GPU nécessaire) ; modèle juge Ragas : `Gemini 3.1 Flash Lite`. Appelé par un client OpenRouter unique (routage de fournisseur propre à OpenRouter) ; un modèle local demanderait d'adapter ce client.
   - **Rôle du LLM :** générer la réponse citée. Aucun appel au LLM pendant l'ingestion.
 - **Cache Redis à correspondance exacte (correspondance sémantique évaluée et rejetée) :** une réponse (ou un refus) n'est réutilisée que pour la même question, dans la même langue (casse, espaces, ponctuation et écriture « Art. » / « Article » ignorées), avec la même version du prompt, du modèle, des réglages et du corpus. Une correspondance sémantique (seuil de similarité sur les vecteurs bge-m3) a été calibrée sur le jeu de développement puis rejetée : un mot changé dans une longue question déplace à peine son vecteur (2 faux hits sur 48 quasi-doublons du jeu de test). La recherche dans le cache a lieu juste après le masquage, sans attendre une question en cours ; une question où des données personnelles ont été masquées n'est jamais mise en cache. TTL 24 h. Si Redis est indisponible, l'API répond sans cache.
-- **API & UI :** FastAPI async + Pydantic v2 (validation stricte) ; interface Next.js prévue, avec affichage en streaming et citations cliquables.
+- **API & UI :** FastAPI async + Pydantic v2 (validation stricte) ; interface Next.js (FR / EN) : avancement, réponse vérifiée, citations cliquables.
 - **Observabilité & Évaluation :** Langfuse (traces et latence de chaque étape) ; Ragas (évaluation continue, avec un modèle juge différent du modèle qui répond).
 
 ---
@@ -122,7 +122,7 @@ Une interface de question-réponse en streaming qui interroge la réglementation
   - **Chiffres :** les valeurs citées viennent des extraits (texte réglementaire, politique, incident, prestataire) ; les agrégations sur de nombreux enregistrements demandent un text-to-SQL (extension future, US-13/14).
 - **Fuite de données confidentielles (PII / secrets) :**
   - **À l'ingestion :** Presidio (noms, e-mails, IBAN, téléphones) + détection de secrets → masquage avant stockage. Le LLM ne voit jamais de PII.
-  - **En sortie (filet de sécurité, prévu) :** la réponse, déjà vérifiée avant envoi, passera aussi par Presidio.
+  - **En sortie (filet de sécurité) :** la réponse passe aussi par Presidio avant l'envoi.
   - **Injection de prompt :** le contenu des documents est traité comme une donnée, jamais comme une instruction.
 - **Fiabilité des appels (LLM et bases) :**
   - **Délais :** 60 s par appel LLM ; une limite par question (120 s par défaut, `API_TIMEOUT_SECONDS`), au-delà de laquelle un événement SSE `error` est envoyé ; 30 s pour Qdrant (5 s pour le contrôle de santé).

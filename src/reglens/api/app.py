@@ -13,6 +13,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 
 from reglens.api.schemas import AskRequest, HealthResponse, sse
@@ -22,8 +23,11 @@ from reglens.config import get_settings
 API = "/api/v1"
 
 
-def create_app(service: AskService | None = None) -> FastAPI:
-    """The app; `service` replaces the real pipeline (tests)."""
+def create_app(
+    service: AskService | None = None, allowed_origins: list[str] | None = None
+) -> FastAPI:
+    """The app; `service` replaces the real pipeline and `allowed_origins` the setting
+    (tests)."""
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -36,6 +40,9 @@ def create_app(service: AskService | None = None) -> FastAPI:
             await svc.aclose()
 
     app = FastAPI(title="RegLens", lifespan=lifespan)
+    origins = get_settings().api_allowed_origins if allowed_origins is None else allowed_origins
+    app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST"],
+                       allow_headers=["Content-Type"])  # fmt: skip
 
     @app.post(f"{API}/ask", response_class=StreamingResponse)
     async def ask(body: AskRequest, request: Request) -> StreamingResponse:

@@ -18,9 +18,10 @@ and rejected: one word changed in a long question barely moves its vector, and h
 pairs such as DPIA -> FRIA got a hit (results/EXPERIMENTS.md, "Answer cache").
 
 An entry holds masked data only: the masked question and the checked answer as it was sent
-(text, sources, refused_by, grounded, pii_masked); never source texts, latencies or
-errors. It expires after `cache_ttl_seconds`. A new prompt, model, pipeline setting or
-corpus changes every key, so older entries are no longer reached and expire on their own.
+(text, sources with their passages from the masked corpus, refused_by, grounded,
+pii_masked); never latencies or errors. It expires after `cache_ttl_seconds`. A new
+prompt, model, pipeline setting or corpus changes every key, so older entries are no
+longer reached and expire on their own.
 
 Redis is optional: every call has a time limit and never raises. After a failure the cache
 answers "off" for `cache_retry_seconds` (no call at all) and questions go through the
