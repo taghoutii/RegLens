@@ -64,3 +64,22 @@ jobs:
 
       - name: Vitest
         run: npm test
+
+  # US-07 lists secret scanning as "prévu pour le jalon ops". The binary is used instead of
+  # gitleaks-action, which needs a paid GITLEAKS_LICENSE for organisation-owned repos.
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # gitleaks scans history; a shallow clone only sees the tip
+
+      - name: Gitleaks
+        env:
+          GITLEAKS_VERSION: 8.28.0
+        run: |
+          curl -sSfL \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            | tar -xz gitleaks
+          # `git` replaced the deprecated `detect` in v8.19.0. Exits 1 when a secret is found.
+          ./gitleaks git --redact --verbose
