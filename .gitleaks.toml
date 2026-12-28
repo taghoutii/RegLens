@@ -1,0 +1,25 @@
+# Gitleaks configuration for RegLens.
+# Keeps every default rule and allows exactly one known false positive.
+title = "RegLens"
+
+[extend]
+useDefault = true
+
+# `request_key` in the evaluation result files is a SHA-256 of the generator request body
+# (src/reglens/generation/openrouter.py:125) used as the response-cache key and to resume a
+# run. It is 64 hex characters with ~3.8 entropy, so `generic-api-key` flags it: 562 hits
+# across the eval results. It is derived from prompt text and carries no credential.
+#
+# Scoped deliberately: the path must be a JSON file under results/ AND the line must be a
+# request_key field holding exactly 64 hex characters. A real key on any other line of
+# those files is still reported, as is one anywhere else in the repo.
+#
+# The path pattern covers results/ablations/ and the latency files too: history holds
+# request_key in results/2026-12-01_latency_dev.json and three files under
+# results/ablations/, not only the *_generation_*.json ones.
+[[allowlists]]
+description = "SHA-256 response-cache keys in evaluation results"
+matchCondition = "AND"
+paths = ['''^results/.*\.json$''']
+regexTarget = "line"
+regexes = ['''"request_key":\s*"[0-9a-f]{64}"''']

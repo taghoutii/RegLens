@@ -82,4 +82,4 @@ jobs:
             "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
             | tar -xz gitleaks
           # `git` replaced the deprecated `detect` in v8.19.0. Exits 1 when a secret is found.
-          ./gitleaks git --redact --verbose
+          ./gitleaks git --config .gitleaks.toml --redact --verbose
