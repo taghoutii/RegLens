@@ -42,7 +42,7 @@ These block work further down. Settle them early.
 
 | # | Decision | Blocks | Notes |
 | :-: | :--- | :--- | :--- |
-| D1 | **Models in the image, or on a volume?** (see **DOC-06**) The API loads bge-m3 (~2.2 GB), bge-reranker-v2-m3 (~2.2 GB) and two spaCy models at startup. Baking them in = a very large image but a fast, offline cold start. Mounting a volume = a small image but a slow first boot that needs network. | Phase 3 | Decide before writing any Dockerfile; it dictates the whole build. |
+| D1 | ✅ **DECIDED 2026-12-30: bake the weights into the image.** A ~5 GB image, but it boots offline in ~2 min; a volume means a ~800 MB image that downloads ~4.5 GB on first boot, which can fail during a demo. (see **DOC-06**) The API loads bge-m3 (~2.2 GB), bge-reranker-v2-m3 (~2.2 GB) and two spaCy models at startup. Baking them in = a very large image but a fast, offline cold start. Mounting a volume = a small image but a slow first boot that needs network. | Phase 3 | Decide before writing any Dockerfile; it dictates the whole build. |
 | D2 | **Default branch switched to `develop`?** Repo setting on `taghoutii/RegLens`, admin only. | PR hygiene | Until it is flipped, change the base manually when opening a PR. |
 | D3 | **Is `OPENROUTER_API_KEY` allowed as a GitHub Actions secret?** Needed for the per-PR evaluation, which spends real money. | Phase 5 | If not, Phase 5 becomes a manual nightly run instead. |
 | D4 | **Daily LLM spend cap: where is it enforced?** In the API process, or in Redis so it survives a restart? | Phase 3 (DOC-04) | Today's budget is per-process and bricks the API until restart. |
@@ -174,7 +174,7 @@ it needs no new infrastructure.
 ## Phase 3 — Containerization (US-08) — **Must**
 
 No Dockerfile exists anywhere in the repo yet. Today's `docker-compose.yml` is development
-only: Qdrant and Redis bound to `127.0.0.1`. Settle **D1** first.
+only: Qdrant and Redis bound to `127.0.0.1`. **D1 is settled: weights are baked in.**
 
 US-08 acceptance criteria: multi-stage Dockerfiles with a non-root user (API, worker,
 front); databases on an internal Docker network with only the API and the front exposed;
