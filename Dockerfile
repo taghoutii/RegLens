@@ -1,8 +1,13 @@
+# syntax=docker/dockerfile:1.7
 # API image for RegLens. Multi-stage, non-root, CPU-only, and it starts with no network:
 # decision D1 bakes the model weights in (docs/backlog_remaining.md).
 #
-# Build (repository root):
+# Build (repository root). Fetch the weights as their own build first:
+#   docker build --target weights -t reglens-weights .
 #   docker build -t reglens-api .
+# BuildKit builds the stages in parallel, so a failure in `builder` cancels the weights
+# stage mid-download and a cancelled layer is not cached. Doing it in two commands means a
+# slow or flaky link costs the 4.6 GB at most once.
 # Run against the development Qdrant and Redis:
 #   docker run --rm -p 8000:8000 --env-file .env \
 #     -e QDRANT_URL=http://host.docker.internal:6333 \
@@ -29,8 +34,12 @@ RUN python /tmp/prefetch_models.py && rm -rf /opt/hf/hub/.locks /opt/hf/xet
 # ---------------------------------------------------------------- builder
 FROM ${PYTHON_IMAGE} AS builder
 ARG TORCH_VERSION
-ENV PIP_NO_CACHE_DIR=1 \
-    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+# No PIP_NO_CACHE_DIR here: the cache mounts below reuse downloads across attempts, so a
+# retry after a timeout resumes instead of refetching gigabytes. PIP_DEFAULT_TIMEOUT is the
+# per-read socket timeout (default 15 s), which a ~300 kB/s link exceeds on a large wheel.
+ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_DEFAULT_TIMEOUT=300 \
+    PIP_RETRIES=10 \
     PATH=/opt/venv/bin:$PATH
 # lxml and the presidio stack need a compiler; none of this reaches the runtime image.
 RUN apt-get update \
@@ -40,13 +49,15 @@ RUN python -m venv /opt/venv
 # CPU torch first, from the PyTorch index: on Linux, PyPI's default build bundles CUDA
 # (several GB) and there is no GPU here. The pin matches pyproject, so the install below
 # finds it satisfied and does not pull the CUDA wheel.
-RUN pip install "torch==${TORCH_VERSION}" --index-url https://download.pytorch.org/whl/cpu
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install "torch==${TORCH_VERSION}" --index-url https://download.pytorch.org/whl/cpu
 WORKDIR /build
 COPY pyproject.toml README.md ./
 COPY src ./src
 # `models` brings the two spaCy wheels (en_core_web_md, fr_core_news_md) that Presidio and
 # the sentence splitter load; they install into site-packages, so nothing to prefetch.
-RUN pip install ".[models]"
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install ".[models]"
 
 # ---------------------------------------------------------------- runtime
 FROM ${PYTHON_IMAGE} AS runtime
