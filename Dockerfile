@@ -8,10 +8,17 @@
 # BuildKit builds the stages in parallel, so a failure in `builder` cancels the weights
 # stage mid-download and a cancelled layer is not cached. Doing it in two commands means a
 # slow or flaky link costs the 4.6 GB at most once.
-# Run against the development Qdrant and Redis:
-#   docker run --rm -p 8000:8000 --env-file .env \
-#     -e QDRANT_URL=http://host.docker.internal:6333 \
-#     -e REDIS_URL=redis://host.docker.internal:6379/0 reglens-api
+# Run against the development Qdrant and Redis by joining their compose network, which
+# avoids host.docker.internal entirely: docker-compose.yml binds those ports to 127.0.0.1,
+# and the dev Redis may not be published to the host at all.
+#   docker run --rm --name reglens-api --network reglens_default -p 8001:8000 \
+#     --env-file .env \
+#     -e QDRANT_URL=http://qdrant:6333 \
+#     -e REDIS_URL=redis://redis:6379/0 \
+#     -e CORPUS_VERSION=local-6886 reglens-api
+# .env points QDRANT_URL and REDIS_URL at 127.0.0.1, which inside a container means the
+# container itself, so both must be overridden; -e wins over --env-file.
+# Host port 8001, not 8000: Windows IP Helper (iphlpsvc) holds 8000 on the dev machine.
 #
 # Stage order is chosen for the layer cache: the 4.6 GB of weights depend only on
 # scripts/prefetch_models.py, so editing application code never re-downloads them.
