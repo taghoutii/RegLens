@@ -14,10 +14,11 @@ from unittest.mock import MagicMock
 import langfuse
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
 
 from reglens.api.app import create_app
 from reglens.api.cache import ExactCache, ExactKey
-from reglens.api.schemas import AskRequest
+from reglens.api.schemas import MAX_HISTORY_TURNS, AskRequest, Turn
 from reglens.api.service import (
     AskService,
     PrepareFn,
@@ -114,6 +115,17 @@ def stream(client: TestClient, body: dict[str, Any] = QUESTION) -> list[tuple[st
     {"question": "When must an incident be notified?", "language": "de"},
     {"question": 12345, "language": "en"},  # strict: no number to text
     {**QUESTION, "top_k": 5},  # unknown field
+    {**QUESTION, "history": [{"question": "What must be reported?", "answer": "A."}] * 5},
+    {**QUESTION, "history": [{"question": "ab", "answer": "A."}]},        # turn too short
+    {**QUESTION, "history": [{"question": "x" * 1001, "answer": "A."}]},  # turn too long
+    {**QUESTION, "history": [{"question": "What must be reported?", "answer": ""}]},
+    {**QUESTION, "history": [{"question": "What must be reported?", "answer": "x" * 4001}]},
+    {**QUESTION, "history": [{"question": "What must be reported?"}]},    # answer required
+    {**QUESTION, "history": [{"question": "What must be reported?", "answer": "A.",
+                              "sources": []}]},                          # unknown field
+    {**QUESTION, "history": [{"question": 1, "answer": "A."}]},           # strict
+    {**QUESTION, "history": {"question": "What must be reported?", "answer": "A."}},
+    {**QUESTION, "history": None},
 ])  # fmt: skip
 def test_a_bad_request_gets_422_and_no_stream(body: dict[str, Any]) -> None:
     calls: list[Asked] = []
@@ -130,6 +142,62 @@ def test_a_bad_request_gets_422_and_no_stream(body: dict[str, Any]) -> None:
 def test_question_length_limits_are_accepted() -> None:
     assert AskRequest(question="abc", language="fr").question == "abc"
     assert len(AskRequest(question="x" * 1000, language="en").question) == 1000
+
+
+# ---------- history (docs/design_conversation_history.md) ----------
+
+
+def test_a_request_without_history_has_an_empty_one() -> None:
+    """The field is additive: a client that knows nothing about it keeps working."""
+    assert AskRequest(question="When must an incident be notified?", language="en").history == []
+
+
+def test_history_up_to_the_cap_is_accepted() -> None:
+    turns = [{"question": f"Question {i} about incidents?", "answer": f"Answer {i}."}
+             for i in range(MAX_HISTORY_TURNS)]  # fmt: skip
+    req = AskRequest(question="And the deadlines?", language="en", history=turns)  # type: ignore[arg-type]
+    assert len(req.history) == MAX_HISTORY_TURNS
+    assert req.history[0].question == "Question 0 about incidents?"
+    assert req.history[0].answer == "Answer 0."
+
+
+def test_a_history_turn_is_stripped_like_a_question() -> None:
+    req = AskRequest(
+        question="And the deadlines?",
+        language="en",
+        history=[Turn(question="  What must be reported?  ", answer="  Major incidents.  ")],
+    )
+    assert req.history[0].question == "What must be reported?"
+    assert req.history[0].answer == "Major incidents."
+
+
+def test_history_over_the_cap_is_rejected_rather_than_truncated() -> None:
+    """Dropping the oldest turns quietly would answer a different question from the one
+    the client asked, so the cap is a 422 and never a silent truncation."""
+    turns = [{"question": f"Question {i} about incidents?", "answer": f"Answer {i}."}
+             for i in range(MAX_HISTORY_TURNS + 1)]  # fmt: skip
+    with pytest.raises(ValidationError):
+        AskRequest(question="And the deadlines?", language="en", history=turns)  # type: ignore[arg-type]
+
+
+def test_history_does_not_reach_the_pipeline_yet() -> None:
+    """CONV-02 only accepts the field. The retriever and the generator are wired in
+    CONV-04 and CONV-05; until then the question asked is the only one answered."""
+    calls: list[Asked] = []
+
+    def prepare(q: Asked) -> tuple[Retrieval, Prepared]:
+        calls.append(q)
+        return fake_prepare(q)
+
+    body = {
+        **QUESTION,
+        "history": [
+            {"question": "What must be reported?", "answer": "Major ICT-related incidents."}
+        ],
+    }
+    with TestClient(create_app(service(prepare))) as client:
+        assert client.post("/api/v1/ask", json=body).status_code == 200
+    assert [c.question for c in calls] == [QUESTION["question"]]
 
 
 # ---------- event order and format ----------
