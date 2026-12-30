@@ -218,16 +218,29 @@ spend limit.
       Fix: a build step that calls `hf_hub_download` for exactly the needed files
       (`pytorch_model.bin`, `config.json`, `tokenizer.json`, `tokenizer_config.json`,
       `special_tokens_map.json`, `sentencepiece.bpe.model`, `sparse_linear.pt`,
-      `colbert_linear.pt`), then `HF_HUB_OFFLINE=1` at runtime. Same treatment for
-      `BAAI/bge-reranker-v2-m3` and the two spaCy models.
+      `colbert_linear.pt`), then `HF_HUB_OFFLINE=1` at runtime, plus six files for
+      `BAAI/bge-reranker-v2-m3` (`config.json`, `model.safetensors`, the tokenizer trio and
+      `sentencepiece.bpe.model`). The **spaCy models need nothing**: `en_core_web_md` and
+      `fr_core_news_md` are pip wheels in the `models` extra (`pyproject.toml:54-57`) and
+      install into site-packages; the image only needs that extra.
       Note: `huggingface_hub` validates snapshot *completeness* against its cached tree
       listing before serving from cache, so `HF_HUB_OFFLINE=1` over a partial snapshot
       raises `IncompleteSnapshotError` — the check is `os.path.isfile` only
       (`_snapshot_download.py:713`), which is why zero-byte placeholders for the unused
       `onnx/*` entries unblock it locally. **Do not ship that hack**; a pinned file list is
       the real fix. Ties into **D1**.
-      *Done when:* building the API image from a cold cache transfers ~2.2 GB, not ~4.5 GB,
-      and the container starts with `HF_HUB_OFFLINE=1` and no network.
+      *Done when:* building the API image from a cold cache transfers **~4.6 GB** (2.30 GB
+      bge-m3 in 8 files + 2.29 GB reranker in 6) rather than the 9 GB+ both repositories
+      pull in full, and the container starts with `HF_HUB_OFFLINE=1` and no network.
+      (The earlier "~2.2 GB not ~4.5 GB" counted bge-m3 alone.)
+      *Implemented 2026-12-30:* `scripts/prefetch_models.py`, with the file lists verified
+      against a working cache. It uses `hf_hub_download` per file, never
+      `snapshot_download`: fetching file by file caches no tree listing, and
+      `_raise_if_incomplete_snapshot` returns early when there is none, so the offline
+      completeness check is skipped and **no zero-byte placeholders are needed** in the
+      image. Sufficiency of the lists can only be proven by a cold build (DOC-01): the
+      development cache holds extra files, so a local load would succeed even with a file
+      missing from the list.
 
 ---
 
