@@ -1,0 +1,46 @@
+# Build context for the API image. Only pyproject.toml, README.md, src/,
+# scripts/prefetch_models.py and data/sources.yaml are actually copied, so everything
+# heavy is excluded here: without this, Docker uploads the whole working tree, which on a
+# development machine includes a multi-gigabyte .venv and the downloaded corpus.
+
+# Virtual environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# The corpus and its caches: data/sources.yaml is copied explicitly in the Dockerfile.
+data/raw/
+data/processed/
+data/cache/
+data/logs/
+data/ground_truth/
+
+# The front has its own image (DOC-02)
+frontend/
+
+# History, CI and local tooling
+.git/
+.github/
+.gitignore
+.gitleaks.toml
+
+# Secrets must never enter the build context: they arrive as environment variables.
+.env
+.env.*
+!.env.example
+
+# Documentation and results
+docs/
+results/
+*.md
+!README.md
+
+# Editor and OS noise
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
