@@ -1,0 +1,24 @@
+# Build context for the front image: this directory. The Dockerfile copies the whole tree
+# in its builder stage, so everything that must not be baked in is excluded here.
+
+# Installed and built output: deps are installed from package-lock.json inside the image.
+node_modules/
+.next/
+out/
+build/
+
+# Local environment overrides. NEXT_PUBLIC_API_URL arrives as a --build-arg instead;
+# .env.local would otherwise be baked into the browser bundle at build time.
+.env
+.env.*
+
+# Test and tooling output
+coverage/
+tsconfig.tsbuildinfo
+tests/
+
+# Editor and OS noise
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

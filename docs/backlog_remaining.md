@@ -28,7 +28,7 @@ usually needs an earlier one to exist first. Inside a phase, order does not matt
 | 0. Run it locally | 4 ✅ | done | — |
 | 1. Make the CI honest | 3 ✅ | done | — |
 | 2. Red-team the PII guard | 1 ✅ | done | — |
-| 3. Containerization (US-08) | 6 | **Must** | 1–2 days |
+| 3. Containerization (US-08) | 2 ✅ / 6 | **Must** | 1 day left |
 | 4. Async ingestion (US-01) | 6 | **Must** | 2–3 days |
 | 5. Continuous evaluation (US-11) | 3 | Should | 1 day |
 | 6. Repair the failed KPI | 1 | Should | 0.5 day |
@@ -42,7 +42,7 @@ These block work further down. Settle them early.
 
 | # | Decision | Blocks | Notes |
 | :-: | :--- | :--- | :--- |
-| D1 | **Models in the image, or on a volume?** (see **DOC-06**) The API loads bge-m3 (~2.2 GB), bge-reranker-v2-m3 (~2.2 GB) and two spaCy models at startup. Baking them in = a very large image but a fast, offline cold start. Mounting a volume = a small image but a slow first boot that needs network. | Phase 3 | Decide before writing any Dockerfile; it dictates the whole build. |
+| D1 | ✅ **DECIDED 2026-12-30: bake the weights into the image.** Measured after the fact: ~7.4 GB of real content, not the ~5 GB estimated when deciding, because the venv alone is 2.61 GB. It boots offline and reported healthy in 59 s; a volume would mean a ~800 MB image that downloads ~4.6 GB on first boot, which can fail during a demo. (see **DOC-06**) The API loads bge-m3 (~2.2 GB), bge-reranker-v2-m3 (~2.2 GB) and two spaCy models at startup. Baking them in = a very large image but a fast, offline cold start. Mounting a volume = a small image but a slow first boot that needs network. | Phase 3 | Decide before writing any Dockerfile; it dictates the whole build. |
 | D2 | **Default branch switched to `develop`?** Repo setting on `taghoutii/RegLens`, admin only. | PR hygiene | Until it is flipped, change the base manually when opening a PR. |
 | D3 | **Is `OPENROUTER_API_KEY` allowed as a GitHub Actions secret?** Needed for the per-PR evaluation, which spends real money. | Phase 5 | If not, Phase 5 becomes a manual nightly run instead. |
 | D4 | **Daily LLM spend cap: where is it enforced?** In the API process, or in Redis so it survives a restart? | Phase 3 (DOC-04) | Today's budget is per-process and bricks the API until restart. |
@@ -174,14 +174,28 @@ it needs no new infrastructure.
 ## Phase 3 — Containerization (US-08) — **Must**
 
 No Dockerfile exists anywhere in the repo yet. Today's `docker-compose.yml` is development
-only: Qdrant and Redis bound to `127.0.0.1`. Settle **D1** first.
+only: Qdrant and Redis bound to `127.0.0.1`. **D1 is settled: weights are baked in.**
 
 US-08 acceptance criteria: multi-stage Dockerfiles with a non-root user (API, worker,
 front); databases on an internal Docker network with only the API and the front exposed;
 secrets through environment variables only; healthchecks on every service; a daily LLM
 spend limit.
 
-- [ ] **DOC-01 — `Dockerfile` for the API.** Multi-stage (build deps, then a slim runtime),
+- [x] **DOC-01 — `Dockerfile` for the API.** ✅ **Done 2026-12-30.**
+      `Dockerfile` + `.dockerignore` at the repository root. Three stages (`weights`,
+      `builder`, `runtime`), non-root `reglens` user, CPU torch wheel, `HF_HUB_OFFLINE=1`,
+      healthcheck on `/api/v1/health` with a 240 s start period.
+      *Measured:* image ~7.4 GB of real content (4.58 GB weights + 2.61 GB venv + base;
+      `docker images` says 10.9 GB because it counts the compressed layer and the unpacked
+      snapshot). Reported healthy in **59 s**, and a question answered end to end in
+      **18.2 s** against the development Qdrant and Redis, 2 of 4 sources cited, no PII
+      found. Run with `--network reglens_default`, `-e QDRANT_URL=http://qdrant:6333`,
+      `-e REDIS_URL=redis://redis:6379/0`, `-e CORPUS_VERSION=...`; host port 8001 because
+      Windows IP Helper holds 8000.
+      *Two notes for later:* the build needed `PIP_DEFAULT_TIMEOUT=300` and pip cache
+      mounts to survive a ~300 kB/s link, and BuildKit's parallel stages mean a `builder`
+      failure cancels the weights download, so build `--target weights` first.
+      *Original spec:* Multi-stage (build deps, then a slim runtime),
       **non-root user**, CPU torch wheel, healthcheck hitting `/api/v1/health`.
       Follow D1 for the model weights.
       *Done when:* `docker run` serves a question against a reachable Qdrant.
@@ -207,7 +221,12 @@ spend limit.
 - [ ] **DOC-05 — `docker build` in CI.** Depends on DOC-01/02.
       *Done when:* a broken Dockerfile turns the build red.
 
-- [ ] **DOC-06 — Prefetch model weights with an explicit file list.** `BGEM3FlagModel`
+- [x] **DOC-06 — Prefetch model weights with an explicit file list.** ✅ **Done 2026-12-30.**
+      `scripts/prefetch_models.py`, 14 files, **4.59 GB** (bge-m3 2.30 GB in 8 files,
+      bge-reranker-v2-m3 2.29 GB in 6). Proven in the image: both models loaded from the
+      baked cache under `HF_HUB_OFFLINE=1` with no network, 391/391 and 393/393 tensors,
+      so the lists are complete and **no zero-byte placeholders ship**.
+      *Original spec and the reasoning behind it:* `BGEM3FlagModel`
       calls `snapshot_download` with **no `allow_patterns`**
       (`FlagEmbedding/.../encoder_only/m3/runner.py:65`), so a clean HuggingFace cache pulls
       the *entire* `BAAI/bge-m3` repo — including `onnx/model.onnx_data` (~2.27 GB) and the
@@ -218,16 +237,29 @@ spend limit.
       Fix: a build step that calls `hf_hub_download` for exactly the needed files
       (`pytorch_model.bin`, `config.json`, `tokenizer.json`, `tokenizer_config.json`,
       `special_tokens_map.json`, `sentencepiece.bpe.model`, `sparse_linear.pt`,
-      `colbert_linear.pt`), then `HF_HUB_OFFLINE=1` at runtime. Same treatment for
-      `BAAI/bge-reranker-v2-m3` and the two spaCy models.
+      `colbert_linear.pt`), then `HF_HUB_OFFLINE=1` at runtime, plus six files for
+      `BAAI/bge-reranker-v2-m3` (`config.json`, `model.safetensors`, the tokenizer trio and
+      `sentencepiece.bpe.model`). The **spaCy models need nothing**: `en_core_web_md` and
+      `fr_core_news_md` are pip wheels in the `models` extra (`pyproject.toml:54-57`) and
+      install into site-packages; the image only needs that extra.
       Note: `huggingface_hub` validates snapshot *completeness* against its cached tree
       listing before serving from cache, so `HF_HUB_OFFLINE=1` over a partial snapshot
       raises `IncompleteSnapshotError` — the check is `os.path.isfile` only
       (`_snapshot_download.py:713`), which is why zero-byte placeholders for the unused
       `onnx/*` entries unblock it locally. **Do not ship that hack**; a pinned file list is
       the real fix. Ties into **D1**.
-      *Done when:* building the API image from a cold cache transfers ~2.2 GB, not ~4.5 GB,
-      and the container starts with `HF_HUB_OFFLINE=1` and no network.
+      *Done when:* building the API image from a cold cache transfers **~4.6 GB** (2.30 GB
+      bge-m3 in 8 files + 2.29 GB reranker in 6) rather than the 9 GB+ both repositories
+      pull in full, and the container starts with `HF_HUB_OFFLINE=1` and no network.
+      (The earlier "~2.2 GB not ~4.5 GB" counted bge-m3 alone.)
+      *Implemented 2026-12-30:* `scripts/prefetch_models.py`, with the file lists verified
+      against a working cache. It uses `hf_hub_download` per file, never
+      `snapshot_download`: fetching file by file caches no tree listing, and
+      `_raise_if_incomplete_snapshot` returns early when there is none, so the offline
+      completeness check is skipped and **no zero-byte placeholders are needed** in the
+      image. Sufficiency of the lists can only be proven by a cold build (DOC-01): the
+      development cache holds extra files, so a local load would succeed even with a file
+      missing from the list.
 
 ---
 
