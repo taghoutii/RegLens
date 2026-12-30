@@ -14,8 +14,15 @@ retrieval four ways and reports what each one finds:
   concat       the immediately previous question + the follow-up. The option C2 chooses.
   concat_all   every previous question of the thread + the follow-up. Says whether more
                context helps or only adds noise; for two-turn threads it equals `concat`.
+  rewrite      the follow-up rewritten into a standalone question by one short LLM call
+               (reglens/generation/rewrite.py). The option C2 now chooses. **The only
+               option that spends money**: one call per follow-up turn, about $0.0001 each,
+               so a full run costs well under a cent. Left out of --options by default so
+               the free comparison can be re-run without spending anything.
   standalone   the self-contained question the follow-up means, from the golden set.
-               The ceiling: what a perfect LLM rewrite would retrieve.
+               The ceiling: what a perfect LLM rewrite would retrieve. Written from the
+               evidence when the set was built, so it is an upper bound `rewrite` will not
+               reach, not a forecast.
 
 The gap between `concat` and `standalone` is the decision: close means the rewrite of C-c
 is not worth an extra LLM call per question (and its pull on the DOC-04 spend cap), wide
@@ -39,6 +46,7 @@ Writes results/<date>_followups.json.
 """
 
 import argparse
+import asyncio
 import json
 import logging
 import statistics
@@ -50,18 +58,22 @@ from typing import Any
 
 import yaml
 
-from reglens.config import get_settings
+from reglens.config import Settings, get_settings
 from reglens.corpus.sources import load_corpus
 from reglens.evaluation.results import write_result
 from reglens.evaluation.retrieval_metrics import Evidence, recall_at, reciprocal_rank, summarize
 from reglens.generation.answer import IncidentLinks, choose_sources, citation_acts
+from reglens.generation.openrouter import OpenRouterClient, client_from_settings
+from reglens.generation.rewrite import standalone
 from reglens.ingestion.chunking import MAIN_STRATEGY, Chunk
 from reglens.retrieval.retriever import Retriever
 from reglens.retrieval.search import Hit
 
 logger = logging.getLogger("measure_followups")
 
-OPTIONS = ("raw", "concat", "concat_all", "standalone")
+OPTIONS = ("raw", "concat", "concat_all", "rewrite", "standalone")
+# Everything but `rewrite` is free and offline: no LLM call, no key needed.
+FREE_OPTIONS = tuple(o for o in OPTIONS if o != "rewrite")
 K = 20
 # The category whose follow-ups abandon the previous subject: `concat` is expected to do
 # worse on these than `raw`, because the stale subject pollutes the search.
@@ -96,7 +108,7 @@ def load_threads(path: Path) -> list[dict[str, Any]]:
     return threads
 
 
-def query(option: str, turns: list[dict[str, Any]], i: int) -> str:
+def plain_query(option: str, turns: list[dict[str, Any]], i: int) -> str:
     """The text given to the retriever for turn `i` under one option.
 
     Only questions are joined, never prior answers: an answer is long, already masked, and
@@ -114,6 +126,20 @@ def query(option: str, turns: list[dict[str, Any]], i: int) -> str:
     if option == "concat_all":
         return " ".join(str(t["question"]) for t in turns[: i + 1])
     raise ValueError(f"unknown option {option}")
+
+
+async def query(option: str, turns: list[dict[str, Any]], i: int,
+                llm: OpenRouterClient | None, settings: Settings) -> str:  # fmt: skip
+    """The retrieval text for turn `i`. Only `rewrite` makes a call."""
+    if option != "rewrite":
+        return plain_query(option, turns, i)
+    assert llm is not None  # noqa: S101 - built whenever `rewrite` is asked for
+    history = [(str(t["question"]), str(t.get("answer", ""))) for t in turns[:i]]
+    text, _ = await standalone(str(turns[i]["question"]), history, llm,
+                               model=settings.generator_model,
+                               providers=settings.generator_providers,
+                               temperature=settings.llm_temperature)  # fmt: skip
+    return text
 
 
 def items(hits: list[Hit]) -> list[Evidence]:
@@ -165,10 +191,11 @@ def report(rows: dict[str, dict[str, list[dict[str, float]]]],
     return out
 
 
-def main() -> int:
+async def main() -> int:
     settings = get_settings()
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--options", nargs="+", choices=OPTIONS, default=list(OPTIONS))
+    parser.add_argument("--options", nargs="+", choices=OPTIONS, default=list(FREE_OPTIONS),
+                        help="default: everything except `rewrite`, which costs money")  # fmt: skip
     parser.add_argument("--limit", type=int, default=0, help="first N threads only")
     args = parser.parse_args()
     logging.basicConfig(level=settings.log_level, format="%(levelname)-7s %(message)s")
@@ -185,6 +212,9 @@ def main() -> int:
         logger.error("evidence not in the corpus: %s", missing)
         return 1
 
+    # Only built when `rewrite` is asked for, so a run without it needs no API key and
+    # cannot spend anything.
+    llm = client_from_settings(run="followups") if "rewrite" in args.options else None
     retriever = Retriever(settings, rerank=True)
     links = IncidentLinks(
         settings.incident_rule_major,
@@ -214,7 +244,7 @@ def main() -> int:
                 "language": language, "question": turns[i]["question"],
             }  # fmt: skip
             for option in args.options:
-                text = query(option, turns, i)
+                text = await query(option, turns, i, llm, settings)
                 result = retriever.search(text, mode="hybrid", k=K, rerank=True)
                 m = metrics(items(result.hits), evidence)
                 rows[option][category].append(m)
@@ -237,6 +267,18 @@ def main() -> int:
                         "  ".join(f"{o} R@5 {record[o]['recall@5']:.2f}"
                                   for o in args.options))  # fmt: skip
 
+    cost = (
+        {
+            "calls": llm.usage.calls,
+            "cached_calls": llm.usage.cached,
+            "usd": round(llm.usage.cost_usd, 6),
+        }
+        if llm is not None
+        else {"calls": 0, "usd": 0.0}
+    )
+    if llm is not None:
+        await llm.aclose()
+
     results = report(rows, srcs)
     print(f"\n{'option':<12} {'group':<26} {'n':>3} {'R@5':>6} {'R@10':>6} "
           f"{'MRR@10':>7} {'src':>6}")  # fmt: skip
@@ -258,6 +300,10 @@ def main() -> int:
         print(f"\nceiling gap (standalone - concat, source recall, excluding "
               f"subject_change): {gap:+.3f}")  # fmt: skip
 
+    if cost["calls"]:
+        print(f"\nrewrite: {cost['calls']} calls "
+              f"({cost.get('cached_calls', 0)} from cache), ${cost['usd']:.6f}")  # fmt: skip
+
     path_out = write_result(settings.results_dir, {
         "date": date.today().isoformat(), "name": "followups",
         "config": {"options": args.options, "threads": len(threads), "follow_up_turns": total,
@@ -266,7 +312,9 @@ def main() -> int:
                    "reranker_model": settings.reranker_model,
                    "reranker_int8": settings.reranker_int8,
                    "candidates": settings.search_candidates, "rrf_k": settings.rrf_k,
-                   "answer_top_k": settings.answer_top_k, "llm_calls": 0},
+                   "answer_top_k": settings.answer_top_k,
+                   "generator_model": settings.generator_model if llm else None},
+        "cost": cost,
         "metrics": results,
         "per_turn": per_turn,
     })  # fmt: skip
@@ -276,4 +324,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(asyncio.run(main()))
