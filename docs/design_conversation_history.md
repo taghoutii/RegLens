@@ -1,7 +1,9 @@
 # Design — multi-turn conversations
 
-Status: **proposed**, nothing implemented. Written 2026-12-30, after Phase 3 (DOC-01, DOC-02,
-DOC-06) merged.
+Status: **partly measured, nothing shipped.** Written 2026-12-30, after Phase 3 (DOC-01,
+DOC-02, DOC-06) merged. CONV-01 (follow-up set) and CONV-02 (`history` in the contract) are
+built; CONV-04's measurement **rejected this document's original decision C2** — see that
+section, which has been rewritten around the result.
 
 Today every question is independent. `POST /api/v1/ask` takes one question and one language
 (`src/reglens/api/schemas.py:28`), the front keeps a single question and answer
@@ -50,29 +52,53 @@ The cost is that the client is untrusted. Two consequences, both mandatory, not 
 
 ## Decision C2 — how retrieval handles a follow-up
 
-The retrieval query cannot be the raw follow-up. Options:
+**Measured and settled on 2026-12-30** (`results/2026-12-30_followups.json`, 26 follow-up
+turns, `scripts/measure/measure_followups.py`). The option this document originally chose was
+**rejected by the measurement**: concatenating the previous question is *worse than changing
+nothing*. Source recall, excluding the two `subject_change` threads:
 
-| | Cost | Quality |
-| :--- | :--- | :--- |
-| Raw follow-up text | 0 | broken: "and for Article 20?" matches nothing useful |
-| **Previous question + current (chosen)** | 0 | fixes the common case: the subject carries over |
-| LLM rewrites it into a standalone question | +1 LLM call, ~1–2 s, counts against the budget | best, and what most products do |
+| Query given to the retriever | R@5 | Source recall |
+| :--- | ---: | ---: |
+| The follow-up as typed (today) | 0.625 | 0.542 |
+| ~~Previous question + follow-up~~ (originally chosen) | 0.458 | **0.375** |
+| Every previous question + follow-up | 0.458 | 0.375 |
+| The standalone question (ceiling) | 0.958 | 0.958 |
 
-**Chosen for the first version: concatenate the previous question with the current one** as
-the text given to the retriever, while the *generator* still receives the real question.
-It is deterministic, free, adds no latency, and cannot fail.
+It is not one weak effect but two opposite ones, which is why the idea looked sound on paper:
 
-It is also not a general solution — it fails when a follow-up changes the subject entirely
-("forget that, what about outsourcing?"), where the stale subject now pollutes the search.
-The LLM rewrite is the real fix and should be the second iteration, decided by measurement,
-not by taste. Note that it doubles the LLM calls per question, so it interacts with DOC-04's
-daily spend cap.
+- where the follow-up **names its own target**, the previous question drags retrieval back to
+  the parent article and buries the RTS — 6 of 8 cross-reference turns fall from 1.0 to 0.0
+  ("When must a major ICT-related incident be reported? What goes in the intermediate
+  report?" returns DORA Art. 19, not the RTS);
+- where the follow-up **carries no identifier at all** ("Which unit owns it?", "What is their
+  LEI?"), the previous question supplies the missing subject and 4 turns rise from 0.0 to 1.0.
 
-**This must be measured, not assumed.** Build a small follow-up golden set (20–30 two-turn
-and three-turn threads over the existing corpus) and report recall@5 for the follow-up turn
-under all three options in `results/EXPERIMENTS.md`. Without that number there is no evidence
-the feature retrieves correctly, and the project's existing standard is that retrieval
-changes come with a measured table.
+The net therefore depends on the category mix of the set, which is arbitrary. The per-category
+split is the finding, and it says the two cases need to be told apart — which no concatenation
+rule can do, because what distinguishes them is whether the follow-up already carries its
+subject. `concat_all` adds nothing (0.375), so more context is not the lever.
+
+**Chosen instead: an LLM rewrite into a standalone question** (what was open decision C-c).
+At 0.958 against 0.542 it is the only option measured to beat doing nothing, and the cost is
+smaller than this document first assumed: **only a turn that carries history needs a rewrite**,
+so first questions are untouched. It is one extra call per follow-up, not per question — a
+small, cheap, short-output call, which is what the DOC-04 daily cap has to account for.
+
+Required of the implementation, because the measurement says so:
+
+- the rewrite must be allowed to return the follow-up **unchanged** when it is already
+  self-contained, which is the `subject_change` and cross-reference case;
+- a failed or slow rewrite must **fall back to the raw follow-up** (0.542), never to
+  concatenation (0.375);
+- the rewritten question goes to the **retriever only**; the generator still receives what the
+  user actually typed, and the answer must never cite the rewrite.
+
+Known limits of the number: the `standalone` questions were written from the evidence, so
+0.958 is an upper bound a run-time rewrite will not reach; n is 26 turns (2–11 per category);
+and `conv-fr-24` fails even with the standalone question, a French retrieval gap unrelated to
+conversations. `raw` also scores R@10 0.833 against R@5 0.625, so for follow-ups the right
+unit is often retrieved but ranked below five — reranking and source selection limit them as
+much as the query does, and a rewrite alone will not fix that.
 
 ## Decision C3 — how much history reaches the model
 
@@ -173,23 +199,27 @@ request is not rejected by the server for something the UI could have prevented.
 
 | | Task | Depends on |
 | :--- | :--- | :--- |
-| CONV-01 | Follow-up golden set, 20–30 threads over the existing corpus | — |
-| CONV-02 | `Turn` and `history` in `schemas.py`, caps, 422s, unit tests | — |
+| ✅ CONV-01 | Follow-up golden set: 24 threads, 26 measured follow-up turns, 19 en / 5 fr (`data/golden_set/followups.yaml`) | — |
+| ✅ CONV-02 | `Turn` and `history` in `schemas.py`, cap of 4, 422 over it, 15 tests; inert until CONV-04b/05 wire it | — |
 | CONV-03 | History through `PiiGuard`, server-side, every request | CONV-02 |
-| CONV-04 | Retrieval query = previous + current question; measure recall@5 against CONV-01 | CONV-01, CONV-02 |
+| ✅ CONV-04 | ~~Retrieval query = previous + current question~~; measured, and it **rejected** that option (`2026-12-30_followups.json`) | CONV-01, CONV-02 |
+| CONV-04b | Rewrite the follow-up into a standalone question with one short LLM call: unchanged when already self-contained, falling back to the raw follow-up on failure or timeout, retriever only. Re-measure against CONV-01 | CONV-04 |
 | CONV-05 | History messages in `block_messages`, token budget, `PROMPT_HASH` | CONV-02 |
 | CONV-06 | `cache="off"` when history is present, test | CONV-02 |
 | CONV-07 | Front: `turns` list, reducer, new-conversation control, i18n, tests | CONV-02 |
 | CONV-08 | `rt-hist-*` attacks in the history, re-run the red-team KPI | CONV-03 |
 | CONV-09 | `docs/api_contract.md`, README, `results/EXPERIMENTS.md` | all |
 
-Roughly 2–3 days, with CONV-07 and CONV-01 the largest pieces.
+Roughly 2–3 days, with CONV-07 the largest piece now that CONV-01 and CONV-04 are done.
+CONV-04b replaces the free, deterministic query change this plan was originally costed with,
+so it adds a prompt, a timeout, a fallback path and its own tests.
 
 ## Done when
 
-- a follow-up that omits its subject retrieves the right sources, with recall@5 for follow-up
-  turns reported in `results/EXPERIMENTS.md` for the chosen option and at least one
-  alternative;
+- a follow-up that omits its subject retrieves the right sources: source recall over the 26
+  follow-up turns **above 0.542** (the raw follow-up, measured), reported in
+  `results/EXPERIMENTS.md` next to the 0.958 ceiling. Below 0.542 the feature is a
+  regression and must not ship;
 - a request with no `history` behaves exactly as today, proven by the existing tests passing
   unchanged;
 - history over the cap is a 422, not a truncation;
@@ -206,8 +236,10 @@ Roughly 2–3 days, with CONV-07 and CONV-01 the largest pieces.
   (`src/reglens/generation/grounding.py`). A follow-up answer that leans on a fact
   established in an earlier turn can therefore either fail the check or, worse, pass by
   restating something no current source supports. Needs a decision before CONV-05.
-- **C-c. Is the LLM rewrite in scope?** Only decidable from CONV-04's measurement. It
-  interacts with DOC-04's spend cap, since it doubles LLM calls per question.
+- ~~**C-c. Is the LLM rewrite in scope?**~~ **Closed 2026-12-30: yes.** CONV-04 measured it
+  as the only option that beats doing nothing (0.958 against 0.542, concatenation 0.375). It
+  adds one short call per *follow-up* turn, not per question, which is what DOC-04's daily cap
+  has to account for.
 - **C-d. Is this in scope at all for the deadline?** Phase 3 has three tasks left (DOC-03,
   DOC-04, DOC-05) and Phase 4 (async ingestion) is six, both **Must**. This is a **Could**
   that costs 2–3 days. It is the more visible feature in a demo; US-08 and US-01 are the

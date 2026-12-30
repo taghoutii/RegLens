@@ -67,6 +67,57 @@ Source recall (share of the evidence among the 5 sources the generator receives)
 | Register (4 / 8) | 0.875 | 0.958 |
 | **All (36 / 52)** | **0.931** | **0.840** |
 
+### Follow-up questions (not implemented)
+
+File: `2026-12-30_followups.json`, 24 threads / 26 follow-up turns
+(`data/golden_set/followups.yaml`, 19 en / 5 fr), hybrid + rerank, no LLM call. Measured to
+settle decision C2 of `docs/design_conversation_history.md` **before** building multi-turn
+conversations. A follow-up turn is one that is not self-contained ("And to the data
+subject?"); only those are scored. Four ways of writing the retrieval query were compared:
+`raw` (the follow-up as typed, which is what the API does today), `concat` (the previous
+question + the follow-up), `concat_all` (every previous question + the follow-up) and
+`standalone` (the self-contained form, from the set: a ceiling, not an option).
+
+Source recall (share of the evidence among the 5 sources the generator receives),
+excluding the two `subject_change` threads:
+
+| Query | R@5 | R@10 | MRR@10 | Source recall |
+| :--- | ---: | ---: | ---: | ---: |
+| `raw` (today) | 0.625 | 0.833 | 0.479 | 0.542 |
+| `concat` | 0.458 | 0.750 | 0.256 | **0.375** |
+| `concat_all` | 0.458 | 0.708 | 0.251 | 0.375 |
+| `standalone` (ceiling) | 0.958 | 0.958 | 0.792 | 0.958 |
+
+**Concatenating the previous question is worse than doing nothing** (0.375 against 0.542),
+so decision C2 was rejected on this measurement. Source recall per category shows why: it
+is two opposite effects, not one weak one.
+
+| Category (n) | `raw` | `concat` |
+| :--- | ---: | ---: |
+| Cross-reference, regulation to its RTS (8) | 0.875 | 0.125 |
+| Article sibling (11) | 0.455 | 0.273 |
+| Detail, same unit (3) | 0.333 | 1.000 |
+| Record, incident or provider (2) | 0.000 | 1.000 |
+| Subject change (2) | 0.500 | 0.000 |
+
+Where the follow-up names its own target, the previous question drags retrieval back to the
+parent article and buries the RTS: 6 of the 8 cross-reference turns go from 1.0 to 0.0
+("When must a major ICT-related incident be reported? What goes in the intermediate
+report?" returns DORA Art. 19, not the RTS). Where the follow-up carries no identifier at
+all ("Which unit owns it?", "What is their LEI?"), the previous question supplies the
+missing subject and 4 turns go from 0.0 to 1.0. The overall figure therefore depends on the
+mix of categories in this set, which is arbitrary; the per-category split is the finding.
+`concat_all` adds nothing over `concat`, so more context is not the lever.
+
+Three limits of this measurement. The `standalone` questions were written from the evidence
+when the set was built, so they are unusually well aligned with the corpus wording: 0.958 is
+an upper bound on what an LLM rewrite would reach at run time, not a forecast. n is small
+(26 turns; 2 to 11 per category), so the per-category numbers are indicative. And
+`conv-fr-24` fails even with the standalone question, which is a French retrieval gap
+unrelated to conversations. Separately, `raw` scores R@10 0.833 against R@5 0.625: for
+follow-ups the right unit is often retrieved but ranked below five, so reranking and source
+selection limit them as much as the query does.
+
 ## Answers
 
 Files: `2026-12-15_generation_dev.json`, `2026-12-15_generation_test.json` (answers, Ragas,
@@ -159,6 +210,7 @@ rate of real traffic is the `cache_hit` score in Langfuse.
 | Fair context packing | Verdicts 9/9, but on the same questions factual points covered 0.906 → 0.890 and Faithfulness 0.911 → 0.890 (28 answered) | Rejected | `ablations/2026-12-02_*_dev_packing.json` |
 | Grounding check | Replaced 3 invented out-of-corpus answers, no answer with evidence | Adopted | `2026-12-15_generation_dev.json` |
 | Cache matching: semantic (threshold 0.98) vs exact | Semantic: 0/50 wrong hits on dev, 2/48 on held-out test pairs (one-word swaps at 0.993) | Exact match only | `2026-12-25_cache_threshold_dev.json`, `2026-12-25_cache_threshold_test.json` |
+| Follow-up retrieval: previous question + follow-up vs the follow-up alone | Source recall 0.542 → 0.375 (26 follow-up turns); the standalone question reaches 0.958 | Concatenation rejected; a rewrite is the only option worth building | `2026-12-30_followups.json` |
 
 ## How each measure is computed
 
@@ -190,6 +242,7 @@ rate of real traffic is the `cache_hit` score in Langfuse.
 - **Masking in the API:** the reference filter was built on one dev answer; other abbreviations read as names would still be masked (in a question, retrieval would then miss them; in an answer, it is still sent). Names are found by spaCy NER, so an unusual name can pass.
 - **Cache, exact match:** only the same question hits (writing differences aside), so a reworded question goes through the whole pipeline.
 - **Cache, other limits:** a question with masked personal data is never cached; "Velora Fintech" is masked as a person name in English (questions and corpus), so English questions naming the company are never cached; the corpus version hashes the chunk files on disk, not what Qdrant holds.
+- **No conversations:** every question is answered on its own. A follow-up that omits its subject ("And to the data subject?") retrieves on those words alone: source recall 0.542 over the 26 follow-up turns of `followups.yaml`, against 0.958 for the same questions written out in full. Multi-turn is designed (`docs/design_conversation_history.md`) and not built.
 - **Abandoned questions:** "New question" during a search clears the screen, but the server finishes the search it has started (one pipeline worker), so the next question can wait about 15 to 20 s on this CPU.
 - **API startup:** the PII masker's spaCy models load at startup with bge-m3 and the reranker, so the API takes longer before it answers.
 
