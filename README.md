@@ -152,6 +152,35 @@ npm run dev                                  # http://localhost:3000
 
 The browser calls the API directly at `http://127.0.0.1:8000`; `NEXT_PUBLIC_API_URL` in `frontend/.env.local` changes the address, and `API_ALLOWED_ORIGINS` in the root `.env` lists the origins the API accepts. The EN / FR switch sets the language of the interface and the preferred language of the sources; the answer follows the language of the question. Questions and answers stay in the page's memory: a reload clears them.
 
+## Running in Docker
+Both images are built for a demo machine with no model downloads: the API image bakes in the 14 model files the pipeline loads (4.59 GB) and runs with `HF_HUB_OFFLINE=1`, so it starts without network. It carries about 7.4 GB (4.58 GB weights, 2.61 GB virtual environment); `docker images` reports more because it counts the compressed layer and the unpacked snapshot separately.
+
+Build the weights as their own build first. BuildKit builds the stages in parallel, so a failure in the `builder` stage cancels the weights download, and a cancelled layer is not cached:
+```powershell
+docker build --target weights -t reglens-weights .    # ~25 min on a slow link, once
+docker build -t reglens-api .
+```
+Start Qdrant and Redis (`docker compose up -d`), then run the API on their network. `.env` points `QDRANT_URL` and `REDIS_URL` at `127.0.0.1`, which inside a container means the container itself, so both are overridden here; `-e` wins over `--env-file`:
+```powershell
+docker run --rm --name reglens-api `
+  --network reglens_default `
+  -p 8001:8000 `
+  --env-file .env `
+  -e QDRANT_URL=http://qdrant:6333 `
+  -e REDIS_URL=redis://redis:6379/0 `
+  -e CORPUS_VERSION=local-6886 `
+  reglens-api
+```
+It reports healthy in about a minute, after loading the models, and answers a question in about 18 s. `CORPUS_VERSION` matters: the answer cache versions its keys by hashing the chunk files, which are not in the image, and without it the cache turns itself off (`cache off: corpus version unknown` in the log). Give it a value that changes whenever the indexed corpus changes. Host port 8001 because Windows IP Helper holds 8000 on the development machine; `-p 8000:8000` is fine elsewhere.
+
+The front is built from `frontend/`, which is its own build context. `NEXT_PUBLIC_API_URL` is a **build** argument: Next inlines every `NEXT_PUBLIC_*` value into the JavaScript it sends to the browser, so `docker run -e` cannot change it afterwards. Point it at the address the browser will use, not at a Docker service name — the requests come from the user's machine. This build needs network for the fonts:
+```powershell
+cd frontend
+docker build --build-arg NEXT_PUBLIC_API_URL=http://127.0.0.1:8001 -t reglens-front .
+docker run --rm --name reglens-front -p 3000:3000 reglens-front
+```
+Both images run as a non-root user and declare a healthcheck. `docker-compose.prod.yml`, which puts Qdrant and Redis on an internal network with no published ports, is still to come (see [`docs/backlog_remaining.md`](docs/backlog_remaining.md), DOC-03).
+
 ## Data and results
 Personal data is masked before anything derived is written. Sentence and chunk vectors are cached in `data/cache/`, so a rebuild only embeds new or changed text. Measurement scripts live in `scripts/measure/`; results are in [`results/EXPERIMENTS.md`](results/EXPERIMENTS.md).
 
@@ -165,4 +194,6 @@ scripts/       build_corpus.py and one script per stage; measure/ for measuremen
 src/reglens/   corpus, ingestion, evaluation, retrieval, generation, api, observability
 tests/
 frontend/      Next.js interface: app/, components/, lib/ (API client, parsing, state, EN/FR texts), tests/
+Dockerfile     API image, model weights baked in; frontend/Dockerfile builds the interface
+docker-compose.yml   development Qdrant and Redis, bound to 127.0.0.1
 ```
