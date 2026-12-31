@@ -192,6 +192,7 @@ class Turn(BaseModel):
     question: str = Field(min_length=3, max_length=1000)
     answer: str = Field(max_length=4000)
 
+
 class AskRequest(BaseModel):
     ...
     history: list[Turn] = Field(default_factory=list, max_length=4)
