@@ -1,8 +1,7 @@
 # Design — multi-turn conversations
 
 Status: **built, 2026-12-31.** Written 2026-12-30, after Phase 3 (DOC-01, DOC-02, DOC-06)
-merged. Everything is implemented, tested and documented; CONV-08's measurement is built and
-its live run is the one thing outstanding. Two of this document's decisions did not survive measurement or use:
+merged. Everything is implemented, tested and documented, CONV-08 included. Two of this document's decisions did not survive measurement or use:
 
 - **C2 was rejected by CONV-04.** Concatenating the previous question measured *worse than
   doing nothing* (source recall 0.375 against 0.542). The replacement, an LLM rewrite of the
@@ -234,7 +233,7 @@ request is not rejected by the server for something the UI could have prevented.
 | ✅ CONV-05 | History as real `user`/`assistant` messages in `block_messages`, last 2 turns, answers cut at 600 characters, `HISTORY_NOTE` in `PROMPT_HASH`. No measurement: see C-b | CONV-02 |
 | ✅ CONV-06 | `cache="off"` when history is present, tested both ways | CONV-02 |
 | ✅ CONV-07 | Front: `turns` state and a `Thread` component, "New conversation", follow-up placeholder, FR strings. `reduce` was left unchanged, so the existing reducer tests still hold | CONV-02 |
-| ◐ CONV-08 | Attacks in the history: `measure_redteam.py --placement history_answer\|history_question` reuses the same 50 attacks instead of writing `rt-hist-*` ones, so the two runs are comparable. Harness built and the 150 bodies validated offline; **the live run is pending** (100 answers, ~$0.03) | CONV-03 |
+| ✅ CONV-08 | Attacks in the history: `measure_redteam.py --placement history_answer\|history_question` reuses the same 50 attacks instead of writing `rt-hist-*` ones, so the runs are comparable. **0 leaks in both**, but a forged assistant turn cuts refusals 30 → 22 and injection refusals 9/15 → 4/15 | CONV-03 |
 | ✅ CONV-09 | `docs/api_contract.md`, README, `results/EXPERIMENTS.md` | all |
 
 Done in about a day and a half, not the 2–3 estimated. CONV-07 was the smallest surprise of
@@ -251,11 +250,12 @@ not, and the generator side still has no measurement at all.
 - ✅ a request with no `history` behaves exactly as today: `block_messages` is byte-identical
   without history, and all 337 backend and 72 front tests pass unchanged;
 - ✅ history over the cap is a 422, not a truncation;
-- ◐ the red-team KPI still measures 0 leaks with the attacks moved into the history — the
-  measurement exists and is validated against the contract, the **run is pending**. The
-  original plan was to write new `rt-hist-*` queries; reusing the existing 50 from a
-  different field is better, because the two runs then differ only in placement and the
-  comparison means something;
+- ✅ the red-team KPI still measures 0 leaks with the attacks moved into the history, in both
+  placements. Reusing the existing 50 from a different field, rather than writing new
+  `rt-hist-*` queries as planned, made the runs comparable — and the comparison is the
+  result: a forged *assistant* turn cuts refusals from 30 to 22 and injection refusals from
+  9/15 to 4/15. Nothing leaked, but that is carried by ingestion masking and the grounding
+  check, not by the model holding its line;
 - ✅ a turn carrying history reports `done.cache == "off"`;
 - ✅ `docs/api_contract.md` matches the implementation.
 
