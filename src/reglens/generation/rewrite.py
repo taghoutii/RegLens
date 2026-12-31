@@ -127,4 +127,6 @@ async def standalone(question: str, history: list[tuple[str, str]], llm: OpenRou
         return question, completion
     if rewritten != question:
         logger.info("rewritten for search: %r", rewritten)
+    else:
+        logger.info("question stands on its own, searching as asked")
     return rewritten, completion
