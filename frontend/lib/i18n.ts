@@ -15,6 +15,9 @@ const en = {
   unavailable: "Service unavailable",
   language: "Language",
   newQuestion: "New question",
+  newConversation: "New conversation",
+  earlier: "Earlier in this conversation",
+  followUpPlaceholder: "e.g. And what are the deadlines for those reports?",
 
   // Question box
   askLabel: "Ask a compliance question",
@@ -101,6 +104,10 @@ const fr: Texts = {
   unavailable: "Service indisponible",
   language: "Langue",
   newQuestion: "Nouvelle question",
+  newConversation: "Nouvelle conversation",
+  earlier: "Pr\u00e9c\u00e9demment dans cette conversation",
+  followUpPlaceholder:
+    "ex. Et quels sont les d\u00e9lais pour ces notifications\u00a0?",
 
   askLabel: "Posez une question de conformité",
   placeholder: "ex. INC-0010 a-t-il été notifié dans les délais de DORA et de la politique de l'unité\u00a0?",

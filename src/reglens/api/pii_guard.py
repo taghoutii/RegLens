@@ -13,6 +13,10 @@ no golden question (results/EXPERIMENTS.md, "Masking in the API").
 
 - Question: masked before retrieval, the LLM, tracing and logging; the original question
   is used nowhere else.
+- Conversation history: every earlier question and answer the client sends is masked the
+  same way, before the follow-up rewrite and the generator see it. A client that sends
+  back an answer we already masked masks nothing twice; one that sends its own text is
+  masked like a question.
 - Answer: masked before it is traced, checked or sent; the answer is still sent and the
   counts per entity type are reported to the client.
 
@@ -33,6 +37,8 @@ from reglens.corpus.sources import Language
 from reglens.ingestion.pii import _ROMAN_OR_NUMBER, LEGAL_STRUCTURE_WORDS, PiiMasker
 
 Masked = tuple[str, dict[str, int]]  # (masked text, spans masked per entity type)
+# (masked (question, answer) turns, spans masked per entity type over all of them)
+MaskedTurns = tuple[list[tuple[str, str]], dict[str, int]]
 
 _SPLIT = re.compile(r"[\s().,;:\[\]]+")
 
@@ -81,6 +87,33 @@ class PiiGuard:
 
     async def question(self, text: str, language: str) -> Masked:
         return await self._run(self.mask, text, language)
+
+    def mask_turns(self, pairs: list[tuple[str, str]], language: str) -> MaskedTurns:
+        """Every question and answer of the history masked, and the counts over all of them."""
+        masked: list[tuple[str, str]] = []
+        counts: Counter[str] = Counter()
+        for question, answer in pairs:
+            q, cq = self.mask(question, language)
+            a, ca = self.mask(answer, language)
+            counts.update(cq)
+            counts.update(ca)
+            masked.append((q, a))
+        return masked, dict(counts)
+
+    async def turns(self, pairs: list[tuple[str, str]], language: str) -> MaskedTurns:
+        """The history masked, on the guard's thread in one submission.
+
+        Every turn is masked in the same call rather than one `question` call per text:
+        the guard has a single worker, so eight awaits would be eight round trips through
+        the loop behind any other question's masking. The texts are masked separately, so
+        a placeholder never merges two turns.
+        """
+        if not pairs:
+            return [], {}
+        ctx = contextvars.copy_context()
+        loop = asyncio.get_running_loop()
+        return await loop.run_in_executor(self.executor, ctx.run, self.mask_turns,
+                                          pairs, language)  # fmt: skip
 
     async def answer(self, text: str, language: str) -> Masked:
         return await self._run(self.mask, text, language)

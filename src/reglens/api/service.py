@@ -17,6 +17,16 @@ timeout or any error becomes one `error` event; the logs name the error type onl
 the question. A timed-out thread cannot be stopped: it finishes in the background, and the
 next question waits for it.
 
+With conversation history (`history` in the request): every earlier question and answer
+is masked first, exactly like the question. The follow-up is then rewritten by the
+generator into a question that stands on its own (reglens/generation/rewrite.py) and that
+rewrite is used for retrieval and source choice only, never as the question: the prompt
+gets the wording the person typed, with the earlier turns as chat messages before it. A
+failed or unusable rewrite falls back to the question as asked, so a conversation still
+answers. The cache is off for the whole request, because its key is built from the
+question alone and a follow-up's words ("and the deadlines?") say nothing about which
+conversation they belong to.
+
 Tracing (when on): one trace per question, with the same spans as the evaluation. The
 work runs in its own task, so the trace never stays open across a `yield` of the stream;
 the pipeline thread gets a copy of the task's context, so its spans join the trace.
@@ -37,7 +47,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from reglens.api.cache import AnswerCache, State, StoredAnswer, cache_from_settings
-from reglens.api.pii_guard import Masked, PiiGuard
+from reglens.api.pii_guard import Masked, MaskedTurns, PiiGuard
 from reglens.api.schemas import (
     AnswerEvent,
     AskRequest,
@@ -53,6 +63,7 @@ from reglens.config import Settings
 from reglens.generation.answer import EXCERPT, PROMPT_HASH, Answer, Prepared, Source, complete
 from reglens.generation.openrouter import BudgetExceededError, LLMError, client_from_settings
 from reglens.generation.pipeline import guard_aliases, prepare_question
+from reglens.generation.rewrite import standalone
 from reglens.ingestion.pii import PiiMasker
 from reglens.observability import tracing
 from reglens.retrieval.retriever import Retrieval, Retriever
@@ -66,11 +77,20 @@ class Question:
 
     question: str
     language: str
+    # The text to retrieve and choose sources with: a follow-up rewritten to stand on its
+    # own, or "" for the question itself. The prompt always gets `question`.
+    search: str = ""
+    # Earlier (question, answer) turns, masked, oldest first.
+    history: tuple[tuple[str, str], ...] = ()
 
 
 PrepareFn = Callable[[Question], tuple[Retrieval, Prepared]]
 CompleteFn = Callable[[Prepared], Awaitable[Answer]]
 MaskFn = Callable[[str, str], Awaitable[Masked]]  # (question, language) -> masked
+# (masked question, masked history) -> the question rewritten to stand on its own
+RewriteFn = Callable[[str, list[tuple[str, str]]], Awaitable[str]]
+# (turns, language) -> the turns masked, and the counts over all of them
+MaskTurnsFn = Callable[[list[tuple[str, str]], str], Awaitable[MaskedTurns]]
 
 
 @dataclass
@@ -131,10 +151,13 @@ class AskService:
     def __init__(self, prepare: PrepareFn, complete: CompleteFn, mask: MaskFn,
                  qdrant_ok: Callable[[], bool], settings: Settings,
                  close: Callable[[], Awaitable[None]] | None = None,
-                 cache: AnswerCache | None = None) -> None:  # fmt: skip
+                 cache: AnswerCache | None = None, mask_turns: MaskTurnsFn | None = None,
+                 rewrite: RewriteFn | None = None) -> None:  # fmt: skip
         self.prepare = prepare
         self.complete = complete
         self.mask = mask
+        self.mask_turns = mask_turns
+        self.rewrite = rewrite
         self.cache = cache
         self.qdrant_ok = qdrant_ok
         self.timeout = settings.api_timeout_seconds
@@ -185,7 +208,8 @@ class AskService:
         question, look it up in the cache (when on), else prepare (pipeline thread),
         generate and store; `generating` is set when the LLM stage starts."""
         loop = asyncio.get_running_loop()
-        metadata = {"run": "api", "language": req.language, "prompt_hash": PROMPT_HASH}
+        metadata = {"run": "api", "language": req.language, "prompt_hash": PROMPT_HASH,
+                    "history_turns": str(len(req.history))}  # fmt: skip
         ms: dict[str, float] = {}
 
         def lap(stage: str, t0: float) -> None:
@@ -197,11 +221,31 @@ class AskService:
                 text, counts = await self.mask(req.question, req.language)
                 obs.update(output={"masked": counts})  # counts only, never the spans
             lap("mask", t)
+            history: list[tuple[str, str]] = []
+            if req.history and self.mask_turns is not None:
+                t = time.perf_counter()
+                with tracing.span("mask_history") as obs:
+                    history, hcounts = await self.mask_turns(
+                        [(turn.question, turn.answer) for turn in req.history], req.language
+                    )
+                    obs.update(output={"masked": hcounts, "turns": len(history)})
+                lap("mask_history", t)
             root.update(input=text)  # the masked question only
+            search = ""
+            if history and self.rewrite is not None:
+                t = time.perf_counter()
+                with tracing.span("rewrite") as obs:
+                    rewritten = await self.rewrite(text, history)
+                    obs.update(output=rewritten)  # masked already, like the question
+                lap("rewrite", t)
+                search = "" if rewritten == text else rewritten
             ctx = contextvars.copy_context()  # the open trace, for the pipeline's spans
             state: State = "off"
             key = ""
-            if self.cache is not None and not counts:  # before the pipeline worker
+            # No history: the cache key is built from the question alone (reglens/api/
+            # cache.py, ExactKey.parts), so a follow-up such as "and the deadlines?" would
+            # match the same words in any other conversation and be answered from it.
+            if self.cache is not None and not counts and not history:
                 t = time.perf_counter()
                 key = self.cache.key(text, req.language)
                 with tracing.span("cache_lookup") as obs:
@@ -213,8 +257,9 @@ class AskService:
                     self.record(root, "hit")
                     root.update(output=found.answer.text)
                     return Reply(found.answer, ms, "hit")
+            asked = Question(text, req.language, search, tuple(history))
             retrieval, prepared = await loop.run_in_executor(
-                self.executor, ctx.run, self.prepare, Question(text, req.language)
+                self.executor, ctx.run, self.prepare, asked
             )
             ms.update(retrieval.ms)
             generating.set()
@@ -282,10 +327,18 @@ def build_service(settings: Settings) -> AskService:
     guard = PiiGuard(PiiMasker(settings), aliases)
 
     def prepare(q: Question) -> tuple[Retrieval, Prepared]:
-        return prepare_question(q, retriever, settings)
+        return prepare_question(q, retriever, settings, search=q.search or None,
+                                history=q.history)  # fmt: skip
 
     async def answer(p: Prepared) -> Answer:
         return await complete(p, llm, aliases, guard=guard.answer)
+
+    async def rewrite(question: str, history: list[tuple[str, str]]) -> str:
+        """The follow-up rewritten for retrieval; the question itself on any failure."""
+        text, _ = await standalone(question, history, llm, model=settings.generator_model,
+                                   providers=settings.generator_providers,
+                                   temperature=settings.llm_temperature)  # fmt: skip
+        return text
 
     def qdrant_ok() -> bool:
         retriever.client.get_collection(retriever.collection)
@@ -303,4 +356,6 @@ def build_service(settings: Settings) -> AskService:
         settings,
         close=close,
         cache=cache_from_settings(settings, aliases),
+        mask_turns=guard.turns,
+        rewrite=rewrite,
     )

@@ -38,7 +38,7 @@ import logging
 import re
 import time
 from collections import Counter
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -84,8 +84,21 @@ else: "{refusal}"
 8. Answer in the language of the question, in at most 200 words."""
 SOURCE_TEMPLATE = "[{label}] {title} ({doc_id}, {langue})\n{text}"
 USER_TEMPLATE = "Sources:\n{sources}\nQuestion: {question}"
-PROMPT_HASH = hashlib.sha256((SYSTEM_PROMPT + USER_TEMPLATE + SOURCE_TEMPLATE).encode())\
-    .hexdigest()[:12]  # fmt: skip
+# Appended to the user message only when the request carries conversation history. The
+# earlier answers are context for what the question refers to, never a source to cite: a
+# fact restated from one of them is absent from the numbered sources, so the grounding
+# check would turn the answer into the refusal.
+HISTORY_NOTE = """
+The turns before this one show what the question refers to. Cite the numbered sources \
+above, not the earlier answers."""
+PROMPT_HASH = hashlib.sha256(
+    (SYSTEM_PROMPT + USER_TEMPLATE + SOURCE_TEMPLATE + HISTORY_NOTE).encode()
+).hexdigest()[:12]
+# How much of the history the generator reads. Only the last turns matter for what a
+# follow-up refers to, and an answer is cut to its opening: the whole history would take
+# context budget away from the sources, which are what the answer must come from.
+HISTORY_TURNS = 2
+HISTORY_ANSWER_HEAD = 600
 
 
 @dataclass
@@ -320,18 +333,36 @@ def source_block(s: Source) -> str:
                                   langue=s.langue, text=s.text)  # fmt: skip
 
 
-def messages(question: str, langue: str, sources: list[Source]) -> list[dict[str, str]]:
-    return block_messages(question, langue, [source_block(s) for s in sources])
+def messages(question: str, langue: str, sources: list[Source],
+             history: Sequence[tuple[str, str]] = ()) -> list[dict[str, str]]:  # fmt: skip
+    return block_messages(question, langue, [source_block(s) for s in sources], history)
 
 
-def block_messages(question: str, langue: str, blocks: list[str]) -> list[dict[str, str]]:
+def history_messages(history: Sequence[tuple[str, str]]) -> list[dict[str, str]]:
+    """The last `HISTORY_TURNS` turns as chat messages, each answer cut to its opening.
+
+    Real user/assistant messages rather than text pasted into the question: the model
+    already reads a chat that way, and the question keeps the wording the person typed,
+    which is what the cache key and the logs record.
+    """
+    out: list[dict[str, str]] = []
+    for question, answer in history[-HISTORY_TURNS:]:
+        out.append({"role": "user", "content": question})
+        out.append({"role": "assistant", "content": answer[:HISTORY_ANSWER_HEAD]})
+    return out
+
+
+def block_messages(question: str, langue: str, blocks: list[str],
+                   history: Sequence[tuple[str, str]] = ()) -> list[dict[str, str]]:  # fmt: skip
     """The generator's messages from source blocks as `source_block` writes them (also how
-    an evaluation rebuilds a stored request)."""
+    an evaluation rebuilds a stored request). Without `history` the messages are exactly
+    what they were before conversations: a stored request still rebuilds byte for byte."""
+    user = USER_TEMPLATE.format(sources="\n".join(blocks), question=question)
     return [
         {"role": "system", "content": SYSTEM_PROMPT.format(refusal=REFUSAL[langue])},
-        {"role": "user", "content": USER_TEMPLATE.format(sources="\n".join(blocks),
-                                                         question=question)},
-    ]  # fmt: skip
+        *history_messages(history),
+        {"role": "user", "content": user + HISTORY_NOTE if history else user},
+    ]
 
 
 def cited_parents(text: str, sources: list[Source]) -> list[str]:
@@ -486,29 +517,38 @@ class Prepared:
 
 
 def generator_body(question: str, langue: str, blocks: list[str], *, model: str,
-                   providers: list[str], temperature: float,
-                   max_tokens: int) -> dict[str, Any]:  # fmt: skip
-    return OpenRouterClient.body(model=model, messages=block_messages(question, langue, blocks),
-                                 temperature=temperature, max_tokens=max_tokens,
-                                 providers=providers, stream=True)  # fmt: skip
+                   providers: list[str], temperature: float, max_tokens: int,
+                   history: Sequence[tuple[str, str]] = ()) -> dict[str, Any]:  # fmt: skip
+    return OpenRouterClient.body(model=model, temperature=temperature, max_tokens=max_tokens,
+                                 providers=providers, stream=True,
+                                 messages=block_messages(question, langue, blocks,
+                                                         history))  # fmt: skip
 
 
 def prepare(question: str, langue: str, hits: list[Hit], *, model: str,
             providers: list[str], temperature: float, max_tokens: int, qdrant: QdrantClient,
             collection: str, budget: int, count: Callable[[str], int], n_sources: int = 5,
             per_doc: int = 2, links: IncidentLinks | None = None,
-            acts: dict[str, str] | None = None,
-            vector: list[float] | None = None) -> Prepared:  # fmt: skip
-    """Sources and the generator request (no LLM call)."""
+            acts: dict[str, str] | None = None, vector: list[float] | None = None,
+            history: Sequence[tuple[str, str]] = (),
+            search: str | None = None) -> Prepared:  # fmt: skip
+    """Sources and the generator request (no LLM call).
+
+    `search` is the text the sources are chosen from when it differs from the question (a
+    follow-up rewritten to stand on its own). Source choice has to read the same text the
+    retriever did: `pinned_ids` takes record ids such as INC-0010 from it, and in "which
+    unit owns it?" that id is only in the rewrite. The prompt still gets `question`.
+    """
     t0 = time.perf_counter()
-    sources = choose_sources(question, langue, hits, qdrant=qdrant, collection=collection,
+    sources = choose_sources(search or question, langue, hits, qdrant=qdrant,
+                             collection=collection,
                              budget=budget, count=count, n_sources=n_sources,
                              per_doc=per_doc, links=links, acts=acts,
                              vector=vector)  # fmt: skip
     ms = {"context": round((time.perf_counter() - t0) * 1000, 1)}
     body = generator_body(question, langue, [source_block(s) for s in sources], model=model,
                           providers=providers, temperature=temperature,
-                          max_tokens=max_tokens)  # fmt: skip
+                          max_tokens=max_tokens, history=history)  # fmt: skip
     return Prepared(langue, sources, body, ms)
 
 

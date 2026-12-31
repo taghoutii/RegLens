@@ -8,6 +8,7 @@ import { Header } from "@/components/Header";
 import { QuestionForm } from "@/components/QuestionForm";
 import { Refusal } from "@/components/Refusal";
 import { Sources } from "@/components/Sources";
+import { Thread } from "@/components/Thread";
 import { Working } from "@/components/Working";
 import { EXAMPLES } from "@/lib/examples";
 import { errorText, TEXTS, TextsProvider } from "@/lib/i18n";
@@ -72,9 +73,11 @@ describe("the interface in French", () => {
   };
   const answer = { ...asked, text: "R [S1].", sources: [source], done, picked: null, onPick: nothing };
   const screens: [string, ReactElement][] = [
-    ["header", <Header key="h" ready language="fr" onLanguage={nothing} onNew={nothing} />],
-    ["header, service down", <Header key="d" ready={false} language="fr" onLanguage={nothing} onNew={nothing} />],
-    ["question box", <QuestionForm key="q" busy={false} inputRef={{ current: null }} onAsk={nothing} />],
+    ["header", <Header key="h" ready language="fr" onLanguage={nothing} onNew={nothing} inConversation={false} />],
+    ["header, service down", <Header key="d" ready={false} language="fr" onLanguage={nothing} onNew={nothing} inConversation />],
+    ["question box", <QuestionForm key="q" busy={false} inputRef={{ current: null }} followUp={false} onAsk={nothing} />],
+    ["follow-up box", <QuestionForm key="f" busy={false} inputRef={{ current: null }} followUp onAsk={nothing} />],
+    ["thread", <Thread key="t" turns={[{ question: "Q\u00a0?", answer: "R [S1]." }]} />],
     ["empty", <Empty key="e" examples={[]} onExample={nothing} />],
     ["working", <Working key="w" {...asked} stage="generate" />],
     ["answer", <Answer key="a" {...answer} />],

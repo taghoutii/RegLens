@@ -6,6 +6,7 @@ source choice and parent expansion. The LLM call and the grounding check follow 
 """
 
 import functools
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Protocol
 
@@ -44,14 +45,28 @@ def guard_aliases(sources_file: Path) -> dict[str, str]:
     return act_aliases(load_corpus(sources_file))
 
 
-def prepare_question(q: Asked, retriever: Retriever,
-                     settings: Settings) -> tuple[Retrieval, Prepared]:  # fmt: skip
-    """(search result, prepared answer): everything before the LLM call."""
-    found = retriever.search(q.question, mode="hybrid", k=settings.search_candidates,
+def prepare_question(
+    q: Asked,
+    retriever: Retriever,
+    settings: Settings,
+    *,
+    search: str | None = None,
+    history: Sequence[tuple[str, str]] = (),
+) -> tuple[Retrieval, Prepared]:
+    """(search result, prepared answer): everything before the LLM call.
+
+    `search` replaces the question for retrieval and source choice only (the API passes a
+    follow-up rewritten to stand on its own: results/EXPERIMENTS.md, "Follow-up
+    questions"); the prompt always gets the question as the person asked it, with
+    `history` as earlier turns. Both default to the question alone, so every evaluation
+    script runs exactly the pipeline it ran before.
+    """
+    text = search or q.question
+    found = retriever.search(text, mode="hybrid", k=settings.search_candidates,
                              rerank=True)  # fmt: skip
     acts = follow_acts(settings.sources_file) if settings.follow_citations else None
     prepared = prepare(
-        q.question, q.language, found.hits,
+        q.question, q.language, found.hits, history=history, search=search,
         model=settings.generator_model, providers=settings.generator_providers,
         temperature=settings.llm_temperature, max_tokens=settings.generator_max_tokens,
         qdrant=retriever.client, collection=retriever.collection,
