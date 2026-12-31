@@ -188,7 +188,20 @@ cd frontend
 docker build --build-arg NEXT_PUBLIC_API_URL=http://127.0.0.1:8001 -t reglens-front .
 docker run --rm --name reglens-front -p 3000:3000 reglens-front
 ```
-Both images run as a non-root user and declare a healthcheck. `docker-compose.prod.yml`, which puts Qdrant and Redis on an internal network with no published ports, is still to come (see [`docs/backlog_remaining.md`](docs/backlog_remaining.md), DOC-03).
+Both images run as a non-root user and declare a healthcheck.
+
+### The whole stack
+`docker-compose.prod.yml` runs all four services. Qdrant and Redis sit on an `internal` network with no published ports: nothing outside the stack reaches them, and they have no route out either. The API joins that network and a second one, because it must also reach OpenRouter; only the API and the web interface publish a port.
+
+Build the weights stage first, for the reason above, then the stack:
+```powershell
+docker build --target weights -t reglens-weights .
+docker compose -f docker-compose.prod.yml build
+docker compose -f docker-compose.prod.yml up -d
+```
+`.env` next to the file must set `OPENROUTER_API_KEY` and `CORPUS_VERSION`; the stack refuses to start without them rather than coming up with the cache silently off. `PUBLIC_API_URL` is the address the **browser** uses and is baked into the web image at build time, so it is a rebuild to change, not a restart.
+
+The Qdrant volume has to already hold the collection. Do not run the ingestion pipeline against this stack: snapshot a working collection and restore it into the volume. The API reports healthy about four minutes after start, once the models are loaded; the interface is reachable immediately and shows "Service unavailable" until then.
 
 ## Data and results
 Personal data is masked before anything derived is written. Sentence and chunk vectors are cached in `data/cache/`, so a rebuild only embeds new or changed text. Measurement scripts live in `scripts/measure/`; results are in [`results/EXPERIMENTS.md`](results/EXPERIMENTS.md).
