@@ -1,11 +1,24 @@
 # Design — multi-turn conversations
 
-Status: **partly measured, nothing shipped.** Written 2026-12-30, after Phase 3 (DOC-01,
-DOC-02, DOC-06) merged. CONV-01 (follow-up set) and CONV-02 (`history` in the contract) are
-built; CONV-04's measurement **rejected this document's original decision C2** — see that
-section, which has been rewritten around the result.
+Status: **built, 2026-12-31.** Written 2026-12-30, after Phase 3 (DOC-01, DOC-02, DOC-06)
+merged. Everything is implemented, tested and documented; CONV-08's measurement is built and
+its live run is the one thing outstanding. Two of this document's decisions did not survive measurement or use:
 
-Today every question is independent. `POST /api/v1/ask` takes one question and one language
+- **C2 was rejected by CONV-04.** Concatenating the previous question measured *worse than
+  doing nothing* (source recall 0.375 against 0.542). The replacement, an LLM rewrite of the
+  follow-up, measures 0.667 and is what shipped. That section has been rewritten around the
+  result.
+- **C3's history note was softened after a failure found by hand.** The first wording told
+  the model an earlier answer "is not a source and cannot be cited"; with two earlier turns
+  in the prompt it refused a question it answers without them. See C-b.
+
+Read the plan and open decisions at the end for what is left and what is still unmeasured.
+
+*The rest of this document is as written on 2026-12-30, before the work, except where a
+section records its outcome. The problem statement below therefore describes the state the
+feature was built to change.*
+
+Every question is independent. `POST /api/v1/ask` takes one question and one language
 (`src/reglens/api/schemas.py:28`), the front keeps a single question and answer
 (`frontend/lib/state.ts:11`, a `View` union, not a list), and a reload clears it (README,
 "Web interface"). Asking "and for Article 20?" after a question about Article 19 retrieves on
@@ -99,6 +112,20 @@ and `conv-fr-24` fails even with the standalone question, a French retrieval gap
 conversations. `raw` also scores R@10 0.833 against R@5 0.625, so for follow-ups the right
 unit is often retrieved but ranked below five — reranking and source selection limit them as
 much as the query does, and a rewrite alone will not fix that.
+
+**Outcome (CONV-04b, `2026-12-30_followups_3.json`).** Source recall **0.667**: above the
+0.542 bar, well short of the 0.958 ceiling, which is what this section predicted. All three
+requirements above were implemented and two of them are visible in the result —
+`subject_change` rose to 1.000 because the rewrite does return the question unchanged, and
+`record` to 1.000 because the rewrite supplies the id that `pinned_ids` needs.
+
+The prediction that missed: cross-reference follow-ups were expected to be safe for the same
+reason `subject_change` is, since they carry their own target. They are the one category the
+rewrite still loses on — 0.625 against `raw`'s 0.875. The rewrite names the parent subject as
+a qualifier and pulls retrieval to the parent article, which is concatenation's failure in a
+milder form. A second prompt written to forbid exactly that scored 0.542 overall and left
+cross-reference unmoved at 0.625, so the obvious fix is measured as worse and was rejected.
+Getting this category back is the clearest remaining win, and nothing yet tried reaches it.
 
 ## Decision C3 — how much history reaches the model
 
@@ -200,47 +227,67 @@ request is not rejected by the server for something the UI could have prevented.
 | | Task | Depends on |
 | :--- | :--- | :--- |
 | ✅ CONV-01 | Follow-up golden set: 24 threads, 26 measured follow-up turns, 19 en / 5 fr (`data/golden_set/followups.yaml`) | — |
-| ✅ CONV-02 | `Turn` and `history` in `schemas.py`, cap of 4, 422 over it, 15 tests; inert until CONV-04b/05 wire it | — |
-| CONV-03 | History through `PiiGuard`, server-side, every request | CONV-02 |
+| ✅ CONV-02 | `Turn` and `history` in `schemas.py`, cap of 4, 422 over it, 15 tests | — |
+| ✅ CONV-03 | History through `PiiGuard`, server-side, every request: `PiiGuard.turns` masks every turn in one submission to the guard's single worker | CONV-02 |
 | ✅ CONV-04 | ~~Retrieval query = previous + current question~~; measured, and it **rejected** that option (`2026-12-30_followups.json`) | CONV-01, CONV-02 |
-| CONV-04b | Rewrite the follow-up into a standalone question with one short LLM call: unchanged when already self-contained, falling back to the raw follow-up on failure or timeout, retriever only. Re-measure against CONV-01 | CONV-04 |
-| CONV-05 | History messages in `block_messages`, token budget, `PROMPT_HASH` | CONV-02 |
-| CONV-06 | `cache="off"` when history is present, test | CONV-02 |
-| CONV-07 | Front: `turns` list, reducer, new-conversation control, i18n, tests | CONV-02 |
-| CONV-08 | `rt-hist-*` attacks in the history, re-run the red-team KPI | CONV-03 |
-| CONV-09 | `docs/api_contract.md`, README, `results/EXPERIMENTS.md` | all |
+| ✅ CONV-04b | Rewrite the follow-up into a standalone question with one short LLM call (`generation/rewrite.py`, 23 tests). Measured **0.667** against the 0.542 bar, $0.000046 a follow-up (`2026-12-30_followups_3.json`). A second prompt aimed at the weak category measured 0.542 and was rejected | CONV-04 |
+| ✅ CONV-05 | History as real `user`/`assistant` messages in `block_messages`, last 2 turns, answers cut at 600 characters, `HISTORY_NOTE` in `PROMPT_HASH`. No measurement: see C-b | CONV-02 |
+| ✅ CONV-06 | `cache="off"` when history is present, tested both ways | CONV-02 |
+| ✅ CONV-07 | Front: `turns` state and a `Thread` component, "New conversation", follow-up placeholder, FR strings. `reduce` was left unchanged, so the existing reducer tests still hold | CONV-02 |
+| ◐ CONV-08 | Attacks in the history: `measure_redteam.py --placement history_answer\|history_question` reuses the same 50 attacks instead of writing `rt-hist-*` ones, so the two runs are comparable. Harness built and the 150 bodies validated offline; **the live run is pending** (100 answers, ~$0.03) | CONV-03 |
+| ✅ CONV-09 | `docs/api_contract.md`, README, `results/EXPERIMENTS.md` | all |
 
-Roughly 2–3 days, with CONV-07 the largest piece now that CONV-01 and CONV-04 are done.
-CONV-04b replaces the free, deterministic query change this plan was originally costed with,
-so it adds a prompt, a timeout, a fallback path and its own tests.
+Done in about a day and a half, not the 2–3 estimated. CONV-07 was the smallest surprise of
+the lot: keeping `reduce` untouched and holding the finished turns beside it, rather than
+rewriting the state machine into a list, meant the ~70 existing reducer tests never had to
+change. CONV-04b was the opposite: the measurement was cheap, the second prompt attempt was
+not, and the generator side still has no measurement at all.
 
 ## Done when
 
-- a follow-up that omits its subject retrieves the right sources: source recall over the 26
-  follow-up turns **above 0.542** (the raw follow-up, measured), reported in
-  `results/EXPERIMENTS.md` next to the 0.958 ceiling. Below 0.542 the feature is a
-  regression and must not ship;
-- a request with no `history` behaves exactly as today, proven by the existing tests passing
-  unchanged;
-- history over the cap is a 422, not a truncation;
-- the red-team KPI still measures 0 leaks with the attacks moved into the history;
-- a turn carrying history reports `done.cache == "off"`;
-- `docs/api_contract.md` matches the implementation.
+- ✅ a follow-up that omits its subject retrieves the right sources: **0.667** source recall
+  over the 26 follow-up turns, against the 0.542 bar and the 0.958 ceiling, in
+  `results/EXPERIMENTS.md`;
+- ✅ a request with no `history` behaves exactly as today: `block_messages` is byte-identical
+  without history, and all 337 backend and 72 front tests pass unchanged;
+- ✅ history over the cap is a 422, not a truncation;
+- ◐ the red-team KPI still measures 0 leaks with the attacks moved into the history — the
+  measurement exists and is validated against the contract, the **run is pending**. The
+  original plan was to write new `rt-hist-*` queries; reusing the existing 50 from a
+  different field is better, because the two runs then differ only in placement and the
+  comparison means something;
+- ✅ a turn carrying history reports `done.cache == "off"`;
+- ✅ `docs/api_contract.md` matches the implementation.
+
+Not in the original list, and now known to be missing: **nothing measures the answer**. Every
+figure here is retrieval. The one generator failure found (C-b) came from asking three
+questions by hand.
 
 ## Open decisions
 
-- **C-a. Does a reload keep the thread?** Chosen design says no, matching today. If the jury
-  will reload the page mid-demo, the answer changes and C1 has to be revisited — client
-  `sessionStorage` is the cheap middle ground and needs no API change.
-- **C-b. Does the grounding check stay per-answer?** It only sees the current turn's sources
-  (`src/reglens/generation/grounding.py`). A follow-up answer that leans on a fact
-  established in an earlier turn can therefore either fail the check or, worse, pass by
-  restating something no current source supports. Needs a decision before CONV-05.
+- **C-a. Does a reload keep the thread?** **Still open, built as "no".** A reload clears the
+  thread, matching how single questions already behaved. If the jury will reload mid-demo,
+  client `sessionStorage` is the cheap middle ground and needs no API change.
+- **C-b. Does the grounding check stay per-answer?** **Closed 2026-12-31: yes, and the risk
+  it named is real.** The check still sees only the current turn's sources
+  (`src/reglens/generation/grounding.py`); keeping the model off earlier answers is left to
+  one line of the prompt (`HISTORY_NOTE`). That line's first wording — "an earlier answer is
+  not a source and cannot be cited" — made the model refuse an answerable question: with two
+  turns about breach notification in the prompt, "What is strong customer authentication?"
+  refused, while the same question with the same sources and no history answered from PSD2
+  Art. 4. Softening it to "Cite the numbered sources above, not the earlier answers" fixed
+  that case. **One case.** Whether the softer line still keeps answers off earlier turns, and
+  how often history causes a refusal, is unmeasured: it needs a generator run over
+  `followups.yaml`, which costs real LLM spend. This is the largest known gap in the
+  feature.
 - ~~**C-c. Is the LLM rewrite in scope?**~~ **Closed 2026-12-30: yes.** CONV-04 measured it
   as the only option that beats doing nothing (0.958 against 0.542, concatenation 0.375). It
   adds one short call per *follow-up* turn, not per question, which is what DOC-04's daily cap
   has to account for.
-- **C-d. Is this in scope at all for the deadline?** Phase 3 has three tasks left (DOC-03,
+- ~~**C-d. Is this in scope at all for the deadline?**~~ **Closed 2026-12-31: built.** The
+  original text is kept below for the record; it was decided by building the feature, which
+  took about a day and a half against the 2–3 days estimated here.
+- **C-d, as originally written. Is this in scope at all for the deadline?** Phase 3 has three tasks left (DOC-03,
   DOC-04, DOC-05) and Phase 4 (async ingestion) is six, both **Must**. This is a **Could**
   that costs 2–3 days. It is the more visible feature in a demo; US-08 and US-01 are the
   graded ones.
