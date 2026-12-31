@@ -11,9 +11,14 @@ Request body (JSON):
 | :--- | :--- | :--- |
 | `question` | string | 3 to 1,000 characters after trimming spaces |
 | `language` | `"en"` or `"fr"` | required; the language of the question: used for masking, the refusal sentence and the preferred language of the sources (the answer follows the language of the question) |
+| `history` | array of turns | optional, `[]` by default: the earlier turns of the conversation, **oldest first**, at most 4. The question being asked is never one of them. |
 
-Any other field, a wrong type (for example a number as `question`), a missing `language` or
-an out-of-range length gets `422 Unprocessable Entity`, and the question is not processed.
+A turn is `{"question": string, "answer": string}`: `question` 3 to 1,000 characters,
+`answer` 1 to 4,000, both after trimming spaces, no other field.
+
+Any other field, a wrong type (for example a number as `question`), a missing `language`,
+an out-of-range length or a fifth turn gets `422 Unprocessable Entity`, and the question is
+not processed.
 
 Response: `200`, `Content-Type: text/event-stream`. Each event is two lines, then a blank
 line:
@@ -49,14 +54,26 @@ its unit; its `title` then ends with ` (excerpt)`).
 | `refused_by` | `null` (answered), `"model"` (the generator refused), `"guard"` (the grounding check replaced an answer that stated something its sources do not contain) |
 | `grounded` | `true` (the answer passed the grounding check), `false` (replaced by the check), `null` (the model refused: no check) |
 | `pii_masked` | personal data masked in the answer by the output guard, as spans per entity type (`{"PERSON": 1}`; types `PERSON`, `EMAIL_ADDRESS`, `PHONE_NUMBER`, `IBAN_CODE`, `API_KEY`); `{}` when nothing was masked or the answer is a refusal |
-| `cache` | `"hit"` (the stored answer of the same earlier question, sent again without search or LLM call), `"miss"` (answered by the pipeline, then stored), `"off"` (no cache for this question: turned off, Redis unreachable, or personal data masked in the question) |
-| `latency_ms` | milliseconds per stage (`mask`, `cache_lookup`, `embed`, `dense`, `sparse`, `fuse`, `pool`, `rerank`, `context`, `pii_guard`, `generate`, `cache_store`) and `total`; `generate` includes `pii_guard` and the grounding check; a stage that did not run is absent (a hit has `mask`, `cache_lookup` and `total`) |
+| `cache` | `"hit"` (the stored answer of the same earlier question, sent again without search or LLM call), `"miss"` (answered by the pipeline, then stored), `"off"` (no cache for this question: turned off, Redis unreachable, personal data masked in the question, or `history` sent) |
+| `latency_ms` | milliseconds per stage (`mask`, `mask_history`, `rewrite`, `cache_lookup`, `embed`, `dense`, `sparse`, `fuse`, `pool`, `rerank`, `context`, `pii_guard`, `generate`, `cache_store`) and `total`; `generate` includes `pii_guard` and the grounding check; a stage that did not run is absent (a hit has `mask`, `cache_lookup` and `total`) |
 
 Personal data: the question is masked (Presidio, the same recognizers as the corpus) before
 retrieval and the LLM, and only the masked question is traced or logged. The answer is
 checked the same way before it is sent; each span found is replaced by its type in angle
 brackets (`<PERSON>`, `<EMAIL_ADDRESS>`) and the answer is still sent, with the counts in
 `pii_masked`.
+
+Conversations: a follow-up such as "and the deadlines?" does not say what it is about, so
+retrieval cannot find its subject. With `history` the server rewrites the question into one
+that stands on its own (one extra call to the generator) and searches with that; the answer
+is still written from the question as it was asked, with the earlier turns before it, so
+the wording the person typed is what the model answers. The rewrite is used for retrieval
+and source choice only, is never sent to the client, and a failed or unusable rewrite falls
+back to the question as asked, so a conversation always answers. Earlier questions and
+answers are masked exactly like the question before anything reads them. Send back the
+`answer` text as received; a refusal or an error is better left out, since it carries
+nothing a follow-up can refer to. Measured on 26 follow-up questions, the rewrite raises
+source recall from 0.542 to 0.667 (`results/EXPERIMENTS.md`, "Follow-up questions").
 
 Answer cache (exact match): an answer (or a refusal) is reused only for the same question
 in the same language. Differences in case, spacing, punctuation and the writing of
@@ -87,6 +104,24 @@ Error messages:
 
 The examples below show the format; their texts are illustrative, their timings typical of
 the development laptop CPU (`results/2026-12-26_api_latency_dev.json`).
+
+### Example: a follow-up request
+
+```json
+{
+  "question": "And when must the data subject be told?",
+  "language": "en",
+  "history": [
+    {
+      "question": "What must a controller do when a personal data breach occurs?",
+      "answer": "The controller must notify the supervisory authority without undue delay [S1]..."
+    }
+  ]
+}
+```
+
+The stream is the same as for any other question, with `"cache":"off"` in `done` and
+`mask_history` and `rewrite` among the `latency_ms` stages.
 
 ### Example: an answer
 
