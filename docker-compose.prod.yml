@@ -21,10 +21,24 @@
 #                          (src/reglens/api/cache.py).
 #     PUBLIC_API_URL       the address a BROWSER uses to reach the API. It is inlined into
 #                          the JavaScript bundle at build time, so changing it later means
-#                          rebuilding the web image, not restarting it.
+#                          rebuilding the web image, not restarting it. It must agree with
+#                          API_PORT.
+#     API_PORT             host port for the API, 8000 by default. Check the port is free
+#                          first: on Windows, `svchost` (IP Helper) reserves 8000 on some
+#                          machines, and Docker may then publish a port that accepts a
+#                          connection and never answers it, which is indistinguishable from
+#                          an unreachable service. `netstat -ano | findstr :8000` names the
+#                          owner.
 #
 # The collection has to exist in the Qdrant volume. Do not run the ingestion pipeline
 # here: take a snapshot of a working collection and restore it into this volume.
+#
+# `name: reglens` is deliberately the same project as docker-compose.yml, whose default
+# name is the directory. The two files therefore **swap**: bringing this stack up replaces
+# the development Qdrant and Redis containers, and `docker compose up -d` puts them back.
+# They also share the volumes, so a corpus indexed in development is already here. That is
+# wanted: both files provide the same two services, and running them at once would leave
+# two sets of containers contending for one volume.
 
 name: reglens
 
@@ -76,8 +90,10 @@ services:
       QDRANT_URL: http://qdrant:6333
       REDIS_URL: redis://redis:6379/0
       # Must list the origin the browser loads the interface from, or every request dies
-      # on the CORS preflight.
-      API_ALLOWED_ORIGINS: ${API_ALLOWED_ORIGINS:-["http://localhost:3000"]}
+      # on the CORS preflight. Both spellings of the loopback host: they are different
+      # origins to a browser, and a blocked preflight is indistinguishable from an
+      # unreachable service in the interface ("The service could not be reached").
+      API_ALLOWED_ORIGINS: ${API_ALLOWED_ORIGINS:-["http://localhost:3000", "http://127.0.0.1:3000"]}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       OMP_NUM_THREADS: ${OMP_NUM_THREADS:-4}
     ports:
