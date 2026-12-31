@@ -67,7 +67,7 @@ Source recall (share of the evidence among the 5 sources the generator receives)
 | Register (4 / 8) | 0.875 | 0.958 |
 | **All (36 / 52)** | **0.931** | **0.840** |
 
-### Follow-up questions (not implemented)
+### Follow-up questions
 
 File: `2026-12-30_followups.json`, 24 threads / 26 follow-up turns
 (`data/golden_set/followups.yaml`, 19 en / 5 fr), hybrid + rerank, no LLM call. Measured to
@@ -117,6 +117,58 @@ an upper bound on what an LLM rewrite would reach at run time, not a forecast. n
 unrelated to conversations. Separately, `raw` scores R@10 0.833 against R@5 0.625: for
 follow-ups the right unit is often retrieved but ranked below five, so reranking and source
 selection limit them as much as the query does.
+
+#### Rewriting the follow-up (built)
+
+Files: `2026-12-30_followups_3.json` (kept), `2026-12-30_followups_4.json` (rejected
+prompt). Same 26 turns. `rewrite` asks the generator (`mistralai/mistral-small-2603`,
+temperature 0, `src/reglens/generation/rewrite.py`) to turn the follow-up into a question
+that stands on its own, and searches with that. 22 calls, 4 from the response cache,
+**$0.001001** for the run: about $0.000046 a follow-up.
+
+| Query | R@5 | R@10 | MRR@10 | Source recall |
+| :--- | ---: | ---: | ---: | ---: |
+| `raw` (the bar) | 0.625 | 0.833 | 0.479 | 0.542 |
+| `rewrite` | 0.750 | 0.792 | 0.501 | **0.667** |
+| `standalone` (ceiling) | 0.958 | 0.958 | 0.792 | 0.958 |
+
+Above the 0.542 bar, so the rewrite ships. It captures 30% of the headroom to the ceiling,
+and unlike concatenation it helps where the question carries no subject at all without
+destroying the cross-reference cases:
+
+| Category (n) | `raw` | `concat` | `rewrite` |
+| :--- | ---: | ---: | ---: |
+| Cross-reference, regulation to its RTS (8) | 0.875 | 0.125 | 0.625 |
+| Article sibling (11) | 0.455 | 0.273 | 0.545 |
+| Detail, same unit (3) | 0.333 | 1.000 | 1.000 |
+| Record, incident or provider (2) | 0.000 | 1.000 | 1.000 |
+| Subject change (2) | 0.500 | 0.000 | 1.000 |
+
+`record` is the clearest win: "Which unit owns it?" becomes "Which unit owns incident
+INC-0010?", and source choice needs that id because `pinned_ids` reads it from the query.
+`cross_reference` is the one category the rewrite still loses on (0.625 against `raw`'s
+0.875), for the same reason concatenation fails there: naming the parent subject pulls
+retrieval to the parent article.
+
+A second prompt was written to fix exactly that, telling the model to keep the last
+question's own subject and never to name an act the conversation had not named. It was
+**rejected**: source recall fell back to 0.542, no better than not rewriting at all, and
+`cross_reference` did not move (0.625). It also cost `article_sibling` (0.545 → 0.364). One
+of its 24 turns lost its rewrite to a `ConnectError` and fell back to the raw question,
+which accounts for about 0.042; even credited that, it stays below the first prompt. The
+first prompt was kept.
+
+An earlier hypothesis was also refuted by this data. The rewrites tend to append "under EU
+financial regulation", picked up from the prompt's own wording, which looked like
+dilution. Splitting the 26 turns by whether the phrase appears shows the opposite:
+
+| Rewrites | n | Source recall | `raw` on the same turns |
+| :--- | ---: | ---: | ---: |
+| With the added domain phrase | 11 | 0.818 | 0.545 |
+| Without it | 15 | 0.600 | 0.533 |
+
+So the phrase correlates with success, not failure, and removing it was not attempted.
+Both of these are correlations over 26 turns and neither explains the mechanism.
 
 ## Answers
 
@@ -211,6 +263,8 @@ rate of real traffic is the `cache_hit` score in Langfuse.
 | Grounding check | Replaced 3 invented out-of-corpus answers, no answer with evidence | Adopted | `2026-12-15_generation_dev.json` |
 | Cache matching: semantic (threshold 0.98) vs exact | Semantic: 0/50 wrong hits on dev, 2/48 on held-out test pairs (one-word swaps at 0.993) | Exact match only | `2026-12-25_cache_threshold_dev.json`, `2026-12-25_cache_threshold_test.json` |
 | Follow-up retrieval: previous question + follow-up vs the follow-up alone | Source recall 0.542 → 0.375 (26 follow-up turns); the standalone question reaches 0.958 | Concatenation rejected; a rewrite is the only option worth building | `2026-12-30_followups.json` |
+| Follow-up retrieval: an LLM rewrite of the question | Source recall 0.542 → 0.667 on the same 26 turns, $0.000046 a follow-up | Rewrite built; used for retrieval and source choice only, never as the question | `2026-12-30_followups_3.json` |
+| Rewrite prompt: forbid naming an act or subject the conversation did not name | Source recall back to 0.542, and the category it targeted did not move | Rejected, first prompt kept | `2026-12-30_followups_4.json` |
 
 ## How each measure is computed
 
@@ -242,7 +296,10 @@ rate of real traffic is the `cache_hit` score in Langfuse.
 - **Masking in the API:** the reference filter was built on one dev answer; other abbreviations read as names would still be masked (in a question, retrieval would then miss them; in an answer, it is still sent). Names are found by spaCy NER, so an unusual name can pass.
 - **Cache, exact match:** only the same question hits (writing differences aside), so a reworded question goes through the whole pipeline.
 - **Cache, other limits:** a question with masked personal data is never cached; "Velora Fintech" is masked as a person name in English (questions and corpus), so English questions naming the company are never cached; the corpus version hashes the chunk files on disk, not what Qdrant holds.
-- **No conversations:** every question is answered on its own. A follow-up that omits its subject ("And to the data subject?") retrieves on those words alone: source recall 0.542 over the 26 follow-up turns of `followups.yaml`, against 0.958 for the same questions written out in full. Multi-turn is designed (`docs/design_conversation_history.md`) and not built.
+- **Conversations, retrieval:** a follow-up is rewritten into a standalone question for retrieval (source recall 0.667 over the 26 turns of `followups.yaml`), which still leaves a wide gap to the 0.958 the written-out question reaches. Cross-reference follow-ups are the weak category, and are worse than not rewriting at all (0.625 against 0.875).
+- **Conversations, the answer:** the generator side has no measurement. One case found by hand shows history can turn an answerable question into a refusal: with two earlier turns about data breaches in the prompt, "What is strong customer authentication?" refused, while the same question with the same sources and no history answered from PSD2 Art. 4. Softening the line that tells the model not to cite earlier answers stopped it, on that one case. How often this happens, and whether the softer wording holds, is unmeasured: it needs a generator run over `followups.yaml`.
+- **Conversations, definition questions:** the rewrite appends a domain phrase ("under EU financial regulation") which helps on average but pulls a bare definition question away from the defining article: asked with the phrase, "What is strong customer authentication?" answered from recitals and internal policies instead of PSD2 Art. 4. The obvious fix is the prompt that measured worse (0.542), so it was not applied.
+- **Conversations, the cache:** any request carrying history is answered with the cache off, because the cache key is built from the question alone and a follow-up's words say nothing about which conversation they belong to.
 - **Abandoned questions:** "New question" during a search clears the screen, but the server finishes the search it has started (one pipeline worker), so the next question can wait about 15 to 20 s on this CPU.
 - **API startup:** the PII masker's spaCy models load at startup with bge-m3 and the reranker, so the API takes longer before it answers.
 
