@@ -1,0 +1,202 @@
+{
+  "date": "2026-12-30",
+  "name": "followups",
+  "config": {
+    "options": [
+      "raw",
+      "rewrite",
+      "standalone"
+    ],
+    "threads": 3,
+    "follow_up_turns": 3,
+    "golden_set": "data\\golden_set\\followups.yaml",
+    "strategy": "structure_semantic",
+    "embedding_model": "BAAI/bge-m3",
+    "reranker_model": "BAAI/bge-reranker-v2-m3",
+    "reranker_int8": true,
+    "candidates": 20,
+    "rrf_k": 60,
+    "answer_top_k": 5,
+    "generator_model": "mistralai/mistral-small-2603"
+  },
+  "cost": {
+    "calls": 3,
+    "cached_calls": 0,
+    "usd": 0.000139
+  },
+  "metrics": {
+    "raw": {
+      "all": {
+        "recall@5": 0.6667,
+        "recall@10": 1.0,
+        "mrr@10": 0.5,
+        "n": 3
+      },
+      "excluding_subject_change": {
+        "recall@5": 0.6667,
+        "recall@10": 1.0,
+        "mrr@10": 0.5,
+        "n": 3
+      },
+      "per_category": {
+        "article_sibling": {
+          "recall@5": 0.6667,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "n": 3
+        }
+      },
+      "source_recall": {
+        "all": 0.6667,
+        "excluding_subject_change": 0.6667,
+        "per_category": {
+          "article_sibling": 0.6667
+        }
+      }
+    },
+    "rewrite": {
+      "all": {
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5833,
+        "n": 3
+      },
+      "excluding_subject_change": {
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5833,
+        "n": 3
+      },
+      "per_category": {
+        "article_sibling": {
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr@10": 0.5833,
+          "n": 3
+        }
+      },
+      "source_recall": {
+        "all": 0.6667,
+        "excluding_subject_change": 0.6667,
+        "per_category": {
+          "article_sibling": 0.6667
+        }
+      }
+    },
+    "standalone": {
+      "all": {
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.8333,
+        "n": 3
+      },
+      "excluding_subject_change": {
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.8333,
+        "n": 3
+      },
+      "per_category": {
+        "article_sibling": {
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr@10": 0.8333,
+          "n": 3
+        }
+      },
+      "source_recall": {
+        "all": 1.0,
+        "excluding_subject_change": 1.0,
+        "per_category": {
+          "article_sibling": 1.0
+        }
+      }
+    }
+  },
+  "per_turn": [
+    {
+      "thread": "conv-en-01",
+      "turn": 2,
+      "category": "article_sibling",
+      "language": "en",
+      "question": "And to the data subject?",
+      "raw": {
+        "query": "And to the data subject?",
+        "source_recall": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.167
+      },
+      "rewrite": {
+        "query": "When must a personal data breach be notified to the data subject under EU financial regulation?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5
+      },
+      "standalone": {
+        "query": "When must a personal data breach be communicated to the data subject?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5
+      }
+    },
+    {
+      "thread": "conv-en-02",
+      "turn": 2,
+      "category": "article_sibling",
+      "language": "en",
+      "question": "And the payer's?",
+      "raw": {
+        "query": "And the payer's?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.333
+      },
+      "rewrite": {
+        "query": "What is the payer's liability for an unauthorised payment transaction under EU financial regulation?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "standalone": {
+        "query": "What is the payer's liability for an unauthorised payment transaction?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "thread": "conv-en-03",
+      "turn": 2,
+      "category": "article_sibling",
+      "language": "en",
+      "question": "Which tools and systems have to be tested?",
+      "raw": {
+        "query": "Which tools and systems have to be tested?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "rewrite": {
+        "query": "Which tools and systems have to be tested under the general requirements for digital operational resilience testing?",
+        "source_recall": 0.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.25
+      },
+      "standalone": {
+        "query": "Which ICT tools and systems must the digital operational resilience testing programme cover?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      }
+    }
+  ]
+}

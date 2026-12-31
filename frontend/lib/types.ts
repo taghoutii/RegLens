@@ -12,6 +12,12 @@ export interface SourceItem {
   excerpt: boolean;
 }
 
+/** An earlier turn of the conversation, as the API receives it. */
+export interface Turn {
+  question: string;
+  answer: string;
+}
+
 export interface DoneData {
   refused_by: "model" | "guard" | null;
   grounded: boolean | null;

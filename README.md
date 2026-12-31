@@ -11,6 +11,7 @@ RegLens answers compliance questions from a payment or e-money fintech by search
 - **Incident reportability:** "Did INC-0001 have to be reported?"
 - **ICT providers:** "Does Corelink Banking Systems have an exit plan for the function it supports?"
 - **Payment obligations:** "After how many failed authentication attempts must access be blocked?"
+- **Follow-ups:** "And when must the data subject be told?" after a question on breach notification
 - **Refusal:** "What were ING's capital ratios in 2025?" (not in the corpus)
 
 ## Architecture
@@ -122,7 +123,7 @@ Each chunk (context line + text) gets a bge-m3 dense and sparse vector; the coll
 Tracing is off by default. Set `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_HOST` in `.env` to turn it on for Langfuse replays (`eval_generation.py --langfuse`) and for API questions (`API_TRACING=false` keeps the API untraced); other evaluation runs are never traced. Each question becomes one trace with the retrieval steps, the chosen sources (ids and titles, not their text), the generator call (model, tokens, cost, cache hit) and the grounding check, scored with `refused_by` and `grounded`.
 
 ## API
-The API answers one question at a time as server-sent events; the contract is in [`docs/api_contract.md`](docs/api_contract.md). It loads bge-m3, the reranker and the spaCy models of the PII masker at startup and answers once they are loaded (`/api/v1/health` then returns 200; a first run also downloads them); it needs Qdrant (`docker compose up -d`) and `OPENROUTER_API_KEY`; Redis is optional (exact-match answer cache; `CACHE_ENABLED=false` turns it off). The question is masked before retrieval and the LLM, and personal data found in the answer is masked before it is sent (counted in `done.pii_masked`). `done.cache` says whether the answer came from the cache (`hit`), was computed and stored (`miss`) or did not use it (`off`). With the Langfuse keys set, each question is traced with its masked text only, with a `cache_hit` score.
+The API answers one question at a time as server-sent events; the contract is in [`docs/api_contract.md`](docs/api_contract.md). It loads bge-m3, the reranker and the spaCy models of the PII masker at startup and answers once they are loaded (`/api/v1/health` then returns 200; a first run also downloads them); it needs Qdrant (`docker compose up -d`) and `OPENROUTER_API_KEY`; Redis is optional (exact-match answer cache; `CACHE_ENABLED=false` turns it off). The question is masked before retrieval and the LLM, and personal data found in the answer is masked before it is sent (counted in `done.pii_masked`). `done.cache` says whether the answer came from the cache (`hit`), was computed and stored (`miss`) or did not use it (`off`). A request may carry `history`, the earlier turns of the conversation (at most 4, oldest first): the follow-up is then rewritten into a question that stands on its own and searched with that, while the answer is still written from the question as asked; such a request is never cached, since the cache key is built from the question alone. With the Langfuse keys set, each question is traced with its masked text only, with a `cache_hit` score.
 
 ```powershell
 uvicorn reglens.api.app:app --port 8000      # Swagger: http://127.0.0.1:8000/docs
@@ -140,7 +141,13 @@ $body = '{"question": "When must a major ICT incident be notified?", "language":
 (Invoke-WebRequest -UseBasicParsing -Method Post -Uri http://127.0.0.1:8000/api/v1/ask `
   -ContentType "application/json; charset=utf-8" -Body ([System.Text.Encoding]::UTF8.GetBytes($body))).Content
 ```
-The answer arrives after the PII and grounding checks, as `status`, `sources`, `answer` and `done` events (or `error`); on CPU a question takes about 17 s (P95 about 20 s), mostly reranking; a cache hit skips the search and the LLM.
+A follow-up sends the turns before it:
+```powershell
+$body = '{"question": "And when must the data subject be told?", "language": "en",
+  "history": [{"question": "What must a controller do when a personal data breach occurs?",
+               "answer": "The controller must notify the supervisory authority [S1]..."}]}'
+```
+The answer arrives after the PII and grounding checks, as `status`, `sources`, `answer` and `done` events (or `error`); on CPU a question takes about 17 s (P95 about 20 s), mostly reranking; a cache hit skips the search and the LLM. A follow-up adds about 1 s for the rewrite call (about $0.000046).
 
 ## Web interface
 With the API running, from `frontend/` (the first command only once; the fonts are downloaded at build time):
@@ -151,6 +158,8 @@ npm run dev                                  # http://localhost:3000
 `npm run build` then `npm start` runs the production build. Checks: `npm run lint`, `npm run typecheck`, `npm test`.
 
 The browser calls the API directly at `http://127.0.0.1:8000`; `NEXT_PUBLIC_API_URL` in `frontend/.env.local` changes the address, and `API_ALLOWED_ORIGINS` in the root `.env` lists the origins the API accepts. The EN / FR switch sets the language of the interface and the preferred language of the sources; the answer follows the language of the question. Questions and answers stay in the page's memory: a reload clears them.
+
+Asking again after an answer continues the conversation: the earlier turns are shown above the current one and sent with the question, so a follow-up that names no subject ("And when must the data subject be told?") is understood. "New conversation" in the header clears the thread. Only answers become history, not refusals or errors, and the last 4 turns are sent.
 
 ## Running in Docker
 Both images are built for a demo machine with no model downloads: the API image bakes in the 14 model files the pipeline loads (4.59 GB) and runs with `HF_HUB_OFFLINE=1`, so it starts without network. It carries about 7.4 GB (4.58 GB weights, 2.61 GB virtual environment); `docker images` reports more because it counts the compressed layer and the unpacked snapshot separately.

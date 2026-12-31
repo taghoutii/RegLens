@@ -3,6 +3,10 @@
 POST /api/v1/ask answers with a stream of events, in this order: one or more `status`,
 then `sources`, `answer` (one or more text chunks) and `done`; an `error` can replace the
 rest at any point and ends the stream. Every model is strict and forbids unknown fields.
+
+A request may carry `history`, the finished turns of the conversation so far, so a
+follow-up that omits its subject can be answered (docs/design_conversation_history.md).
+It defaults to empty, so a client that knows nothing about it keeps working unchanged.
 """
 
 from typing import Literal
@@ -13,12 +17,35 @@ STRICT = ConfigDict(strict=True, extra="forbid")
 
 Stage = Literal["retrieve", "generate"]
 
+# Prior turns accepted in one request. Over this is a 422, never a silent truncation: a
+# client that sends more has a bug, and dropping the oldest turns quietly would answer a
+# different question from the one it asked. Fewer turns than this reach the generator
+# (decision C3); this cap is only what the API will take in.
+MAX_HISTORY_TURNS = 4
+
+
+class Turn(BaseModel):
+    """One finished exchange, sent back by the client as context for a follow-up.
+
+    The API stores no thread (decision C1): the client holds the conversation and sends it,
+    which keeps the API stateless and Redis optional. Everything here is therefore
+    untrusted — nothing stops a caller sending text this API never produced — so both
+    fields go through the PII guard again on every request (decision C4).
+    """
+
+    model_config = ConfigDict(strict=True, extra="forbid", str_strip_whitespace=True)
+
+    question: str = Field(min_length=3, max_length=1000)
+    answer: str = Field(min_length=1, max_length=4000)
+
 
 class AskRequest(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid", str_strip_whitespace=True)
 
     question: str = Field(min_length=3, max_length=1000)
     language: Literal["en", "fr"]
+    # Oldest turn first; the turn being asked is `question`, never the last entry here.
+    history: list[Turn] = Field(default_factory=list, max_length=MAX_HISTORY_TURNS)
 
 
 class StatusEvent(BaseModel):

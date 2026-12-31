@@ -8,9 +8,10 @@ interface Props {
   language: Language;
   onLanguage: (language: Language) => void;
   onNew: () => void;
+  inConversation: boolean; // the button clears the thread, not just the answer
 }
 
-export function Header({ ready, language, onLanguage, onNew }: Props) {
+export function Header({ ready, language, onLanguage, onNew, inConversation }: Props) {
   const t = useTexts();
   return (
     <header className={styles.header}>
@@ -39,7 +40,7 @@ export function Header({ ready, language, onLanguage, onNew }: Props) {
             ))}
           </div>
           <button type="button" className={styles.newQuestion} onClick={onNew}>
-            {t.newQuestion}
+            {inConversation ? t.newConversation : t.newQuestion}
           </button>
         </div>
       </div>

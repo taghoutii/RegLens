@@ -1,0 +1,930 @@
+{
+  "date": "2026-12-30",
+  "name": "followups",
+  "config": {
+    "options": [
+      "raw",
+      "rewrite",
+      "standalone"
+    ],
+    "threads": 24,
+    "follow_up_turns": 26,
+    "golden_set": "data\\golden_set\\followups.yaml",
+    "strategy": "structure_semantic",
+    "embedding_model": "BAAI/bge-m3",
+    "reranker_model": "BAAI/bge-reranker-v2-m3",
+    "reranker_int8": true,
+    "candidates": 20,
+    "rrf_k": 60,
+    "answer_top_k": 5,
+    "generator_model": "mistralai/mistral-small-2603"
+  },
+  "cost": {
+    "calls": 22,
+    "cached_calls": 4,
+    "usd": 0.001001
+  },
+  "metrics": {
+    "raw": {
+      "all": {
+        "recall@5": 0.6154,
+        "recall@10": 0.8462,
+        "mrr@10": 0.4866,
+        "n": 26
+      },
+      "excluding_subject_change": {
+        "recall@5": 0.625,
+        "recall@10": 0.8333,
+        "mrr@10": 0.4786,
+        "n": 24
+      },
+      "per_category": {
+        "article_sibling": {
+          "recall@5": 0.6364,
+          "recall@10": 1.0,
+          "mrr@10": 0.4343,
+          "n": 11
+        },
+        "cross_reference": {
+          "recall@5": 0.875,
+          "recall@10": 1.0,
+          "mrr@10": 0.7969,
+          "n": 8
+        },
+        "detail": {
+          "recall@5": 0.3333,
+          "recall@10": 0.3333,
+          "mrr@10": 0.1111,
+          "n": 3
+        },
+        "record": {
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "n": 2
+        },
+        "subject_change": {
+          "recall@5": 0.5,
+          "recall@10": 1.0,
+          "mrr@10": 0.5833,
+          "n": 2
+        }
+      },
+      "source_recall": {
+        "all": 0.5385,
+        "excluding_subject_change": 0.5417,
+        "per_category": {
+          "article_sibling": 0.4545,
+          "cross_reference": 0.875,
+          "detail": 0.3333,
+          "record": 0.0,
+          "subject_change": 0.5
+        }
+      }
+    },
+    "rewrite": {
+      "all": {
+        "recall@5": 0.7692,
+        "recall@10": 0.8077,
+        "mrr@10": 0.5109,
+        "n": 26
+      },
+      "excluding_subject_change": {
+        "recall@5": 0.75,
+        "recall@10": 0.7917,
+        "mrr@10": 0.5014,
+        "n": 24
+      },
+      "per_category": {
+        "article_sibling": {
+          "recall@5": 0.7273,
+          "recall@10": 0.7273,
+          "mrr@10": 0.5,
+          "n": 11
+        },
+        "cross_reference": {
+          "recall@5": 0.75,
+          "recall@10": 0.875,
+          "mrr@10": 0.3792,
+          "n": 8
+        },
+        "detail": {
+          "recall@5": 0.6667,
+          "recall@10": 0.6667,
+          "mrr@10": 0.5,
+          "n": 3
+        },
+        "record": {
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "n": 2
+        },
+        "subject_change": {
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr@10": 0.625,
+          "n": 2
+        }
+      },
+      "source_recall": {
+        "all": 0.6923,
+        "excluding_subject_change": 0.6667,
+        "per_category": {
+          "article_sibling": 0.5455,
+          "cross_reference": 0.625,
+          "detail": 1.0,
+          "record": 1.0,
+          "subject_change": 1.0
+        }
+      }
+    },
+    "standalone": {
+      "all": {
+        "recall@5": 0.9615,
+        "recall@10": 0.9615,
+        "mrr@10": 0.8077,
+        "n": 26
+      },
+      "excluding_subject_change": {
+        "recall@5": 0.9583,
+        "recall@10": 0.9583,
+        "mrr@10": 0.7917,
+        "n": 24
+      },
+      "per_category": {
+        "article_sibling": {
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr@10": 0.8182,
+          "n": 11
+        },
+        "cross_reference": {
+          "recall@5": 0.875,
+          "recall@10": 0.875,
+          "mrr@10": 0.75,
+          "n": 8
+        },
+        "detail": {
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr@10": 0.8333,
+          "n": 3
+        },
+        "record": {
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr@10": 0.75,
+          "n": 2
+        },
+        "subject_change": {
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "n": 2
+        }
+      },
+      "source_recall": {
+        "all": 0.9615,
+        "excluding_subject_change": 0.9583,
+        "per_category": {
+          "article_sibling": 1.0,
+          "cross_reference": 0.875,
+          "detail": 1.0,
+          "record": 1.0,
+          "subject_change": 1.0
+        }
+      }
+    }
+  },
+  "per_turn": [
+    {
+      "thread": "conv-en-01",
+      "turn": 2,
+      "category": "article_sibling",
+      "language": "en",
+      "question": "And to the data subject?",
+      "raw": {
+        "query": "And to the data subject?",
+        "source_recall": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.167
+      },
+      "rewrite": {
+        "query": "When must a personal data breach be notified to the data subject under EU financial regulation?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5
+      },
+      "standalone": {
+        "query": "When must a personal data breach be communicated to the data subject?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5
+      }
+    },
+    {
+      "thread": "conv-en-02",
+      "turn": 2,
+      "category": "article_sibling",
+      "language": "en",
+      "question": "And the payer's?",
+      "raw": {
+        "query": "And the payer's?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.333
+      },
+      "rewrite": {
+        "query": "What is the payer's liability for an unauthorised payment transaction under EU financial regulation?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "standalone": {
+        "query": "What is the payer's liability for an unauthorised payment transaction?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "thread": "conv-en-03",
+      "turn": 2,
+      "category": "article_sibling",
+      "language": "en",
+      "question": "Which tools and systems have to be tested?",
+      "raw": {
+        "query": "Which tools and systems have to be tested?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "rewrite": {
+        "query": "Which tools and systems have to be tested under the general requirements for digital operational resilience testing?",
+        "source_recall": 0.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.25
+      },
+      "standalone": {
+        "query": "Which ICT tools and systems must the digital operational resilience testing programme cover?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "thread": "conv-en-04",
+      "turn": 2,
+      "category": "article_sibling",
+      "language": "en",
+      "question": "What has to be in the contract?",
+      "raw": {
+        "query": "What has to be in the contract?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5
+      },
+      "rewrite": {
+        "query": "What must be included in the contract for managing ICT third-party risk under EU financial regulation?",
+        "source_recall": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "standalone": {
+        "query": "Which key contractual provisions must an arrangement with an ICT third-party service provider contain?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "thread": "conv-en-05",
+      "turn": 2,
+      "category": "article_sibling",
+      "language": "en",
+      "question": "How is it requested?",
+      "raw": {
+        "query": "How is it requested?",
+        "source_recall": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.111
+      },
+      "rewrite": {
+        "query": "When is a payer entitled to request a refund for a payment transaction initiated by the payee?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "standalone": {
+        "query": "How must a payer request a refund for a payment transaction initiated by or through the payee?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "thread": "conv-en-06",
+      "turn": 2,
+      "category": "article_sibling",
+      "language": "en",
+      "question": "And rectification?",
+      "raw": {
+        "query": "And rectification?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "rewrite": {
+        "query": "What can a data subject obtain under the right of rectification?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "standalone": {
+        "query": "What may a data subject obtain under the right to rectification?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "thread": "conv-en-07",
+      "turn": 2,
+      "category": "cross_reference",
+      "language": "en",
+      "question": "What goes in the intermediate report?",
+      "raw": {
+        "query": "What goes in the intermediate report?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "rewrite": {
+        "query": "What must be included in the intermediate report for a major ICT-related incident under EU financial regulation?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5
+      },
+      "standalone": {
+        "query": "Which specific information must be provided in an intermediate report on a major ICT-related incident?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "thread": "conv-en-08",
+      "turn": 2,
+      "category": "cross_reference",
+      "language": "en",
+      "question": "What are the deadlines for those reports?",
+      "raw": {
+        "query": "What are the deadlines for those reports?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "rewrite": {
+        "query": "What are the reporting deadlines for major ICT-related incidents under EU financial regulation?",
+        "source_recall": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.167
+      },
+      "standalone": {
+        "query": "What are the time limits for the initial notification and for the intermediate and final reports on a major ICT-related incident?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "thread": "conv-en-09",
+      "turn": 2,
+      "category": "cross_reference",
+      "language": "en",
+      "question": "How is the duration measured?",
+      "raw": {
+        "query": "How is the duration measured?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "rewrite": {
+        "query": "How is the duration of ICT-related incidents measured under EU financial regulation?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5
+      },
+      "standalone": {
+        "query": "How must a financial entity measure the duration and service downtime of an ICT-related incident?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "thread": "conv-en-10",
+      "turn": 2,
+      "category": "cross_reference",
+      "language": "en",
+      "question": "And how are data losses determined?",
+      "raw": {
+        "query": "And how are data losses determined?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "rewrite": {
+        "query": "How must data losses be determined under EU financial regulation?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "standalone": {
+        "query": "How are the data losses entailed by an ICT-related incident determined?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5
+      }
+    },
+    {
+      "thread": "conv-en-11",
+      "turn": 2,
+      "category": "detail",
+      "language": "en",
+      "question": "How are they detected and recorded?",
+      "raw": {
+        "query": "How are they detected and recorded?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.333
+      },
+      "rewrite": {
+        "query": "What must our ICT-related incident management process cover regarding detection and recording of incidents?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "standalone": {
+        "query": "How must ICT-related incidents be detected and recorded under the incident management process?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "thread": "conv-en-12",
+      "turn": 2,
+      "category": "detail",
+      "language": "en",
+      "question": "Which transactions does that cover?",
+      "raw": {
+        "query": "Which transactions does that cover?",
+        "source_recall": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "rewrite": {
+        "query": "Which transactions does strong customer authentication under the EU regulatory framework cover?",
+        "source_recall": 1.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "standalone": {
+        "query": "For which payment transactions must a payment service provider apply strong customer authentication?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5
+      }
+    },
+    {
+      "thread": "conv-en-13",
+      "turn": 2,
+      "category": "detail",
+      "language": "en",
+      "question": "What does it have to contain?",
+      "raw": {
+        "query": "What does it have to contain?",
+        "source_recall": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "rewrite": {
+        "query": "What does a data protection impact assessment have to contain?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5
+      },
+      "standalone": {
+        "query": "What must a data protection impact assessment contain?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "thread": "conv-en-14",
+      "turn": 2,
+      "category": "cross_reference",
+      "language": "en",
+      "question": "How do we classify them?",
+      "raw": {
+        "query": "How do we classify them?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.25
+      },
+      "rewrite": {
+        "query": "What must our ICT-related incident classification process cover?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.2
+      },
+      "standalone": {
+        "query": "How must financial entities classify ICT-related incidents?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "thread": "conv-en-14",
+      "turn": 3,
+      "category": "cross_reference",
+      "language": "en",
+      "question": "And which ones do we have to report?",
+      "raw": {
+        "query": "And which ones do we have to report?",
+        "source_recall": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.125
+      },
+      "rewrite": {
+        "query": "Which ICT-related incidents must be reported under EU financial regulation?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.333
+      },
+      "standalone": {
+        "query": "Which ICT-related incidents must be reported to the competent authority?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "thread": "conv-en-15",
+      "turn": 2,
+      "category": "article_sibling",
+      "language": "en",
+      "question": "And to the data subject?",
+      "raw": {
+        "query": "And to the data subject?",
+        "source_recall": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.167
+      },
+      "rewrite": {
+        "query": "When must a personal data breach be notified to the data subject under EU financial regulation?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5
+      },
+      "standalone": {
+        "query": "When must a personal data breach be communicated to the data subject?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5
+      }
+    },
+    {
+      "thread": "conv-en-15",
+      "turn": 3,
+      "category": "article_sibling",
+      "language": "en",
+      "question": "Who do we have to designate to oversee all this?",
+      "raw": {
+        "query": "Who do we have to designate to oversee all this?",
+        "source_recall": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.1
+      },
+      "rewrite": {
+        "query": "Who must be designated to oversee compliance with the personal data breach notification obligations under the GDPR?",
+        "source_recall": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "standalone": {
+        "query": "When must a controller designate a data protection officer?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "thread": "conv-en-16",
+      "turn": 2,
+      "category": "record",
+      "language": "en",
+      "question": "Which unit owns it?",
+      "raw": {
+        "query": "Which unit owns it?",
+        "source_recall": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "rewrite": {
+        "query": "Which unit owns incident INC-0010?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "standalone": {
+        "query": "Which business unit owns incident INC-0010?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5
+      }
+    },
+    {
+      "thread": "conv-en-17",
+      "turn": 2,
+      "category": "record",
+      "language": "en",
+      "question": "What is their LEI?",
+      "raw": {
+        "query": "What is their LEI?",
+        "source_recall": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "rewrite": {
+        "query": "What is the Legal Entity Identifier (LEI) of provider PRV-003?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "standalone": {
+        "query": "What is the LEI of provider PRV-003?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "thread": "conv-en-18",
+      "turn": 2,
+      "category": "subject_change",
+      "language": "en",
+      "question": "Forget incidents. What are the safeguarding requirements for client funds?",
+      "raw": {
+        "query": "Forget incidents. What are the safeguarding requirements for client funds?",
+        "source_recall": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.167
+      },
+      "rewrite": {
+        "query": "What are the safeguarding requirements for client funds under EU financial regulation?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.25
+      },
+      "standalone": {
+        "query": "What are the safeguarding requirements for client funds held by a payment institution?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "thread": "conv-en-19",
+      "turn": 2,
+      "category": "subject_change",
+      "language": "en",
+      "question": "Actually, what does the proportionality principle mean under DORA?",
+      "raw": {
+        "query": "Actually, what does the proportionality principle mean under DORA?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "rewrite": {
+        "query": "What does the proportionality principle mean under DORA?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "standalone": {
+        "query": "What does the proportionality principle require under DORA?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "thread": "conv-fr-20",
+      "turn": 2,
+      "category": "article_sibling",
+      "language": "fr",
+      "question": "Et à la personne concernée ?",
+      "raw": {
+        "query": "Et à la personne concernée ?",
+        "source_recall": 0.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.2
+      },
+      "rewrite": {
+        "query": "Quand une violation de données à caractère personnel doit-elle être notifiée à la personne concernée ?",
+        "source_recall": 0.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.25
+      },
+      "standalone": {
+        "query": "Quand une violation de données à caractère personnel doit-elle être communiquée à la personne concernée ?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5
+      }
+    },
+    {
+      "thread": "conv-fr-21",
+      "turn": 2,
+      "category": "cross_reference",
+      "language": "fr",
+      "question": "Quels sont les délais pour ces rapports ?",
+      "raw": {
+        "query": "Quels sont les délais pour ces rapports ?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "rewrite": {
+        "query": "Quels sont les délais de notification pour un incident majeur lié aux TIC selon le règlement (UE) 2022/2554 ?",
+        "source_recall": 0.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.333
+      },
+      "standalone": {
+        "query": "Quels sont les délais applicables à la notification initiale et aux rapports intermédiaire et final d'un incident majeur lié aux TIC ?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5
+      }
+    },
+    {
+      "thread": "conv-fr-22",
+      "turn": 2,
+      "category": "article_sibling",
+      "language": "fr",
+      "question": "Et celle du payeur ?",
+      "raw": {
+        "query": "Et celle du payeur ?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "rewrite": {
+        "query": "Quelle est la responsabilité du payeur en cas d'opération de paiement non autorisée ?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "standalone": {
+        "query": "Quelle est la responsabilité du payeur en cas d'opération de paiement non autorisée ?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    {
+      "thread": "conv-fr-23",
+      "turn": 2,
+      "category": "article_sibling",
+      "language": "fr",
+      "question": "Que doit contenir le contrat ?",
+      "raw": {
+        "query": "Que doit contenir le contrat ?",
+        "source_recall": 0.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.2
+      },
+      "rewrite": {
+        "query": "Que doit contenir le contrat pour la gestion du risque lié aux prestataires tiers de services TIC ?",
+        "source_recall": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "standalone": {
+        "query": "Quelles dispositions contractuelles essentielles doit contenir un accord avec un prestataire tiers de services TIC ?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5
+      }
+    },
+    {
+      "thread": "conv-fr-24",
+      "turn": 2,
+      "category": "cross_reference",
+      "language": "fr",
+      "question": "Comment la durée est-elle mesurée ?",
+      "raw": {
+        "query": "Comment la durée est-elle mesurée ?",
+        "source_recall": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "rewrite": {
+        "query": "Comment la durée est-elle mesurée pour la classification des incidents liés aux TIC ?",
+        "source_recall": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "standalone": {
+        "query": "Comment la durée et le temps d'indisponibilité d'un incident lié aux TIC doivent-ils être mesurés ?",
+        "source_recall": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      }
+    }
+  ]
+}

@@ -9,6 +9,7 @@ set and API_TRACING is not false.
 """
 
 import asyncio
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -23,6 +24,23 @@ from reglens.config import get_settings
 API = "/api/v1"
 
 
+def configure_logging(level: str) -> None:
+    """LOG_LEVEL for the package's own loggers, under uvicorn as well.
+
+    uvicorn configures its loggers and leaves the root logger alone, so without this every
+    `logger.info` of the package is dropped and only warnings and errors are seen: the
+    rewrite of a follow-up, the masking counts and the cache state would all be invisible
+    on a running server. Only "reglens" is set, so a level meant for us does not turn on
+    the debug logs of httpx, qdrant or torch.
+    """
+    logger = logging.getLogger("reglens")
+    logger.setLevel(level.upper())
+    if not logger.handlers:  # uvicorn's handler is on its own loggers, not on ours
+        handler = logging.StreamHandler()
+        handler.setFormatter(logging.Formatter("%(levelname)s:%(name)s:%(message)s"))
+        logger.addHandler(handler)
+
+
 def create_app(
     service: AskService | None = None, allowed_origins: list[str] | None = None
 ) -> FastAPI:
@@ -31,6 +49,7 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        configure_logging(get_settings().log_level)
         svc = service if service is not None else \
             await asyncio.to_thread(build_service, get_settings())  # fmt: skip
         app.state.service = svc

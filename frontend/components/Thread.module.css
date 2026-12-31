@@ -1,0 +1,26 @@
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.turn {
+  padding: 16px 20px;
+  border-left: 2px solid var(--border-soft);
+  color: var(--muted);
+}
+.question {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.answer {
+  font-size: 14px;
+}
+@media (max-width: 640px) {
+  .turn {
+    padding: 12px 14px;
+  }
+}

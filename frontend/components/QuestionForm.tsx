@@ -5,6 +5,7 @@ import styles from "./QuestionForm.module.css";
 interface Props {
   busy: boolean;
   inputRef: RefObject<HTMLTextAreaElement | null>;
+  followUp: boolean; // an answer is on screen: the next question may refer back to it
   onAsk: (question: string) => void;
 }
 
@@ -12,7 +13,7 @@ interface Props {
 const MIN_LENGTH = 3;
 const MAX_LENGTH = 1000;
 
-export function QuestionForm({ busy, inputRef, onAsk }: Props) {
+export function QuestionForm({ busy, inputRef, followUp, onAsk }: Props) {
   const t = useTexts();
   const [question, setQuestion] = useState("");
   const valid = question.trim().length >= MIN_LENGTH;
@@ -37,7 +38,7 @@ export function QuestionForm({ busy, inputRef, onAsk }: Props) {
         ref={inputRef}
         rows={2}
         maxLength={MAX_LENGTH}
-        placeholder={t.placeholder}
+        placeholder={followUp ? t.followUpPlaceholder : t.placeholder}
         aria-describedby="question-hint"
         value={question}
         onChange={(e) => setQuestion(e.target.value)}

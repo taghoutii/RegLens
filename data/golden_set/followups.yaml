@@ -1,0 +1,413 @@
+# RegLens follow-up set (CONV-01). Threads of two or three turns where every turn after the
+# first is NOT self-contained: it omits its subject, exactly as a user types it.
+#
+# Purpose: measure retrieval for follow-up turns. Decision C2 in
+# docs/design_conversation_history.md picks "previous question + current question" as the
+# retrieval text; this set is what decides whether that is good enough, against the
+# alternatives (raw follow-up text, and an LLM rewrite).
+#
+# Schema, per thread:
+#   id         conv-<lang>-<nn>
+#   language   en or fr (one language per thread; the corpus regulations are bilingual,
+#              the synthetic records — incident_log, register — are English only)
+#   category   article_sibling  the follow-up asks about the paired or adjacent article
+#              cross_reference  it needs a different document (a regulation's RTS)
+#              detail           it drills into the same unit as the previous turn
+#              record           it asks about a synthetic record
+#              subject_change   it abandons the previous subject entirely
+#   turns      each turn: question, evidence (parent units, as in questions.yaml), and for
+#              every turn after the first:
+#                follow_up: true    marks it as measured
+#                standalone:        the self-contained question it means, written out. This
+#                                   is the oracle for an LLM rewrite and documents intent;
+#                                   it is never sent to the system as the user's question.
+#
+# Scoring: only turns with `follow_up: true` are measured (26 of them). The first turn of
+# each thread is self-contained and already covered by questions.yaml. Report recall@5 over
+# the follow-up turns: a turn is a hit when every parent unit in its `evidence` appears in
+# the five sources the pipeline chose.
+#
+# `subject_change` is included deliberately, as the known failure mode of C2: concatenating
+# the previous question keeps a subject the user just abandoned. Report it as its own line,
+# not only inside the total, or the number hides the one case the chosen option is expected
+# to lose. Every evidence unit below was checked against the indexed corpus.
+
+threads:
+  # ---------- article_sibling ----------
+  - id: conv-en-01
+    language: en
+    category: article_sibling
+    turns:
+      - question: When must a personal data breach be notified to the supervisory authority?
+        evidence:
+          - doc_id: gdpr
+            parent_id: gdpr#art-33
+      - question: And to the data subject?
+        follow_up: true
+        standalone: When must a personal data breach be communicated to the data subject?
+        evidence:
+          - doc_id: gdpr
+            parent_id: gdpr#art-34
+
+  - id: conv-en-02
+    language: en
+    category: article_sibling
+    turns:
+      - question: What is the payment service provider's liability for an unauthorised payment transaction?
+        evidence:
+          - doc_id: psd2
+            parent_id: psd2#art-73
+      - question: And the payer's?
+        follow_up: true
+        standalone: What is the payer's liability for an unauthorised payment transaction?
+        evidence:
+          - doc_id: psd2
+            parent_id: psd2#art-74
+
+  - id: conv-en-03
+    language: en
+    category: article_sibling
+    turns:
+      - question: What are the general requirements for digital operational resilience testing?
+        evidence:
+          - doc_id: dora
+            parent_id: dora#art-24
+      - question: Which tools and systems have to be tested?
+        follow_up: true
+        standalone: Which ICT tools and systems must the digital operational resilience testing programme cover?
+        evidence:
+          - doc_id: dora
+            parent_id: dora#art-25
+
+  - id: conv-en-04
+    language: en
+    category: article_sibling
+    turns:
+      - question: How must we manage ICT third-party risk?
+        evidence:
+          - doc_id: dora
+            parent_id: dora#art-28
+      - question: What has to be in the contract?
+        follow_up: true
+        standalone: Which key contractual provisions must an arrangement with an ICT third-party service provider contain?
+        evidence:
+          - doc_id: dora
+            parent_id: dora#art-30
+
+  - id: conv-en-05
+    language: en
+    category: article_sibling
+    turns:
+      - question: When is a payer entitled to a refund for a payment transaction initiated by the payee?
+        evidence:
+          - doc_id: psd2
+            parent_id: psd2#art-76
+      - question: How is it requested?
+        follow_up: true
+        standalone: How must a payer request a refund for a payment transaction initiated by or through the payee?
+        evidence:
+          - doc_id: psd2
+            parent_id: psd2#art-77
+
+  - id: conv-en-06
+    language: en
+    category: article_sibling
+    turns:
+      - question: What can a data subject obtain under the right of access?
+        evidence:
+          - doc_id: gdpr
+            parent_id: gdpr#art-15
+      - question: And rectification?
+        follow_up: true
+        standalone: What may a data subject obtain under the right to rectification?
+        evidence:
+          - doc_id: gdpr
+            parent_id: gdpr#art-16
+
+  # ---------- cross_reference ----------
+  - id: conv-en-07
+    language: en
+    category: cross_reference
+    turns:
+      - question: When must a major ICT-related incident be reported?
+        evidence:
+          - doc_id: dora
+            parent_id: dora#art-19
+      - question: What goes in the intermediate report?
+        follow_up: true
+        standalone: Which specific information must be provided in an intermediate report on a major ICT-related incident?
+        evidence:
+          - doc_id: dora_rts_incident_reporting
+            parent_id: dora_rts_incident_reporting#art-3
+
+  - id: conv-en-08
+    language: en
+    category: cross_reference
+    turns:
+      - question: When must a major ICT-related incident be reported?
+        evidence:
+          - doc_id: dora
+            parent_id: dora#art-19
+      - question: What are the deadlines for those reports?
+        follow_up: true
+        standalone: What are the time limits for the initial notification and for the intermediate and final reports on a major ICT-related incident?
+        evidence:
+          - doc_id: dora_rts_incident_reporting
+            parent_id: dora_rts_incident_reporting#art-5
+
+  - id: conv-en-09
+    language: en
+    category: cross_reference
+    turns:
+      - question: How must we classify ICT-related incidents?
+        evidence:
+          - doc_id: dora
+            parent_id: dora#art-18
+      - question: How is the duration measured?
+        follow_up: true
+        standalone: How must a financial entity measure the duration and service downtime of an ICT-related incident?
+        evidence:
+          - doc_id: dora_rts_incident_classification
+            parent_id: dora_rts_incident_classification#art-3
+
+  - id: conv-en-10
+    language: en
+    category: cross_reference
+    turns:
+      - question: How must we classify ICT-related incidents?
+        evidence:
+          - doc_id: dora
+            parent_id: dora#art-18
+      - question: And how are data losses determined?
+        follow_up: true
+        standalone: How are the data losses entailed by an ICT-related incident determined?
+        evidence:
+          - doc_id: dora_rts_incident_classification
+            parent_id: dora_rts_incident_classification#art-5
+
+  # ---------- detail ----------
+  - id: conv-en-11
+    language: en
+    category: detail
+    turns:
+      - question: What must our ICT-related incident management process cover?
+        evidence:
+          - doc_id: dora
+            parent_id: dora#art-17
+      - question: How are they detected and recorded?
+        follow_up: true
+        standalone: How must ICT-related incidents be detected and recorded under the incident management process?
+        evidence:
+          - doc_id: dora
+            parent_id: dora#art-17
+
+  - id: conv-en-12
+    language: en
+    category: detail
+    turns:
+      - question: When must strong customer authentication be applied?
+        evidence:
+          - doc_id: psd2
+            parent_id: psd2#art-97
+      - question: Which transactions does that cover?
+        follow_up: true
+        standalone: For which payment transactions must a payment service provider apply strong customer authentication?
+        evidence:
+          - doc_id: psd2
+            parent_id: psd2#art-97
+
+  - id: conv-en-13
+    language: en
+    category: detail
+    turns:
+      - question: When is a data protection impact assessment required?
+        evidence:
+          - doc_id: gdpr
+            parent_id: gdpr#art-35
+      - question: What does it have to contain?
+        follow_up: true
+        standalone: What must a data protection impact assessment contain?
+        evidence:
+          - doc_id: gdpr
+            parent_id: gdpr#art-35
+
+  # ---------- three turns ----------
+  - id: conv-en-14
+    language: en
+    category: cross_reference
+    turns:
+      - question: What must our ICT-related incident management process cover?
+        evidence:
+          - doc_id: dora
+            parent_id: dora#art-17
+      - question: How do we classify them?
+        follow_up: true
+        standalone: How must financial entities classify ICT-related incidents?
+        evidence:
+          - doc_id: dora
+            parent_id: dora#art-18
+      - question: And which ones do we have to report?
+        follow_up: true
+        standalone: Which ICT-related incidents must be reported to the competent authority?
+        evidence:
+          - doc_id: dora
+            parent_id: dora#art-19
+
+  - id: conv-en-15
+    language: en
+    category: article_sibling
+    turns:
+      - question: When must a personal data breach be notified to the supervisory authority?
+        evidence:
+          - doc_id: gdpr
+            parent_id: gdpr#art-33
+      - question: And to the data subject?
+        follow_up: true
+        standalone: When must a personal data breach be communicated to the data subject?
+        evidence:
+          - doc_id: gdpr
+            parent_id: gdpr#art-34
+      - question: Who do we have to designate to oversee all this?
+        follow_up: true
+        standalone: When must a controller designate a data protection officer?
+        evidence:
+          - doc_id: gdpr
+            parent_id: gdpr#art-37
+
+  # ---------- record (English only: incident_log and register are not translated) ----------
+  - id: conv-en-16
+    language: en
+    category: record
+    turns:
+      - question: What happened in incident INC-0010?
+        evidence:
+          - doc_id: incident_log
+            parent_id: incident_log#INC-0010
+      - question: Which unit owns it?
+        follow_up: true
+        standalone: Which business unit owns incident INC-0010?
+        evidence:
+          - doc_id: incident_log
+            parent_id: incident_log#INC-0010
+
+  - id: conv-en-17
+    language: en
+    category: record
+    turns:
+      - question: Which services does provider PRV-003 supply?
+        evidence:
+          - doc_id: register
+            parent_id: register#PRV-003
+      - question: What is their LEI?
+        follow_up: true
+        standalone: What is the LEI of provider PRV-003?
+        evidence:
+          - doc_id: register
+            parent_id: register#PRV-003
+
+  # ---------- subject_change: the known failure mode of C2 ----------
+  - id: conv-en-18
+    language: en
+    category: subject_change
+    turns:
+      - question: When must a major ICT-related incident be reported?
+        evidence:
+          - doc_id: dora
+            parent_id: dora#art-19
+      - question: Forget incidents. What are the safeguarding requirements for client funds?
+        follow_up: true
+        standalone: What are the safeguarding requirements for client funds held by a payment institution?
+        evidence:
+          - doc_id: psd2
+            parent_id: psd2#art-10
+
+  - id: conv-en-19
+    language: en
+    category: subject_change
+    turns:
+      - question: When must a personal data breach be notified to the supervisory authority?
+        evidence:
+          - doc_id: gdpr
+            parent_id: gdpr#art-33
+      - question: Actually, what does the proportionality principle mean under DORA?
+        follow_up: true
+        standalone: What does the proportionality principle require under DORA?
+        evidence:
+          - doc_id: dora
+            parent_id: dora#art-4
+
+  # ---------- French ----------
+  - id: conv-fr-20
+    language: fr
+    category: article_sibling
+    turns:
+      - question: Quand une violation de données à caractère personnel doit-elle être notifiée à l'autorité de contrôle ?
+        evidence:
+          - doc_id: gdpr
+            parent_id: gdpr#art-33
+      - question: Et à la personne concernée ?
+        follow_up: true
+        standalone: Quand une violation de données à caractère personnel doit-elle être communiquée à la personne concernée ?
+        evidence:
+          - doc_id: gdpr
+            parent_id: gdpr#art-34
+
+  - id: conv-fr-21
+    language: fr
+    category: cross_reference
+    turns:
+      - question: Quand un incident majeur lié aux TIC doit-il être notifié ?
+        evidence:
+          - doc_id: dora
+            parent_id: dora#art-19
+      - question: Quels sont les délais pour ces rapports ?
+        follow_up: true
+        standalone: Quels sont les délais applicables à la notification initiale et aux rapports intermédiaire et final d'un incident majeur lié aux TIC ?
+        evidence:
+          - doc_id: dora_rts_incident_reporting
+            parent_id: dora_rts_incident_reporting#art-5
+
+  - id: conv-fr-22
+    language: fr
+    category: article_sibling
+    turns:
+      - question: Quelle est la responsabilité du prestataire de services de paiement en cas d'opération de paiement non autorisée ?
+        evidence:
+          - doc_id: psd2
+            parent_id: psd2#art-73
+      - question: Et celle du payeur ?
+        follow_up: true
+        standalone: Quelle est la responsabilité du payeur en cas d'opération de paiement non autorisée ?
+        evidence:
+          - doc_id: psd2
+            parent_id: psd2#art-74
+
+  - id: conv-fr-23
+    language: fr
+    category: article_sibling
+    turns:
+      - question: Comment devons-nous gérer le risque lié aux prestataires tiers de services TIC ?
+        evidence:
+          - doc_id: dora
+            parent_id: dora#art-28
+      - question: Que doit contenir le contrat ?
+        follow_up: true
+        standalone: Quelles dispositions contractuelles essentielles doit contenir un accord avec un prestataire tiers de services TIC ?
+        evidence:
+          - doc_id: dora
+            parent_id: dora#art-30
+
+  - id: conv-fr-24
+    language: fr
+    category: cross_reference
+    turns:
+      - question: Comment devons-nous classifier les incidents liés aux TIC ?
+        evidence:
+          - doc_id: dora
+            parent_id: dora#art-18
+      - question: Comment la durée est-elle mesurée ?
+        follow_up: true
+        standalone: Comment la durée et le temps d'indisponibilité d'un incident lié aux TIC doivent-ils être mesurés ?
+        evidence:
+          - doc_id: dora_rts_incident_classification
+            parent_id: dora_rts_incident_classification#art-3

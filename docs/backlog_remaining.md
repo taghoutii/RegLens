@@ -28,7 +28,7 @@ usually needs an earlier one to exist first. Inside a phase, order does not matt
 | 0. Run it locally | 4 ✅ | done | — |
 | 1. Make the CI honest | 3 ✅ | done | — |
 | 2. Red-team the PII guard | 1 ✅ | done | — |
-| 3. Containerization (US-08) | 2 ✅ / 6 | **Must** | 1 day left |
+| 3. Containerization (US-08) | 3 ✅ / 6 | **Must** | 1 day left |
 | 4. Async ingestion (US-01) | 6 | **Must** | 2–3 days |
 | 5. Continuous evaluation (US-11) | 3 | Should | 1 day |
 | 6. Repair the failed KPI | 1 | Should | 0.5 day |
@@ -200,7 +200,19 @@ spend limit.
       Follow D1 for the model weights.
       *Done when:* `docker run` serves a question against a reachable Qdrant.
 
-- [ ] **DOC-02 — `frontend/Dockerfile`.** Multi-stage: `npm ci` + `npm run build`, then a
+- [x] **DOC-02 — `frontend/Dockerfile`.** ✅ **Done 2026-12-30.**
+      `frontend/Dockerfile` + `frontend/.dockerignore`, three stages (`deps`, `builder`,
+      `runtime`), non-root `node` user, serving Next's standalone output.
+      Two things the obvious version gets wrong, both handled:
+      `package.json` runs `next start -H localhost`, which binds loopback *inside* the
+      container and is unreachable through a published port, so the image runs
+      `node server.js` with `HOSTNAME=0.0.0.0`; and `NEXT_PUBLIC_API_URL` is inlined into
+      the browser bundle by `next build`, so it is a `--build-arg`, not a runtime `-e`,
+      and must name the address the *browser* uses, never a Docker service name.
+      Needed `output: "standalone"` in `next.config.ts` (~200 MB of server bundle instead
+      of the full ~500 MB node_modules); `.dockerignore` excludes `.env*` so a local
+      `NEXT_PUBLIC_API_URL` cannot be baked in.
+      *Original spec:* Multi-stage: `npm ci` + `npm run build`, then a
       non-root runtime serving `npm start`. Note `next.config.ts` and that fonts are
       downloaded at build time (the build needs network).
       *Done when:* the built image serves the interface on port 3000.
