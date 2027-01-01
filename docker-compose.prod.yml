@@ -1,0 +1,143 @@
+# Production stack for RegLens: Qdrant, Redis, the API and the web interface.
+#
+# Qdrant and Redis sit on an `internal` network with no published ports: nothing outside
+# the stack can reach them, and they cannot reach the internet either (they have no need
+# to). The API joins both networks, because it has to talk to them and to OpenRouter.
+# Only the API and the web interface publish a port.
+#
+# Build the weights stage on its own first. BuildKit builds stages in parallel, so a
+# failure in `builder` cancels the 4.6 GB weights download, and a cancelled layer is not
+# cached:
+#     docker build --target weights -t reglens-weights .      # once, ~25 min on a slow link
+#     docker compose -f docker-compose.prod.yml build
+#     docker compose -f docker-compose.prod.yml up -d
+#
+# Required in `.env` next to this file (see .env.example):
+#     OPENROUTER_API_KEY   the generator; the stack refuses to start without it
+#     CORPUS_VERSION       any string identifying the indexed corpus. Required here, not
+#                          optional as in development: the API image carries no chunk
+#                          files, so `corpus_version()` cannot hash them and the answer
+#                          cache would turn itself off with only a log line to say so
+#                          (src/reglens/api/cache.py).
+#     PUBLIC_API_URL       the address a BROWSER uses to reach the API. It is inlined into
+#                          the JavaScript bundle at build time, so changing it later means
+#                          rebuilding the web image, not restarting it. It must agree with
+#                          API_PORT.
+#     API_PORT             host port for the API, 8000 by default. Check the port is free
+#                          first: on Windows, `svchost` (IP Helper) reserves 8000 on some
+#                          machines, and Docker may then publish a port that accepts a
+#                          connection and never answers it, which is indistinguishable from
+#                          an unreachable service. `netstat -ano | findstr :8000` names the
+#                          owner.
+#
+# Rebuild the API image after any change under src/. The stack runs whatever
+# `reglens-api:latest` happens to be and nothing warns when that image is older than the
+# code: a stale one answers single-turn questions perfectly and rejects any request whose
+# body carries a field it predates, such as `history`, with a 422 that reads like a bug in
+# the interface. Port, environment and network changes need only --force-recreate; a change
+# under src/ needs a build.
+#
+# The collection has to exist in the Qdrant volume. Do not run the ingestion pipeline
+# here: take a snapshot of a working collection and restore it into this volume.
+#
+# `name: reglens` is deliberately the same project as docker-compose.yml, whose default
+# name is the directory. The two files therefore **swap**: bringing this stack up replaces
+# the development Qdrant and Redis containers, and `docker compose up -d` puts them back.
+# They also share the volumes, so a corpus indexed in development is already here. That is
+# wanted: both files provide the same two services, and running them at once would leave
+# two sets of containers contending for one volume.
+
+name: reglens
+
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.13.4
+    volumes:
+      - qdrant_data:/qdrant/storage
+    networks: [internal]
+    healthcheck:
+      # The Qdrant image ships without curl/wget, so the check opens a raw TCP connection
+      # with bash and checks that /readyz answers "200 OK".
+      test:
+        - CMD-SHELL
+        - >-
+          bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333 &&
+          printf "GET /readyz HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n" >&3 &&
+          head -n 1 <&3 | grep -q "200"'
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  redis:
+    image: redis:8.12.2-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: reglens-api:latest
+    environment:
+      # `:?` stops the stack with a readable message instead of starting a broken one.
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:?set OPENROUTER_API_KEY in .env}
+      CORPUS_VERSION: ${CORPUS_VERSION:?set CORPUS_VERSION in .env, the image has no chunk files}
+      # Service names on the internal network, not 127.0.0.1: inside a container that
+      # would mean the container itself.
+      QDRANT_URL: http://qdrant:6333
+      REDIS_URL: redis://redis:6379/0
+      # Must list the origin the browser loads the interface from, or every request dies
+      # on the CORS preflight. Both spellings of the loopback host: they are different
+      # origins to a browser, and a blocked preflight is indistinguishable from an
+      # unreachable service in the interface ("The service could not be reached").
+      API_ALLOWED_ORIGINS: ${API_ALLOWED_ORIGINS:-["http://localhost:3000", "http://127.0.0.1:3000"]}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      OMP_NUM_THREADS: ${OMP_NUM_THREADS:-4}
+    ports:
+      - "${API_PORT:-8000}:8000"
+    networks: [internal, edge]
+    depends_on:
+      qdrant:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # Build time, not run time: baked into the browser bundle.
+        NEXT_PUBLIC_API_URL: ${PUBLIC_API_URL:-http://127.0.0.1:8000}
+    image: reglens-web:latest
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    networks: [edge]
+    depends_on:
+      # `service_started`, not `service_healthy`: the API takes about four minutes to load
+      # its models, and the interface already polls /api/v1/health and shows "Service
+      # unavailable" until it answers. Waiting would leave the page unreachable instead of
+      # honest about what it is waiting for.
+      api:
+        condition: service_started
+    restart: unless-stopped
+
+networks:
+  internal:
+    internal: true   # no route out of the stack: Qdrant and Redis need none
+  edge:
+
+volumes:
+  qdrant_data:
+  redis_data:

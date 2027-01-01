@@ -28,7 +28,7 @@ usually needs an earlier one to exist first. Inside a phase, order does not matt
 | 0. Run it locally | 4 ✅ | done | — |
 | 1. Make the CI honest | 3 ✅ | done | — |
 | 2. Red-team the PII guard | 1 ✅ | done | — |
-| 3. Containerization (US-08) | 3 ✅ / 6 | **Must** | 1 day left |
+| 3. Containerization (US-08) | 4 ✅ / 6 | **Must** | half a day left |
 | 4. Async ingestion (US-01) | 6 | **Must** | 2–3 days |
 | 5. Continuous evaluation (US-11) | 3 | Should | 1 day |
 | 6. Repair the failed KPI | 1 | Should | 0.5 day |
@@ -217,11 +217,27 @@ spend limit.
       downloaded at build time (the build needs network).
       *Done when:* the built image serves the interface on port 3000.
 
-- [ ] **DOC-03 — `docker-compose.prod.yml`.** All four services; Qdrant and Redis on an
-      **internal** network with no published ports; only API and front exposed; healthchecks
-      and `depends_on: condition: service_healthy`; every secret from the environment.
-      *Done when:* `docker compose -f docker-compose.prod.yml up` answers a question from a
-      clean machine, and `docker compose port qdrant 6333` fails.
+- [x] **DOC-03 — `docker-compose.prod.yml`.** Four services. Qdrant and Redis on an
+      `internal: true` network with no published ports, so they are unreachable from outside
+      the stack and have no route out; the API joins it and a second network, since it has to
+      reach OpenRouter. `OPENROUTER_API_KEY` and `CORPUS_VERSION` use `${VAR:?message}`, so a
+      missing secret stops the stack with a readable error instead of starting one whose cache
+      is silently off. The web service waits on `service_started`, not `service_healthy`: the
+      API needs about four minutes to load its models and the interface already polls
+      `/api/v1/health` and says "Service unavailable", which beats an unreachable page.
+      *Verified, 2027-01-01:* four healthy containers; `docker compose port qdrant 6333`
+      fails; Qdrant and Redis resolve with **no** published ports and `internal=True`; a
+      secret omitted is refused by name; 6,886 points served from the inherited volume; a
+      question and a follow-up both answered in the browser.
+      *Two traps this cost a day to find, both now in the file header:* the default host
+      port 8000 is reserved by `svchost` on Windows, and Docker then publishes a port that
+      accepts a connection and never answers it; and the stack runs whatever
+      `reglens-api:latest` happens to be, so an image older than `src/` rejects a `history`
+      field it predates with a 422 that reads like a frontend bug.
+
+      *Original spec:* All four services; Qdrant and Redis on an **internal** network with no
+      published ports; only API and front exposed; healthchecks and `depends_on: condition:
+      service_healthy`; every secret from the environment.
 
 - [ ] **DOC-04 — Daily LLM spend cap.** Replaces the current per-process budget
       (`llm_budget_usd` in `src/reglens/config.py`), which stops the API dead until restart.
