@@ -79,6 +79,26 @@ class AnswerEvent(BaseModel):
     text: str
 
 
+class AggregationEvent(BaseModel):
+    """A counting question, answered from the records instead of from passages.
+
+    Sent once, before the answer, and only on that route. An exact count cannot be evidenced
+    the way a quoted passage is: 47 matching incidents do not fit in five source slots, and
+    sending five of them would imply the answer rests on those five. So the evidence here is
+    the query - the criteria it resolved to, every matching id, and how many rows it ran over
+    - and `sources` is sent empty rather than filled with passages the count does not use.
+    """
+
+    model_config = STRICT
+    record: Literal["incident", "provider", "policy"]
+    count: int  # the answer
+    # The parameters the question resolved to, as field -> value. What the reader has to be
+    # able to check: a surprising count is usually a different question than they meant.
+    criteria: dict[str, str | bool]
+    matched: list[str]  # the ids of every matching record, not a sample
+    total_rows: int  # how many rows the query ran over, so the count reads as "47 of 200"
+
+
 class DoneEvent(BaseModel):
     model_config = STRICT
     # None: answered; "model": the generator refused; "guard": the grounding check
@@ -95,6 +115,10 @@ class DoneEvent(BaseModel):
     # masked in the question)
     cache: Literal["hit", "miss", "off"]
     latency_ms: dict[str, float]  # per stage, and "total"
+    # Which path answered: "retrieval" is the pipeline as it has always been, "aggregation" a
+    # count over the records. null when no router is loaded, so an older client reads nothing
+    # it did not expect.
+    route: Literal["retrieval", "aggregation"] | None = None
 
 
 class ErrorEvent(BaseModel):
@@ -111,11 +135,11 @@ class HealthResponse(BaseModel):
     cache: bool  # information only (never a 503): Redis answers and the cache is on
 
 
-Event = StatusEvent | SourcesEvent | AnswerEvent | DoneEvent | ErrorEvent
+Event = StatusEvent | SourcesEvent | AggregationEvent | AnswerEvent | DoneEvent | ErrorEvent
 
 EVENT_NAMES: dict[type[BaseModel], str] = {
-    StatusEvent: "status", SourcesEvent: "sources", AnswerEvent: "answer",
-    DoneEvent: "done", ErrorEvent: "error",
+    StatusEvent: "status", SourcesEvent: "sources", AggregationEvent: "aggregation",
+    AnswerEvent: "answer", DoneEvent: "done", ErrorEvent: "error",
 }  # fmt: skip
 
 
