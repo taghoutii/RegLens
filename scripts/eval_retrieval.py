@@ -96,8 +96,19 @@ def main() -> int:
     parser.add_argument("--pool", type=int, choices=[10, 20], default=20)
     parser.add_argument("--sparse-only", action="store_true",
                         help="lexical baseline: sparse search alone, no reranker")  # fmt: skip
+    parser.add_argument("--docs", nargs="+", metavar="DOC_ID",
+                        help="only questions whose evidence is entirely in these documents "
+                             "(for an index built from a subset)")  # fmt: skip
+    parser.add_argument("--no-rerank", action="store_true",
+                        help="dense and hybrid only: does not load the reranker")  # fmt: skip
+    parser.add_argument("--floor", type=float, metavar="R@5",
+                        help="exit 1 below this Recall@5 on the last config (CI gate)")  # fmt: skip
     args = parser.parse_args()
-    configs = ("sparse",) if args.sparse_only else CONFIGS
+    if args.sparse_only and args.no_rerank:
+        parser.error("--sparse-only already excludes the reranker")
+    configs: tuple[str, ...] = ("sparse",) if args.sparse_only else CONFIGS
+    if args.no_rerank:
+        configs = tuple(c for c in CONFIGS if c != "hybrid_rerank")
     if args.pool == 10:
         settings = settings.model_copy(update=POOL_10)
     name = result_name(args.split, args.strategy) + ("" if args.pool == 20 else "_pool10")
@@ -110,6 +121,14 @@ def main() -> int:
 
     path = settings.data_dir / "golden_set" / "questions.yaml"
     questions = [q for q in load(path) if q.split == args.split]
+    if args.docs:
+        # Only what the subset can answer: a question whose evidence is partly outside the
+        # indexed documents would score a miss that says nothing about retrieval.
+        wanted = set(args.docs)
+        questions = [q for q in questions
+                     if q.evidence and {e.doc_id for e in q.evidence} <= wanted]  # fmt: skip
+        logger.info("subset: %d %s questions answerable from %s", len(questions), args.split,
+                    ", ".join(sorted(wanted)))  # fmt: skip
     if not questions:  # nothing to evaluate: stop before loading any model
         logger.error("no %s questions in %s", args.split, path)
         return 1
@@ -128,7 +147,8 @@ def main() -> int:
         logger.warning("%s: no %s chunk labelled %s (counted as not found)",
                        u["id"], args.strategy, u["parent_id"])  # fmt: skip
 
-    retriever = Retriever(settings, rerank=not args.sparse_only, strategy=args.strategy)
+    rerank = not (args.sparse_only or args.no_rerank)
+    retriever = Retriever(settings, rerank=rerank, strategy=args.strategy)
     rows: dict[str, dict[str, list[dict[str, float]]]] = {c: defaultdict(list) for c in configs}
     per_question: list[dict[str, Any]] = []
     source_rows: dict[str, list[float]] = defaultdict(list)
@@ -234,6 +254,19 @@ def main() -> int:
     })  # fmt: skip
     logger.info("result written to %s", path_out)
     print(json.dumps({"file": str(path_out)}))
+
+    if args.floor is not None:
+        # "all" is the mean over every category, out-of-corpus questions included, which is
+        # the row the KPI quotes; the last config is the best one asked for.
+        best = configs[-1]
+        got = results[best].get("all", {}).get("recall@5")
+        if got is None:
+            logger.error("no Recall@5 for %s: nothing to compare with the floor", best)
+            return 1
+        if got < args.floor:
+            logger.error("FAIL %s Recall@5 %.3f is below the floor %.3f", best, got, args.floor)
+            return 1
+        logger.info("OK %s Recall@5 %.3f at or above the floor %.3f", best, got, args.floor)
     return 0
 
 

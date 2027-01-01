@@ -65,6 +65,71 @@ jobs:
       - name: Vitest
         run: npm test
 
+  # The hole the unit tests leave: all of them mock Qdrant and the LLM, so a change that
+  # wrecks retrieval quality passes green. This indexes a small subset of the real corpus
+  # into a real Qdrant with the real embedder, and fails below a Recall@5 floor. No LLM, so
+  # nothing is spent. The subset is four documents carrying 11 of the 64 test questions for
+  # 253 chunks; adding gdpr would buy 5 more questions for 923 more chunks.
+  #
+  # The floor is 0.90 against a measured baseline of 1.000 (hybrid, 2027-01-01, the subset
+  # indexed alone): 253 chunks hold almost no distractors, so recall is near perfect and the
+  # floor leaves one question of slack. A real regression costs many questions; one
+  # borderline question should not block an unrelated PR.
+  retrieval:
+    runs-on: ubuntu-latest
+    services:
+      qdrant:
+        image: qdrant/qdrant:v1.13.4
+        ports:
+          - 6333:6333
+          - 6334:6334
+    env:
+      QDRANT_URL: http://127.0.0.1:6333
+      # The reranker is skipped here, so only bge-m3 is downloaded (2.2 GB, cached below).
+      DOCS: register emd2 dora_rts_incident_reporting dora_rts_incident_classification
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install PyTorch (CPU build)
+        run: pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+
+      # No spaCy models: retrieval needs bge-m3 only, the PII masker is not in this path.
+      - name: Install
+        run: pip install -e .
+
+      # Without this the 2.2 GB of bge-m3 is downloaded on every run. The key is the model
+      # name, so it is only refetched when the model changes.
+      - name: Cache the embedding model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-bge-m3-${{ hashFiles('src/reglens/config.py') }}
+          restore-keys: hf-bge-m3-
+
+      # The Qdrant image ships without curl or wget, so the readiness check is done here
+      # rather than with a service health-cmd.
+      - name: Wait for Qdrant
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:6333/readyz > /dev/null; then
+              echo "qdrant ready after ${i}s"; exit 0
+            fi
+            sleep 1
+          done
+          echo "qdrant never became ready"; exit 1
+
+      # Never deletes and never rewrites the shared vector cache: see the script's docstring.
+      - name: Index the subset
+        run: python scripts/index_corpus.py --docs $DOCS
+
+      - name: Retrieval gate
+        run: python scripts/eval_retrieval.py --split test --docs $DOCS --no-rerank --floor 0.90
+
   # US-07 lists secret scanning as "prévu pour le jalon ops". The binary is used instead of
   # gitleaks-action, which needs a paid GITLEAKS_LICENSE for organisation-owned repos.
   secrets:

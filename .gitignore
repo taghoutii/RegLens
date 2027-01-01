@@ -26,6 +26,26 @@ data/raw/**
 data/processed/**
 !data/processed/.gitkeep
 
+# Exception: the chunks of four small documents, as a fixture for the CI retrieval gate
+# (`retrieval` in .github/workflows/ci.yml). 253 chunks, 292 KB, carrying 19 of the 64 test
+# questions. Without them CI has nothing to index and the gate cannot run. A parent folder
+# has to be re-included before a file inside it can be: git cannot re-include a file whose
+# directory is excluded. Personal data in these records is masked (the `contact` field of
+# the register); the LEI codes are public business identifiers and belong in a register.
+# Regenerate with scripts/chunk_corpus.py when the chunking changes, or the gate measures
+# retrieval over stale chunks.
+!data/processed/
+!data/processed/chunks/
+!data/processed/chunks/run.json
+!data/processed/chunks/structure_semantic/
+!data/processed/chunks/structure_semantic/register__en.jsonl
+!data/processed/chunks/structure_semantic/emd2__en.jsonl
+!data/processed/chunks/structure_semantic/emd2__fr.jsonl
+!data/processed/chunks/structure_semantic/dora_rts_incident_reporting__en.jsonl
+!data/processed/chunks/structure_semantic/dora_rts_incident_reporting__fr.jsonl
+!data/processed/chunks/structure_semantic/dora_rts_incident_classification__en.jsonl
+!data/processed/chunks/structure_semantic/dora_rts_incident_classification__fr.jsonl
+
 # --- Cache of computed vectors and LLM responses (rebuilt when deleted) ---
 data/cache/
 

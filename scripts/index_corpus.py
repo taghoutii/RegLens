@@ -6,6 +6,7 @@ Usage (repository root, virtual environment active, `docker compose up -d`):
     python scripts/index_corpus.py                   # main strategy: embed + load
     python scripts/index_corpus.py --record          # also write the result file to results/
     python scripts/index_corpus.py --strategy recursive
+    python scripts/index_corpus.py --docs register emd2   # only these documents (CI gate)
 
 Steps:
   1. read data/processed/chunks/<strategy>/*.jsonl and the threshold of that strategy in
@@ -18,6 +19,13 @@ Steps:
      payload indexes if missing), upsert by chunk id, delete points of removed chunks;
   4. with --record, write embedding time, chunks per second and insertion time per batch
      to results/.
+
+With --docs only the chunks of those documents are embedded and loaded, for a small index
+built from nothing (the CI retrieval gate). Both destructive steps are then skipped: stale
+points are **not** deleted, because every other document would count as removed and be wiped
+from the collection, and the shared vector cache is **not** rewritten, because it would lose
+the vectors of every document left out. So it is safe to point at a real Qdrant, but it only
+ever adds.
 """
 
 import argparse
@@ -89,6 +97,9 @@ def main() -> int:
         help="only time a stratified sample of N chunks and estimate the rest",
     )
     parser.add_argument("--record", action="store_true", help="write the run to results/")
+    parser.add_argument("--docs", nargs="+", metavar="DOC_ID",
+                        help="index only these doc_ids; never deletes, never writes the "
+                             "shared vector cache")  # fmt: skip
     args = parser.parse_args()
     logging.basicConfig(level=settings.log_level, format="%(levelname)-7s %(message)s")
 
@@ -97,6 +108,15 @@ def main() -> int:
     if not chunks:
         logger.error("no chunks for %s (run scripts/chunk_corpus.py)", args.strategy)
         return 1
+    if args.docs:
+        wanted = set(args.docs)
+        missing = wanted - {c.doc_id for c in chunks}
+        if missing:
+            logger.error("no chunks for %s", ", ".join(sorted(missing)))
+            return 1
+        chunks = [c for c in chunks if c.doc_id in wanted]
+        logger.info("subset: %d chunks from %s (nothing is deleted, the vector cache is "
+                    "left alone)", len(chunks), ", ".join(sorted(wanted)))  # fmt: skip
     run = json.loads((chunk_root / "run.json").read_text(encoding="utf-8"))
     threshold = run["strategies"][args.strategy]["threshold"]
     logger.info("%d chunks (%s, threshold %s)", len(chunks), args.strategy, threshold)
@@ -139,7 +159,8 @@ def main() -> int:
 
     t0 = time.perf_counter()
     stats = encoder.fill(store, chunks)
-    store.save(chunks, meta)
+    if not args.docs:  # a subset would drop every other document's vectors from the cache
+        store.save(chunks, meta)
     vectors = store.vectors(chunks)
     embed_wall = time.perf_counter() - t0
 
@@ -148,11 +169,12 @@ def main() -> int:
     created = ensure_collection(client, name, dim=vectors.dense.shape[1])
     points = build_points(chunks, vectors)
     batch_seconds = upsert(client, name, points, settings.qdrant_upsert_batch)
-    removed = delete_stale(client, name, {c.chunk_id for c in chunks})
+    # With a subset every other document looks removed, so stale points are left in place.
+    removed = 0 if args.docs else delete_stale(client, name, {c.chunk_id for c in chunks})
     count = client.count(name, exact=True).count
     logger.info("%s: %d points (%s, %d stale removed)", name, count,
                 "created" if created else "updated", removed)  # fmt: skip
-    if count != len(chunks):
+    if count != len(chunks) and not args.docs:
         logger.error("collection has %d points for %d chunks", count, len(chunks))
         return 1
 

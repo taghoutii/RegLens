@@ -367,10 +367,39 @@ US-11 acceptance criteria: nightly on the full golden set (112 questions, Faithf
 ≥ 0.85, Answer Relevance ≥ 0.80); 30 questions in CI with the merge blocked below
 Faithfulness 0.80; judge model different from the generator; scores historised in Langfuse.
 
-- [ ] **EVA-01 — Retrieval check in CI (no LLM).** Cheapest useful gate: a Qdrant service
-      container, a small indexed subset, `eval_retrieval.py`, fail below a Recall@5 floor.
-      No money spent.
-      *Done when:* a deliberate retrieval regression turns a PR red.
+- [~] **EVA-01 — Retrieval check in CI (no LLM).** **Built 2027-01-01, floor not yet set.**
+      The `retrieval` job in `.github/workflows/ci.yml`: a Qdrant service container, the
+      chunks of four documents indexed with the real bge-m3, `eval_retrieval.py` over the
+      test questions those documents answer, exit 1 below a Recall@5 floor. No LLM, nothing
+      spent. `index_corpus.py --docs` and `eval_retrieval.py --docs --no-rerank --floor`
+      were added for it.
+      **The subset is chosen by questions per chunk**, not by size: `register`, `emd2` and
+      the two incident RTS give **11 of the 64 test questions for 253 chunks**. Adding `gdpr`
+      would buy 5 more questions for 923 more chunks, and `psd2` 677 chunks for a handful.
+      Counting is easy to get wrong here: a question counts only when **all** of its evidence
+      sits inside the subset, and the per-document totals in the golden set mix both splits —
+      `register` names 10 questions but only 7 of them are in the test split. The reranker is skipped, so CI downloads bge-m3 (2.2 GB, cached by
+      `actions/cache`) and not the other 2.2 GB.
+      **`--docs` is deliberately non-destructive:** with a subset it skips `delete_stale`
+      *and* the shared vector-cache write. Without that guard, running it against a full
+      Qdrant would count every other document as removed and delete it — 6,633 points.
+      **Narrower than its title:** the chunks are committed as a fixture (292 KB, a negated
+      `.gitignore` entry, since `data/processed/**` is excluded on purpose), so the gate
+      tests embedding, RRF fusion and search — **not** chunking. A chunking change will not
+      turn it red. That is acceptable only because `test_chunking.py` and the parse tests
+      already cover chunking, while nothing covered retrieval. Re-chunking in CI would need
+      the raw EUR-Lex HTML, which is not in the repo either.
+      **Floor 0.90, from a measured baseline.** Against a `citest_` collection holding only
+      the subset, R@5 is **1.000** for hybrid and 0.967 for dense (`2027-01-01_retrieval_test.json`,
+      10 of the 11 questions — the run used three of the four documents). 253 chunks hold
+      almost no distractors, which is why it is near perfect; a floor read off the full 6,886
+      index would have been far lower and would never have fired. 0.90 leaves one question of
+      slack: a real regression costs many, a single borderline question should not block an
+      unrelated PR.
+      *Still to do:* the baseline was measured **with** the reranker loaded, while CI passes
+      `--no-rerank`; the `hybrid` row should be identical, and the gate prints the number it
+      measured, so the first CI run confirms it. Then the done-when, *a deliberate retrieval
+      regression turns a PR red*, still has to be shown.
 
 - [ ] **EVA-02 — Ragas on 30 questions per PR.** Needs the API key as a secret and a hard
       `llm_budget_usd` ceiling in the workflow. Block the merge below Faithfulness 0.80.

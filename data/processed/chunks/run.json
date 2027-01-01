@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-27",
+  "strategies": {
+    "structure_semantic": {
+      "date": "2026-12-27",
+      "threshold": 0.4561
+    }
+  },
+  "threshold": 0.4561,
+  "calibration": {
+    "pieces_over_max": 262,
+    "boundaries": 4673,
+    "percentile": 5.0,
+    "threshold": 0.4561,
+    "min": 0.2405,
+    "max": 0.9962,
+    "deciles": [
+      0.5092,
+      0.5739,
+      0.622,
+      0.6616,
+      0.6996,
+      0.7363,
+      0.7738,
+      0.822,
+      0.8828
+    ]
+  },
+  "max_tokens": 512,
+  "min_tokens": 100,
+  "overlap": 64,
+  "noise_events": [
+    "monitoring"
+  ]
+}
