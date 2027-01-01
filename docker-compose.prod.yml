@@ -30,6 +30,13 @@
 #                          an unreachable service. `netstat -ano | findstr :8000` names the
 #                          owner.
 #
+# Rebuild the API image after any change under src/. The stack runs whatever
+# `reglens-api:latest` happens to be and nothing warns when that image is older than the
+# code: a stale one answers single-turn questions perfectly and rejects any request whose
+# body carries a field it predates, such as `history`, with a 422 that reads like a bug in
+# the interface. Port, environment and network changes need only --force-recreate; a change
+# under src/ needs a build.
+#
 # The collection has to exist in the Qdrant volume. Do not run the ingestion pipeline
 # here: take a snapshot of a working collection and restore it into this volume.
 #

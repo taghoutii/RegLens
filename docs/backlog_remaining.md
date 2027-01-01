@@ -225,10 +225,15 @@ spend limit.
       is silently off. The web service waits on `service_started`, not `service_healthy`: the
       API needs about four minutes to load its models and the interface already polls
       `/api/v1/health` and says "Service unavailable", which beats an unreachable page.
-      *Verified:* `docker compose config` resolves with Qdrant and Redis holding **no**
-      published ports and `internal=True`; omitting a secret is refused by name.
-      *Still to confirm on a clean machine:* a question answered end to end, and
-      `docker compose port qdrant 6333` failing.
+      *Verified, 2027-01-01:* four healthy containers; `docker compose port qdrant 6333`
+      fails; Qdrant and Redis resolve with **no** published ports and `internal=True`; a
+      secret omitted is refused by name; 6,886 points served from the inherited volume; a
+      question and a follow-up both answered in the browser.
+      *Two traps this cost a day to find, both now in the file header:* the default host
+      port 8000 is reserved by `svchost` on Windows, and Docker then publishes a port that
+      accepts a connection and never answers it; and the stack runs whatever
+      `reglens-api:latest` happens to be, so an image older than `src/` rejects a `history`
+      field it predates with a 422 that reads like a frontend bug.
 
       *Original spec:* All four services; Qdrant and Redis on an **internal** network with no
       published ports; only API and front exposed; healthchecks and `depends_on: condition:
