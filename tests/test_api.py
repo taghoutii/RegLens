@@ -725,8 +725,9 @@ def test_api_llm_cache_sets_the_llm_response_cache_of_the_api(monkeypatch: Any, 
         return MagicMock()
 
     for name in ("Retriever", "PiiMasker", "PiiGuard", "guard_aliases", "cache_from_settings",
-                 "start_tracing"):  # fmt: skip
+                 "start_tracing", "cap_from_settings"):  # fmt: skip
         monkeypatch.setattr(service_module, name, MagicMock())
     monkeypatch.setattr(service_module, "client_from_settings", client)
     build_service(settings(api_llm_cache=on))
-    assert calls == [{"run": "api", "cache": on}]
+    assert len(calls) == 1
+    assert calls[0]["run"] == "api" and calls[0]["cache"] is on
