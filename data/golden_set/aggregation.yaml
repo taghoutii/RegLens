@@ -1,0 +1,134 @@
+# Counting questions, for the aggregation route (OPT-02 / OPT-03).
+#
+# The golden set has none of these: every question there is answered from a passage, while a
+# count is answered from a query over the records. Three sections, and they are kept apart on
+# purpose:
+#
+#   examples  - routing examples only. Their vectors are averaged into the `aggregation`
+#               centroid. They are never measured, exactly as the six other routes take
+#               their examples from the dev half of questions.yaml and are measured on test.
+#   questions - held out. Used to measure both the routing and the answer. No expected count
+#               is written here: `criteria` is machine-readable and the count is computed
+#               from data/ground_truth/, so the answer key cannot drift from the data and
+#               nobody has to keep a number up to date by hand.
+#   traps     - questions that contain counting words and must NOT reach the aggregation
+#               route. "How many hours does the article allow" asks for a number written in a
+#               regulation, not for a count of records, and answering it with a tally would
+#               be a confident lie. This is the failure the wider AGGREGATION_MARGIN exists
+#               to prevent, so it has to be measured.
+#
+# criteria vocabulary, all of it resolvable against the loaded columns:
+#   record: incident | provider | policy
+#   incident: classification, severity, owning_unit_code, system, detected_month,
+#             late_initial (hours_detection_to_report over the policy's initial_cap_hours)
+#   provider: critical, exit_plan, function
+#   policy:   compliant, topic, language
+
+examples:
+  - How many incidents were classified as major?
+  - How many incidents did the payments unit own last year?
+  - Count the providers we treat as critical.
+  - How many of our policies are non-compliant?
+  - What is the number of incidents affecting the card-processing system?
+  - How many critical providers have no exit plan?
+  - Combien d'incidents ont été classés comme majeurs ?
+  - Combien de prestataires critiques n'ont pas de plan de sortie ?
+  - How many incidents were reported after the deadline in their own policy?
+  - Give me the total number of high severity incidents.
+  - How many policies cover data breaches?
+  - Combien de politiques ne sont pas conformes ?
+
+questions:
+  - id: agg-01
+    language: en
+    question: How many of our recorded incidents were classified as major?
+    record: incident
+    criteria: {classification: major}
+
+  - id: agg-02
+    language: en
+    question: How many incidents are owned by the payments business unit?
+    record: incident
+    # The unit can be named by its code or by its name: same rows, same count. The key takes
+    # the name, which is what a question says.
+    criteria: {owning_unit: Payments}
+
+  - id: agg-03
+    language: en
+    question: How many incidents affected the crypto-wallet system?
+    record: incident
+    criteria: {system: crypto-wallet}
+
+  - id: agg-04
+    language: en
+    question: How many incidents of critical severity are on the log?
+    record: incident
+    criteria: {severity: critical}
+
+  - id: agg-05
+    language: en
+    question: How many incidents were detected in May 2025?
+    record: incident
+    criteria: {detected_month: "2025-05"}
+
+  - id: agg-06
+    language: en
+    question: How many incidents missed the initial notification deadline set by their own policy?
+    record: incident
+    criteria: {late_initial: true}
+
+  - id: agg-07
+    language: fr
+    question: Combien d'incidents majeurs la cellule des opérations a-t-elle enregistrés ?
+    record: incident
+    criteria: {classification: major, owning_unit: Customer Operations}
+
+  - id: agg-08
+    language: en
+    question: How many of the providers in the register are critical but have no exit plan?
+    record: provider
+    criteria: {critical: true, exit_plan: false}
+
+  - id: agg-09
+    language: en
+    question: How many providers handle loan account management for us?
+    record: provider
+    criteria: {function: Loan account management}
+
+  - id: agg-10
+    language: en
+    question: How many of the unit policies fail their compliance rule?
+    record: policy
+    criteria: {compliant: false}
+
+  - id: agg-11
+    language: fr
+    question: Combien de politiques portent sur les violations de données ?
+    record: policy
+    criteria: {topic: data_breach}
+
+traps:
+  - id: trap-01
+    language: en
+    question: How many hours do we have to submit the initial notification under DORA?
+    why: a deadline written in a regulation, not a count of records
+  - id: trap-02
+    language: en
+    question: How many failed authentication attempts does the SCA RTS allow before blocking?
+    why: a threshold in a regulation
+  - id: trap-03
+    language: en
+    question: How many days does the GDPR give us to notify a personal data breach?
+    why: a deadline in a regulation
+  - id: trap-04
+    language: fr
+    question: Combien d'heures avons-nous pour notifier un incident majeur sous DORA ?
+    why: a deadline in a regulation, in French
+  - id: trap-05
+    language: en
+    question: Was INC-0010 reported on time, under DORA and under its unit's own policy?
+    why: one record, answered from passages; the logs route, not a count
+  - id: trap-06
+    language: en
+    question: How many members must the management body have under Article 11?
+    why: a number inside an article
