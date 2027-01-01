@@ -63,16 +63,23 @@ class Retriever:
         self.encoder.encode_query("warm-up")  # the first call is slow; keep it out of timings
 
     def search(self, question: str, *, mode: Mode, k: int, rerank: bool = False,
-               langue: str | None = None, doc_type: str | None = None) -> Retrieval:  # fmt: skip
+               langue: str | None = None, doc_type: str | None = None,
+               vectors: tuple[list[float], SparseVector] | None = None) -> Retrieval:  # fmt: skip
         ms: dict[str, float] = {}
 
         def lap(stage: str, t0: float) -> None:
             ms[stage] = round((time.perf_counter() - t0) * 1000, 1)
 
-        with tracing.span("encode_query"):
-            t = time.perf_counter()
-            dense_vec, sparse_vec = self.encoder.encode_query(question)
-            lap("embed", t)
+        if vectors is not None:
+            # The caller embedded this question already - the API routes on the dense vector
+            # before it searches - so embedding it again would double the cost of every
+            # question to save nothing. No "embed" stage is reported: it did not run here.
+            dense_vec, sparse_vec = vectors
+        else:
+            with tracing.span("encode_query"):
+                t = time.perf_counter()
+                dense_vec, sparse_vec = self.encoder.encode_query(question)
+                lap("embed", t)
         flt = make_filter(langue, doc_type)
         n = max(k, self.settings.search_candidates)
         lists: list[list[Hit]] = []
