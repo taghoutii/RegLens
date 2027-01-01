@@ -28,7 +28,7 @@ usually needs an earlier one to exist first. Inside a phase, order does not matt
 | 0. Run it locally | 4 ✅ | done | — |
 | 1. Make the CI honest | 3 ✅ | done | — |
 | 2. Red-team the PII guard | 1 ✅ | done | — |
-| 3. Containerization (US-08) | 4 ✅ / 6 | **Must** | half a day left |
+| 3. Containerization (US-08) | 4 ✅, 1 descoped / 6 | **Must** | DOC-04 only |
 | 4. Async ingestion (US-01) | 6 | **Must** | 2–3 days |
 | 5. Continuous evaluation (US-11) | 3 | Should | 1 day |
 | 6. Repair the failed KPI | 1 | Should | 0.5 day |
@@ -246,8 +246,15 @@ spend limit.
       *Done when:* the cap trips, the API returns the spending-limit `error` event, and the
       cap resets the next day without a restart. Add a unit test.
 
-- [ ] **DOC-05 — `docker build` in CI.** Depends on DOC-01/02.
-      *Done when:* a broken Dockerfile turns the build red.
+- [~] **DOC-05 — `docker build` in CI.** **Descoped to the frontend image only,
+      2027-01-01.** Building the API image in CI does not fit a GitHub runner: the image is
+      10.9 GB against ~14 GB of free runner disk, and even `--target builder`, which skips
+      the 4.6 GB of weights, is about 15 minutes per push. The frontend image builds in
+      about a minute and is worth gating on; the API Dockerfile is stable, rarely edited,
+      and its failures surface on the next real build. Neither of the two container problems
+      this project actually hit — a stale `reglens-api:latest` and a host port reserved by
+      `svchost` — would have been caught by a green CI build.
+      *Done when:* a broken `frontend/Dockerfile` turns the build red.
 
 - [x] **DOC-06 — Prefetch model weights with an explicit file list.** ✅ **Done 2026-12-30.**
       `scripts/prefetch_models.py`, 14 files, **4.59 GB** (bge-m3 2.30 GB in 8 files,
