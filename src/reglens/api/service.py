@@ -59,6 +59,7 @@ from reglens.api.schemas import (
     Stage,
     StatusEvent,
 )
+from reglens.api.spend import cap_from_settings
 from reglens.config import Settings
 from reglens.generation.answer import EXCERPT, PROMPT_HASH, Answer, Prepared, Source, complete
 from reglens.generation.openrouter import BudgetExceededError, LLMError, client_from_settings
@@ -322,7 +323,8 @@ def build_service(settings: Settings) -> AskService:
     when CACHE_ENABLED and the corpus version are there (Redis may come up later)."""
     start_tracing(settings)
     retriever = Retriever(settings, rerank=True)
-    llm = client_from_settings(run="api", cache=settings.api_llm_cache)
+    cap = cap_from_settings(settings)
+    llm = client_from_settings(run="api", cache=settings.api_llm_cache, daily_cap=cap)
     aliases = guard_aliases(settings.sources_file)
     guard = PiiGuard(PiiMasker(settings), aliases)
 
@@ -347,6 +349,8 @@ def build_service(settings: Settings) -> AskService:
     async def close() -> None:
         guard.close()
         await llm.aclose()
+        if cap is not None:
+            await cap.aclose()
 
     return AskService(
         prepare,

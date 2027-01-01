@@ -9,7 +9,12 @@ from typing import Any
 import httpx
 import pytest
 
-from reglens.generation.openrouter import BudgetExceededError, LLMError, OpenRouterClient
+from reglens.generation.openrouter import (
+    BudgetExceededError,
+    DailyCap,
+    LLMError,
+    OpenRouterClient,
+)
 
 Handler = Callable[[httpx.Request], httpx.Response]
 
@@ -22,8 +27,11 @@ def ok(cost: float = 0.002, text: str = "answer") -> httpx.Response:
     })  # fmt: skip
 
 
+Built = tuple[OpenRouterClient, list[float]]
+
+
 def make_client(handler: Handler, tmp_path: Path, *, budget: float = 1.0,
-                cache: bool = False) -> tuple[OpenRouterClient, list[float]]:  # fmt: skip
+                cache: bool = False, daily_cap: DailyCap | None = None) -> Built:  # fmt: skip
     waits: list[float] = []
 
     async def no_sleep(seconds: float) -> None:
@@ -35,6 +43,7 @@ def make_client(handler: Handler, tmp_path: Path, *, budget: float = 1.0,
         max_concurrency=2, log_file=tmp_path / "calls.jsonl",
         cache_dir=tmp_path / "cache" if cache else None, run="test",
         http=httpx.AsyncClient(transport=httpx.MockTransport(handler)), sleep=no_sleep,
+        daily_cap=daily_cap,
     )  # fmt: skip
     return client, waits
 
@@ -195,3 +204,45 @@ def test_a_stream_is_retried_only_before_its_first_token(tmp_path: Path) -> None
     with pytest.raises(LLMError, match="interrupted"):
         asyncio.run(client.chat(body))
     assert len(calls) == 2  # one retry for the 503, none after the first token
+
+
+class RecordingCap:
+    """Stands in for the Redis cap: records what the client asked and what it credited."""
+
+    def __init__(self, trip: bool = False) -> None:
+        self.checked: list[float] = []
+        self.added: list[float] = []
+        self.trip = trip
+
+    async def check(self, estimate_usd: float) -> None:
+        self.checked.append(estimate_usd)
+        if self.trip:
+            raise BudgetExceededError("today's cap is spent")
+
+    async def add(self, cost_usd: float) -> None:
+        self.added.append(cost_usd)
+
+
+def test_a_daily_cap_is_consulted_and_credited_with_the_real_cost(tmp_path: Path) -> None:
+    handler, calls = sequence(ok(cost=0.004))
+    cap = RecordingCap()
+    client, _ = make_client(handler, tmp_path, daily_cap=cap)
+    asyncio.run(client.chat(request()))
+    assert len(calls) == 1
+    assert cap.checked and cap.added == [0.004]  # the cost OpenRouter reported, not the estimate
+
+
+def test_a_spent_daily_cap_stops_the_call_before_it_is_sent(tmp_path: Path) -> None:
+    handler, calls = sequence(ok())
+    client, _ = make_client(handler, tmp_path, daily_cap=RecordingCap(trip=True))
+    with pytest.raises(BudgetExceededError):
+        asyncio.run(client.chat(request()))
+    assert calls == []  # nothing reached the network
+
+
+def test_without_a_daily_cap_nothing_changes(tmp_path: Path) -> None:
+    """Every script builds the client without a cap; it must behave exactly as before."""
+    handler, calls = sequence(ok())
+    client, _ = make_client(handler, tmp_path)
+    asyncio.run(client.chat(request()))
+    assert len(calls) == 1

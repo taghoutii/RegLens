@@ -7,6 +7,9 @@ Every call goes through `OpenRouterClient.chat`, which applies the same rules:
   - a budget per run: before a call, the spent cost plus the cost of the most expensive
     call so far (one cent before any call) must stay within the budget, otherwise
     `BudgetExceededError` is raised and nothing is sent;
+  - optionally a daily cap that outlives the process (`daily_cap`, implemented on Redis in
+    `reglens.api.spend`): checked before a call and credited after one, raising the same
+    `BudgetExceededError`. Absent by default, so scripts keep the per-run budget alone;
   - a response cache keyed by the request: a rerun after a crash pays only for the
     calls that had not answered; with `cache_only`, a request missing from the cache
     raises `LLMError` and nothing is sent (replaying a run at no cost);
@@ -24,7 +27,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 import httpx
 
@@ -39,6 +42,23 @@ class LLMError(RuntimeError):
 
 class BudgetExceededError(RuntimeError):
     """The next call could take the run over its budget; nothing was sent."""
+
+
+class DailyCap(Protocol):
+    """A spend counter that outlives the process, so a restart does not clear the day.
+
+    `reglens.api.spend.RedisDailyCap` implements it. Both methods are expected to fail
+    open: an unreachable counter lets the call through rather than taking the service down,
+    because the per-run budget is still a backstop.
+    """
+
+    async def check(self, estimate_usd: float) -> None:
+        """Raise `BudgetExceededError` when this call could take the day past its cap."""
+        ...
+
+    async def add(self, cost_usd: float) -> None:
+        """Count a call that went through."""
+        ...
 
 
 @dataclass
@@ -82,6 +102,7 @@ class OpenRouterClient:
         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
         first_call_estimate_usd: float = 0.01,
         cache_only: bool = False,
+        daily_cap: DailyCap | None = None,
     ) -> None:
         self._headers = {"Authorization": f"Bearer {api_key}"}
         self.url = base_url.rstrip("/") + "/chat/completions"
@@ -93,6 +114,7 @@ class OpenRouterClient:
         self.cache_dir = cache_dir
         self.run = run
         self.cache_only = cache_only
+        self.daily_cap = daily_cap
         self._http = http or httpx.AsyncClient()
         self._sleep = sleep
         self._slots = asyncio.Semaphore(max_concurrency)
@@ -141,6 +163,8 @@ class OpenRouterClient:
                 f"spent ${self.usage.cost_usd:.4f} of ${self.budget:.2f}; the next call "
                 f"(up to ${estimate:.4f}) could exceed the budget"
             )
+        if self.daily_cap is not None:
+            await self.daily_cap.check(estimate)
         self._reserved += estimate
         try:
             async with self._slots:
@@ -152,6 +176,8 @@ class OpenRouterClient:
         self.usage.input_tokens += completion.input_tokens
         self.usage.output_tokens += completion.output_tokens
         self.usage.cost_usd += completion.cost_usd
+        if self.daily_cap is not None:
+            await self.daily_cap.add(completion.cost_usd)
         self._write_cache(key, completion)
         self._log(body["model"], completion, "ok")
         return completion
@@ -302,10 +328,12 @@ class OpenRouterClient:
 
 
 def client_from_settings(run: str, budget_usd: float | None = None, cache: bool = True,
-                         cache_only: bool = False) -> OpenRouterClient:  # fmt: skip
+                         cache_only: bool = False,
+                         daily_cap: DailyCap | None = None) -> OpenRouterClient:  # fmt: skip
     """The shared client configured from settings (`run` names the run in the call log;
     `cache=False` makes every call live, e.g. to measure latency; `cache_only=True`
-    answers from the cache only and never sends a request)."""
+    answers from the cache only and never sends a request; `daily_cap` adds a spend counter
+    that outlives the process, and is left out by every script)."""
     from reglens.config import get_settings
 
     s = get_settings()
@@ -318,4 +346,5 @@ def client_from_settings(run: str, budget_usd: float | None = None, cache: bool 
         budget_usd=budget_usd if budget_usd is not None else s.llm_budget_usd,
         max_concurrency=s.llm_max_concurrency, log_file=s.llm_log_file,
         cache_dir=s.llm_cache_dir if cache else None, run=run, cache_only=cache_only,
+        daily_cap=daily_cap,
     )  # fmt: skip

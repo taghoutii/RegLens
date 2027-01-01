@@ -28,7 +28,7 @@ usually needs an earlier one to exist first. Inside a phase, order does not matt
 | 0. Run it locally | 4 ✅ | done | — |
 | 1. Make the CI honest | 3 ✅ | done | — |
 | 2. Red-team the PII guard | 1 ✅ | done | — |
-| 3. Containerization (US-08) | 4 ✅, 1 descoped / 6 | **Must** | DOC-04 only |
+| 3. Containerization (US-08) | 5 ✅, 1 descoped / 6 | **Must** | done |
 | 4. Async ingestion (US-01) | 6 | **Must** | 2–3 days |
 | 5. Continuous evaluation (US-11) | 3 | Should | 1 day |
 | 6. Repair the failed KPI | 1 | Should | 0.5 day |
@@ -45,7 +45,7 @@ These block work further down. Settle them early.
 | D1 | ✅ **DECIDED 2026-12-30: bake the weights into the image.** Measured after the fact: ~7.4 GB of real content, not the ~5 GB estimated when deciding, because the venv alone is 2.61 GB. It boots offline and reported healthy in 59 s; a volume would mean a ~800 MB image that downloads ~4.6 GB on first boot, which can fail during a demo. (see **DOC-06**) The API loads bge-m3 (~2.2 GB), bge-reranker-v2-m3 (~2.2 GB) and two spaCy models at startup. Baking them in = a very large image but a fast, offline cold start. Mounting a volume = a small image but a slow first boot that needs network. | Phase 3 | Decide before writing any Dockerfile; it dictates the whole build. |
 | D2 | **Default branch switched to `develop`?** Repo setting on `taghoutii/RegLens`, admin only. | PR hygiene | Until it is flipped, change the base manually when opening a PR. |
 | D3 | **Is `OPENROUTER_API_KEY` allowed as a GitHub Actions secret?** Needed for the per-PR evaluation, which spends real money. | Phase 5 | If not, Phase 5 becomes a manual nightly run instead. |
-| D4 | **Daily LLM spend cap: where is it enforced?** In the API process, or in Redis so it survives a restart? | Phase 3 (DOC-04) | Today's budget is per-process and bricks the API until restart. |
+| D4 | ✅ **DECIDED 2027-01-01: in Redis, keyed by the UTC day.** An in-process counter is cleared by every restart, so a *daily* cap would enforce nothing — surviving a restart is the one thing it must do. The per-run budget is kept as well (it stops a runaway script in one sitting; the cap stops cumulative spend), and an unreachable Redis fails open, as the answer cache does. (see **DOC-04**) | Phase 3 (DOC-04) | Today's budget is per-process and bricks the API until restart. |
 
 ---
 
@@ -239,12 +239,26 @@ spend limit.
       published ports; only API and front exposed; healthchecks and `depends_on: condition:
       service_healthy`; every secret from the environment.
 
-- [ ] **DOC-04 — Daily LLM spend cap.** Replaces the current per-process budget
-      (`llm_budget_usd` in `src/reglens/config.py`), which stops the API dead until restart.
-      Counter in Redis keyed by day, checked in
-      `src/reglens/generation/openrouter.py` next to the existing budget check. See **D4**.
-      *Done when:* the cap trips, the API returns the spending-limit `error` event, and the
-      cap resets the next day without a restart. Add a unit test.
+- [x] **DOC-04 — Daily LLM spend cap.** ✅ **Done 2027-01-01.** `RedisDailyCap` in
+      `src/reglens/api/spend.py`: one key per UTC day (`reglens:spend:YYYY-MM-DD`),
+      `INCRBYFLOAT` with the cost OpenRouter reports, 48 h TTL, so it resets by itself with
+      no scheduler and no restart. Checked in `openrouter.py` beside the per-run budget, via
+      a `DailyCap` protocol the client takes as an optional collaborator — so `generation`
+      keeps no Redis dependency and every eval script, which passes no cap, behaves exactly
+      as before. It raises the same `BudgetExceededError`, so the existing mapping in
+      `service.py` already turns it into the spending-limit `error` event.
+      **D4 decided:** counted in Redis, not in the process. An in-process counter resets on
+      every restart, which makes a *daily* cap meaningless — surviving a restart is the one
+      thing it must do. The per-run budget is **kept, not replaced**: it stops a runaway
+      script in one sitting, the cap stops cumulative spend. An unreachable Redis **fails
+      open** (the call goes through, uncounted) as the answer cache does, and is left alone
+      for `cache_retry_seconds` rather than asked once per call.
+      *Done when:* ✅ the cap trips and the API returns the spending-limit `error` event;
+      ✅ it resets the next day without a restart; ✅ a restart does not clear the day;
+      ✅ 14 unit tests against a fake Redis (`tests/test_spend.py`, plus the client wiring in
+      `tests/test_openrouter.py`).
+      *Not yet seen against a live Redis:* that needs the API image rebuilt, since the stack
+      runs whatever `reglens-api:latest` holds.
 
 - [~] **DOC-05 — `docker build` in CI.** **Descoped to the frontend image only,
       2027-01-01.** Building the API image in CI does not fit a GitHub runner: the image is

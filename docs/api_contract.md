@@ -99,7 +99,7 @@ Error messages:
 | :--- | :--- |
 | `No answer within <n> s. Try again later.` | time limit reached |
 | `The language model could not be reached.` | the LLM call failed after its retries |
-| `The service has reached its spending limit.` | the LLM budget of the server process is spent |
+| `The service has reached its spending limit.` | the day's LLM spend cap (`LLM_DAILY_CAP_USD`, counted in Redis, resets at midnight UTC) or the server process's own budget is spent |
 | `Internal error.` | any other failure (details only in the server log) |
 
 The examples below show the format; their texts are illustrative, their timings typical of

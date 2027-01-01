@@ -172,6 +172,14 @@ class Settings(BaseSettings):
     llm_backoff_seconds: float = 1.0  # first wait; doubled at each retry, with jitter
     llm_max_concurrency: int = 4
     llm_budget_usd: float = 1.0  # hard stop per run
+    # Daily spend cap, counted in Redis so it survives a restart and resets by itself at
+    # midnight UTC. The per-run budget above still applies: it stops a runaway script in one
+    # sitting, this stops cumulative spend across runs and restarts. 0 turns the cap off.
+    # Unreachable Redis fails open (the call goes through, uncounted), as the answer cache
+    # does: the per-run budget is still a backstop, and a Redis hiccup should not take the
+    # service down.
+    llm_daily_cap_usd: float = 5.0
+    spend_prefix: str = "reglens:spend:"
 
     @property
     def llm_log_file(self) -> Path:
