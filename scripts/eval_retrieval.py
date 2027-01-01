@@ -175,19 +175,23 @@ def main() -> int:
             logger.info("%2d/%d %s", i, len(questions), q.id)
             continue
         dense = retriever.search(q.question, mode="dense", k=K)
-        hybrid = retriever.search(q.question, mode="hybrid", k=K, rerank=True)
-        plain = hybrid.hybrid or []
-        lists = {"dense": items(dense.hits), "hybrid": items(plain[:K]),
-                 "hybrid_rerank": items(hybrid.hits)}  # fmt: skip
+        hybrid = retriever.search(q.question, mode="hybrid", k=K, rerank=rerank)
+        # Without the reranker `search` returns early: `hits` is the fused list itself and
+        # `hybrid` is None, so there is no reranked list and no rerank score to report.
+        plain = (hybrid.hybrid or []) if rerank else hybrid.hits
+        lists = {"dense": items(dense.hits), "hybrid": items(plain[:K])}
+        if rerank:
+            lists["hybrid_rerank"] = items(hybrid.hits)
         record: dict[str, Any] = {
             "id": q.id,
             "category": q.category,
             "language": q.language,
-            "top_rerank_score": round(hybrid.hits[0].score, 4),
             "pinned": hybrid.pinned,
             "candidates": len(hybrid.before_rerank or []),
-            "top5_rerank": [p for _, p in lists["hybrid_rerank"][:5]],
         }
+        if rerank:
+            record["top_rerank_score"] = round(hybrid.hits[0].score, 4)
+            record["top5_rerank"] = [p for _, p in lists["hybrid_rerank"][:5]]
         if q.evidence:
             evidence = {(e.doc_id, e.parent_id) for e in q.evidence}
             for config, ranked in lists.items():
@@ -195,7 +199,9 @@ def main() -> int:
                 rows[config][q.category].append(m)
                 rows[config]["all"].append(m)
                 record[config] = {k: round(v, 3) for k, v in m.items()}
-            # the 5 sources the generator would receive (same selection, no LLM call)
+        # The 5 sources the generator would receive (same selection, no LLM call). It
+        # selects from the reranked list, so there is nothing to measure without it.
+        if q.evidence and rerank:
             sources = choose_sources(q.question, q.language, hybrid.hits,
                                      qdrant=retriever.client, collection=retriever.collection,
                                      budget=settings.context_budget_tokens,
@@ -208,8 +214,11 @@ def main() -> int:
             source_rows[q.category].append(record["source_recall"])
             source_rows["all"].append(record["source_recall"])
         per_question.append(record)
-        logger.info("%2d/%d %s top rerank %.3f", i, len(questions), q.id,
-                    record["top_rerank_score"])  # fmt: skip
+        if rerank:
+            logger.info("%2d/%d %s top rerank %.3f", i, len(questions), q.id,
+                        record["top_rerank_score"])  # fmt: skip
+        else:
+            logger.info("%2d/%d %s", i, len(questions), q.id)
 
     results = {c: {cat: summarize(r) | {"n": len(r)} for cat, r in sorted(rows[c].items())}
                for c in configs}  # fmt: skip

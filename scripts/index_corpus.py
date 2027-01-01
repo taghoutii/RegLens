@@ -100,6 +100,10 @@ def main() -> int:
     parser.add_argument("--docs", nargs="+", metavar="DOC_ID",
                         help="index only these doc_ids; never deletes, never writes the "
                              "shared vector cache")  # fmt: skip
+    parser.add_argument("--save-vectors", action="store_true",
+                        help="with --docs, write the vector cache anyway. Only where the "
+                             "cache holds nothing else (CI): it is rewritten with the "
+                             "subset, so any other document's vectors in it are lost")  # fmt: skip
     args = parser.parse_args()
     logging.basicConfig(level=settings.log_level, format="%(levelname)-7s %(message)s")
 
@@ -159,7 +163,9 @@ def main() -> int:
 
     t0 = time.perf_counter()
     stats = encoder.fill(store, chunks)
-    if not args.docs:  # a subset would drop every other document's vectors from the cache
+    # A subset rewrites the cache with itself, dropping every other document's vectors, so
+    # it is skipped unless --save-vectors says the cache holds nothing else.
+    if not args.docs or args.save_vectors:
         store.save(chunks, meta)
     vectors = store.vectors(chunks)
     embed_wall = time.perf_counter() - t0

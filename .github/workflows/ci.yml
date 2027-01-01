@@ -111,6 +111,16 @@ jobs:
           key: hf-bge-m3-${{ hashFiles('src/reglens/config.py') }}
           restore-keys: hf-bge-m3-
 
+      # Embedding the 253 chunks takes about 8 minutes on a runner (0.53 chunks/s), and
+      # without this it happens on every run. Keyed on the chunk files, so it is recomputed
+      # only when they change. --save-vectors is safe here and nowhere else: this cache holds
+      # the subset and nothing else.
+      - name: Cache the chunk vectors
+        uses: actions/cache@v4
+        with:
+          path: data/cache/vectors
+          key: vectors-${{ hashFiles('data/processed/chunks/structure_semantic/*.jsonl') }}
+
       # The Qdrant image ships without curl or wget, so the readiness check is done here
       # rather than with a service health-cmd.
       - name: Wait for Qdrant
@@ -125,7 +135,7 @@ jobs:
 
       # Never deletes and never rewrites the shared vector cache: see the script's docstring.
       - name: Index the subset
-        run: python scripts/index_corpus.py --docs $DOCS
+        run: python scripts/index_corpus.py --docs $DOCS --save-vectors
 
       - name: Retrieval gate
         run: python scripts/eval_retrieval.py --split test --docs $DOCS --no-rerank --floor 0.90
