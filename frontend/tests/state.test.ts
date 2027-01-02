@@ -51,3 +51,41 @@ describe("reduce", () => {
     expect(new Set(seen).size).toBe(3);
   });
 });
+
+describe("the counting route", () => {
+  const aggregation = {
+    record: "incident" as const,
+    count: 35,
+    criteria: { classification: "major" },
+    matched: ["INC-0001", "INC-0004"],
+    total_rows: 200,
+  };
+  const counted: AskEvent[] = [
+    { event: "aggregation", data: aggregation },
+    { event: "sources", data: { sources: [] } },
+    { event: "answer", data: { text: "35 of 200 incidents match." } },
+  ];
+
+  it("keeps what a count counted, through to done", () => {
+    const view = run([...counted, { event: "done", data: { ...done, route: "aggregation" } }]);
+    expect(view).toMatchObject({
+      phase: "answered",
+      text: "35 of 200 incidents match.",
+      sources: [],
+      aggregation,
+    });
+  });
+
+  it("leaves the retrieval route without one", () => {
+    const view = run([...checked, { event: "done", data: { ...done, route: "retrieval" } }]);
+    expect(view).toMatchObject({ phase: "answered", aggregation: undefined });
+  });
+
+  it("ignores an event it does not know", () => {
+    /* The reducer's default branch: a newer API may send events this build has never heard
+       of, and the stream has to survive them. */
+    const unknown = { event: "whatever", data: { anything: true } } as unknown as AskEvent;
+    const view = run([...checked, unknown, { event: "done", data: done }]);
+    expect(view).toMatchObject({ phase: "answered", text: "Within 4 hours [S1]." });
+  });
+});
