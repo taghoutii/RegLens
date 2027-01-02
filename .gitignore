@@ -46,6 +46,12 @@ data/processed/**
 !data/processed/chunks/structure_semantic/dora_rts_incident_classification__en.jsonl
 !data/processed/chunks/structure_semantic/dora_rts_incident_classification__fr.jsonl
 
+# The aggregation route's records: the allowlisted columns of data/ground_truth/, projected
+# by scripts/export_aggregation.py. Committed on purpose - ground_truth itself is ignored
+# (it holds the planted personal data), so without this file the route would work on one
+# machine only. Readable in a diff, which is how "no personal data in here" stays checkable.
+!data/processed/aggregation.json
+
 # --- Cache of computed vectors and LLM responses (rebuilt when deleted) ---
 data/cache/
 

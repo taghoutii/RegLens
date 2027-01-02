@@ -44,6 +44,10 @@ const en = {
   grounded: "Figures and references checked",
   sourcesUsed: "Sources used",
   cited: (n: number, total: number) => `${n} of ${total} cited`,
+  // The counting route reads no passages, so "0 of 0 cited" would be true and misleading.
+  // What it counted is shown instead.
+  countedRows: "Records counted",
+  countedOf: (n: number, total: number) => `${n} of ${total}`,
   personalData: "Personal data",
   masked: (n: number) => (n === 0 ? "None found" : `${n} masked`),
   cache: "Cache",
@@ -70,6 +74,43 @@ const en = {
   llmUnreachable: "The language model could not be reached.",
   spendingLimit: "The service has reached its spending limit.",
   internal: "Internal error.",
+
+  // The counting route
+  counted: "What was counted",
+  countedNote:
+    "This answer is a query over the records, not a passage: the criteria say what was counted, and every matching record is listed so the number can be checked by hand.",
+  criteria: "Criteria",
+  matched: "Matching records",
+  noCriteria: "every record of this kind",
+  yes: "yes",
+  no: "no",
+  // The record fields a count can use (docs/api_contract.md). An unknown field falls back to
+  // its own name, so a new one appears rather than disappearing.
+  criterion: (field: string) =>
+    ({
+      record: "record",
+      classification: "classification",
+      severity: "severity",
+      owning_unit: "owning unit",
+      owning_unit_code: "owning unit",
+      system: "system",
+      detected_month: "detected in",
+      late_initial: "reported late",
+      late_classification: "late from classification",
+      late_detection: "late from detection",
+      critical: "critical",
+      exit_plan: "exit plan",
+      function: "function",
+      topic: "topic",
+      language: "language",
+      compliant: "compliant",
+    })[field] ?? field,
+  records: (record: string, n: number) =>
+    ({
+      incident: n === 1 ? "incident" : "incidents",
+      provider: n === 1 ? "provider" : "providers",
+      policy: n === 1 ? "policy" : "policies",
+    })[record] ?? record,
 
   // Sources
   sources: "Sources",
@@ -131,6 +172,8 @@ const fr: Texts = {
   grounded: "Chiffres et références vérifiés",
   sourcesUsed: "Sources utilisées",
   cited: (n, total) => `${n} sur ${total} ${n > 1 ? "citées" : "citée"}`,
+  countedRows: "Enregistrements comptés",
+  countedOf: (n, total) => `${n} sur ${total}`,
   personalData: "Données personnelles",
   masked: (n) => (n === 0 ? "Aucune trouvée" : `${n} ${n > 1 ? "masquées" : "masquée"}`),
   cache: "Cache",
@@ -159,6 +202,39 @@ const fr: Texts = {
   sources: "Sources",
   sourcesNote:
     "Les sources sont des passages du corpus indexé. Les articles, dates et nombres de la réponse y sont vérifiés.",
+  counted: "Ce qui a été compté",
+  countedNote:
+    "Cette réponse est une requête sur les enregistrements, non un passage : les critères disent ce qui a été compté, et chaque enregistrement correspondant est listé pour que le nombre puisse être vérifié à la main.",
+  criteria: "Critères",
+  matched: "Enregistrements correspondants",
+  noCriteria: "tous les enregistrements de ce type",
+  yes: "oui",
+  no: "non",
+  criterion: (field) =>
+    ({
+      record: "type",
+      classification: "classification",
+      severity: "gravité",
+      owning_unit: "unité responsable",
+      owning_unit_code: "unité responsable",
+      system: "système",
+      detected_month: "détecté en",
+      late_initial: "notifié en retard",
+      late_classification: "retard depuis la classification",
+      late_detection: "retard depuis la détection",
+      critical: "critique",
+      exit_plan: "plan de sortie",
+      function: "fonction",
+      topic: "sujet",
+      language: "langue",
+      compliant: "conforme",
+    })[field] ?? field,
+  records: (record, n) =>
+    ({
+      incident: n === 1 ? "incident" : "incidents",
+      provider: n === 1 ? "prestataire" : "prestataires",
+      policy: n === 1 ? "politique" : "politiques",
+    })[record] ?? record,
   regulation: "Réglementation",
   policy: "Politique interne",
   record: "Document interne",

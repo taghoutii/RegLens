@@ -178,6 +178,9 @@ class Settings(BaseSettings):
     # Unreachable Redis fails open (the call goes through, uncounted), as the answer cache
     # does: the per-run budget is still a backstop, and a Redis hiccup should not take the
     # service down.
+    # The query router and the counting route. Off turns the API back into the pipeline as
+    # it was: no `route` in `done`, no aggregation event, nothing else changes.
+    router_enabled: bool = True
     llm_daily_cap_usd: float = 5.0
     spend_prefix: str = "reglens:spend:"
 

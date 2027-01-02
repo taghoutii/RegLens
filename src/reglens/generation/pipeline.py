@@ -13,6 +13,7 @@ from typing import Protocol
 from reglens.config import Settings
 from reglens.corpus.sources import load_corpus
 from reglens.generation.answer import IncidentLinks, Prepared, citation_acts, prepare
+from reglens.ingestion.embedding import SparseVector
 from reglens.retrieval.retriever import Retrieval, Retriever
 from reglens.text_facts import act_aliases
 
@@ -52,6 +53,7 @@ def prepare_question(
     *,
     search: str | None = None,
     history: Sequence[tuple[str, str]] = (),
+    vectors: tuple[list[float], SparseVector] | None = None,
 ) -> tuple[Retrieval, Prepared]:
     """(search result, prepared answer): everything before the LLM call.
 
@@ -63,7 +65,7 @@ def prepare_question(
     """
     text = search or q.question
     found = retriever.search(text, mode="hybrid", k=settings.search_candidates,
-                             rerank=True)  # fmt: skip
+                             rerank=True, vectors=vectors)  # fmt: skip
     acts = follow_acts(settings.sources_file) if settings.follow_citations else None
     prepared = prepare(
         q.question, q.language, found.hits, history=history, search=search,

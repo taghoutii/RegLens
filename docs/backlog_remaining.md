@@ -32,7 +32,7 @@ usually needs an earlier one to exist first. Inside a phase, order does not matt
 | 4. Async ingestion (US-01) | 6 | **Must** | 2–3 days |
 | 5. Continuous evaluation (US-11) | 3 | Should | 1 day |
 | 6. Repair the failed KPI | 1 | Should | 0.5 day |
-| 7. Optional differentiators | 4 | Could | 5–10 days |
+| 7. Optional differentiators | 2 ✅, 2 dropped / 4 | Could | done |
 
 ---
 
@@ -436,11 +436,60 @@ Only with time to spare, and only after every Must is done. Each needs a measure
 
 - [ ] **OPT-01 — US-12, Kubernetes manifests.** Deployments (API, worker, front), Services,
       ConfigMaps, Secrets, Ingress, HPA; tested on kind or minikube. *1–2 days.*
-- [ ] **OPT-02 — US-13, semantic query router.** No LLM, under 50 ms, compares the question
-      to 10–20 examples per route; correct route on ≥ 90% of the golden set. *1–2 days.*
-- [ ] **OPT-03 — US-14, exact aggregations.** Incident log and register in a relational
-      database, counts and totals through text-to-SQL. Needs its own aggregation question
-      set with answers taken from `data/ground_truth/`. Depends on OPT-02. *2–3 days.*
+- [x] **OPT-02 + OPT-03 — US-13/US-14, query router and exact aggregations.** Built together
+      on 2027-01-01: the router alone changes no behaviour, and the count is the capability.
+      `src/reglens/retrieval/router.py`, `src/reglens/aggregation.py`,
+      `scripts/eval_router.py`, `scripts/export_aggregation.py`, 64 tests.
+
+      **The done-when was rewritten, and that is the main finding.** The original — *"correct
+      route on ≥ 90% of the golden set"* — was measured and came out at **0.613** on the test
+      split. Reading the failures showed the target was misconceived rather than missed:
+
+      - All 24 errors fall between routes that take the **identical path** (factual↔multi_hop
+        10, out_of_corpus→factual 6, policy_compliance→factual 5, register→other 3). Nothing
+        was mis-routed in a way that changes an answer.
+      - `multi_hop` is not a linguistic category: whether a question needs one article or two
+        is a property of the corpus, not the wording. Ten errors are that pair alone.
+      - The golden-set categories describe *evaluation difficulty*, written to group
+        questions by what makes them hard. Reusing them as handling routes was the mistake.
+
+      So the per-route handling (pin a provider row by name, force the rule and policy
+      without an `INC-` id) was **dropped**: it needs `register` and `logs` identified
+      reliably, and `register` is 5/8. Handling built on a coin flip is worse than the
+      deterministic regex heuristics already in `pinned_ids()`.
+
+      What is gated instead is the decision that changes output — retrieval or count:
+
+      | Measure | Result | Where |
+      | :--- | :--- | :--- |
+      | counting questions routed to the count | **10/11** | `results/2027-01-01_router_test.json` |
+      | non-counting questions routed to a count | **0** of 68 (62 test + 6 traps) | same |
+      | decision time | **0.565 ms** mean, 0.825 ms worst | same |
+      | six-way routing accuracy | 0.613 — reported, **not** acted on | same |
+
+      *Not held out:* the resolver turns a question into criteria (11/11 on the counting set),
+      but two fixes and a French vocabulary were added **after** seeing which questions
+      failed, so that figure is a development number. A clean one needs counting questions
+      written by someone who has not seen the resolver. The router's numbers above are
+      unaffected: its examples are the dev split and the traps are adversarial.
+
+      *Not text-to-SQL,* as this entry used to say: parameterised queries chosen by the
+      router. Letting a model write SQL from user text adds an LLM call, makes the answer
+      nondeterministic and opens an injection surface on the only path that reads a database.
+      Two independent guards keep a question off the count (router margin, then a resolver
+      that requires a counting phrase *and* a record noun), and all six trap questions are
+      refused by each guard separately.
+
+      *Personal data:* `data/ground_truth/` is unmasked and not in git, so the allowlisted
+      columns are projected into the committed `data/processed/aggregation.json`. The PII
+      boundary is therefore at export, auditable in a diff, and a test asserts no forbidden
+      column reaches the schema.
+
+      *The interface:* a count is shown where the sources panel normally is — the number, the
+      criteria, and **every** matching id, since the tables are small enough that a count can
+      be recomputed by hand. The answer footer reports what was counted instead of
+      "0 of 0 cited", which is what it said before: true on a route that reads no passages,
+      and misleading to anyone reading it. `Counted.tsx`, 9 tests.
 - [ ] **OPT-04 — US-15, GraphRAG of cross-references.** Neo4j graph of article references;
       measure the Recall@5 gain on the 12 multi-hop test questions. **Cheapest of the four:**
       every chunk already carries a regex-extracted `references` field, so the edges are

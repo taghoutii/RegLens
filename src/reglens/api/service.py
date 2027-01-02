@@ -46,9 +46,13 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Literal
 
+import yaml
+
+from reglens import aggregation
 from reglens.api.cache import AnswerCache, State, StoredAnswer, cache_from_settings
 from reglens.api.pii_guard import Masked, MaskedTurns, PiiGuard
 from reglens.api.schemas import (
+    AggregationEvent,
     AnswerEvent,
     AskRequest,
     DoneEvent,
@@ -61,13 +65,16 @@ from reglens.api.schemas import (
 )
 from reglens.api.spend import cap_from_settings
 from reglens.config import Settings
+from reglens.evaluation.golden_set import load as load_golden
 from reglens.generation.answer import EXCERPT, PROMPT_HASH, Answer, Prepared, Source, complete
 from reglens.generation.openrouter import BudgetExceededError, LLMError, client_from_settings
 from reglens.generation.pipeline import guard_aliases, prepare_question
 from reglens.generation.rewrite import standalone
+from reglens.ingestion.embedding import SparseVector
 from reglens.ingestion.pii import PiiMasker
 from reglens.observability import tracing
 from reglens.retrieval.retriever import Retrieval, Retriever
+from reglens.retrieval.router import AGGREGATION, Router, group_examples
 
 logger = logging.getLogger("reglens.api")
 
@@ -83,9 +90,20 @@ class Question:
     search: str = ""
     # Earlier (question, answer) turns, masked, oldest first.
     history: tuple[tuple[str, str], ...] = ()
+    # The dense and sparse vectors of this question, when something has already computed
+    # them. The API routes on the dense vector before it searches, so without this the same
+    # question would be embedded twice and every question would pay for the routing of the
+    # few that are counts. Derived from `question`, so carrying it here is a memo, not state.
+    vectors: "Vectors | None" = None
 
 
+Vectors = tuple[list[float], SparseVector]
 PrepareFn = Callable[[Question], tuple[Retrieval, Prepared]]
+# (question, language) -> (a count when it is a counting question, the vectors it was
+# embedded into). The language picks the wording of the answer, as it does everywhere else.
+# The vectors come back whatever the answer: the retrieval route reuses them instead of
+# embedding the same question twice.
+CountFn = Callable[[str, str], tuple["Counted | None", Vectors]]
 CompleteFn = Callable[[Prepared], Awaitable[Answer]]
 MaskFn = Callable[[str, str], Awaitable[Masked]]  # (question, language) -> masked
 # (masked question, masked history) -> the question rewritten to stand on its own
@@ -95,11 +113,25 @@ MaskTurnsFn = Callable[[list[tuple[str, str]], str], Awaitable[MaskedTurns]]
 
 
 @dataclass
+class Counted:
+    """A counting question, answered from the records: the number and what it counted."""
+
+    record: str
+    criteria: dict[str, str | bool]
+    count: int
+    matched: list[str]
+    total_rows: int
+    text: str  # the answer sentence, written from a template and never by a model
+
+
+@dataclass(frozen=True)
 class Reply:
     answer: StoredAnswer  # the checked answer, as sent
     # milliseconds per stage ("generate": the LLM call, output PII guard, grounding check)
     ms: dict[str, float]
     cache: State
+    # Set when the counting route answered; the retrieval route leaves it None.
+    counted: Counted | None = None
 
 
 def source_ref(s: Source) -> str:
@@ -153,8 +185,10 @@ class AskService:
                  qdrant_ok: Callable[[], bool], settings: Settings,
                  close: Callable[[], Awaitable[None]] | None = None,
                  cache: AnswerCache | None = None, mask_turns: MaskTurnsFn | None = None,
-                 rewrite: RewriteFn | None = None) -> None:  # fmt: skip
+                 rewrite: RewriteFn | None = None,
+                 count: CountFn | None = None) -> None:  # fmt: skip
         self.prepare = prepare
+        self.count = count
         self.complete = complete
         self.mask = mask
         self.mask_turns = mask_turns
@@ -197,12 +231,18 @@ class AskService:
             waiting.cancel()
             work.cancel()  # does nothing once the work is done
         a = reply.answer
+        if reply.counted is not None:
+            c = reply.counted
+            yield AggregationEvent(record=c.record, count=c.count, criteria=c.criteria,
+                                   matched=c.matched, total_rows=c.total_rows)  # fmt: skip
         yield SourcesEvent(sources=a.sources)
         for chunk in answer_chunks(a.text, self.chunk_words):
             yield AnswerEvent(text=chunk)
         latency = {**reply.ms, "total": round((time.perf_counter() - t0) * 1000, 1)}
+        route = "aggregation" if reply.counted is not None else "retrieval"
         yield DoneEvent(refused_by=a.refused_by, grounded=a.grounded, pii_masked=a.pii_masked,
-                        cache=reply.cache, latency_ms=latency)  # fmt: skip
+                        cache=reply.cache, latency_ms=latency,
+                        route=route if self.count is not None else None)  # fmt: skip
 
     async def answer(self, req: AskRequest, generating: asyncio.Event) -> Reply:
         """The work behind one question, in one trace when tracing is on: mask the
@@ -243,6 +283,27 @@ class AskService:
             ctx = contextvars.copy_context()  # the open trace, for the pipeline's spans
             state: State = "off"
             key = ""
+            # Is this a count? Decided before the cache is consulted: the query is faster
+            # than a Redis round trip, and a cached count would outlive the records it came
+            # from. `self.count` embeds the question and hands the vectors back, so the
+            # retrieval route below embeds nothing a second time.
+            vectors = None
+            if self.count is not None:
+                t = time.perf_counter()
+                with tracing.span("route") as obs:
+                    counted, vectors = await loop.run_in_executor(
+                        self.executor, ctx.run, self.count, text, req.language
+                    )
+                    obs.update(output={"route": "aggregation" if counted else "retrieval"})
+                lap("route", t)
+                if counted is not None:
+                    # No sources, no LLM call, no grounding check: the number was computed,
+                    # not asserted, and the sentence around it comes from a template.
+                    answered = StoredAnswer(text=counted.text, sources=[], refused_by=None,
+                                            grounded=True, pii_masked={})  # fmt: skip
+                    root.update(output=counted.text)
+                    self.record(root, state)
+                    return Reply(answered, ms, state, counted)
             # No history: the cache key is built from the question alone (reglens/api/
             # cache.py, ExactKey.parts), so a follow-up such as "and the deadlines?" would
             # match the same words in any other conversation and be answered from it.
@@ -258,7 +319,7 @@ class AskService:
                     self.record(root, "hit")
                     root.update(output=found.answer.text)
                     return Reply(found.answer, ms, "hit")
-            asked = Question(text, req.language, search, tuple(history))
+            asked = Question(text, req.language, search, tuple(history), vectors)
             retrieval, prepared = await loop.run_in_executor(
                 self.executor, ctx.run, self.prepare, asked
             )
@@ -317,6 +378,58 @@ def start_tracing(settings: Settings) -> bool:
     return on
 
 
+def build_counter(settings: Settings, encode: Callable[[str], Vectors]) -> CountFn | None:
+    """The counting route, or None when it cannot be built (the API then runs as before).
+
+    Missing files are not an error here. `data/processed/aggregation.json` and the golden set
+    may be absent from an image built without them, and a question should still be answered
+    the way it always was rather than the service refusing to start over a route that only
+    some questions take.
+
+    The router's examples are the dev half of the golden set - whose `category` is the route
+    name - plus the hand-written counting examples. The test half is never read, here or
+    anywhere else.
+    """
+    if not settings.router_enabled:
+        return None
+    try:
+        records = aggregation.load(aggregation.export_path(settings.data_dir))
+        golden = settings.data_dir / "golden_set"
+        dev = [(q.category, q.question) for q in load_golden(golden / "questions.yaml")
+               if q.split == "dev"]  # fmt: skip
+        extra = yaml.safe_load((golden / "aggregation.yaml").read_text(encoding="utf-8"))
+        examples = group_examples(dev, {AGGREGATION: extra["examples"]})
+        router = Router.build(examples, encode=lambda text: encode(text)[0])
+        conn = aggregation.build(records)
+    except (OSError, KeyError, ValueError) as e:
+        logger.warning("the counting route is off: %s", type(e).__name__)
+        return None
+    logger.info(
+        "counting route ready: %s",
+        ", ".join(f"{r} {len(rows)}" for r, rows in sorted(records.items())),
+    )
+
+    def count(text: str, language: str) -> tuple[Counted | None, Vectors]:
+        vectors = encode(text)
+        decision = router.decide(vectors[0])
+        if decision.route != AGGREGATION:
+            return None, vectors
+        # The router only says "this asks for a count". What to count is resolved from the
+        # records' own values, and an unresolvable question falls back to retrieval rather
+        # than being answered with a guessed tally.
+        resolved = aggregation.resolve(text, records)
+        if resolved is None:
+            logger.info("routed to counting but not resolvable: falling back to retrieval")
+            return None, vectors
+        n, matched, total = aggregation.count(conn, resolved.record, resolved.criteria)
+        sentence = aggregation.sentence(n, total, resolved.record, resolved.criteria,
+                                        language)  # fmt: skip
+        return Counted(resolved.record, dict(resolved.criteria), n, matched, total,
+                       sentence), vectors  # fmt: skip
+
+    return count
+
+
 def build_service(settings: Settings) -> AskService:
     """The real pipeline: loads bge-m3, the reranker and the spaCy models of the PII masker
     (slow; once, at startup), turns tracing on when allowed (start_tracing) and the cache
@@ -330,7 +443,7 @@ def build_service(settings: Settings) -> AskService:
 
     def prepare(q: Question) -> tuple[Retrieval, Prepared]:
         return prepare_question(q, retriever, settings, search=q.search or None,
-                                history=q.history)  # fmt: skip
+                                history=q.history, vectors=q.vectors)  # fmt: skip
 
     async def answer(p: Prepared) -> Answer:
         return await complete(p, llm, aliases, guard=guard.answer)
@@ -362,4 +475,5 @@ def build_service(settings: Settings) -> AskService:
         cache=cache_from_settings(settings, aliases),
         mask_turns=guard.turns,
         rewrite=rewrite,
+        count=build_counter(settings, retriever.encoder.encode_query),
     )

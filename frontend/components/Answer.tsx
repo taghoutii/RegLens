@@ -1,7 +1,7 @@
 import { citedLabels } from "@/lib/citations";
 import { formatMs, personalData } from "@/lib/footer";
 import { useTexts } from "@/lib/i18n";
-import type { DoneData, Language, SourceItem } from "@/lib/types";
+import type { AggregationData, DoneData, Language, SourceItem } from "@/lib/types";
 import styles from "./Answer.module.css";
 import { AnswerText } from "./AnswerText";
 import { Shield } from "./icons";
@@ -12,12 +12,23 @@ interface Props {
   language: Language;
   text: string;
   sources: SourceItem[];
+  // Set only on the counting route, where `sources` is empty by design.
+  aggregation?: AggregationData;
   done: DoneData;
   picked: string | null;
   onPick: (label: string) => void;
 }
 
-export function Answer({ question, language, text, sources, done, picked, onPick }: Props) {
+export function Answer({
+  question,
+  language,
+  text,
+  sources,
+  done,
+  aggregation,
+  picked,
+  onPick,
+}: Props) {
   const t = useTexts();
   const cited = citedLabels(text, new Set(sources.map((s) => s.label))).size;
   return (
@@ -41,8 +52,14 @@ export function Answer({ question, language, text, sources, done, picked, onPick
         </div>
         <dl className={styles.footer}>
           <div>
-            <dt>{t.sourcesUsed}</dt>
-            <dd>{t.cited(cited, sources.length)}</dd>
+            {/* A count reads no passages, so "0 of 0 cited" would be true and misleading:
+                what it counted is reported instead, and shown in full beside the answer. */}
+            <dt>{aggregation ? t.countedRows : t.sourcesUsed}</dt>
+            <dd>
+              {aggregation
+                ? t.countedOf(aggregation.count, aggregation.total_rows)
+                : t.cited(cited, sources.length)}
+            </dd>
           </div>
           <div>
             <dt>{t.personalData}</dt>

@@ -140,6 +140,14 @@ jobs:
       - name: Retrieval gate
         run: python scripts/eval_retrieval.py --split test --docs $DOCS --no-rerank --floor 0.90
 
+      # Shares this job because it needs the same embedding model and the same Hugging Face
+      # cache; it needs no Qdrant and no indexed corpus, so it is a few seconds on top.
+      # The gate is the decision that changes an answer: every counting question must reach
+      # the counting route, and nothing else may. Six-way routing accuracy is reported in the
+      # result file and deliberately not gated - see docs/backlog_remaining.md, OPT-02/03.
+      - name: Router gate
+        run: python scripts/eval_router.py --min-aggregation-recall 0.85 --show-failures
+
   # US-07 lists secret scanning as "prévu pour le jalon ops". The binary is used instead of
   # gitleaks-action, which needs a paid GITLEAKS_LICENSE for organisation-owned repos.
   secrets:

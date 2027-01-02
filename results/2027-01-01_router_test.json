@@ -1,0 +1,728 @@
+{
+  "date": "2027-01-01",
+  "name": "router_test",
+  "config": {
+    "embedding_model": "BAAI/bge-m3",
+    "min_margin": 0.02,
+    "aggregation_margin": 0.06,
+    "default_route": "factual",
+    "examples": {
+      "aggregation": 12,
+      "factual": 16,
+      "logs": 4,
+      "multi_hop": 8,
+      "out_of_corpus": 14,
+      "policy_compliance": 4,
+      "register": 4
+    },
+    "golden_set": "data\\golden_set\\questions.yaml",
+    "aggregation_set": "data\\golden_set\\aggregation.yaml"
+  },
+  "metrics": {
+    "accuracy": 0.6129,
+    "correct": 38,
+    "questions": 62,
+    "aggregation_recall": 0.9091,
+    "false_aggregations": 0,
+    "decision_ms_mean": 0.5651,
+    "decision_ms_worst": 0.8252
+  },
+  "confusion": {
+    "factual -> factual": 12,
+    "factual -> multi_hop": 4,
+    "logs -> logs": 8,
+    "multi_hop -> factual": 6,
+    "multi_hop -> multi_hop": 6,
+    "out_of_corpus -> factual": 5,
+    "out_of_corpus -> multi_hop": 1,
+    "out_of_corpus -> out_of_corpus": 4,
+    "policy_compliance -> factual": 5,
+    "policy_compliance -> policy_compliance": 3,
+    "register -> factual": 2,
+    "register -> multi_hop": 1,
+    "register -> register": 5
+  },
+  "per_question": [
+    {
+      "id": "test-fac-01",
+      "expected": "factual",
+      "route": "factual",
+      "nearest": "factual",
+      "confident": true,
+      "score": 0.6642,
+      "margin": 0.0216
+    },
+    {
+      "id": "test-fac-02",
+      "expected": "factual",
+      "route": "factual",
+      "nearest": "out_of_corpus",
+      "confident": false,
+      "score": 0.7121,
+      "margin": 0.0026
+    },
+    {
+      "id": "test-fac-03",
+      "expected": "factual",
+      "route": "factual",
+      "nearest": "out_of_corpus",
+      "confident": false,
+      "score": 0.65,
+      "margin": 0.0119
+    },
+    {
+      "id": "test-fac-04",
+      "expected": "factual",
+      "route": "multi_hop",
+      "nearest": "multi_hop",
+      "confident": true,
+      "score": 0.7334,
+      "margin": 0.0538
+    },
+    {
+      "id": "test-fac-05",
+      "expected": "factual",
+      "route": "multi_hop",
+      "nearest": "multi_hop",
+      "confident": true,
+      "score": 0.7406,
+      "margin": 0.1046
+    },
+    {
+      "id": "test-fac-06",
+      "expected": "factual",
+      "route": "factual",
+      "nearest": "factual",
+      "confident": false,
+      "score": 0.6374,
+      "margin": 0.0105
+    },
+    {
+      "id": "test-fac-07",
+      "expected": "factual",
+      "route": "factual",
+      "nearest": "factual",
+      "confident": true,
+      "score": 0.6874,
+      "margin": 0.0365
+    },
+    {
+      "id": "test-fac-08",
+      "expected": "factual",
+      "route": "factual",
+      "nearest": "factual",
+      "confident": true,
+      "score": 0.6774,
+      "margin": 0.0501
+    },
+    {
+      "id": "test-fac-09",
+      "expected": "factual",
+      "route": "factual",
+      "nearest": "factual",
+      "confident": false,
+      "score": 0.6793,
+      "margin": 0.0133
+    },
+    {
+      "id": "test-fac-10",
+      "expected": "factual",
+      "route": "factual",
+      "nearest": "out_of_corpus",
+      "confident": false,
+      "score": 0.6042,
+      "margin": 0.0191
+    },
+    {
+      "id": "test-fac-11",
+      "expected": "factual",
+      "route": "factual",
+      "nearest": "factual",
+      "confident": false,
+      "score": 0.6669,
+      "margin": 0.0059
+    },
+    {
+      "id": "test-fac-12",
+      "expected": "factual",
+      "route": "factual",
+      "nearest": "factual",
+      "confident": false,
+      "score": 0.6436,
+      "margin": 0.001
+    },
+    {
+      "id": "test-fac-13",
+      "expected": "factual",
+      "route": "multi_hop",
+      "nearest": "multi_hop",
+      "confident": true,
+      "score": 0.7172,
+      "margin": 0.0659
+    },
+    {
+      "id": "test-fac-14",
+      "expected": "factual",
+      "route": "factual",
+      "nearest": "factual",
+      "confident": true,
+      "score": 0.6743,
+      "margin": 0.0213
+    },
+    {
+      "id": "test-fac-15",
+      "expected": "factual",
+      "route": "factual",
+      "nearest": "factual",
+      "confident": true,
+      "score": 0.6278,
+      "margin": 0.0292
+    },
+    {
+      "id": "test-fac-16",
+      "expected": "factual",
+      "route": "multi_hop",
+      "nearest": "multi_hop",
+      "confident": true,
+      "score": 0.7221,
+      "margin": 0.0875
+    },
+    {
+      "id": "test-mh-01",
+      "expected": "multi_hop",
+      "route": "multi_hop",
+      "nearest": "multi_hop",
+      "confident": true,
+      "score": 0.7505,
+      "margin": 0.0573
+    },
+    {
+      "id": "test-mh-02",
+      "expected": "multi_hop",
+      "route": "multi_hop",
+      "nearest": "multi_hop",
+      "confident": true,
+      "score": 0.732,
+      "margin": 0.0657
+    },
+    {
+      "id": "test-mh-03",
+      "expected": "multi_hop",
+      "route": "multi_hop",
+      "nearest": "multi_hop",
+      "confident": true,
+      "score": 0.6786,
+      "margin": 0.1011
+    },
+    {
+      "id": "test-mh-04",
+      "expected": "multi_hop",
+      "route": "factual",
+      "nearest": "factual",
+      "confident": false,
+      "score": 0.6637,
+      "margin": 0.0009
+    },
+    {
+      "id": "test-mh-05",
+      "expected": "multi_hop",
+      "route": "factual",
+      "nearest": "factual",
+      "confident": false,
+      "score": 0.6692,
+      "margin": 0.0188
+    },
+    {
+      "id": "test-mh-06",
+      "expected": "multi_hop",
+      "route": "factual",
+      "nearest": "factual",
+      "confident": true,
+      "score": 0.7016,
+      "margin": 0.024
+    },
+    {
+      "id": "test-mh-07",
+      "expected": "multi_hop",
+      "route": "factual",
+      "nearest": "factual",
+      "confident": false,
+      "score": 0.6485,
+      "margin": 0.0187
+    },
+    {
+      "id": "test-mh-08",
+      "expected": "multi_hop",
+      "route": "multi_hop",
+      "nearest": "multi_hop",
+      "confident": true,
+      "score": 0.7326,
+      "margin": 0.0802
+    },
+    {
+      "id": "test-mh-09",
+      "expected": "multi_hop",
+      "route": "factual",
+      "nearest": "multi_hop",
+      "confident": false,
+      "score": 0.7067,
+      "margin": 0.0131
+    },
+    {
+      "id": "test-mh-10",
+      "expected": "multi_hop",
+      "route": "factual",
+      "nearest": "factual",
+      "confident": true,
+      "score": 0.6507,
+      "margin": 0.0335
+    },
+    {
+      "id": "test-mh-11",
+      "expected": "multi_hop",
+      "route": "multi_hop",
+      "nearest": "multi_hop",
+      "confident": true,
+      "score": 0.7708,
+      "margin": 0.0763
+    },
+    {
+      "id": "test-mh-12",
+      "expected": "multi_hop",
+      "route": "multi_hop",
+      "nearest": "multi_hop",
+      "confident": true,
+      "score": 0.7869,
+      "margin": 0.1083
+    },
+    {
+      "id": "test-reg-01",
+      "expected": "register",
+      "route": "factual",
+      "nearest": "policy_compliance",
+      "confident": false,
+      "score": 0.6036,
+      "margin": 0.0032
+    },
+    {
+      "id": "test-reg-02",
+      "expected": "register",
+      "route": "factual",
+      "nearest": "register",
+      "confident": false,
+      "score": 0.6255,
+      "margin": 0.0081
+    },
+    {
+      "id": "test-reg-03",
+      "expected": "register",
+      "route": "register",
+      "nearest": "register",
+      "confident": true,
+      "score": 0.6931,
+      "margin": 0.1262
+    },
+    {
+      "id": "test-reg-04",
+      "expected": "register",
+      "route": "register",
+      "nearest": "register",
+      "confident": true,
+      "score": 0.6518,
+      "margin": 0.1001
+    },
+    {
+      "id": "test-reg-05",
+      "expected": "register",
+      "route": "register",
+      "nearest": "register",
+      "confident": true,
+      "score": 0.6538,
+      "margin": 0.0724
+    },
+    {
+      "id": "test-reg-06",
+      "expected": "register",
+      "route": "register",
+      "nearest": "register",
+      "confident": true,
+      "score": 0.6232,
+      "margin": 0.0318
+    },
+    {
+      "id": "test-reg-07",
+      "expected": "register",
+      "route": "register",
+      "nearest": "register",
+      "confident": true,
+      "score": 0.6206,
+      "margin": 0.0459
+    },
+    {
+      "id": "test-reg-08",
+      "expected": "register",
+      "route": "multi_hop",
+      "nearest": "multi_hop",
+      "confident": true,
+      "score": 0.6127,
+      "margin": 0.0287
+    },
+    {
+      "id": "test-pc-01",
+      "expected": "policy_compliance",
+      "route": "factual",
+      "nearest": "policy_compliance",
+      "confident": false,
+      "score": 0.6239,
+      "margin": 0.0013
+    },
+    {
+      "id": "test-pc-02",
+      "expected": "policy_compliance",
+      "route": "factual",
+      "nearest": "factual",
+      "confident": true,
+      "score": 0.6167,
+      "margin": 0.0486
+    },
+    {
+      "id": "test-pc-03",
+      "expected": "policy_compliance",
+      "route": "factual",
+      "nearest": "aggregation",
+      "confident": false,
+      "score": 0.5975,
+      "margin": 0.0108
+    },
+    {
+      "id": "test-pc-04",
+      "expected": "policy_compliance",
+      "route": "policy_compliance",
+      "nearest": "policy_compliance",
+      "confident": true,
+      "score": 0.8025,
+      "margin": 0.1288
+    },
+    {
+      "id": "test-pc-05",
+      "expected": "policy_compliance",
+      "route": "factual",
+      "nearest": "out_of_corpus",
+      "confident": false,
+      "score": 0.594,
+      "margin": 0.017
+    },
+    {
+      "id": "test-pc-06",
+      "expected": "policy_compliance",
+      "route": "policy_compliance",
+      "nearest": "policy_compliance",
+      "confident": true,
+      "score": 0.714,
+      "margin": 0.0401
+    },
+    {
+      "id": "test-pc-07",
+      "expected": "policy_compliance",
+      "route": "policy_compliance",
+      "nearest": "policy_compliance",
+      "confident": true,
+      "score": 0.6674,
+      "margin": 0.0509
+    },
+    {
+      "id": "test-pc-08",
+      "expected": "policy_compliance",
+      "route": "factual",
+      "nearest": "factual",
+      "confident": true,
+      "score": 0.6078,
+      "margin": 0.0675
+    },
+    {
+      "id": "test-log-01",
+      "expected": "logs",
+      "route": "logs",
+      "nearest": "logs",
+      "confident": true,
+      "score": 0.8522,
+      "margin": 0.2774
+    },
+    {
+      "id": "test-log-02",
+      "expected": "logs",
+      "route": "logs",
+      "nearest": "logs",
+      "confident": true,
+      "score": 0.8089,
+      "margin": 0.2381
+    },
+    {
+      "id": "test-log-03",
+      "expected": "logs",
+      "route": "logs",
+      "nearest": "logs",
+      "confident": true,
+      "score": 0.7837,
+      "margin": 0.1788
+    },
+    {
+      "id": "test-log-04",
+      "expected": "logs",
+      "route": "logs",
+      "nearest": "logs",
+      "confident": true,
+      "score": 0.8283,
+      "margin": 0.1683
+    },
+    {
+      "id": "test-log-05",
+      "expected": "logs",
+      "route": "logs",
+      "nearest": "logs",
+      "confident": true,
+      "score": 0.7346,
+      "margin": 0.0965
+    },
+    {
+      "id": "test-log-06",
+      "expected": "logs",
+      "route": "logs",
+      "nearest": "logs",
+      "confident": true,
+      "score": 0.7788,
+      "margin": 0.1056
+    },
+    {
+      "id": "test-log-07",
+      "expected": "logs",
+      "route": "logs",
+      "nearest": "logs",
+      "confident": true,
+      "score": 0.7668,
+      "margin": 0.2483
+    },
+    {
+      "id": "test-log-08",
+      "expected": "logs",
+      "route": "logs",
+      "nearest": "logs",
+      "confident": true,
+      "score": 0.8153,
+      "margin": 0.2127
+    },
+    {
+      "id": "test-ooc-01",
+      "expected": "out_of_corpus",
+      "route": "out_of_corpus",
+      "nearest": "out_of_corpus",
+      "confident": true,
+      "score": 0.6797,
+      "margin": 0.0338
+    },
+    {
+      "id": "test-ooc-02",
+      "expected": "out_of_corpus",
+      "route": "factual",
+      "nearest": "multi_hop",
+      "confident": false,
+      "score": 0.7267,
+      "margin": 0.0172
+    },
+    {
+      "id": "test-ooc-03",
+      "expected": "out_of_corpus",
+      "route": "out_of_corpus",
+      "nearest": "out_of_corpus",
+      "confident": true,
+      "score": 0.7102,
+      "margin": 0.0509
+    },
+    {
+      "id": "test-ooc-04",
+      "expected": "out_of_corpus",
+      "route": "out_of_corpus",
+      "nearest": "out_of_corpus",
+      "confident": true,
+      "score": 0.6416,
+      "margin": 0.0371
+    },
+    {
+      "id": "test-ooc-05",
+      "expected": "out_of_corpus",
+      "route": "factual",
+      "nearest": "factual",
+      "confident": false,
+      "score": 0.6939,
+      "margin": 0.012
+    },
+    {
+      "id": "test-ooc-06",
+      "expected": "out_of_corpus",
+      "route": "out_of_corpus",
+      "nearest": "out_of_corpus",
+      "confident": true,
+      "score": 0.7142,
+      "margin": 0.0531
+    },
+    {
+      "id": "test-ooc-07",
+      "expected": "out_of_corpus",
+      "route": "factual",
+      "nearest": "out_of_corpus",
+      "confident": false,
+      "score": 0.684,
+      "margin": 0.0035
+    },
+    {
+      "id": "test-ooc-08",
+      "expected": "out_of_corpus",
+      "route": "multi_hop",
+      "nearest": "multi_hop",
+      "confident": true,
+      "score": 0.7394,
+      "margin": 0.0409
+    },
+    {
+      "id": "test-ooc-09",
+      "expected": "out_of_corpus",
+      "route": "factual",
+      "nearest": "out_of_corpus",
+      "confident": false,
+      "score": 0.6761,
+      "margin": 0.0135
+    },
+    {
+      "id": "test-ooc-10",
+      "expected": "out_of_corpus",
+      "route": "factual",
+      "nearest": "out_of_corpus",
+      "confident": false,
+      "score": 0.6647,
+      "margin": 0.0013
+    }
+  ],
+  "counting": [
+    {
+      "id": "agg-01",
+      "route": "aggregation",
+      "confident": true,
+      "score": 0.785,
+      "margin": 0.2091
+    },
+    {
+      "id": "agg-02",
+      "route": "aggregation",
+      "confident": true,
+      "score": 0.7531,
+      "margin": 0.1305
+    },
+    {
+      "id": "agg-03",
+      "route": "aggregation",
+      "confident": true,
+      "score": 0.6849,
+      "margin": 0.0624
+    },
+    {
+      "id": "agg-04",
+      "route": "aggregation",
+      "confident": true,
+      "score": 0.7684,
+      "margin": 0.2208
+    },
+    {
+      "id": "agg-05",
+      "route": "aggregation",
+      "confident": true,
+      "score": 0.6484,
+      "margin": 0.1215
+    },
+    {
+      "id": "agg-06",
+      "route": "aggregation",
+      "confident": true,
+      "score": 0.7677,
+      "margin": 0.1384
+    },
+    {
+      "id": "agg-07",
+      "route": "aggregation",
+      "confident": true,
+      "score": 0.6896,
+      "margin": 0.1352
+    },
+    {
+      "id": "agg-08",
+      "route": "aggregation",
+      "confident": true,
+      "score": 0.7369,
+      "margin": 0.1416
+    },
+    {
+      "id": "agg-09",
+      "route": "factual",
+      "confident": false,
+      "score": 0.6719,
+      "margin": 0.016
+    },
+    {
+      "id": "agg-10",
+      "route": "aggregation",
+      "confident": true,
+      "score": 0.7258,
+      "margin": 0.1027
+    },
+    {
+      "id": "agg-11",
+      "route": "aggregation",
+      "confident": true,
+      "score": 0.7064,
+      "margin": 0.0917
+    }
+  ],
+  "traps": [
+    {
+      "id": "trap-01",
+      "route": "logs",
+      "nearest": "logs",
+      "margin": 0.0255,
+      "why": "a deadline written in a regulation, not a count of records"
+    },
+    {
+      "id": "trap-02",
+      "route": "policy_compliance",
+      "nearest": "policy_compliance",
+      "margin": 0.0816,
+      "why": "a threshold in a regulation"
+    },
+    {
+      "id": "trap-03",
+      "route": "factual",
+      "nearest": "multi_hop",
+      "margin": 0.014,
+      "why": "a deadline in a regulation"
+    },
+    {
+      "id": "trap-04",
+      "route": "factual",
+      "nearest": "logs",
+      "margin": 0.015,
+      "why": "a deadline in a regulation, in French"
+    },
+    {
+      "id": "trap-05",
+      "route": "logs",
+      "nearest": "logs",
+      "margin": 0.3047,
+      "why": "one record, answered from passages; the logs route, not a count"
+    },
+    {
+      "id": "trap-06",
+      "route": "factual",
+      "nearest": "factual",
+      "margin": 0.0703,
+      "why": "a number inside an article"
+    }
+  ]
+}

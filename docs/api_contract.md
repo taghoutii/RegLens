@@ -196,6 +196,96 @@ event: error
 data: {"message":"The language model could not be reached."}
 ```
 
+## The aggregation route (OPT-02 / OPT-03)
+
+A counting question ("how many incidents were reported late in May?") is answered from a
+relational copy of the records, not by retrieval. Same endpoint, same request body, same
+event sequence: a client that ignores the additions below keeps working.
+
+**Why not retrieval.** One incident is one chunk, so counting 47 of them means retrieving 47
+chunks and tallying them in prose. The pipeline retrieves 5 sources; the generator would be
+guessing. The records are already flat tables with the derived fields a count needs
+(`hours_detection_to_report`, `critical_without_exit_plan`, `compliant`), so the count is a
+query, and the expected answer is computable in code from `data/ground_truth/` — verified,
+not judged.
+
+**No LLM call.** The number and the sentence are produced in code, as the refusal sentence
+already is, in both languages. The one thing that must be exact is then never written by a
+model. This removes the `generate` stage: the route costs nothing and answers in
+milliseconds rather than ~18 s.
+
+### How an exact answer is evidenced
+
+The hard part. `sources` carries S1–S5 passages, and 47 matching incidents do not fit in
+five slots; sending five of them would also imply the answer rests on those five, which it
+does not. So an aggregation is evidenced by **the query, not by passages**:
+
+| Event | Data | When |
+| :--- | :--- | :--- |
+| `aggregation` | `{"record": "incident", "count": 47, "criteria": {...}, "matched": ["INC-0004", ...], "total_rows": 200}` | once, before `answer`, only on this route |
+
+- `record` — which records were counted: `incident`, `provider` or `policy`.
+- `count` — the answer, computed by the query.
+- `criteria` — the parameters the route resolved, each one a field and a value
+  (`{"record": "incident", "month": "2025-05", "late_under": "policy"}`). This is what the
+  user must be able to check: a wrong answer here is a wrong *question*, and the criteria
+  say plainly what was actually asked.
+- `matched` — the ids of the matching records, **all of them**, not a sample. Ids are short
+  and the tables are small (200 incidents, 18 providers, 62 policies), so the full list is
+  cheap and lets any count be recomputed by hand.
+- `total_rows` — how many rows the query ran over, so a count reads as "47 of 200".
+
+`sources` is sent as `{"sources": []}` on this route. The answer does not come from
+passages, and an empty list says so rather than pretending otherwise.
+
+### Additions to the existing events
+
+| Field | Where | Values |
+| :--- | :--- | :--- |
+| `route` | `done` | `"retrieval"` (the pipeline as it has always been) or `"aggregation"`. `null` when no router is loaded (`ROUTER_ENABLED=false`, or the records are missing from the image), so an older client reads nothing it did not expect. |
+| `route` | `latency_ms` | milliseconds spent deciding the route, **including** embedding the question, which happens here instead of inside the search. The decision itself is a dot product against the route centroids: **0.565 ms mean, 0.825 ms worst** over the test split (`results/2027-01-01_router_test.json`), against a promise of under 50. The question is embedded once and the vectors are handed to the retrieval route, so `embed` is then absent from `latency_ms`. |
+
+On the aggregation route `generate`, `pool`, `rerank` and `context` are absent from
+`latency_ms` (none of them runs), and `done` carries `refused_by: null`, `grounded: true`
+(the count is computed, not asserted) and `pii_masked: {}`.
+
+### Personal data
+
+The relational copy is built from `data/ground_truth/`, which is the **unmasked** source:
+`register.json` has `contact`, `policies.json` has `pii` and `secrets`. The Qdrant corpus is
+masked at ingestion, which is why the red-team runs leak nothing, and a query path reading
+ground truth directly would walk straight past that. **Only the columns a count needs are
+loaded**, the rest are never in the schema, and a test asserts their absence. `matched`
+carries record ids only — never a field from a record.
+
+### Out of scope on this route
+
+No free-text SQL. The route resolves a question to one of a fixed set of parameterised
+queries; a question it cannot resolve falls back to the retrieval route rather than
+improvising. Letting a model write SQL from user text would add a second LLM call, make the
+answer nondeterministic, and open an injection surface on the one path that reads a database.
+
+### How a question reaches a count
+
+Two independent things have to agree, and either one alone sends the question back to the
+retrieval route:
+
+1. **The router** says the question asks for a count: the nearest route centroid is
+   `aggregation`, by a wider margin than any other route is asked for. Measured on the test
+   split: every counting question but one reached it (10 of 11), and **no** question that was
+   not a count did, including six written to look like counts ("how many hours does DORA
+   allow"). See `results/2027-01-01_router_test.json`.
+2. **The resolver** turns the question into criteria. It requires a counting phrase ("how
+   many", "combien de") *and* that the thing counted is a kind of record — "how many days
+   does the GDPR give us" counts days, which is a number in a regulation, answered from the
+   text. Values come from the records themselves, so `crypto-wallet`, `data_breach` and
+   `Loan account management` are understood because they are in the data.
+
+Anything ambiguous returns nothing: no record named, two records named, or one column given
+two values. A question that routes to counting but does not resolve is answered the old way,
+which is the asymmetry the whole design rests on — a missed count costs today's behaviour, a
+wrong count costs the user's trust.
+
 ## Calls from a browser
 
 Only the origins listed in `API_ALLOWED_ORIGINS` may call the API from a browser (CORS;

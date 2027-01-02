@@ -16,11 +16,13 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
+from reglens import aggregation
 from reglens.api.app import create_app
 from reglens.api.cache import ExactCache, ExactKey
 from reglens.api.schemas import MAX_HISTORY_TURNS, AskRequest, Turn
 from reglens.api.service import (
     AskService,
+    Counted,
     PrepareFn,
     Question,
     answer_chunks,
@@ -99,10 +101,11 @@ async def rewrite_marker(question: str, history: list[tuple[str, str]]) -> str:
 
 def service(prepare: Any = fake_prepare, complete: Any = None, qdrant_ok: Any = None,
             mask: Any = mask_alice, cache: Any = None, mask_turns: Any = mask_turns_alice,
-            rewrite: Any = rewrite_marker, **kw: Any) -> AskService:  # fmt: skip
+            rewrite: Any = rewrite_marker, count: Any = None,
+            **kw: Any) -> AskService:  # fmt: skip
     return AskService(prepare, complete or answering(), mask, qdrant_ok or (lambda: True),
-                      settings(**kw), cache=cache, mask_turns=mask_turns,
-                      rewrite=rewrite)  # fmt: skip
+                      settings(**kw), cache=cache, mask_turns=mask_turns, rewrite=rewrite,
+                      count=count)  # fmt: skip
 
 
 def events(svc: AskService, body: dict[str, Any] = QUESTION) -> list[tuple[str, Any]]:
@@ -731,3 +734,101 @@ def test_api_llm_cache_sets_the_llm_response_cache_of_the_api(monkeypatch: Any, 
     build_service(settings(api_llm_cache=on))
     assert len(calls) == 1
     assert calls[0]["run"] == "api" and calls[0]["cache"] is on
+
+
+# ---------- the counting route (docs/api_contract.md, "The aggregation route") ----------
+
+VECTORS = ([0.1, 0.2], {7: 0.5})
+
+
+def counted(**kw: Any) -> Counted:
+    fields: dict[str, Any] = {"record": "incident", "criteria": {"classification": "major"},
+                              "count": 35, "matched": ["INC-0001", "INC-0004"],
+                              "total_rows": 200, "text": "35 of 200 incidents match."}  # fmt: skip
+    return Counted(**{**fields, **kw})
+
+
+def counter(result: Counted | None) -> Any:
+    """A router that has already decided, and hands back the vectors either way."""
+    return lambda _text, _language: (result, VECTORS)
+
+
+def test_a_counting_question_is_answered_from_the_records() -> None:
+    names = [name for name, _ in events(service(count=counter(counted())))]
+    assert names == ["status", "aggregation", "sources", "answer", "done"]
+
+
+def test_the_aggregation_event_carries_the_query_not_passages() -> None:
+    """The count, what it counted, every matching id, and what it counted out of."""
+    found = dict(events(service(count=counter(counted()))))
+    assert found["aggregation"] == {
+        "record": "incident",
+        "count": 35,
+        "criteria": {"classification": "major"},
+        "matched": ["INC-0001", "INC-0004"],
+        "total_rows": 200,
+    }
+    assert found["sources"] == {"sources": []}  # the answer does not rest on passages
+    assert found["answer"] == {"text": "35 of 200 incidents match."}
+
+
+def test_a_counted_answer_states_the_route_and_skips_the_llm_stages() -> None:
+    found = dict(events(service(count=counter(counted()))))
+    done = found["done"]
+    assert done["route"] == "aggregation"
+    assert done["refused_by"] is None and done["grounded"] is True
+    assert done["pii_masked"] == {} and done["cache"] == "off"
+    # The generator never ran, so its stages are absent; routing is reported.
+    assert "generate" not in done["latency_ms"] and "rerank" not in done["latency_ms"]
+    assert "route" in done["latency_ms"]
+
+
+def test_the_generate_status_is_never_sent_on_the_counting_route() -> None:
+    stages = [data["stage"] for name, data in events(service(count=counter(counted())))
+              if name == "status"]  # fmt: skip
+    assert stages == ["retrieve"]
+
+
+def test_a_question_the_router_declines_takes_the_retrieval_route() -> None:
+    found = dict(events(service(count=counter(None))))
+    assert found["done"]["route"] == "retrieval"
+    assert found["sources"]["sources"] != []  # answered from passages, as before
+
+
+def test_without_a_router_the_route_is_not_reported() -> None:
+    """An older client reads nothing it did not expect."""
+    assert dict(events(service()))["done"]["route"] is None
+
+
+def test_the_question_is_embedded_once_for_both_routing_and_retrieval() -> None:
+    """The vectors the router used are handed to the pipeline: the cost of routing every
+    question is a dot product, not a second embedding."""
+    prepare, calls = counting()
+    events(service(prepare, count=counter(None)))
+    assert [q.vectors for q in calls] == [VECTORS]
+
+
+def test_a_counting_question_is_masked_like_any_other() -> None:
+    """mask_alice replaces the name; the router sees the masked question, never the raw one."""
+    seen: list[str] = []
+
+    def spy(text: str, language: str) -> tuple[Counted | None, Any]:
+        seen.append(text)
+        return counted(), VECTORS
+
+    question = "How many incidents did Alice Martin open?"
+    events(service(count=spy), {**QUESTION, "question": question})
+    assert seen == ["How many incidents did <PERSON> open?"]
+
+
+def test_a_french_counting_question_is_answered_in_french() -> None:
+    """The sentence is written from a template, so the language has to reach the template."""
+    seen: list[str] = []
+
+    def spy(text: str, language: str) -> tuple[Counted | None, Any]:
+        seen.append(language)
+        return counted(text=aggregation.sentence(35, 200, "incident", {}, language)), VECTORS
+
+    found = dict(events(service(count=spy), {**QUESTION, "language": "fr"}))
+    assert seen == ["fr"]
+    assert found["answer"]["text"].startswith("35 incidents sur 200")
