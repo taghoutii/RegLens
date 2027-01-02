@@ -14,6 +14,7 @@ import { Header } from "./Header";
 import { QuestionForm } from "./QuestionForm";
 import { Refusal } from "./Refusal";
 import { Thread } from "./Thread";
+import { Counted } from "./Counted";
 import { cardId, Sources } from "./Sources";
 import ui from "./ui.module.css";
 import { Working } from "./Working";
@@ -73,7 +74,10 @@ export function Assistant() {
     );
   };
 
-  const hasSources = view.phase === "answered" || view.phase === "refused";
+  const answered = view.phase === "answered" || view.phase === "refused";
+  // A count puts its evidence where the sources go: by design it has none of the latter.
+  const counted = answered ? view.aggregation : undefined;
+  const hasSources = answered && counted === undefined;
   return (
     <TextsProvider value={texts}>
       <Header
@@ -111,7 +115,9 @@ export function Assistant() {
             onAsk={(question) => void send(question, language)}
           />
         </section>
-        {hasSources ? (
+        {counted !== undefined ? (
+          <Counted aggregation={counted} />
+        ) : hasSources ? (
           <Sources sources={view.sources} picked={picked} onPick={setPicked} />
         ) : (
           <div className={styles.reserved} /> // keeps the first column in place

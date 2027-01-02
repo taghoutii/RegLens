@@ -484,6 +484,12 @@ Only with time to spare, and only after every Must is done. Each needs a measure
       columns are projected into the committed `data/processed/aggregation.json`. The PII
       boundary is therefore at export, auditable in a diff, and a test asserts no forbidden
       column reaches the schema.
+
+      *The interface:* a count is shown where the sources panel normally is — the number, the
+      criteria, and **every** matching id, since the tables are small enough that a count can
+      be recomputed by hand. The answer footer reports what was counted instead of
+      "0 of 0 cited", which is what it said before: true on a route that reads no passages,
+      and misleading to anyone reading it. `Counted.tsx`, 9 tests.
 - [ ] **OPT-04 — US-15, GraphRAG of cross-references.** Neo4j graph of article references;
       measure the Recall@5 gain on the 12 multi-hop test questions. **Cheapest of the four:**
       every chunk already carries a regex-extracted `references` field, so the edges are
