@@ -15,8 +15,31 @@ import { errorText, TEXTS, TextsProvider } from "@/lib/i18n";
 import type { DoneData, SourceItem } from "@/lib/types";
 
 const { en, fr } = TEXTS;
-const sample = (value: unknown): string =>
-  typeof value === "function" ? String(value(2, 5)) : String(value);
+// Some texts take a count, others look a name up in a table (a record field, a kind of
+// record). Probing with numbers alone would reach only the table's fallback, which returns
+// the name unchanged and so reads as untranslated in both languages. Every text is probed
+// with each shape and the results joined, so one translated branch is enough to tell the two
+// dictionaries apart.
+// Some texts take a count, others look a name up in a table (a record field, a kind of
+// record). Probing with numbers alone would reach only the table's fallback, which returns
+// the name unchanged and so reads as untranslated in both languages. Every text is probed
+// with each shape and the results joined, so one translated branch is enough to tell the two
+// dictionaries apart. A text that cannot take a shape (`seconds` wants a number) throws for
+// it and contributes nothing, which is why the probes are joined rather than taken one by
+// one: the shapes it does accept still speak for it.
+const ARGUMENTS: unknown[][] = [[2, 5], ["severity", 5], ["provider", 5]];
+
+const sample = (value: unknown): string => {
+  if (typeof value !== "function") return String(value);
+  const fn = value as (...args: unknown[]) => unknown;
+  return ARGUMENTS.map((args) => {
+    try {
+      return String(fn(...args));
+    } catch {
+      return "";
+    }
+  }).join(" | ");
+};
 
 describe("dictionary", () => {
   it("has every key in both languages, none empty", () => {
