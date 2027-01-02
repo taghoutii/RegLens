@@ -30,7 +30,7 @@ usually needs an earlier one to exist first. Inside a phase, order does not matt
 | 2. Red-team the PII guard | 1 ✅ | done | — |
 | 3. Containerization (US-08) | 5 ✅, 1 descoped / 6 | **Must** | done |
 | 4. Async ingestion (US-01) | 6 | **Must** | 2–3 days |
-| 5. Continuous evaluation (US-11) | 3 | Should | 1 day |
+| 5. Continuous evaluation (US-11) | 1 ✅, 2 dropped / 3 | Should | done |
 | 6. Repair the failed KPI | 1 | Should | 0.5 day |
 | 7. Optional differentiators | 2 ✅, 2 dropped / 4 | Could | done |
 
@@ -44,7 +44,7 @@ These block work further down. Settle them early.
 | :-: | :--- | :--- | :--- |
 | D1 | ✅ **DECIDED 2026-12-30: bake the weights into the image.** Measured after the fact: ~7.4 GB of real content, not the ~5 GB estimated when deciding, because the venv alone is 2.61 GB. It boots offline and reported healthy in 59 s; a volume would mean a ~800 MB image that downloads ~4.6 GB on first boot, which can fail during a demo. (see **DOC-06**) The API loads bge-m3 (~2.2 GB), bge-reranker-v2-m3 (~2.2 GB) and two spaCy models at startup. Baking them in = a very large image but a fast, offline cold start. Mounting a volume = a small image but a slow first boot that needs network. | Phase 3 | Decide before writing any Dockerfile; it dictates the whole build. |
 | D2 | **Default branch switched to `develop`?** Repo setting on `taghoutii/RegLens`, admin only. | PR hygiene | Until it is flipped, change the base manually when opening a PR. |
-| D3 | **Is `OPENROUTER_API_KEY` allowed as a GitHub Actions secret?** Needed for the per-PR evaluation, which spends real money. | Phase 5 | If not, Phase 5 becomes a manual nightly run instead. |
+| D3 | ✅ **DECIDED 2027-01-01: the key is not going into GitHub's secrets, and nothing is built on it.** The only things it unlocked were scoring every pull request with an LLM and a nightly run over all 112 questions. Both spend real money on every push, to guard code a week from delivery, and the free retrieval check (see the CI gate below) already catches the regressions that are worth catching. | Phase 5 | Was: if not, Phase 5 becomes a manual nightly run instead. |
 | D4 | ✅ **DECIDED 2027-01-01: in Redis, keyed by the UTC day.** An in-process counter is cleared by every restart, so a *daily* cap would enforce nothing — surviving a restart is the one thing it must do. The per-run budget is kept as well (it stops a runaway script in one sitting; the cap stops cumulative spend), and an unreachable Redis fails open, as the answer cache does. (see **DOC-04**) | Phase 3 (DOC-04) | Today's budget is per-process and bricks the API until restart. |
 
 ---
@@ -401,13 +401,13 @@ Faithfulness 0.80; judge model different from the generator; scores historised i
       measured, so the first CI run confirms it. Then the done-when, *a deliberate retrieval
       regression turns a PR red*, still has to be shown.
 
-- [ ] **EVA-02 — Ragas on 30 questions per PR.** Needs the API key as a secret and a hard
-      `llm_budget_usd` ceiling in the workflow. Block the merge below Faithfulness 0.80.
-      *Done when:* a PR comment or check shows the score and a low score blocks merging.
+- [~] **EVA-02 — Ragas on 30 questions per PR.** **Dropped 2027-01-01** with **D3**: it
+      needs a paid API key as a repository secret and spends real money on every push, to
+      guard code that is about to stop changing. The retrieval gate catches the
+      deterministic regressions for nothing.
 
-- [ ] **EVA-03 — Nightly full run.** Scheduled workflow, 112 questions, results pushed to
-      Langfuse.
-      *Done when:* two consecutive nights show up in Langfuse.
+- [~] **EVA-03 — Nightly full run.** **Dropped 2027-01-01.** 112 questions every night, at
+      real cost, for a project that is being delivered rather than operated.
 
 ---
 
@@ -484,6 +484,49 @@ Only with time to spare, and only after every Must is done. Each needs a measure
       columns are projected into the committed `data/processed/aggregation.json`. The PII
       boundary is therefore at export, auditable in a diff, and a test asserts no forbidden
       column reaches the schema.
+
+      **Run against the live stack, 2027-01-02 — and this is the entry worth reading.**
+      Five questions through the interface, on the dev stack (the API on port 8001: `svchost`
+      holds 8000, as the README warns).
+
+      Four behaved exactly as designed. *"How many of our recorded incidents were classified
+      as major?"* returned **35 of 200**, *"How many critical providers have no exit plan?"*
+      returned **3 of 18** with `PRV-003, PRV-012, PRV-014` — both exact against the records,
+      both in **1.3 s** against 14.5–16.6 s for an ordinary answer, with no LLM call and
+      nothing spent. *"How many hours do we have to notify under DORA?"* stayed on the
+      retrieval route, as a question counting hours rather than records must, and answered
+      well enough to correct the premise (DORA sets no such deadline; the 72 hours comes from
+      two internal policies). An ordinary article question was untouched.
+
+      **The fifth missed, and what happened next is the argument for the whole feature.** A
+      count over the policies on a given topic went to the retrieval route instead. It was
+      never going to be safe: offline it had cleared the routing bar by **0.0917 against a
+      required 0.06**, and the API routes on the *masked* question while the measurement
+      routes on the raw one, so a single token moved by the PII masker is enough to lose
+      0.03. (`agg-03` is worse still at **0.0624** — 0.0024 of room. Two of the eleven
+      counting questions sit within a rounding error of the threshold, which "10 of 11
+      routed" hides completely.)
+
+      Having missed, the retrieval route answered it: **four** matching policies, named and
+      cited, grounding check passed, "5 of 5 cited", the interface showing *Figures and
+      references checked*. The true answer is **nine** (`POL-006, 011, 016, 021, 026, 031,
+      036, 041, 046`). Every policy it named really is one; it read five passages, found four
+      policies in them, and reported those as the set. Nothing in the answer, the citations
+      or the checks tells a reader that five are missing.
+
+      That is the failure this route exists to prevent, caught live, on a real question, and
+      **no test in either suite would have found it**. A confident undercount is worse than a
+      refusal: a refusal sends the reader to look, a tally does not.
+
+      *What follows, and deliberately not yet done:* the margin is being conservative twice.
+      It was set high (0.06 against 0.02 for the other routes) on the theory that a false
+      count is the expensive error — but the resolver is an independent second guard, and it
+      refuses all six trap questions **on its own**. Lowering it to ~0.04, and adding
+      examples for provider and policy counts (9 of the 12 are about incidents, and both
+      questions that missed are not), are both defensible. Neither is done here, because
+      changing either after seeing which questions failed and then quoting the better number
+      is exactly the mistake already made once with the resolver. It needs re-measuring with
+      the caveat stated, or counting questions written by someone who has not seen the code.
 
       *The interface:* a count is shown where the sources panel normally is — the number, the
       criteria, and **every** matching id, since the tables are small enough that a count can
